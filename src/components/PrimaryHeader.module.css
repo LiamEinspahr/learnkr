@@ -1,0 +1,27 @@
+.header {
+  background-color: var(--surface);
+  border-bottom: 1px solid #333;
+}
+
+.inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px;
+
+  display: flex;              /* 🔑 enables layout */
+  align-items: center;        /* vertical alignment */
+  gap: 20px;                  /* 🔑 space between items */
+}
+
+.primaryheader {
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 1.4rem;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.primaryheader:hover {
+  color: var(--amethyst-hover);
+}
