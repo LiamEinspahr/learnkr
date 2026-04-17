@@ -1,0 +1,1 @@
+export type HonorificLevel = "casual" | "poilite" | "formal"
