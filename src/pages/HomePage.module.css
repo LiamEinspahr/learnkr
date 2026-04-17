@@ -1,0 +1,12 @@
+.buttonprimary {
+  background: var(--lavender);
+  color: var(--text);
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.buttonprimary:hover {
+  opacity: 0.9;
+}
