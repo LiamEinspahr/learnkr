@@ -6,7 +6,19 @@ export default function PrimaryHeader() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link to="/" className={styles.primaryheader}>
-          LearnKR
+          Home
+        </Link>
+        <Link to="/table" className={styles.primaryheader}>
+          Table
+        </Link>
+        <Link to="/notes" className={styles.primaryheader}>
+          Notes
+        </Link>
+        <Link to="/graphs" className={styles.primaryheader}>
+          Graphs
+        </Link>
+        <Link to="/resources" className={styles.primaryheader}>
+          Resources
         </Link>
       </div>
     </header>

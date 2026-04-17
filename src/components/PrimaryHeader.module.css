@@ -8,10 +8,14 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px 24px;
+
+  display: flex;              /* 🔑 enables layout */
+  align-items: center;        /* vertical alignment */
+  gap: 20px;                  /* 🔑 space between items */
 }
 
 .primaryheader {
-  color: var(--lavender);
+  color: var(--primary);
   text-decoration: none;
   font-size: 1.4rem;
   font-weight: 700;
@@ -19,5 +23,5 @@
 }
 
 .primaryheader:hover {
-  color: var(--lavender-hover);
+  color: var(--amethyst-hover);
 }

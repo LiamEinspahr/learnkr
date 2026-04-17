@@ -1,29 +1,33 @@
 :root {
-  --bg: #1f1f1f;
-  --surface: #2a2a2a;
+  --bg: #0a0a0a;
+  --surface: #101010;
+  --hill: #1f1f1f;
+  --mountain: #333333;
   --text: #f5f5f5;
   --text-muted: #b0b0b0;
 
-  --cyan: #4bc6b9;
-  --aqua: #73c1c6;
-  --blue: #96c3ce;
-  --lilac: #a79ab2;
-  --pink: #b57ba6;
-  --amber: #ebe47e;
-  --lavender: #b682f1;
+  --red: #cd2e3a;
+  --raspberry: #b81272;
+  --fychsia: #c81557;
+  --magenta: #a02489;
+  --amethyst: #7e3599;
+  --indigo: #5340a1;
+  --blue: #0047a0;
 
-  --cyan-hover: #69c6bd;
-  --aqua-hover: #85c1c6;
-  --blue-hover: #82bfce;
-  --lilac-hover: #987ead;
-  --pink-hover: #b78dab;
-  --amber-hover: #e8e39c;
-  --lavender-hover: #c6a8e9;
+  --red-hover: #cf535d;
+  --raspberry-hover: #cc3e72;
+  --fychsia-hover: #b93180;
+  --magenta-hover: #a24190;
+  --amethyst-hover: #854a9b;
+  --indigo-hover: #6f62a4;
+  --blue-hover: #2d5f9d;
 
-  --primary: var(--lavender);
-  --secondary: var(--cyan);
-  --accent: var(--pink);
-  --highlight: var(--amber);
+
+  --primary: var(--amethyst);
+  --secondary: var(--indigo);
+  --tertiary: var(--blue);
+  --accent: var(--magenta);
+  --highlight: var(--red);
 }
 
 * {
