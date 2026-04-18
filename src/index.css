@@ -9,16 +9,16 @@
   --red: #cd2e3a;
   --raspberry: #b81272;
   --fuchsia: #c81557;
-  --magenta: #a02489;
+  --magenta: rgb(160, 36, 137);
   --amethyst: #7e3599;
   --indigo: #5340a1;
   --blue: #0047a0;
   --okay: #31ab41;
 
   --red-hover: #cf535d;
-  --raspberry-hover: #cc3e72;
+  --raspberry-hover: rgb(204, 62, 114);
   --fuchsia-hover: #b93180;
-  --magenta-hover: #a24190;
+  --magenta-hover: rgb(162, 65, 144);
   --amethyst-hover: #854a9b;
   --indigo-hover: #6f62a4;
   --blue-hover: #2d5f9d;

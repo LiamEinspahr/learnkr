@@ -6,6 +6,7 @@ export const initialVocabularyState: VocabularyState = {
   selectedLevel: "all",
   loading: false,
   error: null,
+  selectedRowIds: [],
 };
 
 export function vocabularyReducer(
@@ -27,6 +28,21 @@ export function vocabularyReducer(
 
     case "SET_ERROR":
       return { ...state, error: action.payload, loading: false };
+
+    case "TOGGLE_ROW_SELECTION": {
+      const rowId = action.payload;
+      const isSelected = state.selectedRowIds.includes(rowId);
+
+      return {
+        ...state,
+        selectedRowIds: isSelected
+          ? state.selectedRowIds.filter((id) => id !== rowId)
+          : [...state.selectedRowIds, rowId],
+      };
+    }
+
+    case "CLEAR_ROW_SELECTION":
+      return { ...state, selectedRowIds: [] };
 
     default:
       return state;

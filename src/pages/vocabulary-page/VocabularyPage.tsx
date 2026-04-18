@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useReducer } from "react";
 import type { VocabWord } from "../../types/VocabWord";
-import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import type { Column } from "../../types/Column";
+import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
+import SearchBar from "../../components/search-bar/SearchBar";
 import styles from "./VocabularyPage.module.css";
 import {
   initialVocabularyState,
@@ -111,21 +112,34 @@ function VocabularyPageTableHeaders({
 function VocabularyPageTableRows({
   words,
   visibleColumns,
+  selectedRowIds,
+  onToggleRowSelection,
 }: {
   words: VocabWord[];
   visibleColumns: Column<VocabWord>[];
+  selectedRowIds: number[];
+  onToggleRowSelection: (rowId: number) => void;
 }) {
   return (
     <tbody>
-      {words.map((word) => (
-        <tr key={word.id} className={styles.row}>
-          {visibleColumns.map((col) => (
-            <td key={String(col.key)} className={styles.td}>
-              {renderCell(word, col.key)}
-            </td>
-          ))}
-        </tr>
-      ))}
+      {words.map((word) => {
+        const isSelected = selectedRowIds.includes(word.id);
+
+        return (
+          <tr
+            key={word.id}
+            className={`${styles.row} ${isSelected ? styles.selectedRow : ""}`}
+            onDoubleClick={() => onToggleRowSelection(word.id)}
+            title="Double-click to select"
+          >
+            {visibleColumns.map((col) => (
+              <td key={String(col.key)} className={styles.td}>
+                {renderCell(word, col.key)}
+              </td>
+            ))}
+          </tr>
+        );
+      })}
     </tbody>
   );
 }
@@ -178,32 +192,49 @@ export default function VocabularyPage() {
           Browse your Korean vocabulary list.
         </p>
 
-        <SecondaryHeader 
-          title="Table Controls"
-          actions = {[
-            {
-              label: "Add Vocabulary",
-              onClick: () => console.log("Add word"),
-            },
-            {
-              label: "Delete Vocabulary",
-              onClick: () => console.log("Delete word"),
-            },
-            {
-              label: "Modify Vocabulary",
-              onClick: () => console.log("Delete word"),
-            },
-            {
-              label: "Sort",
-              onClick: () => console.log("Add Word clicked"), 
-            },
-            {
-              label: "Refresh",
-              onClick: () => console.log("Refresh clicked"), 
-            },
-            
-          ]}
+        <div className={styles.toolbar}>
+          <SearchBar
+            value={state.search}
+            onChange={(value) =>
+              dispatch({ type: "SET_SEARCH", payload: value })
+            }
+            placeholder="Search Vocabulary Table"
+            label="Table Search"
+            className={styles.searchBarOverride}
           />
+
+          <SecondaryHeader
+            title="Table Controls"
+            actions={[
+              {
+                label: "Add Vocabulary",
+                onClick: () => console.log("Add word"),
+              },
+              {
+                label: "Delete Vocabulary",
+                onClick: () => console.log("Delete word"),
+                disabled: state.selectedRowIds.length === 0,
+              },
+              {
+                label: "Modify Vocabulary",
+                onClick: () => console.log("Modify word"),
+                disabled: state.selectedRowIds.length !== 1,
+              },
+              {
+                label: "Sort",
+                onClick: () => console.log("Sort clicked"),
+              },
+              {
+                label: "Refresh",
+                onClick: () => console.log("Refresh clicked"),
+              },
+            ]}
+          />
+        </div>
+
+        <p className={styles.selectionHint}>
+          Double-click a row to select it. Selected: {state.selectedRowIds.length}
+        </p>
 
         {state.loading && <p className={styles.statusMessage}>Loading...</p>}
         {state.error && <p className={styles.errorMessage}>{state.error}</p>}
@@ -214,6 +245,10 @@ export default function VocabularyPage() {
             <VocabularyPageTableRows
               words={filteredWords}
               visibleColumns={visibleColumns}
+              selectedRowIds={state.selectedRowIds}
+              onToggleRowSelection={(rowId) =>
+                dispatch({ type: "TOGGLE_ROW_SELECTION", payload: rowId })
+              }
             />
           </table>
         </div>
