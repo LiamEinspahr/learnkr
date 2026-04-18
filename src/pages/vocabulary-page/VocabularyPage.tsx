@@ -1,6 +1,12 @@
+import { useEffect, useMemo, useReducer } from "react";
 import type { VocabWord } from "../../types/VocabWord";
+import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import type { Column } from "../../types/Column";
 import styles from "./VocabularyPage.module.css";
+import {
+  initialVocabularyState,
+  vocabularyReducer,
+} from "./vocabularyPageReducer";
 
 const columns: Column<VocabWord>[] = [
   { key: "id", label: "ID", isVisible: true },
@@ -10,6 +16,7 @@ const columns: Column<VocabWord>[] = [
   { key: "needsReview", label: "Needs Review?", isVisible: true },
   { key: "lastReviewed", label: "Last Reviewed", isVisible: true },
   { key: "lastModified", label: "Last Modified", isVisible: false },
+  { key: "level", label: "Level", isVisible: true },
   { key: "nuance", label: "Nuance", isVisible: false },
   { key: "extraNotes", label: "Extra Notes", isVisible: false },
 ];
@@ -23,6 +30,7 @@ const testVocabWords: VocabWord[] = [
     needsReview: true,
     lastReviewed: new Date(),
     lastModified: new Date(),
+    level: "1",
     nuance: ["greeting"],
     extraNotes: ["formal setting"],
   },
@@ -34,6 +42,7 @@ const testVocabWords: VocabWord[] = [
     needsReview: false,
     lastReviewed: new Date(),
     lastModified: new Date(),
+    level: "1",
     nuance: ["greeting"],
     extraNotes: [],
   },
@@ -45,19 +54,52 @@ const testVocabWords: VocabWord[] = [
     needsReview: true,
     lastReviewed: new Date(),
     lastModified: new Date(),
+    level: "1",
     nuance: ["good night"],
     extraNotes: [],
   },
 ];
 
-const visibleColumns = columns.filter((col) => col.isVisible);
+function renderCell(word: VocabWord, key: keyof VocabWord) {
+  const value = word[key];
 
-function VocabularyPageTableHeaders() {
+  if (key === "korean" && typeof value === "string") {
+    return <span className={styles.koreanCell}>{value}</span>;
+  }
+
+  if (key === "needsReview" && typeof value === "boolean") {
+    return (
+      <span className={value ? styles.reviewTrue : styles.reviewFalse}>
+        {value ? "review ✗" : "don't review ✓"}
+      </span>
+    );
+  }
+
+  if (Array.isArray(value)) {
+    return value.join(", ");
+  }
+
+  if (value instanceof Date) {
+    return value.toLocaleDateString();
+  }
+
+  if (typeof value === "boolean") {
+    return value ? "✓" : "✗";
+  }
+
+  return String(value);
+}
+
+function VocabularyPageTableHeaders({
+  visibleColumns,
+}: {
+  visibleColumns: Column<VocabWord>[];
+}) {
   return (
     <thead>
       <tr className={styles.headerRow}>
         {visibleColumns.map((col) => (
-          <th key={col.key as string} className={styles.th}>
+          <th key={String(col.key)} className={styles.th}>
             {col.label}
           </th>
         ))}
@@ -66,13 +108,19 @@ function VocabularyPageTableHeaders() {
   );
 }
 
-function VocabularyPageTableRows() {
+function VocabularyPageTableRows({
+  words,
+  visibleColumns,
+}: {
+  words: VocabWord[];
+  visibleColumns: Column<VocabWord>[];
+}) {
   return (
     <tbody>
-      {testVocabWords.map((word) => (
+      {words.map((word) => (
         <tr key={word.id} className={styles.row}>
           {visibleColumns.map((col) => (
-            <td key={col.key as string} className={styles.td}>
+            <td key={String(col.key)} className={styles.td}>
               {renderCell(word, col.key)}
             </td>
           ))}
@@ -82,37 +130,46 @@ function VocabularyPageTableRows() {
   );
 }
 
-function renderCell(word: VocabWord, key: keyof VocabWord) {
-const value = word[key];
-
-if (key === "korean" && typeof value === "string") {
-return <span className={styles.koreanCell}>{value}</span>;
-}
-
-if (key === "needsReview" && typeof value === "boolean") {
-return (
-    <span className={value ? styles.reviewTrue : styles.reviewFalse}>
-    {value ? "review ✓" : "don't review ✗"}
-    </span>
-);
-}
-
-if (Array.isArray(value)) {
-return value.join(", ");
-}
-
-if (value instanceof Date) {
-return value.toLocaleDateString();
-}
-
-if (typeof value === "boolean") {
-return value ? "✓" : "✗";
-}
-
-return String(value);
-}
-
 export default function VocabularyPage() {
+  const [state, dispatch] = useReducer(
+    vocabularyReducer,
+    initialVocabularyState
+  );
+
+  useEffect(() => {
+    dispatch({ type: "SET_LOADING", payload: true });
+
+    try {
+      dispatch({ type: "SET_WORDS", payload: testVocabWords });
+    } catch {
+      dispatch({
+        type: "SET_ERROR",
+        payload: "Failed to load vocabulary words.",
+      });
+    }
+  }, []);
+
+  const visibleColumns = useMemo(
+    () => columns.filter((col) => col.isVisible),
+    []
+  );
+
+  const filteredWords = useMemo(() => {
+    const normalizedSearch = state.search.trim().toLowerCase();
+
+    return state.words.filter((word) => {
+      const matchesSearch =
+        normalizedSearch === "" ||
+        word.korean.toLowerCase().includes(normalizedSearch) ||
+        word.english.toLowerCase().includes(normalizedSearch);
+
+      const matchesLevel =
+        state.selectedLevel === "all" || word.level === state.selectedLevel;
+
+      return matchesSearch && matchesLevel;
+    });
+  }, [state.words, state.search, state.selectedLevel]);
+
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.card}`}>
@@ -121,10 +178,43 @@ export default function VocabularyPage() {
           Browse your Korean vocabulary list.
         </p>
 
+        <SecondaryHeader 
+          title="Table Controls"
+          actions = {[
+            {
+              label: "Add Vocabulary",
+              onClick: () => console.log("Add word"),
+            },
+            {
+              label: "Delete Vocabulary",
+              onClick: () => console.log("Delete word"),
+            },
+            {
+              label: "Modify Vocabulary",
+              onClick: () => console.log("Delete word"),
+            },
+            {
+              label: "Sort",
+              onClick: () => console.log("Add Word clicked"), 
+            },
+            {
+              label: "Refresh",
+              onClick: () => console.log("Refresh clicked"), 
+            },
+            
+          ]}
+          />
+
+        {state.loading && <p className={styles.statusMessage}>Loading...</p>}
+        {state.error && <p className={styles.errorMessage}>{state.error}</p>}
+
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
-            <VocabularyPageTableHeaders />
-            <VocabularyPageTableRows />
+            <VocabularyPageTableHeaders visibleColumns={visibleColumns} />
+            <VocabularyPageTableRows
+              words={filteredWords}
+              visibleColumns={visibleColumns}
+            />
           </table>
         </div>
       </div>

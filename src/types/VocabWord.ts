@@ -8,6 +8,7 @@ export type VocabWord = {
     korean: string;
     lastModified: Date;
     lastReviewed: Date;
+    level: string,
     needsReview: boolean;
     nuance: string[];
 }
