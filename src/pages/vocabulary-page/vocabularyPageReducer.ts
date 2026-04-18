@@ -1,0 +1,34 @@
+import type { VocabularyAction, VocabularyState } from "./vocabularyPageTypes";
+
+export const initialVocabularyState: VocabularyState = {
+  words: [],
+  search: "",
+  selectedLevel: "all",
+  loading: false,
+  error: null,
+};
+
+export function vocabularyReducer(
+  state: VocabularyState,
+  action: VocabularyAction
+): VocabularyState {
+  switch (action.type) {
+    case "SET_WORDS":
+      return { ...state, words: action.payload, loading: false, error: null };
+
+    case "SET_SEARCH":
+      return { ...state, search: action.payload };
+
+    case "SET_SELECTED_LEVEL":
+      return { ...state, selectedLevel: action.payload };
+
+    case "SET_LOADING":
+      return { ...state, loading: action.payload };
+
+    case "SET_ERROR":
+      return { ...state, error: action.payload, loading: false };
+
+    default:
+      return state;
+  }
+}

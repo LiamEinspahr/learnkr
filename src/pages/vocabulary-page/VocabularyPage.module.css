@@ -1,0 +1,52 @@
+.wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 8px;
+}
+
+.th,
+.td {
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--mountain);
+  vertical-align: middle;
+}
+
+.th {
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+  background-color: var(--hill);
+}
+
+.td {
+  color: var(--text);
+}
+
+.row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.koreanCell {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.reviewTrue {
+  color: var(--highlight);
+  font-weight: 700;
+}
+
+.reviewFalse {
+  color: var(--okay);
+  font-weight: 700;
+}

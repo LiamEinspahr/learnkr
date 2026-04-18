@@ -15,8 +15,8 @@ Normalization Rules |
 
 ===========
 Type Script *** cAmElCaSe variables
-=========== *** first part of variable refers to immediate context
-            *** function names always describe result
+=========== 
+            *** function names always describe result or ui element
             *** non-ui (helper) funtions always start with _
             *** css always abstracted with modules
 
