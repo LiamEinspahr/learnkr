@@ -1,7 +1,7 @@
-import type { VocabWord } from "../../types/VocabWord";
+import type { VocabWord } from "../../../types/VocabWord";
 
 export type VocabularyState = {
-  words: VocabWord[];
+  vocabulary: VocabWord[];
   search: string;
   selectedLevel: string;
   loading: boolean;
@@ -10,7 +10,7 @@ export type VocabularyState = {
 };
 
 export type VocabularyAction =
-  | { type: "SET_WORDS"; payload: VocabWord[] }
+  | { type: "SET_VOCABULARY"; payload: VocabWord[] }
   | { type: "SET_SEARCH"; payload: string }
   | { type: "SET_SELECTED_LEVEL"; payload: string }
   | { type: "SET_LOADING"; payload: boolean }

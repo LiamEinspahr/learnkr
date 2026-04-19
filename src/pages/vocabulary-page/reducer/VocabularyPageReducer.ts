@@ -1,7 +1,7 @@
-import type { VocabularyAction, VocabularyState } from "./vocabularyPageTypes";
+import type { VocabularyAction, VocabularyState } from "./VocabularyPageTypes"
 
 export const initialVocabularyState: VocabularyState = {
-  words: [],
+  vocabulary: [],
   search: "",
   selectedLevel: "all",
   loading: false,
@@ -14,8 +14,8 @@ export function vocabularyReducer(
   action: VocabularyAction
 ): VocabularyState {
   switch (action.type) {
-    case "SET_WORDS":
-      return { ...state, words: action.payload, loading: false, error: null };
+    case "SET_VOCABULARY":
+      return { ...state, vocabulary: action.payload, loading: false, error: null };
 
     case "SET_SEARCH":
       return { ...state, search: action.payload };

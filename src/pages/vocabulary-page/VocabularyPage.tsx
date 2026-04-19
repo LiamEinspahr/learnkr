@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import type { VocabWord } from "../../types/VocabWord";
 import type { Column } from "../../types/Column";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
@@ -7,142 +7,13 @@ import styles from "./VocabularyPage.module.css";
 import {
   initialVocabularyState,
   vocabularyReducer,
-} from "./vocabularyPageReducer";
+} from "./reducer/VocabularyPageReducer"
+import { testVocabWords }  from "./data/testdata"
+import VocabularyPageTableHeaders from "./ui/VocabularyPageTableHeaders";
+import VocabularyPageTableRows from "./ui/VocabularyPageTableRows";
+import { HeaderColumns } from "./data/VocabularyPageTableColumns";
+import AddVocabularyModal from "../vocabulary-page/ui/add-vocabulary-modal/AddVocabularyModal"
 
-const columns: Column<VocabWord>[] = [
-  { key: "id", label: "ID", isVisible: true },
-  { key: "korean", label: "Korean", isVisible: true },
-  { key: "english", label: "English", isVisible: true },
-  { key: "honorificLevels", label: "Honorific Levels", isVisible: true },
-  { key: "needsReview", label: "Needs Review?", isVisible: true },
-  { key: "lastReviewed", label: "Last Reviewed", isVisible: true },
-  { key: "lastModified", label: "Last Modified", isVisible: false },
-  { key: "level", label: "Level", isVisible: true },
-  { key: "nuance", label: "Nuance", isVisible: false },
-  { key: "extraNotes", label: "Extra Notes", isVisible: false },
-];
-
-const testVocabWords: VocabWord[] = [
-  {
-    id: 1,
-    korean: "안녕하세요",
-    english: "hello",
-    honorificLevels: ["polite"],
-    needsReview: true,
-    lastReviewed: new Date(),
-    lastModified: new Date(),
-    level: "1",
-    nuance: ["greeting"],
-    extraNotes: ["formal setting"],
-  },
-  {
-    id: 2,
-    korean: "잘 자",
-    english: "good night",
-    honorificLevels: ["casual"],
-    needsReview: false,
-    lastReviewed: new Date(),
-    lastModified: new Date(),
-    level: "1",
-    nuance: ["greeting"],
-    extraNotes: [],
-  },
-  {
-    id: 3,
-    korean: "좋은 꿈꿔요",
-    english: "sweet dreams",
-    honorificLevels: ["polite"],
-    needsReview: true,
-    lastReviewed: new Date(),
-    lastModified: new Date(),
-    level: "1",
-    nuance: ["good night"],
-    extraNotes: [],
-  },
-];
-
-function renderCell(word: VocabWord, key: keyof VocabWord) {
-  const value = word[key];
-
-  if (key === "korean" && typeof value === "string") {
-    return <span className={styles.koreanCell}>{value}</span>;
-  }
-
-  if (key === "needsReview" && typeof value === "boolean") {
-    return (
-      <span className={value ? styles.reviewTrue : styles.reviewFalse}>
-        {value ? "review ✗" : "don't review ✓"}
-      </span>
-    );
-  }
-
-  if (Array.isArray(value)) {
-    return value.join(", ");
-  }
-
-  if (value instanceof Date) {
-    return value.toLocaleDateString();
-  }
-
-  if (typeof value === "boolean") {
-    return value ? "✓" : "✗";
-  }
-
-  return String(value);
-}
-
-function VocabularyPageTableHeaders({
-  visibleColumns,
-}: {
-  visibleColumns: Column<VocabWord>[];
-}) {
-  return (
-    <thead>
-      <tr className={styles.headerRow}>
-        {visibleColumns.map((col) => (
-          <th key={String(col.key)} className={styles.th}>
-            {col.label}
-          </th>
-        ))}
-      </tr>
-    </thead>
-  );
-}
-
-function VocabularyPageTableRows({
-  words,
-  visibleColumns,
-  selectedRowIds,
-  onToggleRowSelection,
-}: {
-  words: VocabWord[];
-  visibleColumns: Column<VocabWord>[];
-  selectedRowIds: number[];
-  onToggleRowSelection: (rowId: number) => void;
-}) {
-  return (
-    <tbody>
-      {words.map((word) => {
-        const isSelected = selectedRowIds.includes(word.id);
-
-        return (
-          <tr
-            key={word.id}
-            className={`${styles.row} ${isSelected ? styles.selectedRow : ""}`}
-            onDoubleClick={() => onToggleRowSelection(word.id)}
-            title="Double-click to select"
-          >
-            {visibleColumns.map((col) => (
-              <td key={String(col.key)} className={styles.td}>
-                {renderCell(word, col.key)}
-              </td>
-            ))}
-          </tr>
-        );
-      })}
-    </tbody>
-  );
-}
 
 export default function VocabularyPage() {
   const [state, dispatch] = useReducer(
@@ -150,11 +21,20 @@ export default function VocabularyPage() {
     initialVocabularyState
   );
 
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  function handleAddWord(newWord: VocabWord) {
+  dispatch({
+    type: "SET_VOCABULARY",
+    payload: [...state.vocabulary, newWord],
+  });
+}
+
   useEffect(() => {
     dispatch({ type: "SET_LOADING", payload: true });
 
     try {
-      dispatch({ type: "SET_WORDS", payload: testVocabWords });
+      dispatch({ type: "SET_VOCABULARY", payload: testVocabWords });
     } catch {
       dispatch({
         type: "SET_ERROR",
@@ -164,14 +44,14 @@ export default function VocabularyPage() {
   }, []);
 
   const visibleColumns = useMemo(
-    () => columns.filter((col) => col.isVisible),
+    () => HeaderColumns.filter((col) => col.isVisible),
     []
   );
 
   const filteredWords = useMemo(() => {
     const normalizedSearch = state.search.trim().toLowerCase();
 
-    return state.words.filter((word) => {
+    return state.vocabulary.filter((word) => {
       const matchesSearch =
         normalizedSearch === "" ||
         word.korean.toLowerCase().includes(normalizedSearch) ||
@@ -182,7 +62,7 @@ export default function VocabularyPage() {
 
       return matchesSearch && matchesLevel;
     });
-  }, [state.words, state.search, state.selectedLevel]);
+  }, [state.vocabulary, state.search, state.selectedLevel]);
 
   return (
     <main className={`page ${styles.page}`}>
@@ -208,7 +88,7 @@ export default function VocabularyPage() {
             actions={[
               {
                 label: "Add Vocabulary",
-                onClick: () => console.log("Add word"),
+                onClick: () => setIsAddModalOpen(true),
               },
               {
                 label: "Delete Vocabulary",
@@ -231,6 +111,12 @@ export default function VocabularyPage() {
             ]}
           />
         </div>
+
+        <AddVocabularyModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onSubmit={handleAddWord}
+        />
 
         <p className={styles.selectionHint}>
           Double-click a row to select it. Selected: {state.selectedRowIds.length}
