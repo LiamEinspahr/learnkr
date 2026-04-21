@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import type { VocabWord } from "../../types/VocabWord";
-import type { Column } from "../../types/Column";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import SearchBar from "../../components/search-bar/SearchBar";
 import styles from "./VocabularyPage.module.css";
 import {
   initialVocabularyState,
   vocabularyReducer,
-} from "./reducer/VocabularyPageReducer"
-import { testVocabWords }  from "./data/testdata"
+} from "./reducer/VocabularyPageReducer";
+import { testVocabWords } from "./data/testdata";
 import VocabularyPageTableHeaders from "./ui/VocabularyPageTableHeaders";
 import VocabularyPageTableRows from "./ui/VocabularyPageTableRows";
-import { HeaderColumns } from "./data/VocabularyPageTableColumns";
-import AddVocabularyModal from "../vocabulary-page/ui/add-vocabulary-modal/AddVocabularyModal"
-
+import AddVocabularyModal from "./ui/add-vocabulary-modal/AddVocabularyModal";
+import DeleteVocabularyModal from "./ui/delete-vocabulary-modal/DeleteVocabularyModal";
+import ModifyVocabularyModal from "./ui/modify-vocabulary-modal.tsx/ModifyVocabularyModal";
+import ColumnSettingsModal from "./ui/column-settings-modal/ColumnSettingsModal";
 
 export default function VocabularyPage() {
   const [state, dispatch] = useReducer(
@@ -22,13 +22,9 @@ export default function VocabularyPage() {
   );
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  function handleAddWord(newWord: VocabWord) {
-  dispatch({
-    type: "SET_VOCABULARY",
-    payload: [...state.vocabulary, newWord],
-  });
-}
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isModifyModalOpen, setIsModifyModalOpen] = useState(false);
+  const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
 
   useEffect(() => {
     dispatch({ type: "SET_LOADING", payload: true });
@@ -44,25 +40,117 @@ export default function VocabularyPage() {
   }, []);
 
   const visibleColumns = useMemo(
-    () => HeaderColumns.filter((col) => col.isVisible),
-    []
+    () => state.columns.filter((col) => col.isVisible),
+    [state.columns]
   );
 
+  const selectedWords = useMemo(
+    () =>
+      state.vocabulary.filter((word) =>
+        state.selectedRowIds.includes(word.id)
+      ),
+    [state.vocabulary, state.selectedRowIds]
+  );
+
+  const selectedWord =
+    state.selectedRowIds.length === 1
+      ? state.vocabulary.find((word) => word.id === state.selectedRowIds[0]) ??
+        null
+      : null;
+
   const filteredWords = useMemo(() => {
-    const normalizedSearch = state.search.trim().toLowerCase();
+  const normalizedSearch = state.search.trim().toLowerCase();
 
-    return state.vocabulary.filter((word) => {
-      const matchesSearch =
-        normalizedSearch === "" ||
-        word.korean.toLowerCase().includes(normalizedSearch) ||
-        word.english.toLowerCase().includes(normalizedSearch);
+  const filtered = state.vocabulary.filter((word) => {
+    const matchesSearch =
+      normalizedSearch === "" ||
+      word.korean.toLowerCase().includes(normalizedSearch) ||
+      word.english.toLowerCase().includes(normalizedSearch);
 
-      const matchesLevel =
-        state.selectedLevel === "all" || word.level === state.selectedLevel;
+    const matchesLevel =
+      state.selectedLevel === "all" || word.level === state.selectedLevel;
 
-      return matchesSearch && matchesLevel;
+    return matchesSearch && matchesLevel;
+  });
+
+    if (!state.sortKey) {
+      return filtered;
+    }
+
+    const sorted = [...filtered].sort((a, b) => {
+      const aValue = a[state.sortKey!];
+      const bValue = b[state.sortKey!];
+
+      if (aValue instanceof Date && bValue instanceof Date) {
+        return aValue.getTime() - bValue.getTime();
+      }
+
+      if (typeof aValue === "boolean" && typeof bValue === "boolean") {
+        return Number(aValue) - Number(bValue);
+      }
+
+      if (typeof aValue === "number" && typeof bValue === "number") {
+        return aValue - bValue;
+      }
+
+      return String(aValue).localeCompare(String(bValue));
     });
-  }, [state.vocabulary, state.search, state.selectedLevel]);
+
+    return state.sortDirection === "asc" ? sorted : sorted.reverse();
+  }, [
+    state.vocabulary,
+    state.search,
+    state.selectedLevel,
+    state.sortKey,
+    state.sortDirection,
+  ]);
+
+  function handleAddWord(newWord: VocabWord) {
+    dispatch({
+      type: "SET_VOCABULARY",
+      payload: [...state.vocabulary, newWord],
+    });
+  }
+
+  function handleDeleteWords(wordsToDelete: VocabWord[]) {
+    const idsToDelete = new Set(wordsToDelete.map((word) => word.id));
+
+    dispatch({
+      type: "SET_VOCABULARY",
+      payload: state.vocabulary.filter((word) => !idsToDelete.has(word.id)),
+    });
+
+    setIsDeleteModalOpen(false);
+  }
+
+  function handleModifyWord(updatedWord: VocabWord) {
+    dispatch({
+      type: "SET_VOCABULARY",
+      payload: state.vocabulary.map((word) =>
+        word.id === updatedWord.id ? updatedWord : word
+      ),
+    });
+
+    setIsModifyModalOpen(false);
+  }
+
+  function handleRefresh() {
+    dispatch({ type: "SET_LOADING", payload: true });
+
+    setTimeout(() => {
+      dispatch({ type: "SET_SEARCH", payload: "" });
+      dispatch({ type: "CLEAR_ROW_SELECTION" });
+      dispatch({ type: "REFRESH_VOCABULARY", payload: testVocabWords });
+    }, 300);
+  }
+
+  function handleToggleColumn(key: keyof VocabWord) {
+    dispatch({ type: "TOGGLE_COLUMN_VISIBILITY", payload: key });
+  }
+
+  function handleResetColumns() {
+    dispatch({ type: "RESET_COLUMNS" });
+  }
 
   return (
     <main className={`page ${styles.page}`}>
@@ -92,21 +180,21 @@ export default function VocabularyPage() {
               },
               {
                 label: "Delete Vocabulary",
-                onClick: () => console.log("Delete word"),
+                onClick: () => setIsDeleteModalOpen(true),
                 disabled: state.selectedRowIds.length === 0,
               },
               {
                 label: "Modify Vocabulary",
-                onClick: () => console.log("Modify word"),
+                onClick: () => setIsModifyModalOpen(true),
                 disabled: state.selectedRowIds.length !== 1,
               },
               {
-                label: "Sort",
-                onClick: () => console.log("Sort clicked"),
+                label: "Column Settings",
+                onClick: () => setIsColumnSettingsOpen(true),
               },
               {
                 label: "Refresh",
-                onClick: () => console.log("Refresh clicked"),
+                onClick: handleRefresh,
               },
             ]}
           />
@@ -118,6 +206,28 @@ export default function VocabularyPage() {
           onSubmit={handleAddWord}
         />
 
+        <DeleteVocabularyModal
+          isOpen={isDeleteModalOpen}
+          onClose={() => setIsDeleteModalOpen(false)}
+          onSubmit={handleDeleteWords}
+          wordsToDelete={selectedWords}
+        />
+
+        <ModifyVocabularyModal
+          isOpen={isModifyModalOpen}
+          onClose={() => setIsModifyModalOpen(false)}
+          onSubmit={handleModifyWord}
+          wordToEdit={selectedWord}
+        />
+
+        <ColumnSettingsModal
+          isOpen={isColumnSettingsOpen}
+          onClose={() => setIsColumnSettingsOpen(false)}
+          columns={state.columns}
+          onToggleColumn={handleToggleColumn}
+          onResetColumns={handleResetColumns}
+        />
+
         <p className={styles.selectionHint}>
           Double-click a row to select it. Selected: {state.selectedRowIds.length}
         </p>
@@ -127,7 +237,12 @@ export default function VocabularyPage() {
 
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
-            <VocabularyPageTableHeaders visibleColumns={visibleColumns} />
+            <VocabularyPageTableHeaders
+              visibleColumns={visibleColumns}
+              sortKey={state.sortKey}
+              sortDirection={state.sortDirection}
+              onSort={(key) => dispatch({ type: "SET_SORT", payload: key })}
+            />
             <VocabularyPageTableRows
               words={filteredWords}
               visibleColumns={visibleColumns}
