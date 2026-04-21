@@ -1,0 +1,49 @@
+.content {
+  display: grid;
+  gap: 16px;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.columnList {
+  display: grid;
+  gap: 12px;
+}
+
+.columnItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.primaryButton,
+.secondaryButton {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: var(--primary);
+  color: white;
+}
+
+.primaryButton:hover {
+  background: var(--amethyst-hover);
+}
+
+.secondaryButton {
+  background: var(--hill);
+  color: var(--text);
+}
+
+.secondaryButton:hover {
+  background: var(--mountain);
+}

@@ -1,0 +1,21 @@
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sortButton:hover {
+  color: var(--primary);
+}
+
+.sortIndicator {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
