@@ -1,0 +1,84 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.twoColumnRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  background: var(--hill);
+  color: var(--text);
+  padding: 12px 14px;
+  font: inherit;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: 2px solid var(--raspberry);
+  outline-offset: 1px;
+}
+
+.checkboxGroup {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.primaryButton,
+.secondaryButton {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: var(--raspberry);
+  color: white;
+}
+
+.primaryButton:hover {
+  background: var(--magenta);
+}
+
+.secondaryButton {
+  background: var(--hill);
+  color: var(--text);
+}
+
+.secondaryButton:hover {
+  background: var(--mountain);
+}
+
+@media (max-width: 768px) {
+  .twoColumnRow {
+    grid-template-columns: 1fr;
+  }
+}
