@@ -12,20 +12,23 @@ type DeleteNoteModalProps = {
 function getNoteDisplayText(note: Note): string {
   switch (note.type) {
     case "abbreviation":
-      return note.text;
     case "conjugation":
-      return note.text;
     case "idiom":
-      return note.text;
-    case "particle":
-      return note.particle;
     case "vernacular":
       return note.text;
+    case "hanja":
+      return note.character;
+    case "particle":
+      return note.particle;
     case "syntax":
       return note.structure;
     default:
       return "";
   }
+}
+
+function formatNoteType(type: Note["type"]) {
+  return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
 export default function DeleteNoteModal({
@@ -69,15 +72,17 @@ export default function DeleteNoteModal({
           {noteCount === 0
             ? "No notes are selected."
             : noteCount === 1
-            ? "Are you sure you want to delete this note?"
-            : `Are you sure you want to delete these ${noteCount} notes?`}
+              ? "Are you sure you want to delete this note?"
+              : `Are you sure you want to delete these ${noteCount} notes?`}
         </p>
 
         {noteCount > 0 && (
           <ul className={styles.noteList}>
             {notesToDelete.map((note) => (
               <li key={note.id} className={styles.noteItem}>
-                <span className={styles.noteType}>{note.type}</span>
+                <span className={styles.noteType}>
+                  {formatNoteType(note.type)}
+                </span>
                 <span className={styles.noteText}>
                   {getNoteDisplayText(note)}
                 </span>

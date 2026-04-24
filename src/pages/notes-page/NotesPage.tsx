@@ -14,15 +14,14 @@ import ModifyNoteModal from "./ui/modify-note-modal/ModifyNoteModal";
 function getNoteDisplayText(note: Note): string {
   switch (note.type) {
     case "abbreviation":
-      return note.text ?? "";
     case "conjugation":
-      return note.text ?? "";
     case "idiom":
-      return note.text ?? "";
-    case "particle":
-      return note.particle ?? "";
     case "vernacular":
       return note.text ?? "";
+    case "hanja":
+      return note.character ?? "";
+    case "particle":
+      return note.particle ?? "";
     case "syntax":
       return note.structure ?? "";
     default:
@@ -62,18 +61,16 @@ export default function NotesPage() {
 
     let result = state.notes;
 
-    // 🔴 TYPE FILTER
     if (state.selectedType !== "all") {
       result = result.filter((note) => note.type === state.selectedType);
     }
 
-    // 🔍 SEARCH FILTER
     if (normalizedSearch === "") {
       return result;
     }
 
     return result.filter((note) => {
-      const displayText = (getNoteDisplayText(note) ?? "").toLowerCase();
+      const displayText = getNoteDisplayText(note).toLowerCase();
       const meaning = (note.meaning ?? "").toLowerCase();
       const tags = Array.isArray(note.tags)
         ? note.tags.join(" ").toLowerCase()
@@ -93,13 +90,14 @@ export default function NotesPage() {
 
   const selectedNote =
     state.selectedNoteIds.length === 1
-      ? state.notes.find((n) => n.id === state.selectedNoteIds[0]) ?? null
+      ? state.notes.find((note) => note.id === state.selectedNoteIds[0]) ?? null
       : null;
 
   const noteTypes: (NoteType | "all")[] = [
     "all",
     "abbreviation",
     "conjugation",
+    "hanja",
     "idiom",
     "particle",
     "vernacular",
@@ -125,7 +123,6 @@ export default function NotesPage() {
             className={styles.searchBarOverride}
           />
 
-          {/* ✅ FILTER ROW */}
           <div className={styles.filterRow}>
             {noteTypes.map((type) => (
               <button
@@ -171,6 +168,7 @@ export default function NotesPage() {
                     }),
                   disabled: state.selectedNoteIds.length !== 1,
                 },
+                { label: "Filter Notes", onClick: () => {} },
               ]}
             />
           </div>

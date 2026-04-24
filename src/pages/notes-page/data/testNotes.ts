@@ -193,4 +193,27 @@ export const testNotes: Note[] = [
     usages: ["formal negation"],
     examples: ["가지 않아요", "먹지 않는다"],
   },
+
+  {
+  id: 13,
+  type: "hanja",
+  tags: ["hanja", "vocabulary"],
+  lastModified: new Date(),
+
+  character: "學",
+  meaning: "study / learning",
+  koreanReading: "학",
+  examples: ["학생", "학교", "학습"],
+},
+{
+  id: 14,
+  type: "hanja",
+  tags: ["hanja", "vocabulary"],
+  lastModified: new Date(),
+
+  character: "食",
+  meaning: "eat / food",
+  koreanReading: "식",
+  examples: ["식사", "음식", "식당"],
+},
 ];

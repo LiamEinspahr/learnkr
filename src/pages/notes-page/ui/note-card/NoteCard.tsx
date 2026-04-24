@@ -11,15 +11,14 @@ type NoteCardProps = {
 function getNoteDisplayText(note: Note): string {
   switch (note.type) {
     case "abbreviation":
-      return note.text;
     case "conjugation":
-      return note.text;
     case "idiom":
-      return note.text;
-    case "particle":
-      return note.particle;
     case "vernacular":
       return note.text;
+    case "hanja":
+      return note.character;
+    case "particle":
+      return note.particle;
     case "syntax":
       return note.structure;
     default:

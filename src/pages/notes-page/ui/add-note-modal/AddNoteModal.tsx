@@ -45,9 +45,11 @@ const initialFormState: AddNoteFormState = {
 };
 
 const honorificOptions = ["casual", "polite", "formal"];
+
 const noteTypeOptions: NoteType[] = [
   "abbreviation",
   "conjugation",
+  "hanja",
   "idiom",
   "particle",
   "vernacular",
@@ -78,6 +80,8 @@ function getPrimaryFieldLabel(type: NoteType) {
       return "Abbreviation";
     case "conjugation":
       return "Conjugation";
+    case "hanja":
+      return "Hanja Character";
     case "idiom":
       return "Idiom";
     case "particle":
@@ -165,6 +169,18 @@ export default function AddNoteModal({
           lastModified: new Date(),
         };
 
+      case "hanja":
+        return {
+          id,
+          type: "hanja",
+          character: form.primaryText.trim(),
+          meaning: form.meaning.trim(),
+          koreanReading: form.usage.trim(),
+          examples,
+          tags,
+          lastModified: new Date(),
+        };
+
       case "idiom":
         return {
           id,
@@ -228,8 +244,7 @@ export default function AddNoteModal({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const note = buildNote();
-    onSubmit(note);
+    onSubmit(buildNote());
     setForm(initialFormState);
   }
 
@@ -281,22 +296,24 @@ export default function AddNoteModal({
             </select>
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="medium">
-              Medium
-            </label>
-            <select
-              id="medium"
-              name="medium"
-              className={styles.input}
-              value={form.medium}
-              onChange={handleChange}
-            >
-              <option value="written">Written</option>
-              <option value="spoken">Spoken</option>
-              <option value="both">Both</option>
-            </select>
-          </div>
+          {form.type !== "hanja" && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="medium">
+                Medium
+              </label>
+              <select
+                id="medium"
+                name="medium"
+                className={styles.input}
+                value={form.medium}
+                onChange={handleChange}
+              >
+                <option value="written">Written</option>
+                <option value="spoken">Spoken</option>
+                <option value="both">Both</option>
+              </select>
+            </div>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -327,21 +344,56 @@ export default function AddNoteModal({
           />
         </div>
 
-        <div className={styles.field}>
-          <span className={styles.label}>Honorific Levels</span>
-          <div className={styles.checkboxGroup}>
-            {honorificOptions.map((level) => (
-              <label key={level} className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  checked={form.honorificLevels.includes(level)}
-                  onChange={() => handleHonorificToggle(level)}
-                />
-                <span>{level}</span>
-              </label>
-            ))}
+        {form.type !== "hanja" && (
+          <div className={styles.field}>
+            <span className={styles.label}>Honorific Levels</span>
+            <div className={styles.checkboxGroup}>
+              {honorificOptions.map((level) => (
+                <label key={level} className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={form.honorificLevels.includes(level)}
+                    onChange={() => handleHonorificToggle(level)}
+                  />
+                  <span>{level}</span>
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
+        {form.type === "hanja" && (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="usage">
+                Korean Reading
+              </label>
+              <input
+                id="usage"
+                name="usage"
+                className={styles.input}
+                value={form.usage}
+                onChange={handleChange}
+                placeholder="학"
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="examplesText">
+                Examples (one per line)
+              </label>
+              <textarea
+                id="examplesText"
+                name="examplesText"
+                className={styles.textarea}
+                value={form.examplesText}
+                onChange={handleChange}
+                rows={4}
+                placeholder={"학생\n학교\n학습"}
+              />
+            </div>
+          </>
+        )}
 
         {form.type === "abbreviation" && (
           <>

@@ -33,6 +33,7 @@ const honorificOptions = ["casual", "polite", "formal"];
 const noteTypeOptions: NoteType[] = [
   "abbreviation",
   "conjugation",
+  "hanja",
   "idiom",
   "particle",
   "vernacular",
@@ -111,6 +112,23 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         englishEquivalent: "",
         region: "",
       };
+
+      case "hanja":
+        return {
+          type: note.type,
+          primaryText: note.character,
+          meaning: note.meaning,
+          medium: "both",
+          honorificLevels: [],
+          tagsText: (note.tags ?? []).join(", "),
+          examplesText: note.examples.join("\n"),
+          usagesText: "",
+          notesText: "",
+          expandedPartsText: "",
+          usage: note.koreanReading,
+          englishEquivalent: "",
+          region: "",
+        };
 
     case "idiom":
       return {
@@ -268,6 +286,18 @@ export default function ModifyNoteModal({
           tags,
           lastModified: new Date(),
         };
+
+        case "hanja":
+          return {
+            ...noteToEdit,
+            type: "hanja",
+            character: form.primaryText.trim(),
+            meaning: form.meaning.trim(),
+            koreanReading: form.usage.trim(),
+            examples,
+            tags,
+            lastModified: new Date(),
+          };
 
       case "idiom":
         return {
@@ -539,6 +569,39 @@ export default function ModifyNoteModal({
                 value={form.usage}
                 onChange={handleChange}
                 rows={3}
+              />
+            </div>
+          </>
+        )}
+
+        {form.type === "hanja" && (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="usage">
+                Korean Reading
+              </label>
+              <input
+                id="usage"
+                name="usage"
+                className={styles.input}
+                value={form.usage}
+                onChange={handleChange}
+                placeholder="학"
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="examplesText">
+                Examples (one per line)
+              </label>
+              <textarea
+                id="examplesText"
+                name="examplesText"
+                className={styles.textarea}
+                value={form.examplesText}
+                onChange={handleChange}
+                rows={4}
+                placeholder={"학생\n학교\n학습"}
               />
             </div>
           </>

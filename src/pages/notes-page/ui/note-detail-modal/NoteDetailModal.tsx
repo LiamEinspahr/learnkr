@@ -12,6 +12,10 @@ function formatCategory(type: Note["type"]) {
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
+function formatChipLabel(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 function renderList(items: string[]) {
   if (items.length === 0) {
     return <p className={styles.emptyText}>None</p>;
@@ -26,10 +30,6 @@ function renderList(items: string[]) {
       ))}
     </ul>
   );
-}
-
-function formatChipLabel(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function renderMedium(medium: string) {
@@ -47,10 +47,13 @@ function renderMedium(medium: string) {
 }
 
 function renderHonorificLevels(levels: string[]) {
-  const values =
-    levels.includes("all")
-      ? ["casual", "polite", "formal"]
-      : levels;
+  const values = levels.includes("all")
+    ? ["casual", "polite", "formal"]
+    : levels;
+
+  if (values.length === 0) {
+    return <p className={styles.emptyText}>None</p>;
+  }
 
   return (
     <div className={styles.chipRow}>
@@ -103,254 +106,255 @@ function MediumHonorificRow({
 
 function NoteFields({ note }: { note: Note }) {
   switch (note.type) {
+    case "hanja":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Hanja</h3>
+              <p className={styles.primaryValue}>{note.character}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.detailsGrid}>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Korean Reading</h3>
+              <p className={styles.bodyText}>{note.koreanReading}</p>
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
+
     case "abbreviation":
-        return (
-            <>
-            <div className={styles.heroRow}>
-                <section className={styles.panelAccent}>
-                <h3 className={styles.sectionTitle}>Abbreviation</h3>
-                <p className={styles.primaryValue}>{note.text}</p>
-                </section>
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Abbreviation</h3>
+              <p className={styles.primaryValue}>{note.text}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Expanded Parts</h3>
-                {renderList(note.expandedParts)}
-                </section>
-            </div>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Expanded Parts</h3>
+              {renderList(note.expandedParts)}
+            </section>
+          </div>
 
-            <div className={styles.detailsGrid}>
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Meaning</h3>
-                <p className={styles.bodyText}>{note.meaning}</p>
-                </section>
+          <div className={styles.detailsGrid}>
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
 
-               <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Medium</h3>
-                {renderMedium(note.medium)}
-                </section>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Honorific Levels</h3>
-                {renderHonorificLevels(note.honorificLevels)}
-                </section>
-
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Example</h3>
-                <p className={styles.bodyText}>{note.example}</p>
-                </section>
-            </div>
-            </>
-        );
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Example</h3>
+              <p className={styles.bodyText}>{note.example}</p>
+            </section>
+          </div>
+        </>
+      );
 
     case "conjugation":
-        return (
-            <>
-            <div className={styles.heroRow}>
-                <section className={styles.panelAccent}>
-                <h3 className={styles.sectionTitle}>Conjugation</h3>
-                <p className={styles.primaryValue}>{note.text}</p>
-                </section>
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Conjugation</h3>
+              <p className={styles.primaryValue}>{note.text}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Meaning</h3>
-                <p className={styles.bodyText}>{note.meaning}</p>
-                </section>
-            </div>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
 
-            <div className={styles.detailsGrid}>
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Medium</h3>
-                {renderMedium(note.medium)}
-                </section>
+          <div className={styles.detailsGrid}>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Honorific Levels</h3>
-                {renderHonorificLevels(note.honorificLevels)}
-                </section>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Nuances</h3>
+              {renderList(note.nuances)}
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Nuances</h3>
-                {renderList(note.nuances)}
-                </section>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Usage</h3>
+              <p className={styles.bodyText}>{note.usage}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Usage</h3>
-                <p className={styles.bodyText}>{note.usage}</p>
-                </section>
-
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Examples</h3>
-                {renderList(note.examples)}
-                </section>
-            </div>
-            </>
-        );
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
 
     case "idiom":
-        return (
-            <>
-            <div className={styles.heroRow}>
-                <section className={styles.panelAccent}>
-                <h3 className={styles.sectionTitle}>Idiom</h3>
-                <p className={styles.primaryValue}>{note.text}</p>
-                </section>
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Idiom</h3>
+              <p className={styles.primaryValue}>{note.text}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>English Equivalent</h3>
-                <p className={styles.bodyText}>{note.englishEquivalent || "None"}</p>
-                </section>
-            </div>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>English Equivalent</h3>
+              <p className={styles.bodyText}>
+                {note.englishEquivalent || "None"}
+              </p>
+            </section>
+          </div>
 
-            <div className={styles.detailsGrid}>
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Meaning</h3>
-                <p className={styles.bodyText}>{note.meaning}</p>
-                </section>
+          <div className={styles.detailsGrid}>
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Medium</h3>
-                {renderMedium(note.medium)}
-                </section>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Honorific Levels</h3>
-                {renderHonorificLevels(note.honorificLevels)}
-                </section>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Examples</h3>
-                {renderList(note.examples)}
-                </section>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Notes</h3>
+              {renderList(note.notes)}
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Notes</h3>
-                {renderList(note.notes)}
-                </section>
-
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Usage</h3>
-                <p className={styles.bodyText}>{note.usage}</p>
-                </section>
-            </div>
-            </>
-        );
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Usage</h3>
+              <p className={styles.bodyText}>{note.usage}</p>
+            </section>
+          </div>
+        </>
+      );
 
     case "particle":
-        return (
-            <>
-            <div className={styles.heroRow}>
-                <section className={styles.panelAccent}>
-                <h3 className={styles.sectionTitle}>Particle</h3>
-                <p className={styles.primaryValue}>{note.particle}</p>
-                </section>
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Particle</h3>
+              <p className={styles.primaryValue}>{note.particle}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Meaning</h3>
-                <p className={styles.bodyText}>{note.meaning}</p>
-                </section>
-            </div>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
 
-            <div className={styles.detailsGrid}>
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Medium</h3>
-                {renderMedium(note.medium)}
-                </section>
+          <div className={styles.detailsGrid}>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Honorific Levels</h3>
-                {renderHonorificLevels(note.honorificLevels)}
-                </section>
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Usages</h3>
+              {renderList(note.usages)}
+            </section>
 
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Usages</h3>
-                {renderList(note.usages)}
-                </section>
-
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Examples</h3>
-                {renderList(note.examples)}
-                </section>
-            </div>
-            </>
-        );
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
 
     case "vernacular":
-        return (
-            <>
-            <div className={styles.heroRow}>
-                <section className={styles.panelAccent}>
-                <h3 className={styles.sectionTitle}>Vernacular</h3>
-                <p className={styles.primaryValue}>{note.text}</p>
-                </section>
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Vernacular</h3>
+              <p className={styles.primaryValue}>{note.text}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Meaning</h3>
-                <p className={styles.bodyText}>{note.meaning}</p>
-                </section>
-            </div>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
 
-            <div className={styles.detailsGrid}>
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Medium</h3>
-                {renderMedium(note.medium)}
-                </section>
+          <div className={styles.detailsGrid}>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Honorific Levels</h3>
-                {renderHonorificLevels(note.honorificLevels)}
-                </section>
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Region</h3>
+              <p className={styles.bodyText}>{note.region || "Not regional"}</p>
+            </section>
 
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Region</h3>
-                <p className={styles.bodyText}>{note.region || "Not regional"}</p>
-                </section>
-
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Examples</h3>
-                {renderList(note.examples)}
-                </section>
-            </div>
-            </>
-        );
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
 
     case "syntax":
-        return (
-            <>
-            <div className={styles.heroRow}>
-                <section className={styles.panelAccent}>
-                <h3 className={styles.sectionTitle}>Syntax</h3>
-                <p className={styles.primaryValue}>{note.structure}</p>
-                </section>
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Syntax</h3>
+              <p className={styles.primaryValue}>{note.structure}</p>
+            </section>
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Meaning</h3>
-                <p className={styles.bodyText}>{note.meaning}</p>
-                </section>
-            </div>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
 
-            <div className={styles.detailsGrid}>
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Medium</h3>
-                {renderMedium(note.medium)}
-                </section>
+          <div className={styles.detailsGrid}>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
 
-                <section className={styles.panel}>
-                <h3 className={styles.sectionTitle}>Honorific Levels</h3>
-                {renderHonorificLevels(note.honorificLevels)}
-                </section>
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Usages</h3>
+              {renderList(note.usages)}
+            </section>
 
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Usages</h3>
-                {renderList(note.usages)}
-                </section>
-
-                <section className={`${styles.panel} ${styles.fullWidth}`}>
-                <h3 className={styles.sectionTitle}>Examples</h3>
-                {renderList(note.examples)}
-                </section>
-            </div>
-            </>
-        );
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
 
     default:
       return null;
@@ -378,6 +382,7 @@ export default function NoteDetailModal({
       onClose={onClose}
       title={note.meaning}
       footer={footer}
+      className={styles.wideModal}
     >
       <div className={styles.content}>
         <div className={styles.metaRow}>
