@@ -3,7 +3,7 @@ import Header from "./components/primary-header/PrimaryHeader";
 import HomePage from "./pages/home-page/HomePage"
 import VocabularyPage from "./pages/vocabulary-page/VocabularyPage";
 import NotesPage from "./pages/notes-page/NotesPage";
-import GraphsPage from "./pages/graphs-page/GraphsPage";
+import CategoriesPage from "./pages/categories-page/CategoriesPage";
 import ResourcesPage from "./pages/resources-page/ResourcesPage";
 
 function App() {
@@ -15,7 +15,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/notes" element={<NotesPage />} />
-        <Route path="/graphs" element={<GraphsPage />} />
+        <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
       </Routes>
     </div>

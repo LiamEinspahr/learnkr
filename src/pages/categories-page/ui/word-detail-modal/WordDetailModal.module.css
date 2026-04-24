@@ -1,0 +1,45 @@
+.content {
+  display: grid;
+  gap: 14px;
+}
+
+.panel {
+  border: 1px solid var(--mountain);
+  background: var(--hill);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.label {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.korean {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.english {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.closeButton {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+  background: var(--blue);
+  color: white;
+}
+
+.closeButton:hover {
+  background: var(--blue-hover);
+}
