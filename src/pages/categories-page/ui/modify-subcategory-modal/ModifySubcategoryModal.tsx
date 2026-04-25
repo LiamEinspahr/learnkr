@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Modal from "../../../../components/modal/Modal";
 import type {
   Category,
@@ -38,6 +38,16 @@ export default function ModifySubcategoryModal({
   const [newWordKorean, setNewWordKorean] = useState("");
   const [newWordEnglish, setNewWordEnglish] = useState("");
 
+  useEffect(() => {
+    if (!subcategory || !isOpen) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEnglishName(subcategory.englishName);
+    setKoreanName(subcategory.koreanName);
+    setNewWordKorean("");
+    setNewWordEnglish("");
+  }, [subcategory, isOpen]);
+
   if (!category || !subcategory) {
     return null;
   }
@@ -45,11 +55,13 @@ export default function ModifySubcategoryModal({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (!category || !subcategory) return;
+
     onSubmit({
       categoryId: category.id,
       subcategoryId: subcategory.id,
-      englishName: englishName.trim() || subcategory.englishName,
-      koreanName: koreanName.trim() || subcategory.koreanName,
+      englishName: englishName.trim(),
+      koreanName: koreanName.trim(),
     });
   }
 
@@ -101,19 +113,25 @@ export default function ModifySubcategoryModal({
           onSubmit={handleSubmit}
         >
           <div className={styles.field}>
-            <label className={styles.label}>Subcategory English Name</label>
+            <label className={styles.label} htmlFor="subcategoryEnglishName">
+              Subcategory English Name
+            </label>
             <input
+              id="subcategoryEnglishName"
               className={styles.input}
-              value={englishName || subcategory.englishName}
+              value={englishName}
               onChange={(event) => setEnglishName(event.target.value)}
             />
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Subcategory Korean Name</label>
+            <label className={styles.label} htmlFor="subcategoryKoreanName">
+              Subcategory Korean Name
+            </label>
             <input
+              id="subcategoryKoreanName"
               className={styles.input}
-              value={koreanName || subcategory.koreanName}
+              value={koreanName}
               onChange={(event) => setKoreanName(event.target.value)}
             />
           </div>
@@ -151,16 +169,16 @@ export default function ModifySubcategoryModal({
               <div key={word.id} className={styles.wordItem}>
                 <input
                   className={styles.input}
-                  defaultValue={word.korean}
-                  onBlur={(event) =>
+                  value={word.korean}
+                  onChange={(event) =>
                     onModifyWord(word.id, event.target.value, word.english)
                   }
                 />
 
                 <input
                   className={styles.input}
-                  defaultValue={word.english}
-                  onBlur={(event) =>
+                  value={word.english}
+                  onChange={(event) =>
                     onModifyWord(word.id, word.korean, event.target.value)
                   }
                 />

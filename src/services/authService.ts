@@ -6,8 +6,13 @@ import {
 } from "firebase/auth";
 import { auth, googleProvider } from "../lib/firebase";
 
-export function loginWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+export async function loginWithGoogle() {
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (error) {
+    console.error("Google login failed:", error);
+    throw error;
+  }
 }
 
 export function logout() {
