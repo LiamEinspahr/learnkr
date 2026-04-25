@@ -1,0 +1,36 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.card {
+  width: min(420px, 100%);
+  border: 1px solid var(--mountain);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 28px;
+  display: grid;
+  gap: 16px;
+}
+
+.card h1,
+.card p {
+  margin: 0;
+}
+
+.card button {
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  padding: 12px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: var(--amethyst-hover);
+}
