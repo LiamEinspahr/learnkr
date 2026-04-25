@@ -1,0 +1,157 @@
+.card {
+  border: 1px solid var(--mountain);
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+  min-height: 280px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.selectedCard {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(0, 71, 160, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 71, 160, 0.16),
+    rgba(83, 64, 161, 0.08)
+  );
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.selectRow,
+.subcategorySelectRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.selectRow input,
+.subcategorySelectRow input {
+  margin-top: 4px;
+  accent-color: var(--blue);
+}
+
+.categoryName {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.categoryKoreanName,
+.subcategoryKoreanName {
+  margin: 3px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.categoryMeta {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.addSubcategoryButton {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: transparent;
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.addSubcategoryButton:hover {
+  background: var(--blue);
+  color: white;
+}
+
+.subcategoryList {
+  display: grid;
+  gap: 12px;
+}
+
+.subcategoryCard {
+  width: 100%;
+  border: 1px solid var(--mountain);
+  background: var(--hill);
+  color: var(--text);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.subcategoryCard:hover {
+  border-color: var(--blue-hover);
+  transform: translateY(-1px);
+}
+
+.selectedSubcategory {
+  border-color: var(--blue);
+  background: rgba(0, 71, 160, 0.2);
+  box-shadow: 0 0 0 1px rgba(0, 71, 160, 0.35);
+}
+
+.subcategoryHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.subcategoryName {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.wordCount {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.wordRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wordChip {
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: rgba(0, 71, 160, 0.12);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.wordChip:hover {
+  background: var(--blue);
+  color: white;
+}
+
+.emptyText {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+}

@@ -160,7 +160,7 @@ export default function VocabularyPage() {
           Browse your Korean vocabulary list.
         </p>
 
-        <div className={styles.toolbar}>
+       <div className={styles.toolbar}>
           <SearchBar
             value={state.search}
             onChange={(value) =>

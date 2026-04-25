@@ -1,0 +1,108 @@
+.form {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  background: var(--hill);
+  color: var(--text);
+  padding: 12px 14px;
+  font: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.section {
+  display: grid;
+  gap: 14px;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.sectionTitle {
+  margin: 0;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.listItem {
+  border: 1px solid var(--mountain);
+  background: var(--hill);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.listItem p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+}
+
+.primaryButton,
+.secondaryButton,
+.smallButton,
+.dangerButton {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primaryButton,
+.smallButton {
+  background: var(--blue);
+  color: white;
+}
+
+.primaryButton:hover,
+.smallButton:hover {
+  background: var(--blue-hover);
+}
+
+.secondaryButton {
+  background: var(--hill);
+  color: var(--text);
+}
+
+.secondaryButton:hover {
+  background: var(--mountain);
+}
+
+.dangerButton {
+  background: var(--raspberry);
+  color: white;
+}
+
+.dangerButton:hover {
+  background: var(--magenta);
+}

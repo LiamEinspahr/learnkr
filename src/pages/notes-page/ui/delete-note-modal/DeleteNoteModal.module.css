@@ -1,0 +1,82 @@
+.content {
+  display: grid;
+  gap: 20px;
+}
+
+.message {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.noteList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.noteItem {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--mountain);
+  border-radius: 14px;
+  background: var(--hill);
+}
+
+.noteType {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.noteText {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.noteMeaning {
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.secondaryButton,
+.deleteButton {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.secondaryButton {
+  background: var(--hill);
+  color: var(--text);
+}
+
+.secondaryButton:hover {
+  background: var(--mountain);
+}
+
+.deleteButton {
+  background: var(--raspberry);
+  color: white;
+}
+
+.deleteButton:hover {
+  background: var(--magenta);
+}
+
+.deleteButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

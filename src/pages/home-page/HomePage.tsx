@@ -1,4 +1,16 @@
 import styles from "./HomePage.module.css";
+import { collection, addDoc } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+
+// eslint-disable-next-line react-refresh/only-export-components
+export async function addTestNote() {
+  await addDoc(collection(db, "notes"), {
+    type: "abbreviation",
+    text: "ㅋㅋ",
+    meaning: "lol",
+    createdAt: new Date(),
+  });
+}
 
 export default function HomePage() {
   return (
@@ -9,7 +21,7 @@ export default function HomePage() {
           Practice Korean with flashcards and quizzes.
         </p>
 
-        <button className={styles.buttonprimary}>Start Studying</button>
+        <button className={styles.buttonprimary} onClick={addTestNote}>Start Studying</button>
       </div>
     </main>
   );
