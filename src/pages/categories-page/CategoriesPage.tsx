@@ -1,4 +1,11 @@
-import { useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer } from "react";
+import { auth } from "../../lib/firebase";
+import {
+  deleteCategory,
+  fetchCategories,
+  saveCategory,
+  updateCategory,
+} from "../../services/categoriesService";
 import SearchBar from "../../components/search-bar/SearchBar";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import {
@@ -50,6 +57,20 @@ export default function CategoriesPage() {
     initialCategoriesState
   );
 
+  useEffect(() => {
+    async function loadCategories() {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const categories = await fetchCategories(user.uid);
+      dispatch({ type: "SET_CATEGORIES", payload: categories });
+    }
+
+    loadCategories().catch((error) => {
+      console.error("Failed to load categories:", error);
+    });
+  }, []);
+
   const filteredCategories = useMemo(() => {
     return state.categories.filter((category) =>
       categoryMatchesSearch(category, state.search)
@@ -64,7 +85,10 @@ export default function CategoriesPage() {
     (subcategory) => subcategory.id === state.selectedSubcategoryId
   );
 
-  function handleAddCategory() {
+  async function handleAddCategory() {
+    const user = auth.currentUser;
+    if (!user) return;
+
     const newCategory: Category = {
       id: Date.now(),
       englishName: "New Category",
@@ -72,22 +96,38 @@ export default function CategoriesPage() {
       subcategories: [],
     };
 
+    await saveCategory(user.uid, newCategory);
     dispatch({ type: "ADD_CATEGORY", payload: newCategory });
   }
 
-  function handleDeleteCategory() {
-    if (!selectedCategory) return;
+  async function handleDeleteCategory() {
+    const user = auth.currentUser;
+    if (!user || !selectedCategory) return;
 
+    await deleteCategory(user.uid, selectedCategory.id);
     dispatch({ type: "DELETE_CATEGORY", payload: selectedCategory.id });
   }
 
-  function handleAddSubcategory(categoryId: number) {
+  async function handleAddSubcategory(categoryId: number) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const category = state.categories.find((item) => item.id === categoryId);
+    if (!category) return;
+
     const newSubcategory: Subcategory = {
       id: Date.now(),
       englishName: "New Subcategory",
       koreanName: "새 하위 카테고리",
       words: [],
     };
+
+    const updatedCategory: Category = {
+      ...category,
+      subcategories: [...category.subcategories, newSubcategory],
+    };
+
+    await updateCategory(user.uid, updatedCategory);
 
     dispatch({
       type: "ADD_SUBCATEGORY",
@@ -98,8 +138,107 @@ export default function CategoriesPage() {
     });
   }
 
-  function handleAddWordToSelectedSubcategory(word: CategoryWord) {
-    if (!selectedCategory || !selectedSubcategory) return;
+  async function handleModifyCategory(payload: {
+    categoryId: number;
+    englishName: string;
+    koreanName: string;
+  }) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const category = state.categories.find(
+      (item) => item.id === payload.categoryId
+    );
+    if (!category) return;
+
+    const updatedCategory: Category = {
+      ...category,
+      englishName: payload.englishName,
+      koreanName: payload.koreanName,
+    };
+
+    await updateCategory(user.uid, updatedCategory);
+
+    dispatch({
+      type: "MODIFY_CATEGORY",
+      payload,
+    });
+  }
+
+  async function handleDeleteSubcategory(
+    categoryId: number,
+    subcategoryId: number
+  ) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const category = state.categories.find((item) => item.id === categoryId);
+    if (!category) return;
+
+    const updatedCategory: Category = {
+      ...category,
+      subcategories: category.subcategories.filter(
+        (subcategory) => subcategory.id !== subcategoryId
+      ),
+    };
+
+    await updateCategory(user.uid, updatedCategory);
+
+    dispatch({
+      type: "DELETE_SUBCATEGORY",
+      payload: { categoryId, subcategoryId },
+    });
+  }
+
+  async function handleModifySubcategory(payload: {
+    categoryId: number;
+    subcategoryId: number;
+    englishName: string;
+    koreanName: string;
+  }) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const category = state.categories.find(
+      (item) => item.id === payload.categoryId
+    );
+    if (!category) return;
+
+    const updatedCategory: Category = {
+      ...category,
+      subcategories: category.subcategories.map((subcategory) =>
+        subcategory.id === payload.subcategoryId
+          ? {
+              ...subcategory,
+              englishName: payload.englishName,
+              koreanName: payload.koreanName,
+            }
+          : subcategory
+      ),
+    };
+
+    await updateCategory(user.uid, updatedCategory);
+
+    dispatch({
+      type: "MODIFY_SUBCATEGORY",
+      payload,
+    });
+  }
+
+  async function handleAddWordToSelectedSubcategory(word: CategoryWord) {
+    const user = auth.currentUser;
+    if (!user || !selectedCategory || !selectedSubcategory) return;
+
+    const updatedCategory: Category = {
+      ...selectedCategory,
+      subcategories: selectedCategory.subcategories.map((subcategory) =>
+        subcategory.id === selectedSubcategory.id
+          ? { ...subcategory, words: [...subcategory.words, word] }
+          : subcategory
+      ),
+    };
+
+    await updateCategory(user.uid, updatedCategory);
 
     dispatch({
       type: "ADD_WORD_TO_SUBCATEGORY",
@@ -111,8 +250,23 @@ export default function CategoriesPage() {
     });
   }
 
-  function handleDeleteWordFromSelectedSubcategory(wordId: number) {
-    if (!selectedCategory || !selectedSubcategory) return;
+  async function handleDeleteWordFromSelectedSubcategory(wordId: number) {
+    const user = auth.currentUser;
+    if (!user || !selectedCategory || !selectedSubcategory) return;
+
+    const updatedCategory: Category = {
+      ...selectedCategory,
+      subcategories: selectedCategory.subcategories.map((subcategory) =>
+        subcategory.id === selectedSubcategory.id
+          ? {
+              ...subcategory,
+              words: subcategory.words.filter((word) => word.id !== wordId),
+            }
+          : subcategory
+      ),
+    };
+
+    await updateCategory(user.uid, updatedCategory);
 
     dispatch({
       type: "DELETE_WORD_FROM_SUBCATEGORY",
@@ -124,12 +278,29 @@ export default function CategoriesPage() {
     });
   }
 
-  function handleModifyWordInSelectedSubcategory(
+  async function handleModifyWordInSelectedSubcategory(
     wordId: number,
     korean: string,
     english: string
   ) {
-    if (!selectedCategory || !selectedSubcategory) return;
+    const user = auth.currentUser;
+    if (!user || !selectedCategory || !selectedSubcategory) return;
+
+    const updatedCategory: Category = {
+      ...selectedCategory,
+      subcategories: selectedCategory.subcategories.map((subcategory) =>
+        subcategory.id === selectedSubcategory.id
+          ? {
+              ...subcategory,
+              words: subcategory.words.map((word) =>
+                word.id === wordId ? { ...word, korean, english } : word
+              ),
+            }
+          : subcategory
+      ),
+    };
+
+    await updateCategory(user.uid, updatedCategory);
 
     dispatch({
       type: "MODIFY_WORD_IN_SUBCATEGORY",
@@ -168,11 +339,19 @@ export default function CategoriesPage() {
               actions={[
                 {
                   label: "Add Category",
-                  onClick: handleAddCategory,
+                  onClick: () => {
+                    handleAddCategory().catch((error) =>
+                      console.error("Failed to add category:", error)
+                    );
+                  },
                 },
                 {
                   label: "Delete Category",
-                  onClick: handleDeleteCategory,
+                  onClick: () => {
+                    handleDeleteCategory().catch((error) =>
+                      console.error("Failed to delete category:", error)
+                    );
+                  },
                   disabled: state.selectedCategoryId === null,
                 },
                 {
@@ -217,7 +396,11 @@ export default function CategoriesPage() {
                 payload: { categoryId, subcategoryId },
               })
             }
-            onAddSubcategory={handleAddSubcategory}
+            onAddSubcategory={(categoryId) => {
+              handleAddSubcategory(categoryId).catch((error) =>
+                console.error("Failed to add subcategory:", error)
+              );
+            }}
             onOpenWord={(word) =>
               dispatch({ type: "OPEN_WORD_DETAIL_MODAL", payload: word })
             }
@@ -229,19 +412,21 @@ export default function CategoriesPage() {
         isOpen={state.isModifyCategoryModalOpen}
         category={selectedCategory ?? null}
         onClose={() => dispatch({ type: "CLOSE_MODIFY_CATEGORY_MODAL" })}
-        onSubmit={(payload) =>
-          dispatch({
-            type: "MODIFY_CATEGORY",
-            payload,
-          })
-        }
-        onAddSubcategory={handleAddSubcategory}
-        onDeleteSubcategory={(categoryId, subcategoryId) =>
-          dispatch({
-            type: "DELETE_SUBCATEGORY",
-            payload: { categoryId, subcategoryId },
-          })
-        }
+        onSubmit={(payload) => {
+          handleModifyCategory(payload).catch((error) =>
+            console.error("Failed to modify category:", error)
+          );
+        }}
+        onAddSubcategory={(categoryId) => {
+          handleAddSubcategory(categoryId).catch((error) =>
+            console.error("Failed to add subcategory:", error)
+          );
+        }}
+        onDeleteSubcategory={(categoryId, subcategoryId) => {
+          handleDeleteSubcategory(categoryId, subcategoryId).catch((error) =>
+            console.error("Failed to delete subcategory:", error)
+          );
+        }}
       />
 
       <ModifySubcategoryModal
@@ -249,15 +434,30 @@ export default function CategoriesPage() {
         category={selectedCategory ?? null}
         subcategory={selectedSubcategory ?? null}
         onClose={() => dispatch({ type: "CLOSE_MODIFY_SUBCATEGORY_MODAL" })}
-        onSubmit={(payload) =>
-          dispatch({
-            type: "MODIFY_SUBCATEGORY",
-            payload,
-          })
-        }
-        onAddWord={handleAddWordToSelectedSubcategory}
-        onDeleteWord={handleDeleteWordFromSelectedSubcategory}
-        onModifyWord={handleModifyWordInSelectedSubcategory}
+        onSubmit={(payload) => {
+          handleModifySubcategory(payload).catch((error) =>
+            console.error("Failed to modify subcategory:", error)
+          );
+        }}
+        onAddWord={(word) => {
+          handleAddWordToSelectedSubcategory(word).catch((error) =>
+            console.error("Failed to add word:", error)
+          );
+        }}
+        onDeleteWord={(wordId) => {
+          handleDeleteWordFromSelectedSubcategory(wordId).catch((error) =>
+            console.error("Failed to delete word:", error)
+          );
+        }}
+        onModifyWord={(wordId, korean, english) => {
+          handleModifyWordInSelectedSubcategory(
+            wordId,
+            korean,
+            english
+          ).catch((error) =>
+            console.error("Failed to modify word:", error)
+          );
+        }}
       />
 
       <WordDetailModal

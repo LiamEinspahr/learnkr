@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Modal from "../../../../components/modal/Modal";
 import type { Category } from "../../reducer/CategoriesPageState";
 import styles from "./ModifyCategoryModal.module.css";
@@ -27,17 +27,22 @@ export default function ModifyCategoryModal({
   const [englishName, setEnglishName] = useState("");
   const [koreanName, setKoreanName] = useState("");
 
+  useEffect(() => {
+    if (!category || !isOpen) return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEnglishName(category.englishName);
+    setKoreanName(category.koreanName);
+  }, [category, isOpen]);
+
   if (!category) {
     return null;
   }
 
-  function handleOpenValues() {
-    setEnglishName(category.englishName);
-    setKoreanName(category.koreanName);
-  }
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!category) return;
 
     onSubmit({
       categoryId: category.id,
@@ -69,66 +74,68 @@ export default function ModifyCategoryModal({
       title="Modify Category"
       footer={footer}
     >
-      <div onAnimationStart={handleOpenValues}>
-        <form
-          id="modify-category-form"
-          className={styles.form}
-          onSubmit={handleSubmit}
-        >
-          <div className={styles.field}>
-            <label className={styles.label}>Category English Name</label>
-            <input
-              className={styles.input}
-              value={englishName || category.englishName}
-              onChange={(event) => setEnglishName(event.target.value)}
-            />
-          </div>
+      <form
+        id="modify-category-form"
+        className={styles.form}
+        onSubmit={handleSubmit}
+      >
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="categoryEnglishName">
+            Category English Name
+          </label>
+          <input
+            id="categoryEnglishName"
+            className={styles.input}
+            value={englishName}
+            onChange={(event) => setEnglishName(event.target.value)}
+          />
+        </div>
 
-          <div className={styles.field}>
-            <label className={styles.label}>Category Korean Name</label>
-            <input
-              className={styles.input}
-              value={koreanName || category.koreanName}
-              onChange={(event) => setKoreanName(event.target.value)}
-            />
-          </div>
-        </form>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="categoryKoreanName">
+            Category Korean Name
+          </label>
+          <input
+            id="categoryKoreanName"
+            className={styles.input}
+            value={koreanName}
+            onChange={(event) => setKoreanName(event.target.value)}
+          />
+        </div>
+      </form>
 
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h3 className={styles.sectionTitle}>Subcategories</h3>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Subcategories</h3>
 
-            <button
-              type="button"
-              className={styles.smallButton}
-              onClick={() => onAddSubcategory(category.id)}
-            >
-              + Add Subcategory
-            </button>
-          </div>
+          <button
+            type="button"
+            className={styles.smallButton}
+            onClick={() => onAddSubcategory(category.id)}
+          >
+            + Add Subcategory
+          </button>
+        </div>
 
-          <div className={styles.list}>
-            {category.subcategories.map((subcategory) => (
-              <div key={subcategory.id} className={styles.listItem}>
-                <div>
-                  <strong>{subcategory.englishName}</strong>
-                  <p>{subcategory.koreanName}</p>
-                </div>
-
-                <button
-                  type="button"
-                  className={styles.dangerButton}
-                  onClick={() =>
-                    onDeleteSubcategory(category.id, subcategory.id)
-                  }
-                >
-                  Delete
-                </button>
+        <div className={styles.list}>
+          {category.subcategories.map((subcategory) => (
+            <div key={subcategory.id} className={styles.listItem}>
+              <div>
+                <strong>{subcategory.englishName}</strong>
+                <p>{subcategory.koreanName}</p>
               </div>
-            ))}
-          </div>
-        </section>
-      </div>
+
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={() => onDeleteSubcategory(category.id, subcategory.id)}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
     </Modal>
   );
 }

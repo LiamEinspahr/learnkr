@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
+import { auth } from "../../lib/firebase";
+import {
+  deleteVocabularyWords,
+  fetchVocabularyWords,
+  saveVocabularyWord,
+  updateVocabularyWord,
+} from "../../services/vocabularyService";
 import type { VocabWord } from "../../types/VocabWord";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import SearchBar from "../../components/search-bar/SearchBar";
@@ -7,7 +14,6 @@ import {
   initialVocabularyState,
   vocabularyReducer,
 } from "./reducer/VocabularyPageReducer";
-import { testVocabWords } from "./data/testdata";
 import VocabularyPageTableHeaders from "./ui/VocabularyPageTableHeaders";
 import VocabularyPageTableRows from "./ui/VocabularyPageTableRows";
 import AddVocabularyModal from "./ui/add-vocabulary-modal/AddVocabularyModal";
@@ -26,17 +32,28 @@ export default function VocabularyPage() {
   const [isModifyModalOpen, setIsModifyModalOpen] = useState(false);
   const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
 
-  useEffect(() => {
+  async function loadVocabulary() {
+    const user = auth.currentUser;
+    if (!user) return;
+
     dispatch({ type: "SET_LOADING", payload: true });
 
     try {
-      dispatch({ type: "SET_VOCABULARY", payload: testVocabWords });
-    } catch {
+      const words = await fetchVocabularyWords(user.uid);
+      dispatch({ type: "SET_VOCABULARY", payload: words });
+    } catch (error) {
+      console.error("Failed to load vocabulary:", error);
       dispatch({
         type: "SET_ERROR",
         payload: "Failed to load vocabulary words.",
       });
     }
+  }
+
+  useEffect(() => {
+    loadVocabulary().catch((error) => {
+      console.error("Failed to load vocabulary:", error);
+    });
   }, []);
 
   const visibleColumns = useMemo(
@@ -59,19 +76,19 @@ export default function VocabularyPage() {
       : null;
 
   const filteredWords = useMemo(() => {
-  const normalizedSearch = state.search.trim().toLowerCase();
+    const normalizedSearch = state.search.trim().toLowerCase();
 
-  const filtered = state.vocabulary.filter((word) => {
-    const matchesSearch =
-      normalizedSearch === "" ||
-      word.korean.toLowerCase().includes(normalizedSearch) ||
-      word.english.toLowerCase().includes(normalizedSearch);
+    const filtered = state.vocabulary.filter((word) => {
+      const matchesSearch =
+        normalizedSearch === "" ||
+        word.korean.toLowerCase().includes(normalizedSearch) ||
+        word.english.toLowerCase().includes(normalizedSearch);
 
-    const matchesLevel =
-      state.selectedLevel === "all" || word.level === state.selectedLevel;
+      const matchesLevel =
+        state.selectedLevel === "all" || word.level === state.selectedLevel;
 
-    return matchesSearch && matchesLevel;
-  });
+      return matchesSearch && matchesLevel;
+    });
 
     if (!state.sortKey) {
       return filtered;
@@ -105,25 +122,47 @@ export default function VocabularyPage() {
     state.sortDirection,
   ]);
 
-  function handleAddWord(newWord: VocabWord) {
+  async function handleAddWord(newWord: VocabWord) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    await saveVocabularyWord(user.uid, newWord);
+
     dispatch({
       type: "SET_VOCABULARY",
       payload: [...state.vocabulary, newWord],
     });
+
+    setIsAddModalOpen(false);
   }
 
-  function handleDeleteWords(wordsToDelete: VocabWord[]) {
-    const idsToDelete = new Set(wordsToDelete.map((word) => word.id));
+  async function handleDeleteWords(wordsToDelete: VocabWord[]) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const idsToDelete = wordsToDelete.map((word) => word.id);
+
+    await deleteVocabularyWords(user.uid, idsToDelete);
+
+    const idsToDeleteSet = new Set(idsToDelete);
 
     dispatch({
       type: "SET_VOCABULARY",
-      payload: state.vocabulary.filter((word) => !idsToDelete.has(word.id)),
+      payload: state.vocabulary.filter(
+        (word) => !idsToDeleteSet.has(word.id)
+      ),
     });
 
+    dispatch({ type: "CLEAR_ROW_SELECTION" });
     setIsDeleteModalOpen(false);
   }
 
-  function handleModifyWord(updatedWord: VocabWord) {
+  async function handleModifyWord(updatedWord: VocabWord) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    await updateVocabularyWord(user.uid, updatedWord);
+
     dispatch({
       type: "SET_VOCABULARY",
       payload: state.vocabulary.map((word) =>
@@ -131,17 +170,17 @@ export default function VocabularyPage() {
       ),
     });
 
+    dispatch({ type: "CLEAR_ROW_SELECTION" });
     setIsModifyModalOpen(false);
   }
 
   function handleRefresh() {
-    dispatch({ type: "SET_LOADING", payload: true });
+    dispatch({ type: "SET_SEARCH", payload: "" });
+    dispatch({ type: "CLEAR_ROW_SELECTION" });
 
-    setTimeout(() => {
-      dispatch({ type: "SET_SEARCH", payload: "" });
-      dispatch({ type: "CLEAR_ROW_SELECTION" });
-      dispatch({ type: "REFRESH_VOCABULARY", payload: testVocabWords });
-    }, 300);
+    loadVocabulary().catch((error) => {
+      console.error("Failed to refresh vocabulary:", error);
+    });
   }
 
   function handleToggleColumn(key: keyof VocabWord) {
@@ -160,7 +199,7 @@ export default function VocabularyPage() {
           Browse your Korean vocabulary list.
         </p>
 
-       <div className={styles.toolbar}>
+        <div className={styles.toolbar}>
           <SearchBar
             value={state.search}
             onChange={(value) =>
@@ -203,20 +242,32 @@ export default function VocabularyPage() {
         <AddVocabularyModal
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
-          onSubmit={handleAddWord}
+          onSubmit={(newWord) => {
+            handleAddWord(newWord).catch((error) =>
+              console.error("Failed to add vocabulary word:", error)
+            );
+          }}
         />
 
         <DeleteVocabularyModal
           isOpen={isDeleteModalOpen}
           onClose={() => setIsDeleteModalOpen(false)}
-          onSubmit={handleDeleteWords}
+          onSubmit={(wordsToDelete) => {
+            handleDeleteWords(wordsToDelete).catch((error) =>
+              console.error("Failed to delete vocabulary words:", error)
+            );
+          }}
           wordsToDelete={selectedWords}
         />
 
         <ModifyVocabularyModal
           isOpen={isModifyModalOpen}
           onClose={() => setIsModifyModalOpen(false)}
-          onSubmit={handleModifyWord}
+          onSubmit={(updatedWord) => {
+            handleModifyWord(updatedWord).catch((error) =>
+              console.error("Failed to modify vocabulary word:", error)
+            );
+          }}
           wordToEdit={selectedWord}
         />
 
@@ -229,7 +280,8 @@ export default function VocabularyPage() {
         />
 
         <p className={styles.selectionHint}>
-          Double-click a row to select it. Selected: {state.selectedRowIds.length}
+          Double-click a row to select it. Selected:{" "}
+          {state.selectedRowIds.length}
         </p>
 
         {state.loading && <p className={styles.statusMessage}>Loading...</p>}

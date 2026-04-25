@@ -30,6 +30,7 @@ type ModifyNoteFormState = {
 };
 
 const honorificOptions = ["casual", "polite", "formal"];
+
 const noteTypeOptions: NoteType[] = [
   "abbreviation",
   "conjugation",
@@ -64,6 +65,8 @@ function getPrimaryFieldLabel(type: NoteType) {
       return "Abbreviation";
     case "conjugation":
       return "Conjugation";
+    case "hanja":
+      return "Hanja Character";
     case "idiom":
       return "Idiom";
     case "particle":
@@ -113,22 +116,22 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         region: "",
       };
 
-      case "hanja":
-        return {
-          type: note.type,
-          primaryText: note.character,
-          meaning: note.meaning,
-          medium: "both",
-          honorificLevels: [],
-          tagsText: (note.tags ?? []).join(", "),
-          examplesText: note.examples.join("\n"),
-          usagesText: "",
-          notesText: "",
-          expandedPartsText: "",
-          usage: note.koreanReading,
-          englishEquivalent: "",
-          region: "",
-        };
+    case "hanja":
+      return {
+        type: note.type,
+        primaryText: note.character,
+        meaning: note.meaning,
+        medium: "both",
+        honorificLevels: [],
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: note.examples.join("\n"),
+        usagesText: "",
+        notesText: "",
+        expandedPartsText: "",
+        usage: note.koreanReading,
+        englishEquivalent: "",
+        region: "",
+      };
 
     case "idiom":
       return {
@@ -251,6 +254,10 @@ export default function ModifyNoteModal({
   }
 
   function buildUpdatedNote(): Note {
+    if (!form || !noteToEdit) {
+      throw new Error("Cannot update note without form data.");
+    }
+
     const tags = splitTags(form.tagsText);
     const examples = splitLines(form.examplesText);
     const usages = splitLines(form.usagesText);
@@ -260,7 +267,7 @@ export default function ModifyNoteModal({
     switch (form.type) {
       case "abbreviation":
         return {
-          ...noteToEdit,
+          id: noteToEdit.id,
           type: "abbreviation",
           text: form.primaryText.trim(),
           expandedParts,
@@ -274,7 +281,7 @@ export default function ModifyNoteModal({
 
       case "conjugation":
         return {
-          ...noteToEdit,
+          id: noteToEdit.id,
           type: "conjugation",
           text: form.primaryText.trim(),
           meaning: form.meaning.trim(),
@@ -287,21 +294,21 @@ export default function ModifyNoteModal({
           lastModified: new Date(),
         };
 
-        case "hanja":
-          return {
-            ...noteToEdit,
-            type: "hanja",
-            character: form.primaryText.trim(),
-            meaning: form.meaning.trim(),
-            koreanReading: form.usage.trim(),
-            examples,
-            tags,
-            lastModified: new Date(),
-          };
+      case "hanja":
+        return {
+          id: noteToEdit.id,
+          type: "hanja",
+          character: form.primaryText.trim(),
+          meaning: form.meaning.trim(),
+          koreanReading: form.usage.trim(),
+          examples,
+          tags,
+          lastModified: new Date(),
+        };
 
       case "idiom":
         return {
-          ...noteToEdit,
+          id: noteToEdit.id,
           type: "idiom",
           text: form.primaryText.trim(),
           meaning: form.meaning.trim(),
@@ -317,7 +324,7 @@ export default function ModifyNoteModal({
 
       case "particle":
         return {
-          ...noteToEdit,
+          id: noteToEdit.id,
           type: "particle",
           particle: form.primaryText.trim(),
           meaning: form.meaning.trim(),
@@ -331,7 +338,7 @@ export default function ModifyNoteModal({
 
       case "vernacular":
         return {
-          ...noteToEdit,
+          id: noteToEdit.id,
           type: "vernacular",
           text: form.primaryText.trim(),
           meaning: form.meaning.trim(),
@@ -345,7 +352,7 @@ export default function ModifyNoteModal({
 
       case "syntax":
         return {
-          ...noteToEdit,
+          id: noteToEdit.id,
           type: "syntax",
           structure: form.primaryText.trim(),
           meaning: form.meaning.trim(),
@@ -412,22 +419,24 @@ export default function ModifyNoteModal({
             </select>
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="medium">
-              Medium
-            </label>
-            <select
-              id="medium"
-              name="medium"
-              className={styles.input}
-              value={form.medium}
-              onChange={handleChange}
-            >
-              <option value="written">Written</option>
-              <option value="spoken">Spoken</option>
-              <option value="both">Both</option>
-            </select>
-          </div>
+          {form.type !== "hanja" && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="medium">
+                Medium
+              </label>
+              <select
+                id="medium"
+                name="medium"
+                className={styles.input}
+                value={form.medium}
+                onChange={handleChange}
+              >
+                <option value="written">Written</option>
+                <option value="spoken">Spoken</option>
+                <option value="both">Both</option>
+              </select>
+            </div>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -458,21 +467,56 @@ export default function ModifyNoteModal({
           />
         </div>
 
-        <div className={styles.field}>
-          <span className={styles.label}>Honorific Levels</span>
-          <div className={styles.checkboxGroup}>
-            {honorificOptions.map((level) => (
-              <label key={level} className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  checked={form.honorificLevels.includes(level)}
-                  onChange={() => handleHonorificToggle(level)}
-                />
-                <span>{level}</span>
-              </label>
-            ))}
+        {form.type !== "hanja" && (
+          <div className={styles.field}>
+            <span className={styles.label}>Honorific Levels</span>
+            <div className={styles.checkboxGroup}>
+              {honorificOptions.map((level) => (
+                <label key={level} className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={form.honorificLevels.includes(level)}
+                    onChange={() => handleHonorificToggle(level)}
+                  />
+                  <span>{level}</span>
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
+        {form.type === "hanja" && (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="usage">
+                Korean Reading
+              </label>
+              <input
+                id="usage"
+                name="usage"
+                className={styles.input}
+                value={form.usage}
+                onChange={handleChange}
+                placeholder="학"
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="examplesText">
+                Examples (one per line)
+              </label>
+              <textarea
+                id="examplesText"
+                name="examplesText"
+                className={styles.textarea}
+                value={form.examplesText}
+                onChange={handleChange}
+                rows={4}
+                placeholder={"학생\n학교\n학습"}
+              />
+            </div>
+          </>
+        )}
 
         {form.type === "abbreviation" && (
           <>
@@ -569,39 +613,6 @@ export default function ModifyNoteModal({
                 value={form.usage}
                 onChange={handleChange}
                 rows={3}
-              />
-            </div>
-          </>
-        )}
-
-        {form.type === "hanja" && (
-          <>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="usage">
-                Korean Reading
-              </label>
-              <input
-                id="usage"
-                name="usage"
-                className={styles.input}
-                value={form.usage}
-                onChange={handleChange}
-                placeholder="학"
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="examplesText">
-                Examples (one per line)
-              </label>
-              <textarea
-                id="examplesText"
-                name="examplesText"
-                className={styles.textarea}
-                value={form.examplesText}
-                onChange={handleChange}
-                rows={4}
-                placeholder={"학생\n학교\n학습"}
               />
             </div>
           </>

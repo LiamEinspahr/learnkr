@@ -7,27 +7,27 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
-  margin-top: 8px;
+  table-layout: auto; /* allow natural sizing */
 }
 
-.th,
-.td {
-  text-align: left;
+.table th,
+.table td {
+  text-align: left;        /* FORCE left alignment */
   padding: 14px 16px;
   border-bottom: 1px solid var(--mountain);
   vertical-align: middle;
 }
 
-.th {
-  color: var(--text);
+.table th {
   font-weight: 700;
-  white-space: nowrap;
-  background-color: var(--hill);
 }
 
 .td {
   color: var(--text);
+}
+
+.row {
+  text-align: left;        /* ensure rows don't override */
 }
 
 .row:hover {

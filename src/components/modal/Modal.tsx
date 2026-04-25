@@ -9,6 +9,7 @@ type ModalProps = {
   footer?: ReactNode;
   closeOnBackdropClick?: boolean;
   showCloseButton?: boolean;
+  className?: string;
 };
 
 export default function Modal({
@@ -19,6 +20,7 @@ export default function Modal({
   footer,
   closeOnBackdropClick = true,
   showCloseButton = true,
+  className = "",
 }: ModalProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -51,13 +53,9 @@ export default function Modal({
   }
 
   return (
-    <div
-      className={styles.backdrop}
-      onClick={handleBackdropClick}
-      aria-hidden="true"
-    >
+    <div className={styles.backdrop} onClick={handleBackdropClick}>
       <div
-        className={styles.modal}
+        className={`${styles.modal} ${className}`}
         onClick={handlePanelClick}
         role="dialog"
         aria-modal="true"

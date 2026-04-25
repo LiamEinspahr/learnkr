@@ -39,6 +39,7 @@ export type CategoriesState = {
 
 export type CategoriesAction =
   | { type: "SET_SEARCH"; payload: string }
+  | { type: "SET_CATEGORIES"; payload: Category[] }
   | { type: "SELECT_CATEGORY"; payload: number }
   | { type: "CLEAR_SELECTED_CATEGORY" }
   | {
