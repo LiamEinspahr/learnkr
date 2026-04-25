@@ -1,4 +1,11 @@
-import { useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer } from "react";
+import { auth } from "../../lib/firebase";
+import {
+  deleteNotes,
+  fetchNotes,
+  saveNote,
+  updateNote,
+} from "../../services/notesService";
 import { initialNotesState, notesReducer } from "./reducer/NotesPageReducer";
 import type { Note } from "../../types/notes/Note";
 import type { NoteType } from "../../types/notes/NoteType";
@@ -32,6 +39,20 @@ function getNoteDisplayText(note: Note): string {
 export default function NotesPage() {
   const [state, dispatch] = useReducer(notesReducer, initialNotesState);
 
+  useEffect(() => {
+    async function loadNotes() {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const notes = await fetchNotes(user.uid);
+      dispatch({ type: "SET_NOTES", payload: notes });
+    }
+
+    loadNotes().catch((error) => {
+      console.error("Failed to load notes:", error);
+    });
+  }, []);
+
   function handleSelectNote(note: Note) {
     dispatch({ type: "TOGGLE_NOTE_SELECTION", payload: note.id });
   }
@@ -44,15 +65,27 @@ export default function NotesPage() {
     dispatch({ type: "CLOSE_DETAIL_MODAL" });
   }
 
-  function handleAddNote(note: Note) {
+  async function handleAddNote(note: Note) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    await saveNote(user.uid, note);
     dispatch({ type: "ADD_NOTE", payload: note });
   }
 
-  function handleUpdateNote(note: Note) {
+  async function handleUpdateNote(note: Note) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    await updateNote(user.uid, note);
     dispatch({ type: "UPDATE_NOTE", payload: note });
   }
 
-  function handleDeleteSelectedNotes() {
+  async function handleDeleteSelectedNotes() {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    await deleteNotes(user.uid, state.selectedNoteIds);
     dispatch({ type: "DELETE_SELECTED_NOTES" });
   }
 
@@ -196,20 +229,32 @@ export default function NotesPage() {
       <AddNoteModal
         isOpen={state.isAddModalOpen}
         onClose={() => dispatch({ type: "CLOSE_ADD_MODAL" })}
-        onSubmit={handleAddNote}
+        onSubmit={(note) => {
+          handleAddNote(note).catch((error) =>
+            console.error("Failed to add note:", error)
+          );
+        }}
       />
 
       <DeleteNoteModal
         isOpen={state.isDeleteModalOpen}
         onClose={() => dispatch({ type: "CLOSE_DELETE_MODAL" })}
-        onSubmit={handleDeleteSelectedNotes}
+        onSubmit={() => {
+          handleDeleteSelectedNotes().catch((error) =>
+            console.error("Failed to delete notes:", error)
+          );
+        }}
         notesToDelete={selectedNotes}
       />
 
       <ModifyNoteModal
         isOpen={state.isModifyModalOpen}
         onClose={() => dispatch({ type: "CLOSE_MODIFY_MODAL" })}
-        onSubmit={handleUpdateNote}
+        onSubmit={(note) => {
+          handleUpdateNote(note).catch((error) =>
+            console.error("Failed to update note:", error)
+          );
+        }}
         noteToEdit={state.modifyNote}
       />
     </main>

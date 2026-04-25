@@ -61,6 +61,12 @@ export function categoriesReducer(
         search: action.payload,
       };
 
+    case "SET_CATEGORIES":
+      return {
+        ...state,
+        categories: action.payload,
+      };
+
     case "SELECT_CATEGORY":
       return {
         ...state,

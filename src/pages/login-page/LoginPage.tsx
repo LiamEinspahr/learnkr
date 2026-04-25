@@ -1,6 +1,8 @@
 import { loginWithGoogle } from "../../services/authService";
 import styles from "./LoginPage.module.css";
 
+
+
 export default function LoginPage() {
   return (
     <main className={styles.page}>

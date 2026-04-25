@@ -1,14 +1,19 @@
 .sortButton {
-  display: inline-flex;
+  width: 100%;
+  display: flex;               /* simpler than inline-flex */
   align-items: center;
-  gap: 8px;
+  justify-content: flex-start; /* FORCE left */
+  gap: 6px;
+
+  padding: 0;
   border: none;
   background: transparent;
+
   color: inherit;
   font: inherit;
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
-  padding: 0;
 }
 
 .sortButton:hover {
@@ -16,6 +21,7 @@
 }
 
 .sortIndicator {
+  flex-shrink: 0;
   font-size: 0.8rem;
   color: var(--text-muted);
 }
