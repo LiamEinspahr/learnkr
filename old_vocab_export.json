@@ -1,0 +1,4152 @@
+[
+	{
+		"id" : 1,
+		"korean" : "안녕하세요",
+		"english" : "Hello (Polite) / How are you? (Polite)"
+	},
+	{
+		"id" : 2,
+		"korean" : "안녕히 계세요",
+		"english" : "Bye (Polite) (You are leaving)"
+	},
+	{
+		"id" : 3,
+		"korean" : "아프다",
+		"english" : "To be sick"
+	},
+	{
+		"id" : 4,
+		"korean" : "잘하다",
+		"english" : "To do well"
+	},
+	{
+		"id" : 5,
+		"korean" : "전화하다",
+		"english" : "To call"
+	},
+	{
+		"id" : 6,
+		"korean" : "죄송하다",
+		"english" : "To be sorry (formal) / Excuse Me (polite)"
+	},
+	{
+		"id" : 7,
+		"korean" : "좋다",
+		"english" : "To be good / To like"
+	},
+	{
+		"id" : 8,
+		"korean" : "축구를 하다",
+		"english" : "To play soccer"
+	},
+	{
+		"id" : 9,
+		"korean" : "춥다",
+		"english" : "To be cold"
+	},
+	{
+		"id" : 10,
+		"korean" : "따뜻하다",
+		"english" : "To be warm"
+	},
+	{
+		"id" : 11,
+		"korean" : "떼다",
+		"english" : "To remove / take off"
+	},
+	{
+		"id" : 12,
+		"korean" : "없다",
+		"english" : "Not have / Does not exist / There isn't"
+	},
+	{
+		"id" : 13,
+		"korean" : "깨다",
+		"english" : "To wake up / To break"
+	},
+	{
+		"id" : 14,
+		"korean" : "구경하다 ",
+		"english" : "To watch (to look at)"
+	},
+	{
+		"id" : 15,
+		"korean" : "하다",
+		"english" : "To do"
+	},
+	{
+		"id" : 16,
+		"korean" : "힘들다 ",
+		"english" : "To be hard / difficult"
+	},
+	{
+		"id" : 17,
+		"korean" : "있다",
+		"english" : "Have / Exists / There is"
+	},
+	{
+		"id" : 18,
+		"korean" : "읽다",
+		"english" : "To read"
+	},
+	{
+		"id" : 19,
+		"korean" : "일하다",
+		"english" : "To work"
+	},
+	{
+		"id" : 20,
+		"korean" : "이야기하다",
+		"english" : "To talk / talk about"
+	},
+	{
+		"id" : 21,
+		"korean" : "쬐다",
+		"english" : "To sunbathe"
+	},
+	{
+		"id" : 22,
+		"korean" : "감사하다",
+		"english" : "Thank you (Most Formal)"
+	},
+	{
+		"id" : 23,
+		"korean" : "가요",
+		"english" : "To go"
+	},
+	{
+		"id" : 24,
+		"korean" : "고맙다",
+		"english" : "Thank you (Polite) (Less Formal)"
+	},
+	{
+		"id" : 25,
+		"korean" : "공부하다",
+		"english" : "To study"
+	},
+	{
+		"id" : 26,
+		"korean" : "말하다",
+		"english" : "Say / State / Tell"
+	},
+	{
+		"id" : 27,
+		"korean" : "만나다",
+		"english" : "To meet"
+	},
+	{
+		"id" : 28,
+		"korean" : "만들다",
+		"english" : "To make"
+	},
+	{
+		"id" : 29,
+		"korean" : "마시다",
+		"english" : "To drink"
+	},
+	{
+		"id" : 30,
+		"korean" : "먹다",
+		"english" : "To eat"
+	},
+	{
+		"id" : 31,
+		"korean" : "미안하다",
+		"english" : "To be sorry (Less Formal)"
+	},
+	{
+		"id" : 32,
+		"korean" : "나쁘다",
+		"english" : "To be bad"
+	},
+	{
+		"id" : 33,
+		"korean" : "낮잠을 자다",
+		"english" : "To take a nap, To sleep"
+	},
+	{
+		"id" : 34,
+		"korean" : "오다",
+		"english" : "To come"
+	},
+	{
+		"id" : 35,
+		"korean" : "바쁘다",
+		"english" : "To be busy"
+	},
+	{
+		"id" : 36,
+		"korean" : "보다",
+		"english" : "To watch (a movie, etc.)"
+	},
+	{
+		"id" : 37,
+		"korean" : "사다",
+		"english" : "To buy"
+	},
+	{
+		"id" : 38,
+		"korean" : "새다",
+		"english" : "To leak"
+	},
+	{
+		"id" : 39,
+		"korean" : "사진을 찍다",
+		"english" : "To take a photo"
+	},
+	{
+		"id" : 40,
+		"korean" : "쉬다",
+		"english" : "To rest"
+	},
+	{
+		"id" : 41,
+		"korean" : "쉽다",
+		"english" : "To be easy"
+	},
+	{
+		"id" : 42,
+		"korean" : "시작하다",
+		"english" : "To start"
+	},
+	{
+		"id" : 43,
+		"korean" : "싫어하다",
+		"english" : "To dislike"
+	},
+	{
+		"id" : 44,
+		"korean" : "시원하다",
+		"english" : "To be cool (not cold)"
+	},
+	{
+		"id" : 45,
+		"korean" : "다니다",
+		"english" : "To carry / To go"
+	},
+	{
+		"id" : 46,
+		"korean" : "덥다",
+		"english" : "To be hot"
+	},
+	{
+		"id" : 47,
+		"korean" : "드리다",
+		"english" : "To give"
+	},
+	{
+		"id" : 48,
+		"korean" : "듣다",
+		"english" : "To listen / hear"
+	},
+	{
+		"id" : 49,
+		"korean" : "운동하다",
+		"english" : "To exercise"
+	},
+	{
+		"id" : 50,
+		"korean" : "여행가다",
+		"english" : "To go travel"
+	},
+	{
+		"id" : 51,
+		"korean" : "여행하다",
+		"english" : "To travel"
+	},
+	{
+		"id" : 52,
+		"korean" : "열심히 하다",
+		"english" : "To try hard"
+	},
+	{
+		"id" : 53,
+		"korean" : "요리하다",
+		"english" : "To cook"
+	},
+	{
+		"id" : 54,
+		"korean" : "한국으로　유학을　가다",
+		"english" : "to study abroad in South Korea"
+	},
+	{
+		"id" : 55,
+		"korean" : "하고",
+		"english" : "With (after noun) / And (between items in a list)"
+	},
+	{
+		"id" : 56,
+		"korean" : "무슨",
+		"english" : "What kind of _?"
+	},
+	{
+		"id" : 57,
+		"korean" : "그래서",
+		"english" : "So / Therefore"
+	},
+	{
+		"id" : 58,
+		"korean" : "그러면",
+		"english" : "If so / Then"
+	},
+	{
+		"id" : 59,
+		"korean" : "그리고",
+		"english" : "And"
+	},
+	{
+		"id" : 60,
+		"korean" : "재미있다",
+		"english" : "To be fun"
+	},
+	{
+		"id" : 61,
+		"korean" : "즐겁다",
+		"english" : "To be joyful"
+	},
+	{
+		"id" : 62,
+		"korean" : "어렵다",
+		"english" : "To be difficult / hard"
+	},
+	{
+		"id" : 63,
+		"korean" : "많이",
+		"english" : "many / a lot / much"
+	},
+	{
+		"id" : 64,
+		"korean" : "조금",
+		"english" : "A little / A bit"
+	},
+	{
+		"id" : 65,
+		"korean" : "새로운",
+		"english" : "New"
+	},
+	{
+		"id" : 66,
+		"korean" : "예쁜",
+		"english" : "Pretty"
+	},
+	{
+		"id" : 67,
+		"korean" : "잔",
+		"english" : "Cup (counter particle)"
+	},
+	{
+		"id" : 68,
+		"korean" : "개",
+		"english" : "Generic counter particle"
+	},
+	{
+		"id" : 69,
+		"korean" : "관",
+		"english" : "Book counter particle"
+	},
+	{
+		"id" : 70,
+		"korean" : "명",
+		"english" : "People counter particle"
+	},
+	{
+		"id" : 71,
+		"korean" : "병",
+		"english" : "Bottle counter particle"
+	},
+	{
+		"id" : 72,
+		"korean" : "에",
+		"english" : "At or To (Location)"
+	},
+	{
+		"id" : 73,
+		"korean" : "에서",
+		"english" : "Denotes location in which subject is doing something"
+	},
+	{
+		"id" : 74,
+		"korean" : "의",
+		"english" : "Possessive particle (gives noun ownership)"
+	},
+	{
+		"id" : 75,
+		"korean" : "을",
+		"english" : "Object particle"
+	},
+	{
+		"id" : 76,
+		"korean" : "를",
+		"english" : "Object particle"
+	},
+	{
+		"id" : 77,
+		"korean" : "은",
+		"english" : "Topic particle"
+	},
+	{
+		"id" : 78,
+		"korean" : "는",
+		"english" : "Topic particle"
+	},
+	{
+		"id" : 79,
+		"korean" : "이",
+		"english" : "Subject particle"
+	},
+	{
+		"id" : 80,
+		"korean" : "가",
+		"english" : "Subject particle"
+	},
+	{
+		"id" : 81,
+		"korean" : "들",
+		"english" : "Plural particle"
+	},
+	{
+		"id" : 82,
+		"korean" : "아래",
+		"english" : "Underneath / below"
+	},
+	{
+		"id" : 83,
+		"korean" : "안",
+		"english" : "Not (Verb) / Inside (Locative)"
+	},
+	{
+		"id" : 84,
+		"korean" : "앞",
+		"english" : "In front"
+	},
+	{
+		"id" : 85,
+		"korean" : "밑",
+		"english" : "Bottom"
+	},
+	{
+		"id" : 86,
+		"korean" : "까지",
+		"english" : "Up to (From)"
+	},
+	{
+		"id" : 87,
+		"korean" : "밖",
+		"english" : "Outside"
+	},
+	{
+		"id" : 88,
+		"korean" : "위",
+		"english" : "On top"
+	},
+	{
+		"id" : 89,
+		"korean" : "옆",
+		"english" : "Next to"
+	},
+	{
+		"id" : 90,
+		"korean" : "뒤",
+		"english" : "Behind"
+	},
+	{
+		"id" : 91,
+		"korean" : "부터",
+		"english" : "To"
+	},
+	{
+		"id" : 92,
+		"korean" : "저",
+		"english" : "I (Formal)"
+	},
+	{
+		"id" : 93,
+		"korean" : "나",
+		"english" : "I (Non-formal)"
+	},
+	{
+		"id" : 94,
+		"korean" : "모두",
+		"english" : "All / Altogether"
+	},
+	{
+		"id" : 95,
+		"korean" : "같이",
+		"english" : "Together"
+	},
+	{
+		"id" : 96,
+		"korean" : "우리",
+		"english" : "We"
+	},
+	{
+		"id" : 97,
+		"korean" : "남자",
+		"english" : "Man"
+	},
+	{
+		"id" : 98,
+		"korean" : "여자",
+		"english" : "Woman"
+	},
+	{
+		"id" : 99,
+		"korean" : "주",
+		"english" : "Week"
+	},
+	{
+		"id" : 100,
+		"korean" : "주말",
+		"english" : "Weekend"
+	},
+	{
+		"id" : 101,
+		"korean" : "저녁",
+		"english" : "Dinner / Evening"
+	},
+	{
+		"id" : 102,
+		"korean" : "점심",
+		"english" : "Lunch / Afternoon"
+	},
+	{
+		"id" : 103,
+		"korean" : "어제",
+		"english" : "Yesterday"
+	},
+	{
+		"id" : 104,
+		"korean" : "일",
+		"english" : "Day"
+	},
+	{
+		"id" : 105,
+		"korean" : "달",
+		"english" : "Month"
+	},
+	{
+		"id" : 106,
+		"korean" : "년",
+		"english" : "Year"
+	},
+	{
+		"id" : 107,
+		"korean" : "오늘",
+		"english" : "Today"
+	},
+	{
+		"id" : 108,
+		"korean" : "내일",
+		"english" : "Tomorrow"
+	},
+	{
+		"id" : 109,
+		"korean" : "시",
+		"english" : "Hour / Time"
+	},
+	{
+		"id" : 110,
+		"korean" : "분",
+		"english" : "Minute"
+	},
+	{
+		"id" : 111,
+		"korean" : "장래",
+		"english" : "Future / Promise"
+	},
+	{
+		"id" : 112,
+		"korean" : "자주",
+		"english" : "Often / Frequently"
+	},
+	{
+		"id" : 113,
+		"korean" : "지난",
+		"english" : "Past"
+	},
+	{
+		"id" : 114,
+		"korean" : "지금",
+		"english" : "Now"
+	},
+	{
+		"id" : 115,
+		"korean" : "항상",
+		"english" : "Always"
+	},
+	{
+		"id" : 116,
+		"korean" : "가끔",
+		"english" : "Sometimes"
+	},
+	{
+		"id" : 117,
+		"korean" : "매",
+		"english" : "Every"
+	},
+	{
+		"id" : 118,
+		"korean" : "보통",
+		"english" : "Usually"
+	},
+	{
+		"id" : 119,
+		"korean" : "요즘",
+		"english" : "Recently"
+	},
+	{
+		"id" : 120,
+		"korean" : "취직",
+		"english" : "To get a job"
+	},
+	{
+		"id" : 121,
+		"korean" : "아르바이트",
+		"english" : "Part-time job"
+	},
+	{
+		"id" : 122,
+		"korean" : "생일",
+		"english" : "Birthday (Polite)"
+	},
+	{
+		"id" : 123,
+		"korean" : "약속",
+		"english" : "Appointment / Plans"
+	},
+	{
+		"id" : 124,
+		"korean" : "눈",
+		"english" : "Eye / Snow"
+	},
+	{
+		"id" : 125,
+		"korean" : "코",
+		"english" : "Nose"
+	},
+	{
+		"id" : 126,
+		"korean" : "구두",
+		"english" : "Shoes"
+	},
+	{
+		"id" : 127,
+		"korean" : "바지",
+		"english" : "Pants"
+	},
+	{
+		"id" : 128,
+		"korean" : "모자",
+		"english" : "Cap"
+	},
+	{
+		"id" : 129,
+		"korean" : "옷",
+		"english" : "Clothes"
+	},
+	{
+		"id" : 130,
+		"korean" : "주스",
+		"english" : "Juice"
+	},
+	{
+		"id" : 131,
+		"korean" : "물",
+		"english" : "Water"
+	},
+	{
+		"id" : 132,
+		"korean" : "빵",
+		"english" : "Bread"
+	},
+	{
+		"id" : 133,
+		"korean" : "오렌지",
+		"english" : "Orange"
+	},
+	{
+		"id" : 134,
+		"korean" : "포도",
+		"english" : "Grapes"
+	},
+	{
+		"id" : 135,
+		"korean" : "사과",
+		"english" : "Apple"
+	},
+	{
+		"id" : 136,
+		"korean" : "밥",
+		"english" : "Rice / Meal"
+	},
+	{
+		"id" : 137,
+		"korean" : "밤",
+		"english" : "Chestnut / Night / Evening"
+	},
+	{
+		"id" : 138,
+		"korean" : "시장",
+		"english" : "Market"
+	},
+	{
+		"id" : 139,
+		"korean" : "식당",
+		"english" : "Restaraunt"
+	},
+	{
+		"id" : 140,
+		"korean" : "수박",
+		"english" : "Watermelon"
+	},
+	{
+		"id" : 141,
+		"korean" : "술",
+		"english" : "Alcohol"
+	},
+	{
+		"id" : 142,
+		"korean" : "우유",
+		"english" : "Milk"
+	},
+	{
+		"id" : 143,
+		"korean" : "음악",
+		"english" : "Music"
+	},
+	{
+		"id" : 144,
+		"korean" : "그림",
+		"english" : "Painting (noun)"
+	},
+	{
+		"id" : 145,
+		"korean" : "노래방에 가요",
+		"english" : "To go karaoke"
+	},
+	{
+		"id" : 146,
+		"korean" : "고향이",
+		"english" : "Hometown"
+	},
+	{
+		"id" : 147,
+		"korean" : "공원",
+		"english" : "Park"
+	},
+	{
+		"id" : 148,
+		"korean" : "배",
+		"english" : "Boat"
+	},
+	{
+		"id" : 149,
+		"korean" : "나무",
+		"english" : "Tree"
+	},
+	{
+		"id" : 150,
+		"korean" : "가을",
+		"english" : "Autumn / Fall"
+	},
+	{
+		"id" : 151,
+		"korean" : "겨울",
+		"english" : "Winter"
+	},
+	{
+		"id" : 152,
+		"korean" : "봄",
+		"english" : "Spring"
+	},
+	{
+		"id" : 153,
+		"korean" : "여름",
+		"english" : "Summer"
+	},
+	{
+		"id" : 154,
+		"korean" : "눈이 오다",
+		"english" : "To snow (Snow come)"
+	},
+	{
+		"id" : 155,
+		"korean" : "비가 오다",
+		"english" : "To rain (Rain come)"
+	},
+	{
+		"id" : 156,
+		"korean" : "바람이 불다",
+		"english" : "To be windy"
+	},
+	{
+		"id" : 157,
+		"korean" : "친구",
+		"english" : "Friend"
+	},
+	{
+		"id" : 158,
+		"korean" : "결혼",
+		"english" : "Marriage (noun)"
+	},
+	{
+		"id" : 159,
+		"korean" : "중국",
+		"english" : "China"
+	},
+	{
+		"id" : 160,
+		"korean" : "엔지니어",
+		"english" : "Engineer"
+	},
+	{
+		"id" : 161,
+		"korean" : "학생",
+		"english" : "Student"
+	},
+	{
+		"id" : 162,
+		"korean" : "호주",
+		"english" : "Australia"
+	},
+	{
+		"id" : 163,
+		"korean" : "회사원",
+		"english" : "Employee (generic)"
+	},
+	{
+		"id" : 164,
+		"korean" : "한국",
+		"english" : "Korea"
+	},
+	{
+		"id" : 165,
+		"korean" : "일본",
+		"english" : "Japan"
+	},
+	{
+		"id" : 166,
+		"korean" : "공무원",
+		"english" : "Civil Servant"
+	},
+	{
+		"id" : 167,
+		"korean" : "경찰",
+		"english" : "Police Officer"
+	},
+	{
+		"id" : 168,
+		"korean" : "미국",
+		"english" : "America"
+	},
+	{
+		"id" : 169,
+		"korean" : "의사",
+		"english" : "Doctor"
+	},
+	{
+		"id" : 170,
+		"korean" : "베트남",
+		"english" : "Vietnam"
+	},
+	{
+		"id" : 171,
+		"korean" : "선생님",
+		"english" : "Teacher"
+	},
+	{
+		"id" : 172,
+		"korean" : "태국",
+		"english" : "Thailand"
+	},
+	{
+		"id" : 173,
+		"korean" : "독일",
+		"english" : "Germany"
+	},
+	{
+		"id" : 174,
+		"korean" : "고궁",
+		"english" : "Old Palace"
+	},
+	{
+		"id" : 175,
+		"korean" : "학당",
+		"english" : "Class"
+	},
+	{
+		"id" : 176,
+		"korean" : "강의실",
+		"english" : "Lecture room"
+	},
+	{
+		"id" : 177,
+		"korean" : "커피숍",
+		"english" : "Coffee Shop"
+	},
+	{
+		"id" : 178,
+		"korean" : "가게",
+		"english" : "Store"
+	},
+	{
+		"id" : 179,
+		"korean" : "극장",
+		"english" : "Theater"
+	},
+	{
+		"id" : 180,
+		"korean" : "교회",
+		"english" : "Church (Non-Catholic)"
+	},
+	{
+		"id" : 181,
+		"korean" : "미술관",
+		"english" : "Art Museum"
+	},
+	{
+		"id" : 182,
+		"korean" : "바다",
+		"english" : "Sea / Ocean"
+	},
+	{
+		"id" : 183,
+		"korean" : "백화점",
+		"english" : "Department Store"
+	},
+	{
+		"id" : 184,
+		"korean" : "방학",
+		"english" : "Vacation"
+	},
+	{
+		"id" : 185,
+		"korean" : "박물관",
+		"english" : "Museum"
+	},
+	{
+		"id" : 186,
+		"korean" : "병원",
+		"english" : "Hospital"
+	},
+	{
+		"id" : 187,
+		"korean" : "산",
+		"english" : "Moutains"
+	},
+	{
+		"id" : 188,
+		"korean" : "시내",
+		"english" : "Downtown"
+	},
+	{
+		"id" : 189,
+		"korean" : "대학교",
+		"english" : "University"
+	},
+	{
+		"id" : 190,
+		"korean" : "수영장",
+		"english" : "Swimming Pool"
+	},
+	{
+		"id" : 191,
+		"korean" : "영화관",
+		"english" : "Movie Theater"
+	},
+	{
+		"id" : 192,
+		"korean" : "책상",
+		"english" : "Desk"
+	},
+	{
+		"id" : 193,
+		"korean" : "책",
+		"english" : "Book"
+	},
+	{
+		"id" : 194,
+		"korean" : "가방",
+		"english" : "Bag"
+	},
+	{
+		"id" : 195,
+		"korean" : "집",
+		"english" : "House"
+	},
+	{
+		"id" : 196,
+		"korean" : "침대",
+		"english" : "Bed"
+	},
+	{
+		"id" : 197,
+		"korean" : "의자",
+		"english" : "Chair"
+	},
+	{
+		"id" : 198,
+		"korean" : "베게",
+		"english" : "Pillow"
+	},
+	{
+		"id" : 199,
+		"korean" : "학교",
+		"english" : "School"
+	},
+	{
+		"id" : 200,
+		"korean" : "회사",
+		"english" : "Company (place)"
+	},
+	{
+		"id" : 201,
+		"korean" : "공책",
+		"english" : "Notebook"
+	},
+	{
+		"id" : 202,
+		"korean" : "교실",
+		"english" : "Classroom"
+	},
+	{
+		"id" : 203,
+		"korean" : "반",
+		"english" : "Group / Party / Class"
+	},
+	{
+		"id" : 204,
+		"korean" : "펜",
+		"english" : "Pen"
+	},
+	{
+		"id" : 205,
+		"korean" : "시계",
+		"english" : "Clock"
+	},
+	{
+		"id" : 206,
+		"korean" : "연필",
+		"english" : "Pencil"
+	},
+	{
+		"id" : 207,
+		"korean" : "날씨",
+		"english" : "Weather"
+	},
+	{
+		"id" : 208,
+		"korean" : "얼마예요",
+		"english" : "How much? (Price)"
+	},
+	{
+		"id" : 209,
+		"korean" : "뭐",
+		"english" : "What"
+	},
+	{
+		"id" : 210,
+		"korean" : "드릴까요",
+		"english" : "To give (Formal)"
+	},
+	{
+		"id" : 211,
+		"korean" : "언제",
+		"english" : "When"
+	},
+	{
+		"id" : 212,
+		"korean" : "계절",
+		"english" : "Season"
+	},
+	{
+		"id" : 213,
+		"korean" : "어때요",
+		"english" : "How about it?"
+	},
+	{
+		"id" : 214,
+		"korean" : "어디",
+		"english" : "Where"
+	},
+	{
+		"id" : 215,
+		"korean" : "왜",
+		"english" : "Why"
+	},
+	{
+		"id" : 216,
+		"korean" : "가져오다",
+		"english" : "To bring"
+	},
+	{
+		"id" : 217,
+		"korean" : "시험",
+		"english" : "Test"
+	},
+	{
+		"id" : 218,
+		"korean" : "수업",
+		"english" : "Lesson / Course"
+	},
+	{
+		"id" : 219,
+		"korean" : "오전",
+		"english" : "Morning"
+	},
+	{
+		"id" : 220,
+		"korean" : "회의",
+		"english" : "Meeting / Conference"
+	},
+	{
+		"id" : 221,
+		"korean" : "괜찮아요",
+		"english" : "That's alright / That's okay / No problem"
+	},
+	{
+		"id" : 222,
+		"korean" : "(을) 거예요",
+		"english" : "Future tense talking about self"
+	},
+	{
+		"id" : 223,
+		"korean" : "어요 / 아요",
+		"english" : "Present tense"
+	},
+	{
+		"id" : 224,
+		"korean" : "았어요 / 었어요",
+		"english" : "Past tense"
+	},
+	{
+		"id" : 225,
+		"korean" : "(으)세요",
+		"english" : "Imperative mood (Command Form)"
+	},
+	{
+		"id" : 226,
+		"korean" : "두껍다",
+		"english" : "To be thick"
+	},
+	{
+		"id" : 227,
+		"korean" : "증",
+		"english" : "Floor (of a building)"
+	},
+	{
+		"id" : 228,
+		"korean" : "고향",
+		"english" : "Hometown"
+	},
+	{
+		"id" : 229,
+		"korean" : "이유",
+		"english" : "Reason"
+	},
+	{
+		"id" : 230,
+		"korean" : "배오다",
+		"english" : "To learn"
+	},
+	{
+		"id" : 231,
+		"korean" : "찌가",
+		"english" : "From"
+	},
+	{
+		"id" : 232,
+		"korean" : "아주",
+		"english" : "Very"
+	},
+	{
+		"id" : 233,
+		"korean" : "계속",
+		"english" : "Continuously"
+	},
+	{
+		"id" : 234,
+		"korean" : "대학원",
+		"english" : "Graduate school"
+	},
+	{
+		"id" : 235,
+		"korean" : "아프로",
+		"english" : "Future"
+	},
+	{
+		"id" : 236,
+		"korean" : "유학",
+		"english" : "Vacation"
+	},
+	{
+		"id" : 237,
+		"korean" : "졸업",
+		"english" : "Graduation"
+	},
+	{
+		"id" : 238,
+		"korean" : "살다",
+		"english" : "To live"
+	},
+	{
+		"id" : 239,
+		"korean" : "올해",
+		"english" : "This year"
+	},
+	{
+		"id" : 240,
+		"korean" : "계획",
+		"english" : "Plan"
+	},
+	{
+		"id" : 241,
+		"korean" : "때",
+		"english" : "During (particle)"
+	},
+	{
+		"id" : 242,
+		"korean" : "이름",
+		"english" : "Name"
+	},
+	{
+		"id" : 243,
+		"korean" : "피곤하다",
+		"english" : "To be tired"
+	},
+	{
+		"id" : 244,
+		"korean" : "그저 그렇다",
+		"english" : "To be so-so"
+	},
+	{
+		"id" : 245,
+		"korean" : "정신이 없다",
+		"english" : "To be hectic"
+	},
+	{
+		"id" : 246,
+		"korean" : "습니다 / ㅂ니다",
+		"english" : "Present Tense (Formal)"
+	},
+	{
+		"id" : 247,
+		"korean" : "았습니다 / 었습니다",
+		"english" : "Past Tense (Formal)"
+	},
+	{
+		"id" : 248,
+		"korean" : "그런데",
+		"english" : "But / By the way"
+	},
+	{
+		"id" : 249,
+		"korean" : "습니까 / ㅂ니까",
+		"english" : "Asking Form"
+	},
+	{
+		"id" : 250,
+		"korean" : "사람",
+		"english" : "Person / People"
+	},
+	{
+		"id" : 251,
+		"korean" : "취미",
+		"english" : "Hobby"
+	},
+	{
+		"id" : 252,
+		"korean" : "치다",
+		"english" : "To play"
+	},
+	{
+		"id" : 253,
+		"korean" : "전화를 받다",
+		"english" : "To take a (phone) call"
+	},
+	{
+		"id" : 254,
+		"korean" : "배드민턴",
+		"english" : "Badmiton"
+	},
+	{
+		"id" : 255,
+		"korean" : "자전거",
+		"english" : "Bicycle"
+	},
+	{
+		"id" : 256,
+		"korean" : "타다",
+		"english" : "To ride"
+	},
+	{
+		"id" : 257,
+		"korean" : "등산",
+		"english" : "Hiking"
+	},
+	{
+		"id" : 258,
+		"korean" : "낚시",
+		"english" : "Fishing"
+	},
+	{
+		"id" : 259,
+		"korean" : "게임",
+		"english" : "Game"
+	},
+	{
+		"id" : 260,
+		"korean" : "못",
+		"english" : "Cannot (particle)"
+	},
+	{
+		"id" : 261,
+		"korean" : "다시",
+		"english" : "Again"
+	},
+	{
+		"id" : 262,
+		"korean" : "늦다",
+		"english" : "To be late"
+	},
+	{
+		"id" : 263,
+		"korean" : "사랑",
+		"english" : "Love"
+	},
+	{
+		"id" : 264,
+		"korean" : "그럼",
+		"english" : "If that's the case"
+	},
+	{
+		"id" : 265,
+		"korean" : "그러니까",
+		"english" : "So / Therefore (More Causal than 래서)"
+	},
+	{
+		"id" : 266,
+		"korean" : "달리다",
+		"english" : "To run"
+	},
+	{
+		"id" : 267,
+		"korean" : "안녕히 가세요",
+		"english" : "Bye (Polite) (Other is leaving)"
+	},
+	{
+		"id" : 268,
+		"korean" : "(을) 래요",
+		"english" : "To want to"
+	},
+	{
+		"id" : 269,
+		"korean" : "맛있다",
+		"english" : "To be (taste) good"
+	},
+	{
+		"id" : 270,
+		"korean" : "맵다",
+		"english" : "To be spicy"
+	},
+	{
+		"id" : 271,
+		"korean" : "짜다",
+		"english" : "To be salty"
+	},
+	{
+		"id" : 272,
+		"korean" : "싱겁다",
+		"english" : "To be (taste) bland"
+	},
+	{
+		"id" : 273,
+		"korean" : "달다",
+		"english" : "To be (taste) sweet"
+	},
+	{
+		"id" : 274,
+		"korean" : "쓰다",
+		"english" : "To taste bitter / To wear (hats) / To write"
+	},
+	{
+		"id" : 275,
+		"korean" : "시다",
+		"english" : "To be (taste) sour"
+	},
+	{
+		"id" : 276,
+		"korean" : "하루",
+		"english" : "One day / A day"
+	},
+	{
+		"id" : 277,
+		"korean" : "걸리다",
+		"english" : "To take (duration)"
+	},
+	{
+		"id" : 278,
+		"korean" : "지하철",
+		"english" : "Subway"
+	},
+	{
+		"id" : 279,
+		"korean" : "에게",
+		"english" : "To (as in to someone), Written"
+	},
+	{
+		"id" : 280,
+		"korean" : "까지",
+		"english" : "To (as in To and From 에서)"
+	},
+	{
+		"id" : 281,
+		"korean" : "타다",
+		"english" : "To take (transportation) or Get on"
+	},
+	{
+		"id" : 282,
+		"korean" : "내리다",
+		"english" : "To Get Off (of transportation)"
+	},
+	{
+		"id" : 283,
+		"korean" : "갈아타다",
+		"english" : "To transfer (from transportation)"
+	},
+	{
+		"id" : 284,
+		"korean" : "Native Number + 번",
+		"english" : "Once, Twice, etc."
+	},
+	{
+		"id" : 285,
+		"korean" : "오랜만이에요",
+		"english" : "It has been a long time"
+	},
+	{
+		"id" : 286,
+		"korean" : "그동안 어떻게 지내요/지냈어요",
+		"english" : "How are you? / How have you been?"
+	},
+	{
+		"id" : 287,
+		"korean" : "휴가 때 뭐 했어요?",
+		"english" : "During your vacation, what did you do?"
+	},
+	{
+		"id" : 288,
+		"korean" : "요즘 어떻게 지내요?",
+		"english" : "Nowadays / Recently, how are you?"
+	},
+	{
+		"id" : 289,
+		"korean" : "잘 지내요",
+		"english" : "I am good / well"
+	},
+	{
+		"id" : 290,
+		"korean" : "name-는요?",
+		"english" : "And you (name)?"
+	},
+	{
+		"id" : 291,
+		"korean" : "버스",
+		"english" : "Bus"
+	},
+	{
+		"id" : 292,
+		"korean" : "치하철",
+		"english" : "Subway"
+	},
+	{
+		"id" : 293,
+		"korean" : "기차",
+		"english" : "Train"
+	},
+	{
+		"id" : 294,
+		"korean" : "택시",
+		"english" : "Taxi"
+	},
+	{
+		"id" : 295,
+		"korean" : "비행기",
+		"english" : "Airplane"
+	},
+	{
+		"id" : 296,
+		"korean" : "김치찌개",
+		"english" : "Kimchi Soup"
+	},
+	{
+		"id" : 297,
+		"korean" : "비빔밥",
+		"english" : "A rice bowl topped with namul and gochujang. Other add-ins are possible"
+	},
+	{
+		"id" : 298,
+		"korean" : "갈비",
+		"english" : "Rib (literal), A dish made with beef short ribs"
+	},
+	{
+		"id" : 299,
+		"korean" : "김밥",
+		"english" : "Ingredients wrapped in rice and served in bite-sized pieces"
+	},
+	{
+		"id" : 300,
+		"korean" : "삼계탕",
+		"english" : "Chicken-Ginseng soup, a clear broth where a whole chicken is cooked"
+	},
+	{
+		"id" : 301,
+		"korean" : "라면",
+		"english" : "Ramen"
+	},
+	{
+		"id" : 302,
+		"korean" : "냉면",
+		"english" : "Cold noodles"
+	},
+	{
+		"id" : 303,
+		"korean" : "설렁탕",
+		"english" : "A broth tang made from a beef (bone) base"
+	},
+	{
+		"id" : 304,
+		"korean" : "와 (vowel-ending) / 과 (consonant-ending)",
+		"english" : "And (between nouns) / With (after noun)"
+	},
+	{
+		"id" : 305,
+		"korean" : "랑 / 이랑",
+		"english" : "And (between nouns) / With (after noun)"
+	},
+	{
+		"id" : 306,
+		"korean" : "한테",
+		"english" : "To (as in to someone), Verbal"
+	},
+	{
+		"id" : 307,
+		"korean" : "께",
+		"english" : "To (as in to someone), Respectful"
+	},
+	{
+		"id" : 308,
+		"korean" : "일어나다",
+		"english" : "To stand / get up (wake up)"
+	},
+	{
+		"id" : 309,
+		"korean" : "오후",
+		"english" : "Afternoon"
+	},
+	{
+		"id" : 310,
+		"korean" : "생신",
+		"english" : "Birthday (Respectful)"
+	},
+	{
+		"id" : 311,
+		"korean" : "도시",
+		"english" : "City"
+	},
+	{
+		"id" : 312,
+		"korean" : "먼저",
+		"english" : "First (doing actions)"
+	},
+	{
+		"id" : 313,
+		"korean" : "시정",
+		"english" : "City Hall"
+	},
+	{
+		"id" : 314,
+		"korean" : "왼쪽",
+		"english" : "Left (direction)"
+	},
+	{
+		"id" : 315,
+		"korean" : "오른쪽",
+		"english" : "Right (Direction)"
+	},
+	{
+		"id" : 316,
+		"korean" : "똑바로",
+		"english" : "Straight / Go Straight"
+	},
+	{
+		"id" : 317,
+		"korean" : "이쪽",
+		"english" : "This Way"
+	},
+	{
+		"id" : 318,
+		"korean" : "저쪽",
+		"english" : "That Way"
+	},
+	{
+		"id" : 319,
+		"korean" : "(으)로",
+		"english" : "Particle, Indicates Direction"
+	},
+	{
+		"id" : 320,
+		"korean" : "내려가다",
+		"english" : "Go Down (Direction)"
+	},
+	{
+		"id" : 321,
+		"korean" : "올라가다",
+		"english" : "Go Up (Direction)"
+	},
+	{
+		"id" : 322,
+		"korean" : "거실",
+		"english" : "Living Room"
+	},
+	{
+		"id" : 323,
+		"korean" : "부엌",
+		"english" : "Kitchen"
+	},
+	{
+		"id" : 324,
+		"korean" : "나가다",
+		"english" : "To go out"
+	},
+	{
+		"id" : 325,
+		"korean" : "화장실",
+		"english" : "Restroom"
+	},
+	{
+		"id" : 326,
+		"korean" : "근처",
+		"english" : "Nearby"
+	},
+	{
+		"id" : 327,
+		"korean" : "많다",
+		"english" : "To be plentiful / Many / A lot (Verb)"
+	},
+	{
+		"id" : 328,
+		"korean" : "떠나다",
+		"english" : "To leave / depart verb"
+	},
+	{
+		"id" : 329,
+		"korean" : "들어가다",
+		"english" : "To enter / go into"
+	},
+	{
+		"id" : 330,
+		"korean" : "들어오다",
+		"english" : "To come in / get in / enter"
+	},
+	{
+		"id" : 331,
+		"korean" : "건너다",
+		"english" : "To cross / go across"
+	},
+	{
+		"id" : 332,
+		"korean" : "지나다",
+		"english" : "To pass (a place) / elapse"
+	},
+	{
+		"id" : 333,
+		"korean" : "길",
+		"english" : "Road / Street / Way"
+	},
+	{
+		"id" : 334,
+		"korean" : "서점",
+		"english" : "Bookstore"
+	},
+	{
+		"id" : 335,
+		"korean" : "은행",
+		"english" : "Bank"
+	},
+	{
+		"id" : 336,
+		"korean" : "멀다",
+		"english" : "(Object) to be distant / far off"
+	},
+	{
+		"id" : 337,
+		"korean" : "끝나다",
+		"english" : "To end / finish"
+	},
+	{
+		"id" : 338,
+		"korean" : "사무실",
+		"english" : "Office"
+	},
+	{
+		"id" : 339,
+		"korean" : "계단",
+		"english" : "Stairs"
+	},
+	{
+		"id" : 340,
+		"korean" : "가깝다",
+		"english" : "To be near"
+	},
+	{
+		"id" : 341,
+		"korean" : "선물",
+		"english" : "Present (a gift)"
+	},
+	{
+		"id" : 342,
+		"korean" : "전화번호",
+		"english" : "Phone Number"
+	},
+	{
+		"id" : 343,
+		"korean" : "전화를 걸다",
+		"english" : "To make a call"
+	},
+	{
+		"id" : 344,
+		"korean" : "전화를 받다",
+		"english" : "To answer the phone"
+	},
+	{
+		"id" : 345,
+		"korean" : "전화를 끊다",
+		"english" : "To hang up the phone"
+	},
+	{
+		"id" : 346,
+		"korean" : "문자 (메시지) 보내다",
+		"english" : "To send a text (message)"
+	},
+	{
+		"id" : 347,
+		"korean" : "문자를 남기다",
+		"english" : "To leave a message"
+	},
+	{
+		"id" : 348,
+		"korean" : "아/어 주다",
+		"english" : "Verb Conjugation, indicates speaker doing something for someone else"
+	},
+	{
+		"id" : 349,
+		"korean" : "가르치다",
+		"english" : "To teach (to give phone number)"
+	},
+	{
+		"id" : 350,
+		"korean" : "공",
+		"english" : "0 / Zero (영 is old way)"
+	},
+	{
+		"id" : 351,
+		"korean" : "여보세요",
+		"english" : "Hello (Answering Phone)"
+	},
+	{
+		"id" : 352,
+		"korean" : "...name... 좀 바꿔 주세요",
+		"english" : "Please put ...name... on the phone"
+	},
+	{
+		"id" : 353,
+		"korean" : "잠깐만 기다리세요",
+		"english" : "Please wait a moment (phone)"
+	},
+	{
+		"id" : 354,
+		"korean" : "통화 중입니다",
+		"english" : "To be on a call"
+	},
+	{
+		"id" : 355,
+		"korean" : "잘못 걸었습니다",
+		"english" : "Wrong number"
+	},
+	{
+		"id" : 356,
+		"korean" : "실례지만 어디세요?",
+		"english" : "Excuse me, who is this? (phone)"
+	},
+	{
+		"id" : 357,
+		"korean" : "나중에 다시 하겠습니다",
+		"english" : "I will talk to you later (phone)"
+	},
+	{
+		"id" : 358,
+		"korean" : "여행사",
+		"english" : "Travel Agency"
+	},
+	{
+		"id" : 359,
+		"korean" : "(이)지요",
+		"english" : "To ask for confirmation of something (... right?)"
+	},
+	{
+		"id" : 360,
+		"korean" : "다음",
+		"english" : "Next"
+	},
+	{
+		"id" : 361,
+		"korean" : "거의",
+		"english" : "Almost Never / Nearly Never"
+	},
+	{
+		"id" : 362,
+		"korean" : "별로",
+		"english" : "Not much / Not really"
+	},
+	{
+		"id" : 363,
+		"korean" : "전혀",
+		"english" : "at all"
+	},
+	{
+		"id" : 364,
+		"korean" : "어떻게",
+		"english" : "How to? (Question Form)"
+	},
+	{
+		"id" : 365,
+		"korean" : "얼마나",
+		"english" : "How much"
+	},
+	{
+		"id" : 366,
+		"korean" : "알다",
+		"english" : "To know"
+	},
+	{
+		"id" : 367,
+		"korean" : "다른",
+		"english" : "Other"
+	},
+	{
+		"id" : 368,
+		"korean" : "빌리다",
+		"english" : "To Borrow"
+	},
+	{
+		"id" : 369,
+		"korean" : "물어보다",
+		"english" : "To ask (a question)"
+	},
+	{
+		"id" : 370,
+		"korean" : "걱정하다",
+		"english" : "To worry"
+	},
+	{
+		"id" : 371,
+		"korean" : "예쁘다",
+		"english" : "Pretty"
+	},
+	{
+		"id" : 372,
+		"korean" : "멋있다",
+		"english" : "Handsome"
+	},
+	{
+		"id" : 373,
+		"korean" : "잘생기다",
+		"english" : "Handsome"
+	},
+	{
+		"id" : 374,
+		"korean" : "키가",
+		"english" : "Height"
+	},
+	{
+		"id" : 375,
+		"korean" : "크다",
+		"english" : "Big / Tall"
+	},
+	{
+		"id" : 376,
+		"korean" : "작다",
+		"english" : "Small"
+	},
+	{
+		"id" : 377,
+		"korean" : "머리",
+		"english" : "Hair / Head"
+	},
+	{
+		"id" : 378,
+		"korean" : "길다",
+		"english" : "Long"
+	},
+	{
+		"id" : 379,
+		"korean" : "짧다",
+		"english" : "Short"
+	},
+	{
+		"id" : 380,
+		"korean" : "마르다",
+		"english" : "Skinny (1)"
+	},
+	{
+		"id" : 381,
+		"korean" : "날씬하다",
+		"english" : "Slim (2)"
+	},
+	{
+		"id" : 382,
+		"korean" : "뚱뚱하다",
+		"english" : "Fat (3)"
+	},
+	{
+		"id" : 383,
+		"korean" : "ㄴ / 은",
+		"english" : "Used when adj and verb in sentence, describes something specific"
+	},
+	{
+		"id" : 384,
+		"korean" : "저기",
+		"english" : "Over there"
+	},
+	{
+		"id" : 385,
+		"korean" : "여기",
+		"english" : "Here / Here is / Over here"
+	},
+	{
+		"id" : 386,
+		"korean" : "넓다",
+		"english" : "To be wide"
+	},
+	{
+		"id" : 387,
+		"korean" : "빠르다",
+		"english" : "To be fast"
+	},
+	{
+		"id" : 388,
+		"korean" : "높다",
+		"english" : "To be high (physically)"
+	},
+	{
+		"id" : 389,
+		"korean" : "깨끗하다",
+		"english" : "To be clean"
+	},
+	{
+		"id" : 390,
+		"korean" : "적다",
+		"english" : "To be few / few"
+	},
+	{
+		"id" : 391,
+		"korean" : "좁다",
+		"english" : "To be narrow"
+	},
+	{
+		"id" : 392,
+		"korean" : "느리다",
+		"english" : "To be slow"
+	},
+	{
+		"id" : 393,
+		"korean" : "더럽다",
+		"english" : "To be dirty"
+	},
+	{
+		"id" : 394,
+		"korean" : "누구",
+		"english" : "Who"
+	},
+	{
+		"id" : 395,
+		"korean" : "치마",
+		"english" : "Skirt"
+	},
+	{
+		"id" : 396,
+		"korean" : "셔츠",
+		"english" : "Shirt"
+	},
+	{
+		"id" : 397,
+		"korean" : "운동화",
+		"english" : "Shoes / Tennis Shoes"
+	},
+	{
+		"id" : 398,
+		"korean" : "안경",
+		"english" : "Glasses"
+	},
+	{
+		"id" : 399,
+		"korean" : "목도리",
+		"english" : "Shawl"
+	},
+	{
+		"id" : 400,
+		"korean" : "넥타이",
+		"english" : "Necktie"
+	},
+	{
+		"id" : 401,
+		"korean" : "신다",
+		"english" : "To wear (footwear)"
+	},
+	{
+		"id" : 402,
+		"korean" : "입다",
+		"english" : "To wear (general)"
+	},
+	{
+		"id" : 403,
+		"korean" : "아파트",
+		"english" : "Apartment"
+	},
+	{
+		"id" : 404,
+		"korean" : "간호사",
+		"english" : "Nurse"
+	},
+	{
+		"id" : 405,
+		"korean" : "수의사",
+		"english" : "Veterinarian"
+	},
+	{
+		"id" : 406,
+		"korean" : "계시다",
+		"english" : "Honorific form of 있다"
+	},
+	{
+		"id" : 407,
+		"korean" : "드시다",
+		"english" : "Honorific form of 먹다"
+	},
+	{
+		"id" : 408,
+		"korean" : "주무시다",
+		"english" : "Honorific form of 자다"
+	},
+	{
+		"id" : 409,
+		"korean" : "말씀하시다",
+		"english" : "Honorific form of 말하다"
+	},
+	{
+		"id" : 410,
+		"korean" : "죽다",
+		"english" : "To die"
+	},
+	{
+		"id" : 411,
+		"korean" : "돌아가시다",
+		"english" : "Honorific form of 죽다"
+	},
+	{
+		"id" : 412,
+		"korean" : "편찮으시다",
+		"english" : "Honorific form of 아프다"
+	},
+	{
+		"id" : 413,
+		"korean" : "가족",
+		"english" : "Family"
+	},
+	{
+		"id" : 414,
+		"korean" : "부모님",
+		"english" : "Parents"
+	},
+	{
+		"id" : 415,
+		"korean" : "조부모님",
+		"english" : "Grandparents"
+	},
+	{
+		"id" : 416,
+		"korean" : "할아버지",
+		"english" : "Paternal grandfather"
+	},
+	{
+		"id" : 417,
+		"korean" : "할머니",
+		"english" : "Paternal grandmother"
+	},
+	{
+		"id" : 418,
+		"korean" : "외할아버지",
+		"english" : "Maternal grandfather"
+	},
+	{
+		"id" : 419,
+		"korean" : "외할머니",
+		"english" : "Maternal grandmother"
+	},
+	{
+		"id" : 420,
+		"korean" : "아이",
+		"english" : "Child"
+	},
+	{
+		"id" : 421,
+		"korean" : "아버지",
+		"english" : "Father"
+	},
+	{
+		"id" : 422,
+		"korean" : "어머니",
+		"english" : "Mother"
+	},
+	{
+		"id" : 423,
+		"korean" : "아빠",
+		"english" : "Dad"
+	},
+	{
+		"id" : 424,
+		"korean" : "엄마",
+		"english" : "Mom"
+	},
+	{
+		"id" : 425,
+		"korean" : "누나",
+		"english" : "(Boy) Big Sister"
+	},
+	{
+		"id" : 426,
+		"korean" : "형",
+		"english" : "(Boy) Big Brother"
+	},
+	{
+		"id" : 427,
+		"korean" : "언니",
+		"english" : "(Girl) Big Sister"
+	},
+	{
+		"id" : 428,
+		"korean" : "오빠",
+		"english" : "(Girl) Big brother"
+	},
+	{
+		"id" : 429,
+		"korean" : "여 or 남 + 동생",
+		"english" : "Younger Sibling, Younger Sister, Younger Brother"
+	},
+	{
+		"id" : 430,
+		"korean" : "형제",
+		"english" : "Siblings"
+	},
+	{
+		"id" : 431,
+		"korean" : "아니면",
+		"english" : "Or"
+	},
+	{
+		"id" : 432,
+		"korean" : "몆",
+		"english" : "How many? (used with countifer)"
+	},
+	{
+		"id" : 433,
+		"korean" : "농부",
+		"english" : "Farmer"
+	},
+	{
+		"id" : 434,
+		"korean" : "전쟁",
+		"english" : "War"
+	},
+	{
+		"id" : 435,
+		"korean" : "무엇",
+		"english" : "Formal version of 뭐"
+	},
+	{
+		"id" : 436,
+		"korean" : "무언가",
+		"english" : "Something (noun)"
+	},
+	{
+		"id" : 437,
+		"korean" : "아내",
+		"english" : "Wife"
+	},
+	{
+		"id" : 438,
+		"korean" : "스물",
+		"english" : "Twenty"
+	},
+	{
+		"id" : 439,
+		"korean" : "서른",
+		"english" : "Thirty"
+	},
+	{
+		"id" : 440,
+		"korean" : "마흔",
+		"english" : "Forty"
+	},
+	{
+		"id" : 441,
+		"korean" : "쉰",
+		"english" : "Fifty"
+	},
+	{
+		"id" : 442,
+		"korean" : "예순",
+		"english" : "Sixty"
+	},
+	{
+		"id" : 443,
+		"korean" : "일흔",
+		"english" : "Seventy"
+	},
+	{
+		"id" : 444,
+		"korean" : "여든",
+		"english" : "Eighty"
+	},
+	{
+		"id" : 445,
+		"korean" : "아흔",
+		"english" : "Ninety"
+	},
+	{
+		"id" : 446,
+		"korean" : "이혼하다",
+		"english" : "To divorce"
+	},
+	{
+		"id" : 447,
+		"korean" : "아름답다",
+		"english" : "To be beautiful"
+	},
+	{
+		"id" : 448,
+		"korean" : "경치가 좋다",
+		"english" : "Nice view"
+	},
+	{
+		"id" : 449,
+		"korean" : "친절하다",
+		"english" : "To be friendly (person/people), hospitable"
+	},
+	{
+		"id" : 450,
+		"korean" : "교통",
+		"english" : "Transportation (noun)"
+	},
+	{
+		"id" : 451,
+		"korean" : "편리하다",
+		"english" : "To be convenient"
+	},
+	{
+		"id" : 452,
+		"korean" : "불편하다",
+		"english" : "To be inconvenient"
+	},
+	{
+		"id" : 453,
+		"korean" : "유명하다",
+		"english" : "To be famous"
+	},
+	{
+		"id" : 454,
+		"korean" : "공기가 맑다",
+		"english" : "The air is clean"
+	},
+	{
+		"id" : 455,
+		"korean" : "공기",
+		"english" : "Air"
+	},
+	{
+		"id" : 456,
+		"korean" : "맑다",
+		"english" : "To be clear (air)"
+	},
+	{
+		"id" : 457,
+		"korean" : "아/어 보았다",
+		"english" : "To ask if an experience is familiar (Have you... before?)"
+	},
+	{
+		"id" : 458,
+		"korean" : "아직",
+		"english" : "Yet"
+	},
+	{
+		"id" : 459,
+		"korean" : "작년",
+		"english" : "Last year"
+	},
+	{
+		"id" : 460,
+		"korean" : "강",
+		"english" : "River"
+	},
+	{
+		"id" : 461,
+		"korean" : "섬",
+		"english" : "Island"
+	},
+	{
+		"id" : 462,
+		"korean" : "호수",
+		"english" : "Lake"
+	},
+	{
+		"id" : 463,
+		"korean" : "온천",
+		"english" : "Hot Spring"
+	},
+	{
+		"id" : 464,
+		"korean" : "폭포",
+		"english" : "Waterfall"
+	},
+	{
+		"id" : 465,
+		"korean" : "유적지",
+		"english" : "Historic Site"
+	},
+	{
+		"id" : 466,
+		"korean" : "민속촌",
+		"english" : "Folk Village"
+	},
+	{
+		"id" : 467,
+		"korean" : "드라마 촬영지",
+		"english" : "Drama Filming Location"
+	},
+	{
+		"id" : 468,
+		"korean" : "-고 싶다",
+		"english" : "Verb ending, To want"
+	},
+	{
+		"id" : 469,
+		"korean" : "놀이공원",
+		"english" : "Amusement Park"
+	},
+	{
+		"id" : 470,
+		"korean" : "연습하다",
+		"english" : "To practice"
+	},
+	{
+		"id" : 471,
+		"korean" : "모르다",
+		"english" : "Do not know"
+	},
+	{
+		"id" : 472,
+		"korean" : "알다",
+		"english" : "Know"
+	},
+	{
+		"id" : 473,
+		"korean" : "출발",
+		"english" : "Depart (noun)"
+	},
+	{
+		"id" : 474,
+		"korean" : "관심",
+		"english" : "Interest (ing thing)"
+	},
+	{
+		"id" : 475,
+		"korean" : "특히",
+		"english" : "Especially"
+	},
+	{
+		"id" : 476,
+		"korean" : "꼭",
+		"english" : "Certainly"
+	},
+	{
+		"id" : 477,
+		"korean" : "아직",
+		"english" : "Yet"
+	},
+	{
+		"id" : 478,
+		"korean" : "사원",
+		"english" : "Temple"
+	},
+	{
+		"id" : 479,
+		"korean" : "제공",
+		"english" : "Support / Offer (physical) (noun)"
+	},
+	{
+		"id" : 480,
+		"korean" : "제공하다",
+		"english" : "To support or offer a physical thing"
+	},
+	{
+		"id" : 481,
+		"korean" : "즐기다",
+		"english" : "To enjoy / delight in / appreciate"
+	},
+	{
+		"id" : 482,
+		"korean" : "손",
+		"english" : "Hand"
+	},
+	{
+		"id" : 483,
+		"korean" : "목",
+		"english" : "Neck"
+	},
+	{
+		"id" : 484,
+		"korean" : "팔",
+		"english" : "Arm"
+	},
+	{
+		"id" : 485,
+		"korean" : "입",
+		"english" : "Mouth / Lips"
+	},
+	{
+		"id" : 486,
+		"korean" : "다리",
+		"english" : "Leg"
+	},
+	{
+		"id" : 487,
+		"korean" : "귀",
+		"english" : "Ear"
+	},
+	{
+		"id" : 488,
+		"korean" : "-지 말다",
+		"english" : "Dont do something"
+	},
+	{
+		"id" : 489,
+		"korean" : "무릎",
+		"english" : "Knee"
+	},
+	{
+		"id" : 490,
+		"korean" : "발",
+		"english" : "Foot"
+	},
+	{
+		"id" : 491,
+		"korean" : "얼굴",
+		"english" : "Face"
+	},
+	{
+		"id" : 492,
+		"korean" : "배",
+		"english" : "Stomach / Tummy / Abdomen"
+	},
+	{
+		"id" : 493,
+		"korean" : "어깨",
+		"english" : "Shoulder"
+	},
+	{
+		"id" : 494,
+		"korean" : "이 / 이빨",
+		"english" : "tooth / teeth"
+	},
+	{
+		"id" : 495,
+		"korean" : "좀",
+		"english" : "Little"
+	},
+	{
+		"id" : 496,
+		"korean" : "건강하다",
+		"english" : "To be healthy"
+	},
+	{
+		"id" : 497,
+		"korean" : "낫다 / 회복하다",
+		"english" : "Recovered (from illness)"
+	},
+	{
+		"id" : 498,
+		"korean" : "좋아지다",
+		"english" : "Getting Better (from illness)"
+	},
+	{
+		"id" : 499,
+		"korean" : "안 좋아요 / 아파요",
+		"english" : "Not feel good"
+	},
+	{
+		"id" : 500,
+		"korean" : "다치다",
+		"english" : "To be injured"
+	},
+	{
+		"id" : 501,
+		"korean" : "감기에 걸리다",
+		"english" : "To Get a Cold"
+	},
+	{
+		"id" : 502,
+		"korean" : "열이 나다",
+		"english" : "To Have a Fever"
+	},
+	{
+		"id" : 503,
+		"korean" : "기침을 하다",
+		"english" : "To have a cough / coughing"
+	},
+	{
+		"id" : 504,
+		"korean" : "(time or action) ~ㄴ 후에 (something)",
+		"english" : "After the, time or action, do something"
+	},
+	{
+		"id" : 505,
+		"korean" : "참다",
+		"english" : "To be patient"
+	},
+	{
+		"id" : 506,
+		"korean" : "비밀",
+		"english" : "Secret"
+	},
+	{
+		"id" : 507,
+		"korean" : "일찍",
+		"english" : "Early"
+	},
+	{
+		"id" : 508,
+		"korean" : "전 / 전에",
+		"english" : "Before (compared to 후에 after)"
+	},
+	{
+		"id" : 509,
+		"korean" : "바꾸다",
+		"english" : "To change clothes"
+	},
+	{
+		"id" : 510,
+		"korean" : "말",
+		"english" : "The word for word"
+	},
+	{
+		"id" : 511,
+		"korean" : "씻다",
+		"english" : "To wash (physically)"
+	},
+	{
+		"id" : 512,
+		"korean" : "닦다",
+		"english" : "To brush teeth or brush something dirty"
+	},
+	{
+		"id" : 513,
+		"korean" : "선물",
+		"english" : "Gift"
+	},
+	{
+		"id" : 514,
+		"korean" : "꽃",
+		"english" : "Flower"
+	},
+	{
+		"id" : 515,
+		"korean" : "게이크",
+		"english" : "Cake"
+	},
+	{
+		"id" : 516,
+		"korean" : "풍선",
+		"english" : "Balloon"
+	},
+	{
+		"id" : 517,
+		"korean" : "음료수",
+		"english" : "Beverage"
+	},
+	{
+		"id" : 518,
+		"korean" : "초다장 / 초대하다",
+		"english" : "Invitation Card / To invite"
+	},
+	{
+		"id" : 519,
+		"korean" : "아/어 야 하다",
+		"english" : "Conjugation, To need to do something"
+	},
+	{
+		"id" : 520,
+		"korean" : "준비하다",
+		"english" : "To prepare"
+	},
+	{
+		"id" : 521,
+		"korean" : "(으)ㄹ 게요",
+		"english" : "Conjugation, Future tense, I will (talking to someone else)"
+	},
+	{
+		"id" : 522,
+		"korean" : "모임을 춘비하다",
+		"english" : "To prepare for a gathering"
+	},
+	{
+		"id" : 523,
+		"korean" : "모임",
+		"english" : "Gathering (noun)"
+	},
+	{
+		"id" : 524,
+		"korean" : "장소를 예약하다",
+		"english" : "To reserve a place"
+	},
+	{
+		"id" : 525,
+		"korean" : "장소",
+		"english" : "Place (generic noun)"
+	},
+	{
+		"id" : 526,
+		"korean" : "사람들을 초다하다",
+		"english" : "To invite people"
+	},
+	{
+		"id" : 527,
+		"korean" : "시간을 정하다",
+		"english" : "To setup a time"
+	},
+	{
+		"id" : 528,
+		"korean" : "연락을 하다",
+		"english" : "To contact, get in touch with someone"
+	},
+	{
+		"id" : 529,
+		"korean" : "연락",
+		"english" : "Communication / Contact (noun)"
+	},
+	{
+		"id" : 530,
+		"korean" : "회비를 모으다",
+		"english" : "To collect fees / money"
+	},
+	{
+		"id" : 531,
+		"korean" : "회비",
+		"english" : "Fee"
+	},
+	{
+		"id" : 532,
+		"korean" : "나중에 ",
+		"english" : "Later (time)"
+	},
+	{
+		"id" : 533,
+		"korean" : "과자",
+		"english" : "Snack"
+	},
+	{
+		"id" : 534,
+		"korean" : "다",
+		"english" : "All"
+	},
+	{
+		"id" : 535,
+		"korean" : "도와주다",
+		"english" : "To help or assist"
+	},
+	{
+		"id" : 536,
+		"korean" : "생각",
+		"english" : "A thought or idea (noun)"
+	},
+	{
+		"id" : 537,
+		"korean" : "생각하다",
+		"english" : "To think"
+	},
+	{
+		"id" : 538,
+		"korean" : "학기",
+		"english" : "Semester"
+	},
+	{
+		"id" : 539,
+		"korean" : "말",
+		"english" : "End (noun)"
+	},
+	{
+		"id" : 540,
+		"korean" : "순서",
+		"english" : "Order, Sequence"
+	},
+	{
+		"id" : 541,
+		"korean" : "native number + 번째로",
+		"english" : "Firstly, Secondly, ..., Nthly"
+	},
+	{
+		"id" : 542,
+		"korean" : "귀엽다",
+		"english" : "To be cute"
+	},
+	{
+		"id" : 543,
+		"korean" : "조용하다",
+		"english" : "To be quiet (environment)"
+	},
+	{
+		"id" : 544,
+		"korean" : "시끄럽다",
+		"english" : "To be noisy (environment)"
+	},
+	{
+		"id" : 545,
+		"korean" : "복잡하다",
+		"english" : "To be complicated or complex"
+	},
+	{
+		"id" : 546,
+		"korean" : "단순하다",
+		"english" : "To be simple"
+	},
+	{
+		"id" : 547,
+		"korean" : "-지만",
+		"english" : "Conjunction meaning But"
+	},
+	{
+		"id" : 548,
+		"korean" : "살기 좋다",
+		"english" : "Good living"
+	},
+	{
+		"id" : 549,
+		"korean" : "분위기",
+		"english" : "Atmosphere (vibe)"
+	},
+	{
+		"id" : 550,
+		"korean" : "건물",
+		"english" : "Building (noun)"
+	},
+	{
+		"id" : 551,
+		"korean" : "전통적인",
+		"english" : "Traditional"
+	},
+	{
+		"id" : 552,
+		"korean" : "현대적인",
+		"english" : "Modern"
+	},
+	{
+		"id" : 553,
+		"korean" : "인기",
+		"english" : "Popularity (noun)"
+	},
+	{
+		"id" : 554,
+		"korean" : "-보다 (non-conjugated)",
+		"english" : "Comparative, former noun > latter noun-보다, former noun-보다 < latter noun)"
+	},
+	{
+		"id" : 555,
+		"korean" : "제일, Adjective + 제일",
+		"english" : "Most, Adjective-est"
+	},
+	{
+		"id" : 556,
+		"korean" : "적다",
+		"english" : "Little (compared to 많다)"
+	},
+	{
+		"id" : 557,
+		"korean" : "곳",
+		"english" : "Spot (as in place)"
+	},
+	{
+		"id" : 558,
+		"korean" : "더",
+		"english" : "More (comparative adverb)"
+	},
+	{
+		"id" : 559,
+		"korean" : "마을",
+		"english" : "Town"
+	},
+	{
+		"id" : 560,
+		"korean" : "축제",
+		"english" : "Festival"
+	},
+	{
+		"id" : 561,
+		"korean" : "더르다",
+		"english" : "Different"
+	},
+	{
+		"id" : 562,
+		"korean" : "비슷하다",
+		"english" : "To be similar"
+	},
+	{
+		"id" : 563,
+		"korean" : "중",
+		"english" : "Among"
+	},
+	{
+		"id" : 564,
+		"korean" : "대",
+		"english" : "Chinese word for big"
+	},
+	{
+		"id" : 565,
+		"korean" : "대도시",
+		"english" : "Big city"
+	},
+	{
+		"id" : 566,
+		"korean" : "공항",
+		"english" : "Airport"
+	},
+	{
+		"id" : 567,
+		"korean" : "기분 (이)",
+		"english" : "My feelings"
+	},
+	{
+		"id" : 568,
+		"korean" : "스스로",
+		"english" : "Myself"
+	},
+	{
+		"id" : 569,
+		"korean" : "기쁘다",
+		"english" : "Pleased (no 기분)"
+	},
+	{
+		"id" : 570,
+		"korean" : "슬프다",
+		"english" : "To be sad (no 기분)"
+	},
+	{
+		"id" : 571,
+		"korean" : "행복하다",
+		"english" : "To be happy"
+	},
+	{
+		"id" : 572,
+		"korean" : "외롭다",
+		"english" : "To be lonely (no 기분)"
+	},
+	{
+		"id" : 573,
+		"korean" : "화가 나다",
+		"english" : "To be upset (no 기분)"
+	},
+	{
+		"id" : 574,
+		"korean" : "다행이에요",
+		"english" : "Good to hear"
+	},
+	{
+		"id" : 575,
+		"korean" : "처음",
+		"english" : "First / Beginning or First Time (No sequence)"
+	},
+	{
+		"id" : 576,
+		"korean" : "(을)때",
+		"english" : "When (attached to verb to indicate it happening)"
+	},
+	{
+		"id" : 577,
+		"korean" : "수다를 떨다",
+		"english" : "To chat"
+	},
+	{
+		"id" : 578,
+		"korean" : "기분 전환을 하다",
+		"english" : "To refresh yourself (feel refreshed)"
+	},
+	{
+		"id" : 579,
+		"korean" : "바람을 쐬다",
+		"english" : "To get fresh air"
+	},
+	{
+		"id" : 580,
+		"korean" : "공연을 보다",
+		"english" : "To see a performance"
+	},
+	{
+		"id" : 581,
+		"korean" : "맛있는 것을 먹다",
+		"english" : "To eat something tasty"
+	},
+	{
+		"id" : 582,
+		"korean" : "노래방에 가다",
+		"english" : "Go to karaoke / music room"
+	},
+	{
+		"id" : 583,
+		"korean" : "스트레스를 받다",
+		"english" : "To be stressed"
+	},
+	{
+		"id" : 584,
+		"korean" : "이미",
+		"english" : "Already"
+	},
+	{
+		"id" : 585,
+		"korean" : "생기다",
+		"english" : "To happen"
+	},
+	{
+		"id" : 586,
+		"korean" : "학교생활",
+		"english" : "School life"
+	},
+	{
+		"id" : 587,
+		"korean" : "혼자",
+		"english" : "Alone"
+	},
+	{
+		"id" : 588,
+		"korean" : "늘다",
+		"english" : "To increase / getting better / getting more"
+	},
+	{
+		"id" : 589,
+		"korean" : "나중에 봐요 / 이따 봐요",
+		"english" : "See you later"
+	},
+	{
+		"id" : 590,
+		"korean" : "점점",
+		"english" : "Increasingly, More and more"
+	},
+	{
+		"id" : 591,
+		"korean" : "무시하다",
+		"english" : "To ignore"
+	},
+	{
+		"id" : 592,
+		"korean" : "충분히",
+		"english" : "Enough, Sufficient"
+	},
+	{
+		"id" : 593,
+		"korean" : "부끄럽다",
+		"english" : "To be shy"
+	},
+	{
+		"id" : 594,
+		"korean" : "울다",
+		"english" : "To cry"
+	},
+	{
+		"id" : 595,
+		"korean" : "(으)러 가다",
+		"english" : "To go somewhere for something specific"
+	},
+	{
+		"id" : 596,
+		"korean" : "주다",
+		"english" : "To give"
+	},
+	{
+		"id" : 597,
+		"korean" : "요리사",
+		"english" : "Chef"
+	},
+	{
+		"id" : 598,
+		"korean" : "사업가",
+		"english" : "Business Owner"
+	},
+	{
+		"id" : 599,
+		"korean" : "관광 안내원",
+		"english" : "Tour Guide"
+	},
+	{
+		"id" : 600,
+		"korean" : "영화배우",
+		"english" : "Movie Star"
+	},
+	{
+		"id" : 601,
+		"korean" : "가수",
+		"english" : "Singer"
+	},
+	{
+		"id" : 602,
+		"korean" : "미용사",
+		"english" : "Hairdresser"
+	},
+	{
+		"id" : 603,
+		"korean" : "... 이/가 아니다",
+		"english" : "To not ..."
+	},
+	{
+		"id" : 604,
+		"korean" : "인사하다",
+		"english" : "To say hi"
+	},
+	{
+		"id" : 605,
+		"korean" : "영어",
+		"english" : "English language"
+	},
+	{
+		"id" : 606,
+		"korean" : "~verb1는 법 verb2",
+		"english" : "Statment, I verb2 how to verb1"
+	},
+	{
+		"id" : 607,
+		"korean" : "잡다",
+		"english" : "To hold, grab, seize"
+	},
+	{
+		"id" : 608,
+		"korean" : "보살피다",
+		"english" : "Take care of, look after"
+	},
+	{
+		"id" : 609,
+		"korean" : "환자",
+		"english" : "Patient, Sick Person"
+	},
+	{
+		"id" : 610,
+		"korean" : "도둑",
+		"english" : "Theft, steal, thief"
+	},
+	{
+		"id" : 611,
+		"korean" : "(으)ㄹ 수 있다 / (으)ㄹ 수없다",
+		"english" : "Can do something / Cant do something"
+	},
+	{
+		"id" : 612,
+		"korean" : "방법",
+		"english" : "Way (to do), Method"
+	},
+	{
+		"id" : 613,
+		"korean" : "학력",
+		"english" : "Educational Background"
+	},
+	{
+		"id" : 614,
+		"korean" : "이,지난,다음 번",
+		"english" : "This, Last, Next Time"
+	},
+	{
+		"id" : 615,
+		"korean" : "기억하다",
+		"english" : "To remember"
+	},
+	{
+		"id" : 616,
+		"korean" : "수출하다",
+		"english" : "To export"
+	},
+	{
+		"id" : 617,
+		"korean" : "공연, 연주",
+		"english" : "Performance (entertainment)"
+	},
+	{
+		"id" : 618,
+		"korean" : "답장하다",
+		"english" : "To reply, To reply to"
+	},
+	{
+		"id" : 619,
+		"korean" : "(이)나",
+		"english" : "Or (particle)"
+	},
+	{
+		"id" : 620,
+		"korean" : "시간이 있을 때 하는 일 ...",
+		"english" : "When I have free time I ..."
+	},
+	{
+		"id" : 621,
+		"korean" : "어울리다",
+		"english" : "Harmonize, Get Along With, Be In Harmony"
+	},
+	{
+		"id" : 622,
+		"korean" : "부르다",
+		"english" : "To call out, call out for, sing"
+	},
+	{
+		"id" : 623,
+		"korean" : "맨몸운동",
+		"english" : "Calisthenics, Body Weight Exercise"
+	},
+	{
+		"id" : 624,
+		"korean" : "도서관",
+		"english" : "Library"
+	},
+	{
+		"id" : 625,
+		"korean" : "탁구",
+		"english" : "Table Tennis"
+	},
+	{
+		"id" : 626,
+		"korean" : "배구",
+		"english" : "Volleyball"
+	},
+	{
+		"id" : 627,
+		"korean" : "농구",
+		"english" : "Basketball"
+	},
+	{
+		"id" : 628,
+		"korean" : "야구",
+		"english" : "Baseball"
+	},
+	{
+		"id" : 629,
+		"korean" : "축하하다",
+		"english" : "To celebrate"
+	},
+	{
+		"id" : 630,
+		"korean" : "꽃을 선물로 주다",
+		"english" : "To give flowers as a gift"
+	},
+	{
+		"id" : 631,
+		"korean" : "파티에 가다",
+		"english" : "To go to a party"
+	},
+	{
+		"id" : 632,
+		"korean" : "파티에 참석하다",
+		"english" : "To attend a party"
+	},
+	{
+		"id" : 633,
+		"korean" : "참석하다",
+		"english" : "To attend"
+	},
+	{
+		"id" : 634,
+		"korean" : "카드를 쓰다",
+		"english" : "To write a card"
+	},
+	{
+		"id" : 635,
+		"korean" : "(으)니까",
+		"english" : "(1) reason for (2)"
+	},
+	{
+		"id" : 636,
+		"korean" : "이상하다",
+		"english" : "To be strange or unusual, weird"
+	},
+	{
+		"id" : 637,
+		"korean" : "도깨비",
+		"english" : "Goblin"
+	},
+	{
+		"id" : 638,
+		"korean" : "나라",
+		"english" : "country, nation, state"
+	},
+	{
+		"id" : 639,
+		"korean" : "방망",
+		"english" : "Club or bat"
+	},
+	{
+		"id" : 640,
+		"korean" : "금",
+		"english" : "Gold (metal)"
+	},
+	{
+		"id" : 641,
+		"korean" : "은",
+		"english" : "Silver (metal)"
+	},
+	{
+		"id" : 642,
+		"korean" : "뚝딱",
+		"english" : "Crack or Crash (Onomatopoeia)"
+	},
+	{
+		"id" : 643,
+		"korean" : "(으)면",
+		"english" : "If verb"
+	},
+	{
+		"id" : 644,
+		"korean" : "이사(하다)",
+		"english" : "Moving out / To move out"
+	},
+	{
+		"id" : 645,
+		"korean" : "돌",
+		"english" : "First birthday for infant or baby"
+	},
+	{
+		"id" : 646,
+		"korean" : "잔치",
+		"english" : "Feast or Banquet (Party)"
+	},
+	{
+		"id" : 647,
+		"korean" : "입학",
+		"english" : "Admission to a school, Entrance into a school"
+	},
+	{
+		"id" : 648,
+		"korean" : "승진(하다)",
+		"english" : "Promotion / To get a promotion"
+	},
+	{
+		"id" : 649,
+		"korean" : "아가",
+		"english" : "Baby"
+	},
+	{
+		"id" : 650,
+		"korean" : "반지",
+		"english" : "Ring (jewelry)"
+	},
+	{
+		"id" : 651,
+		"korean" : "-께",
+		"english" : "To (honorific 에게)"
+	},
+	{
+		"id" : 652,
+		"korean" : "모이다",
+		"english" : "To gather, be gathered, be collected"
+	},
+	{
+		"id" : 653,
+		"korean" : "지갑",
+		"english" : "Wallet"
+	},
+	{
+		"id" : 654,
+		"korean" : "청첩장",
+		"english" : "Wedding Invitation"
+	},
+	{
+		"id" : 655,
+		"korean" : "쉬는 날이",
+		"english" : "Rest Day / Day Off"
+	},
+	{
+		"id" : 656,
+		"korean" : "휴지",
+		"english" : "Tissue"
+	},
+	{
+		"id" : 657,
+		"korean" : "가장",
+		"english" : "Best (adverb)"
+	},
+	{
+		"id" : 658,
+		"korean" : "잃어버리다",
+		"english" : "To lose something (an object)"
+	},
+	{
+		"id" : 659,
+		"korean" : "편지",
+		"english" : "Letter (as in written letter to someone)"
+	},
+	{
+		"id" : 660,
+		"korean" : "결혼식",
+		"english" : "Wedding (noun)"
+	},
+	{
+		"id" : 661,
+		"korean" : "화장품",
+		"english" : "Cosmetics / Make up"
+	},
+	{
+		"id" : 662,
+		"korean" : "전자제품",
+		"english" : "Electronics, Electrical Goods"
+	},
+	{
+		"id" : 663,
+		"korean" : "놀라다",
+		"english" : "To be surprised"
+	},
+	{
+		"id" : 664,
+		"korean" : "않다",
+		"english" : "Do not"
+	},
+	{
+		"id" : 665,
+		"korean" : "기대 (하다)",
+		"english" : "Expectation (noun) / To Expect"
+	},
+	{
+		"id" : 666,
+		"korean" : "잘 먹겠습니다",
+		"english" : "I will eat well (before eating)"
+	},
+	{
+		"id" : 667,
+		"korean" : "잘 먹었습니다",
+		"english" : "I ate well (after eating)"
+	},
+	{
+		"id" : 668,
+		"korean" : "마중하다",
+		"english" : "To meet / go pick up"
+	},
+	{
+		"id" : 669,
+		"korean" : "물건을 정리하다",
+		"english" : "To organize things"
+	},
+	{
+		"id" : 670,
+		"korean" : "빨래를 하다",
+		"english" : "To do laundry"
+	},
+	{
+		"id" : 671,
+		"korean" : "장을 보다",
+		"english" : "Do grocery shopping"
+	},
+	{
+		"id" : 672,
+		"korean" : "고양이에게 밥을 주다",
+		"english" : "To feed the cat"
+	},
+	{
+		"id" : 673,
+		"korean" : "치우다",
+		"english" : "To tidy up"
+	},
+	{
+		"id" : 674,
+		"korean" : "설거지하다",
+		"english" : "To wash the dishes"
+	},
+	{
+		"id" : 675,
+		"korean" : "옷을 다리다",
+		"english" : "To iron clothes"
+	},
+	{
+		"id" : 676,
+		"korean" : "화분에 물을 주다",
+		"english" : "To water plants"
+	},
+	{
+		"id" : 677,
+		"korean" : "쓰레기를 버리다",
+		"english" : "To take out the trash / Throw away trash"
+	},
+	{
+		"id" : 678,
+		"korean" : "갈아입다",
+		"english" : "To change one's clothes"
+	},
+	{
+		"id" : 679,
+		"korean" : "보고서",
+		"english" : "Report (noun)"
+	},
+	{
+		"id" : 680,
+		"korean" : "출장을 가다",
+		"english" : "To go on a business trip"
+	},
+	{
+		"id" : 681,
+		"korean" : "걷다",
+		"english" : "To walk"
+	},
+	{
+		"id" : 682,
+		"korean" : "산책",
+		"english" : "Walk (noun)"
+	},
+	{
+		"id" : 683,
+		"korean" : "발표를 하다",
+		"english" : "To give a presentation"
+	},
+	{
+		"id" : 684,
+		"korean" : "천천히",
+		"english" : "Slowly"
+	},
+	{
+		"id" : 685,
+		"korean" : "냄새",
+		"english" : "Smell or Scent"
+	},
+	{
+		"id" : 686,
+		"korean" : "서류",
+		"english" : "Document"
+	},
+	{
+		"id" : 687,
+		"korean" : "외국어",
+		"english" : "Foreign Language"
+	},
+	{
+		"id" : 688,
+		"korean" : "자격증",
+		"english" : "Certificate"
+	},
+	{
+		"id" : 689,
+		"korean" : "오래",
+		"english" : "Long time"
+	},
+	{
+		"id" : 690,
+		"korean" : "한국어능력시험",
+		"english" : "Korean Proficiency Test"
+	},
+	{
+		"id" : 691,
+		"korean" : "하루",
+		"english" : "Day, one day, some day"
+	},
+	{
+		"id" : 692,
+		"korean" : "이들",
+		"english" : "Two days"
+	},
+	{
+		"id" : 693,
+		"korean" : "사흘",
+		"english" : "Four days"
+	},
+	{
+		"id" : 694,
+		"korean" : "열흘",
+		"english" : "Ten days"
+	},
+	{
+		"id" : 695,
+		"korean" : "Sino Number + 주일",
+		"english" : "N-weeks"
+	},
+	{
+		"id" : 696,
+		"korean" : "Sino + 개월, Native + 달",
+		"english" : "N-months"
+	},
+	{
+		"id" : 697,
+		"korean" : "Sino + 년",
+		"english" : "N-years"
+	},
+	{
+		"id" : 698,
+		"korean" : "동안",
+		"english" : "During <time period>, For x amount of time"
+	},
+	{
+		"id" : 699,
+		"korean" : "도착하다",
+		"english" : "To arrive"
+	},
+	{
+		"id" : 700,
+		"korean" : " 물론",
+		"english" : "Of course"
+	},
+	{
+		"id" : 701,
+		"korean" : "기다리다",
+		"english" : "To wait"
+	},
+	{
+		"id" : 702,
+		"korean" : "기대되다",
+		"english" : "To look forward, be expected, be anticipated"
+	},
+	{
+		"id" : 703,
+		"korean" : "심심하다",
+		"english" : "To be bored"
+	},
+	{
+		"id" : 704,
+		"korean" : "얼마 전(에)",
+		"english" : "A few days ago, lately"
+	},
+	{
+		"id" : 705,
+		"korean" : "부럽다",
+		"english" : "To be envious or jealous (of)"
+	},
+	{
+		"id" : 706,
+		"korean" : "하루종일",
+		"english" : "All day, from morning until night"
+	},
+	{
+		"id" : 707,
+		"korean" : "봉사활동",
+		"english" : "Volunteer Activity"
+	},
+	{
+		"id" : 708,
+		"korean" : "몇 일 전에",
+		"english" : "A few days ago"
+	},
+	{
+		"id" : 709,
+		"korean" : "바닷가",
+		"english" : "Beach"
+	},
+	{
+		"id" : 710,
+		"korean" : "교외에 나가다",
+		"english" : "To go out (visit) the suburbs"
+	},
+	{
+		"id" : 711,
+		"korean" : "놀다",
+		"english" : "To play / have fun"
+	},
+	{
+		"id" : 712,
+		"korean" : "대하다",
+		"english" : "about, relating to, concerning / to confront"
+	},
+	{
+		"id" : 713,
+		"korean" : "(으)려고 하다",
+		"english" : "To express intention or about-to-do action (weaker than -기로 했다)"
+	},
+	{
+		"id" : 714,
+		"korean" : "-지고 있다",
+		"english" : "Getting (verb)"
+	},
+	{
+		"id" : 715,
+		"korean" : "(으)면서",
+		"english" : "To express when two actions are done simueltaneously (or to connect two related clauses)"
+	},
+	{
+		"id" : 716,
+		"korean" : "(으)면",
+		"english" : "If (verb) or when (verb)"
+	},
+	{
+		"id" : 717,
+		"korean" : "되다",
+		"english" : "Turns sentences into passive sentences (no \"do-er\"), compared to 하다"
+	},
+	{
+		"id" : 718,
+		"korean" : "왜냐(하)면",
+		"english" : "Because"
+	},
+	{
+		"id" : 719,
+		"korean" : "목표",
+		"english" : "Goal"
+	},
+	{
+		"id" : 720,
+		"korean" : "-기로 했다",
+		"english" : "To decide / decided to (stronger than -(으)려고 하다)"
+	},
+	{
+		"id" : 721,
+		"korean" : "낮",
+		"english" : "Daytime"
+	},
+	{
+		"id" : 722,
+		"korean" : "느리다",
+		"english" : "Slow"
+	},
+	{
+		"id" : 723,
+		"korean" : "생각보다",
+		"english" : "... than I thought | more/less than expected"
+	},
+	{
+		"id" : 724,
+		"korean" : "낮다",
+		"english" : "Low (versus 높다)"
+	},
+	{
+		"id" : 725,
+		"korean" : "깊다",
+		"english" : "Deep (versus 얕다)"
+	},
+	{
+		"id" : 726,
+		"korean" : "얕다",
+		"english" : "Shallow (versus 깊다)"
+	},
+	{
+		"id" : 727,
+		"korean" : "아무나",
+		"english" : "Anybody / Anyone"
+	},
+	{
+		"id" : 728,
+		"korean" : "아무도",
+		"english" : "Nobody"
+	},
+	{
+		"id" : 729,
+		"korean" : "아무거나",
+		"english" : "Anything"
+	},
+	{
+		"id" : 730,
+		"korean" : "아무것도",
+		"english" : "Nothing"
+	},
+	{
+		"id" : 731,
+		"korean" : "아무데나",
+		"english" : "Anywhere"
+	},
+	{
+		"id" : 732,
+		"korean" : "아무데도",
+		"english" : "Nowhere"
+	},
+	{
+		"id" : 733,
+		"korean" : "아무때나",
+		"english" : "Anytime"
+	},
+	{
+		"id" : 734,
+		"korean" : "매력이 있다",
+		"english" : "To be attractive"
+	},
+	{
+		"id" : 735,
+		"korean" : "사라에 빠지다",
+		"english" : "To fall in love"
+	},
+	{
+		"id" : 736,
+		"korean" : "마음씨가 착하다",
+		"english" : "To be kind hearted"
+	},
+	{
+		"id" : 737,
+		"korean" : "이웃",
+		"english" : "Neighbor"
+	},
+	{
+		"id" : 738,
+		"korean" : "동네",
+		"english" : "Neighborhood"
+	},
+	{
+		"id" : 739,
+		"korean" : "층간소음",
+		"english" : "Noise between floors / walls"
+	},
+	{
+		"id" : 740,
+		"korean" : "곱다",
+		"english" : "To grill or roast"
+	},
+	{
+		"id" : 741,
+		"korean" : "볶다",
+		"english" : "To stirfry"
+	},
+	{
+		"id" : 742,
+		"korean" : "끓이다",
+		"english" : "To boil"
+	},
+	{
+		"id" : 743,
+		"korean" : "찌다",
+		"english" : "To steam (food)"
+	},
+	{
+		"id" : 744,
+		"korean" : "튀기다",
+		"english" : "To deepfry"
+	},
+	{
+		"id" : 745,
+		"korean" : "깎다",
+		"english" : "To peel (food)"
+	},
+	{
+		"id" : 746,
+		"korean" : "데치다",
+		"english" : "To blanch (food)"
+	},
+	{
+		"id" : 747,
+		"korean" : "조리다",
+		"english" : "To simmer or braise"
+	},
+	{
+		"id" : 748,
+		"korean" : "섞다",
+		"english" : "To mix or blend (food)"
+	},
+	{
+		"id" : 749,
+		"korean" : "자르다",
+		"english" : "To cut (food)"
+	},
+	{
+		"id" : 750,
+		"korean" : "얼음",
+		"english" : "Ice"
+	},
+	{
+		"id" : 751,
+		"korean" : "차 티",
+		"english" : "Tea (both are used)"
+	},
+	{
+		"id" : 752,
+		"korean" : "주문",
+		"english" : "Order (noun)"
+	},
+	{
+		"id" : 753,
+		"korean" : "자리",
+		"english" : "Seat or Table"
+	},
+	{
+		"id" : 754,
+		"korean" : "후디",
+		"english" : "Hoodie"
+	},
+	{
+		"id" : 755,
+		"korean" : "코트",
+		"english" : "Coat"
+	},
+	{
+		"id" : 756,
+		"korean" : "잠옷",
+		"english" : "Pajamas"
+	},
+	{
+		"id" : 757,
+		"korean" : "양말",
+		"english" : "Socks"
+	},
+	{
+		"id" : 758,
+		"korean" : "정장",
+		"english" : "Suit"
+	},
+	{
+		"id" : 759,
+		"korean" : "와이셔츠",
+		"english" : "Dress shirt"
+	},
+	{
+		"id" : 760,
+		"korean" : "군요 (Conjugation)",
+		"english" : "Expressing realization or admiration when discovering something new"
+	},
+	{
+		"id" : 761,
+		"korean" : "네요 (Conjugation)",
+		"english" : "Expressing spontaneous realization or feeling (softer and more emotional than 군요)"
+	},
+	{
+		"id" : 762,
+		"korean" : "볼",
+		"english" : "Cheek"
+	},
+	{
+		"id" : 763,
+		"korean" : "이마",
+		"english" : "Forehead"
+	},
+	{
+		"id" : 764,
+		"korean" : "허벅지",
+		"english" : "Thigh"
+	},
+	{
+		"id" : 765,
+		"korean" : "종이리",
+		"english" : "Calf (muscle)"
+	},
+	{
+		"id" : 766,
+		"korean" : "발목",
+		"english" : "Ankle"
+	},
+	{
+		"id" : 767,
+		"korean" : "발꿈치",
+		"english" : "Heel (of foot)"
+	},
+	{
+		"id" : 768,
+		"korean" : "발바닥",
+		"english" : "Sole of foot"
+	},
+	{
+		"id" : 769,
+		"korean" : "발가락",
+		"english" : "Toe"
+	},
+	{
+		"id" : 770,
+		"korean" : "발톱",
+		"english" : "Toenail"
+	},
+	{
+		"id" : 771,
+		"korean" : "손가락",
+		"english" : "Finger"
+	},
+	{
+		"id" : 772,
+		"korean" : "손톱",
+		"english" : "Fingernail"
+	},
+	{
+		"id" : 773,
+		"korean" : "손목",
+		"english" : "Wrist"
+	},
+	{
+		"id" : 774,
+		"korean" : "팔꿈치",
+		"english" : "Elbow"
+	},
+	{
+		"id" : 775,
+		"korean" : "손바닥",
+		"english" : "Palm"
+	},
+	{
+		"id" : 776,
+		"korean" : "겨드랑이",
+		"english" : "Armpit"
+	},
+	{
+		"id" : 777,
+		"korean" : "가슴",
+		"english" : "Chest"
+	},
+	{
+		"id" : 778,
+		"korean" : "배꼽",
+		"english" : "Belly Button"
+	},
+	{
+		"id" : 779,
+		"korean" : "턱",
+		"english" : "Chin"
+	},
+	{
+		"id" : 780,
+		"korean" : "눈썹",
+		"english" : "Eyebrows"
+	},
+	{
+		"id" : 781,
+		"korean" : "간절하다",
+		"english" : "Sincere, Ardent / Earnest, Eager"
+	},
+	{
+		"id" : 782,
+		"korean" : "밉다",
+		"english" : "Upsetting behavior or additutde, ugly and not pretty in appearance"
+	},
+	{
+		"id" : 783,
+		"korean" : "질투하다",
+		"english" : "To be jealous"
+	},
+	{
+		"id" : 784,
+		"korean" : "간지럽다",
+		"english" : "To be, feel ticklish"
+	},
+	{
+		"id" : 785,
+		"korean" : "미워하다",
+		"english" : "To hate (strong)"
+	},
+	{
+		"id" : 786,
+		"korean" : "앞치마",
+		"english" : "Apron"
+	},
+	{
+		"id" : 787,
+		"korean" : "부츠",
+		"english" : "Boots"
+	},
+	{
+		"id" : 788,
+		"korean" : "브라",
+		"english" : "Bra"
+	},
+	{
+		"id" : 789,
+		"korean" : "팬티",
+		"english" : "Panties / Briefs"
+	},
+	{
+		"id" : 790,
+		"korean" : "귀걸이",
+		"english" : "Earrings"
+	},
+	{
+		"id" : 791,
+		"korean" : "재킷 자켓",
+		"english" : "Jacket"
+	},
+	{
+		"id" : 792,
+		"korean" : "청바지",
+		"english" : "Jeans"
+	},
+	{
+		"id" : 793,
+		"korean" : "란제리",
+		"english" : "Lingerie"
+	},
+	{
+		"id" : 794,
+		"korean" : "목걸이",
+		"english" : "Necklace"
+	},
+	{
+		"id" : 795,
+		"korean" : "장화",
+		"english" : "Rain boots / rubber boots"
+	},
+	{
+		"id" : 796,
+		"korean" : "비옷",
+		"english" : "Raincoat"
+	},
+	{
+		"id" : 797,
+		"korean" : "내복",
+		"english" : "Thermal Underwear"
+	},
+	{
+		"id" : 798,
+		"korean" : "차다",
+		"english" : "To fasten (belts, watches, etc.)"
+	},
+	{
+		"id" : 799,
+		"korean" : "두르다",
+		"english" : "To wrap around (scarves, etc.)"
+	},
+	{
+		"id" : 800,
+		"korean" : "교복 / 유니폼",
+		"english" : "Uniform"
+	},
+	{
+		"id" : 801,
+		"korean" : "러님셔츠 / 내의",
+		"english" : "Undershirt"
+	},
+	{
+		"id" : 802,
+		"korean" : "속옷",
+		"english" : "Underwear"
+	},
+	{
+		"id" : 803,
+		"korean" : "모두 / 모든 사람",
+		"english" : "All people / Every Person (Group)"
+	},
+	{
+		"id" : 804,
+		"korean" : "누구나",
+		"english" : "Everyone (Every individual)"
+	},
+	{
+		"id" : 805,
+		"korean" : "누구든지",
+		"english" : "Anyone (abstract all)"
+	},
+	{
+		"id" : 806,
+		"korean" : "모든 것",
+		"english" : "All things / everything (Group)"
+	},
+	{
+		"id" : 807,
+		"korean" : "무엇이나 / 뭐나",
+		"english" : "Everything (Every individual)"
+	},
+	{
+		"id" : 808,
+		"korean" : "무엇이든지 / 뭐든지",
+		"english" : "Anything (abstract all)"
+	},
+	{
+		"id" : 809,
+		"korean" : "모든 곳",
+		"english" : "All places (Group)"
+	},
+	{
+		"id" : 810,
+		"korean" : "어디나",
+		"english" : "Everywhere (Every individual)"
+	},
+	{
+		"id" : 811,
+		"korean" : "어디든지",
+		"english" : "Anywhere (abstract all)"
+	},
+	{
+		"id" : 812,
+		"korean" : "모든 때 / 모든 시간",
+		"english" : "All of time, Everytime / All times (formal) (Group)"
+	},
+	{
+		"id" : 813,
+		"korean" : "언제나",
+		"english" : "Everytime (Every individual)"
+	},
+	{
+		"id" : 814,
+		"korean" : "언제든지",
+		"english" : "Anytime (abstract all)"
+	},
+	{
+		"id" : 815,
+		"korean" : "아무나",
+		"english" : "Anyone (given a set amount of choices)"
+	},
+	{
+		"id" : 816,
+		"korean" : "아무거나",
+		"english" : "Anything (given a set amount of choices)"
+	},
+	{
+		"id" : 817,
+		"korean" : "아무데나",
+		"english" : "Anywhere (given a set amount of choices)"
+	},
+	{
+		"id" : 818,
+		"korean" : "아무때나",
+		"english" : "Anytime (given a set amount of choices)"
+	},
+	{
+		"id" : 819,
+		"korean" : "누군가",
+		"english" : "Some Person (unknown, unspecified, generally)"
+	},
+	{
+		"id" : 820,
+		"korean" : "뭔가 / 무엇인가",
+		"english" : "Some Thing (unknown, unspecified, generally)"
+	},
+	{
+		"id" : 821,
+		"korean" : "어딘가",
+		"english" : "Some place (unknown, unspecified, generally)"
+	},
+	{
+		"id" : 822,
+		"korean" : "언젠가",
+		"english" : "Some Time (unknown, unspecified, generally)"
+	},
+	{
+		"id" : 823,
+		"korean" : "어떤 사람",
+		"english" : "A certain person (known but not named, specific)"
+	},
+	{
+		"id" : 824,
+		"korean" : "어떤 것",
+		"english" : "A certain thing (known but not named, specific)"
+	},
+	{
+		"id" : 825,
+		"korean" : "어떤 곳",
+		"english" : "A certain place (known but not named, specific)"
+	},
+	{
+		"id" : 826,
+		"korean" : "어떤 때",
+		"english" : "A certain time (known but not named, specific)"
+	},
+	{
+		"id" : 827,
+		"korean" : "아무도",
+		"english" : "No Person (dne)"
+	},
+	{
+		"id" : 828,
+		"korean" : "아무것도",
+		"english" : "No Thing (dne)"
+	},
+	{
+		"id" : 829,
+		"korean" : "아무데도",
+		"english" : "No Place (dne)"
+	},
+	{
+		"id" : 830,
+		"korean" : "아무때도",
+		"english" : "No Time (dne)"
+	}
+]

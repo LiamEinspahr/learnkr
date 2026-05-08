@@ -11,6 +11,7 @@ import type { User } from "firebase/auth";
 import LoginPage from "./pages/login-page/LoginPage";
 import { listenToAuthChanges, logout } from "./services/authService";
 import { ALLOWED_EMAIL } from "./config/authConfig";
+import DailyNotesPage from "./pages/dailynotes-page/DailyNotesPage";
 
 
 export default function App() {
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/notes" element={<NotesPage />} />
+        <Route path="/dailynotes" element={<DailyNotesPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
       </Routes>
