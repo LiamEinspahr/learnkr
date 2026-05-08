@@ -1,0 +1,66 @@
+.card {
+  border: 1px solid var(--mountain);
+  border-radius: 22px;
+  background: var(--surface);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.selected {
+  border-color: var(--blue);
+  background: rgba(0, 71, 160, 0.12);
+  box-shadow: 0 0 0 2px rgba(0, 71, 160, 0.25);
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.checkboxLabel input {
+  accent-color: var(--blue);
+}
+
+.date {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.preview {
+  color: var(--text);
+  line-height: 1.6;
+  max-height: 180px;
+  overflow: hidden;
+}
+
+.preview p {
+  margin: 0 0 8px;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  border: 1px solid var(--blue);
+  background: rgba(0, 71, 160, 0.12);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.8rem;
+}

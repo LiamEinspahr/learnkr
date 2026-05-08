@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type {
   Category,
   CategoryWord,
@@ -24,6 +25,19 @@ export default function CategoryCard({
   onOpenWord,
 }: CategoryCardProps) {
   const isSelectedCategory = selectedCategoryId === category.id;
+
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const MAX_VISIBLE_SUBCATEGORIES = 1;
+
+  const visibleSubcategories = isExpanded
+    ? category.subcategories
+    : category.subcategories.slice(0, MAX_VISIBLE_SUBCATEGORIES);
+
+  const hiddenCount = Math.max(
+    category.subcategories.length - MAX_VISIBLE_SUBCATEGORIES,
+    0
+  );
 
   return (
     <article
@@ -58,7 +72,7 @@ export default function CategoryCard({
       </div>
 
       <div className={styles.subcategoryList}>
-        {category.subcategories.map((subcategory) => {
+        {visibleSubcategories.map((subcategory) => {
           const isSelectedSubcategory =
             isSelectedCategory && selectedSubcategoryId === subcategory.id;
 
@@ -113,6 +127,17 @@ export default function CategoryCard({
             </section>
           );
         })}
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            className={styles.expandButton}
+            onClick={() => setIsExpanded((prev) => !prev)}
+          >
+            {isExpanded
+              ? "Show less"
+              : `Show ${hiddenCount} more`}
+          </button>
+        )}
       </div>
     </article>
   );

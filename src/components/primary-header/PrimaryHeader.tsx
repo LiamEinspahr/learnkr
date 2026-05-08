@@ -14,6 +14,9 @@ export default function PrimaryHeader() {
         <Link to="/notes" className={styles.primaryheader}>
           Notes
         </Link>
+        <Link to="/dailynotes" className={styles.primaryheader}>
+          Daily Notes
+        </Link>
         <Link to="/categories" className={styles.primaryheader}>
           Categories
         </Link>

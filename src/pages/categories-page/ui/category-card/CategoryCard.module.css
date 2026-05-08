@@ -85,6 +85,7 @@
 }
 
 .subcategoryCard {
+  align-content: start;
   width: 100%;
   border: 1px solid var(--mountain);
   background: var(--hill);
@@ -131,18 +132,33 @@
 
 .wordRow {
   display: flex;
+  align-items: flex-start;
+  align-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
 }
 
 .wordChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  height: auto;
+  min-height: 28px;
+
   border: 1px solid var(--blue);
   border-radius: 999px;
-  padding: 4px 9px;
+  padding: 4px 10px;
+
   background: rgba(0, 71, 160, 0.12);
   color: var(--text);
   font-size: 0.85rem;
+  line-height: 1.2;
   cursor: pointer;
+
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .wordChip:hover {
@@ -154,4 +170,21 @@
   color: var(--text-muted);
   font-style: italic;
   font-size: 0.9rem;
+}
+
+.expandButton {
+  width: 100%;
+  border: 1px solid var(--blue);
+  background: rgba(0, 71, 160, 0.08);
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  margin-top: 4px;
+}
+
+.expandButton:hover {
+  background: var(--blue);
+  color: white;
 }
