@@ -1,38 +1,50 @@
 type CharacterAssets = {
   writingDiagramSrc?: string;
   tonguePositionDiagramSrc?: string;
+  audioExamples?: {
+    label: string;
+    src: string;
+  }[];
 };
 
-function characterAssets(folder: string) {
+function characterAssets(folder: string, hasAudio = false) {
   const basePath = `/character-assets/${folder}`;
 
   return {
     writingDiagramSrc: `${basePath}/stroke_order.png`,
     tonguePositionDiagramSrc: `${basePath}/tongue_position.png`,
+    ...(hasAudio
+      ? {
+          audioExamples: Array.from({ length: 3 }, (_, index) => ({
+            label: `Example ${index + 1}`,
+            src: `${basePath}/audio_${index + 1}.mp3`,
+          })),
+        }
+      : {}),
   };
 }
 
 export const characterAssetsBySymbol: Record<string, CharacterAssets> = {
-  ㄱ: characterAssets("giyeok"),
-  ㄴ: characterAssets("nieun"),
-  ㄷ: characterAssets("digeut"),
-  ㄹ: characterAssets("rieul"),
-  ㅁ: characterAssets("mieum"),
-  ㅂ: characterAssets("bieup"),
-  ㅅ: characterAssets("siot"),
-  ㅇ: characterAssets("ieung"),
-  ㅈ: characterAssets("jieut"),
-  ㅊ: characterAssets("chieut"),
-  ㅋ: characterAssets("kieuk"),
-  ㅌ: characterAssets("tieut"),
-  ㅍ: characterAssets("pieup"),
-  ㅎ: characterAssets("hieut"),
+  ㄱ: characterAssets("giyeok", true),
+  ㄴ: characterAssets("nieun", true),
+  ㄷ: characterAssets("digeut", true),
+  ㄹ: characterAssets("rieul", true),
+  ㅁ: characterAssets("mieum", true),
+  ㅂ: characterAssets("bieup", true),
+  ㅅ: characterAssets("siot", true),
+  ㅇ: characterAssets("ieung", true),
+  ㅈ: characterAssets("jieut", true),
+  ㅊ: characterAssets("chieut", true),
+  ㅋ: characterAssets("kieuk", true),
+  ㅌ: characterAssets("tieut", true),
+  ㅍ: characterAssets("pieup", true),
+  ㅎ: characterAssets("hieut", true),
 
-  ㄲ: characterAssets("ssanggiyeok"),
-  ㄸ: characterAssets("ssangdigeut"),
-  ㅃ: characterAssets("ssangbieup"),
-  ㅆ: characterAssets("ssangsiot"),
-  ㅉ: characterAssets("ssangjiet"),
+  ㄲ: characterAssets("ssanggiyeok", true),
+  ㄸ: characterAssets("ssangdigeut", true),
+  ㅃ: characterAssets("ssangbieup", true),
+  ㅆ: characterAssets("ssangsiot", true),
+  ㅉ: characterAssets("ssangjiet", true),
 
   ㅏ: characterAssets("a"),
   ㅑ: characterAssets("ya"),

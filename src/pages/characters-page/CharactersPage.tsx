@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Modal from "../../components/modal/Modal";
 import { characterAssetsBySymbol } from "./data/characterAssets";
 import styles from "./CharactersPage.module.css";
@@ -259,12 +259,8 @@ function AssetPanel({
   src?: string;
   symbol: string;
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const shouldShowImage = src && !imageFailed;
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const shouldShowImage = src && failedSrc !== src;
 
   return (
     <section className={styles.assetPanel}>
@@ -275,7 +271,7 @@ function AssetPanel({
             src={src}
             alt={`${symbol} ${title}`}
             className={styles.asset}
-            onError={() => setImageFailed(true)}
+            onError={() => setFailedSrc(src)}
           />
         ) : (
           <span className={styles.assetPlaceholder}>{symbol}</span>
@@ -354,6 +350,7 @@ function CharacterDetailModal({
                 <audio
                   key={audio.label}
                   className={styles.audioControl}
+                  aria-label={`${character.symbol} ${audio.label}`}
                   controls
                   src={audio.src}
                 >
