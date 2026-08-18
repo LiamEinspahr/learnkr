@@ -1,0 +1,84 @@
+.page {
+  display: grid;
+  gap: 28px;
+}
+
+.card {
+  display: grid;
+  gap: 16px;
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.searchBarOverride {
+  flex: 1;
+  max-width: 720px;
+}
+
+.searchBarOverride input {
+  width: 100%;
+  background-color: var(--hill);
+  border: 1px solid var(--amethyst);
+  color: var(--text);
+}
+
+.searchBarOverride input:focus {
+  outline: none;
+  border-color: var(--magenta);
+  box-shadow: 0 0 0 1px var(--magenta);
+}
+
+.resourceShell {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.emptyPanel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.emptyState,
+.statusText {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.statusText {
+  min-height: 1.2em;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 960px) {
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .searchBarOverride {
+    max-width: none;
+  }
+
+  .resourceShell {
+    grid-template-columns: 1fr;
+  }
+}

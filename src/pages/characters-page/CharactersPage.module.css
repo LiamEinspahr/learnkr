@@ -1,0 +1,255 @@
+.page {
+  display: grid;
+  gap: 28px;
+}
+
+.headerCard {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+}
+
+.description {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.column {
+  background: var(--surface);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.columnTitle {
+  color: var(--text);
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.boxList {
+  display: grid;
+  gap: 12px;
+}
+
+.characterBox {
+  width: 100%;
+  min-height: 86px;
+  border: 1px solid var(--amethyst);
+  border-radius: 8px;
+  background: var(--hill);
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  gap: 5px;
+  place-items: center;
+  padding: 10px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.characterBox:hover,
+.characterBox:focus-visible {
+  background: #171717;
+  border-color: var(--magenta);
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.symbol {
+  color: var(--text);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.romanization {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.detailModal {
+  width: min(980px, 94vw);
+}
+
+.modalContent {
+  display: grid;
+  gap: 18px;
+}
+
+.characterHero {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.groupLabel {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.modalSymbol {
+  align-items: center;
+  background: var(--hill);
+  border: 1px solid var(--amethyst);
+  border-radius: 8px;
+  color: var(--text);
+  display: flex;
+  font-size: 5rem;
+  font-weight: 900;
+  justify-content: center;
+  line-height: 1;
+  margin: 8px 0 0;
+  min-height: 148px;
+}
+
+.pronunciationCard,
+.assetPanel,
+.audioPanel,
+.infoPanel {
+  background: var(--hill);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.pronunciationCard {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+}
+
+.pronunciationCard strong {
+  color: var(--text);
+  font-size: 2.2rem;
+}
+
+.sectionTitle {
+  color: var(--text-muted);
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.assetFrame {
+  align-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--surface);
+  border: 1px dashed var(--mountain);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.asset {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.assetPlaceholder {
+  color: var(--mountain);
+  font-size: 6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.audioGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.audioControl {
+  width: 100%;
+}
+
+.audioPlaceholder {
+  min-height: 44px;
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+}
+
+.rulesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.ruleList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ruleList li {
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.emptyText {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.closeButton {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+  background: var(--primary);
+  color: white;
+}
+
+.closeButton:hover {
+  background: var(--amethyst-hover);
+}
+
+@media (max-width: 900px) {
+  .columns,
+  .characterHero,
+  .mediaGrid,
+  .rulesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+
+  .assetPlaceholder {
+    font-size: 4.5rem;
+  }
+}

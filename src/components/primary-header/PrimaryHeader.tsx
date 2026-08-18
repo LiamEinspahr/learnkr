@@ -20,6 +20,15 @@ export default function PrimaryHeader() {
         <Link to="/categories" className={styles.primaryheader}>
           Categories
         </Link>
+        <Link to="/characters" className={styles.primaryheader}>
+          Characters
+        </Link>
+        <Link to="/pattern-lab" className={styles.primaryheader}>
+          Pattern Lab
+        </Link>
+        <Link to="/pattern-lab-words" className={styles.primaryheader}>
+          Pattern Words
+        </Link>
         <Link to="/resources" className={styles.primaryheader}>
           Resources
         </Link>

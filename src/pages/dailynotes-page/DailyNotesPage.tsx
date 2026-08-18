@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useReducer } from "react";
 import { auth } from "../../lib/firebase";
 import {
   deleteDailyNote,
@@ -10,6 +10,11 @@ import SearchBar from "../../components/search-bar/SearchBar";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import DailyNoteCard from "./ui/daily-note-card/DailyNoteCard";
 import DailyNoteEditor from "./ui/daily-note-editor/DailyNoteEditor";
+import DailyNoteViewModal from "./ui/daily-note-view-modal/DailyNoteViewModal";
+import {
+  dailyNotesReducer,
+  initialDailyNotesState,
+} from "./reducer/DailyNotesPageReducer";
 import styles from "./DailyNotesPage.module.css";
 
 export type DailyNote = {
@@ -23,34 +28,29 @@ export type DailyNote = {
 };
 
 export default function DailyNotesPage() {
-  const [notes, setNotes] = useState<DailyNote[]>([]);
-  const [search, setSearch] = useState("");
-  const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
-  const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const [noteToEdit, setNoteToEdit] = useState<DailyNote | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [state, dispatch] = useReducer(
+    dailyNotesReducer,
+    initialDailyNotesState
+  );
 
-  const selectedNote = notes.find((note) => note.id === selectedNoteId) ?? null;
+  const selectedNote =
+    state.notes.find((note) => note.id === state.selectedNoteId) ?? null;
 
   useEffect(() => {
     async function loadNotes() {
       const user = auth.currentUser;
       if (!user) return;
 
-      setLoading(true);
+      dispatch({ type: "SET_LOADING", payload: true });
 
       try {
         const fetchedNotes = await fetchDailyNotes(user.uid);
 
-        setNotes(
-          fetchedNotes.sort(
-            (a, b) => b.lastModified.getTime() - a.lastModified.getTime()
-          )
-        );
+        dispatch({ type: "SET_NOTES", payload: fetchedNotes });
       } catch (error) {
         console.error("Failed to load daily notes:", error);
       } finally {
-        setLoading(false);
+        dispatch({ type: "SET_LOADING", payload: false });
       }
     }
 
@@ -58,13 +58,13 @@ export default function DailyNotesPage() {
   }, []);
 
   const filteredNotes = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+    const normalizedSearch = state.search.trim().toLowerCase();
 
     if (!normalizedSearch) {
-      return notes;
+      return state.notes;
     }
 
-    return notes.filter((note) => {
+    return state.notes.filter((note) => {
       const tags = note.tags.join(" ").toLowerCase();
 
       return (
@@ -73,35 +73,32 @@ export default function DailyNotesPage() {
         tags.includes(normalizedSearch)
       );
     });
-  }, [notes, search]);
+  }, [state.notes, state.search]);
 
   function handleAddNote() {
-    setNoteToEdit(null);
-    setIsEditorOpen(true);
+    dispatch({ type: "OPEN_ADD_EDITOR" });
   }
 
   function handleModifyNote() {
     if (!selectedNote) return;
 
-    setNoteToEdit(selectedNote);
-    setIsEditorOpen(true);
+    dispatch({ type: "OPEN_MODIFY_EDITOR", payload: selectedNote });
   }
 
   async function handleDeleteNote() {
     const user = auth.currentUser;
-    if (!user || selectedNoteId === null) return;
+    if (!user || state.selectedNoteId === null) return;
 
-    await deleteDailyNote(user.uid, selectedNoteId);
+    await deleteDailyNote(user.uid, state.selectedNoteId);
 
-    setNotes((prev) => prev.filter((note) => note.id !== selectedNoteId));
-    setSelectedNoteId(null);
+    dispatch({ type: "DELETE_SELECTED_NOTE" });
   }
 
   async function handleSaveNote(note: DailyNote) {
     const user = auth.currentUser;
     if (!user) return;
 
-    const exists = notes.some((item) => item.id === note.id);
+    const exists = state.notes.some((item) => item.id === note.id);
 
     if (exists) {
       await updateDailyNote(user.uid, note);
@@ -109,19 +106,7 @@ export default function DailyNotesPage() {
       await saveDailyNote(user.uid, note);
     }
 
-    setNotes((prev) => {
-      const nextNotes = exists
-        ? prev.map((item) => (item.id === note.id ? note : item))
-        : [note, ...prev];
-
-      return nextNotes.sort(
-        (a, b) => b.lastModified.getTime() - a.lastModified.getTime()
-      );
-    });
-
-    setSelectedNoteId(note.id);
-    setIsEditorOpen(false);
-    setNoteToEdit(null);
+    dispatch({ type: "SAVE_NOTE", payload: note });
   }
 
   return (
@@ -134,8 +119,10 @@ export default function DailyNotesPage() {
 
         <div className={styles.toolbar}>
           <SearchBar
-            value={search}
-            onChange={setSearch}
+            value={state.search}
+            onChange={(value) =>
+              dispatch({ type: "SET_SEARCH", payload: value })
+            }
             placeholder="Search daily notes..."
             label="Daily Notes Search"
             className={styles.searchBarOverride}
@@ -156,12 +143,12 @@ export default function DailyNotesPage() {
                       console.error("Failed to delete daily note:", error)
                     );
                   },
-                  disabled: selectedNoteId === null,
+                  disabled: state.selectedNoteId === null,
                 },
                 {
                   label: "Modify Note",
                   onClick: handleModifyNote,
-                  disabled: selectedNoteId === null,
+                  disabled: state.selectedNoteId === null,
                 },
               ]}
             />
@@ -169,14 +156,15 @@ export default function DailyNotesPage() {
         </div>
       </div>
 
-      {loading && <p className={styles.statusMessage}>Loading daily notes...</p>}
+      {state.loading && (
+        <p className={styles.statusMessage}>Loading daily notes...</p>
+      )}
 
-      {isEditorOpen && (
+      {state.isEditorOpen && (
         <DailyNoteEditor
-          noteToEdit={noteToEdit}
+          noteToEdit={state.noteToEdit}
           onCancel={() => {
-            setIsEditorOpen(false);
-            setNoteToEdit(null);
+            dispatch({ type: "CLOSE_EDITOR" });
           }}
           onSave={(note) => {
             handleSaveNote(note).catch((error) =>
@@ -186,14 +174,23 @@ export default function DailyNotesPage() {
         />
       )}
 
+      <DailyNoteViewModal
+        note={state.noteToView}
+        isOpen={state.noteToView !== null}
+        onClose={() => dispatch({ type: "CLOSE_VIEW_MODAL" })}
+      />
+
       <div className={styles.notesGrid}>
         {filteredNotes.map((note) => (
           <DailyNoteCard
             key={note.id}
             note={note}
-            isSelected={selectedNoteId === note.id}
+            isSelected={state.selectedNoteId === note.id}
             onSelect={() =>
-              setSelectedNoteId((prev) => (prev === note.id ? null : note.id))
+              dispatch({ type: "TOGGLE_NOTE_SELECTION", payload: note.id })
+            }
+            onOpenView={() =>
+              dispatch({ type: "OPEN_VIEW_MODAL", payload: note })
             }
           />
         ))}

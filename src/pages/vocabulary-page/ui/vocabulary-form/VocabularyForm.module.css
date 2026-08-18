@@ -3,6 +3,28 @@
   gap: 16px;
 }
 
+.fieldset {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+}
+
+.legend {
+  padding: 0 6px;
+  color: var(--text);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.twoColumn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
 .field {
   display: grid;
   gap: 8px;
@@ -42,9 +64,27 @@
   flex-wrap: wrap;
 }
 
+.optionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
 .checkboxLabel {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .twoColumn {
+    grid-template-columns: 1fr;
+  }
 }

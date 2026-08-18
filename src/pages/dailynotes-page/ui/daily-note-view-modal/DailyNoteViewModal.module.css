@@ -1,0 +1,61 @@
+.modal {
+  width: min(860px, 92vw);
+}
+
+.content {
+  display: grid;
+  gap: 22px;
+}
+
+.body {
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.body p {
+  margin: 0 0 0.85rem;
+}
+
+.body ul,
+.body ol {
+  padding-left: 1.5rem;
+}
+
+.body pre {
+  background: var(--hill);
+  border: 1px solid var(--mountain);
+  border-radius: 12px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.body code {
+  font-family: monospace;
+}
+
+.body a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mountain);
+}
+
+.tag {
+  border: 1px solid var(--blue);
+  background: rgba(0, 71, 160, 0.12);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.8rem;
+}
+
+.emptyTags {
+  color: var(--text-muted);
+  font-style: italic;
+}
