@@ -14,6 +14,30 @@ export type PatternLabExtraKind =
   | "quantifier"
   | "pronoun";
 
+export type PatternLabNounType =
+  | "person"
+  | "place"
+  | "thing"
+  | "food"
+  | "drink"
+  | "activity"
+  | "time"
+  | "abstract"
+  | "transportation"
+  | "media"
+  | "language"
+  | "money"
+  | "health"
+  | "weather";
+
+export type PatternLabActionFrame =
+  | "transitive"
+  | "intransitive"
+  | "fixed-subject"
+  | "fixed-object"
+  | "motion"
+  | "weather";
+
 export type PatternLabActionForms = {
   present: string;
   past: string;
@@ -57,12 +81,27 @@ export type PatternLabWord = {
   source?: "seed" | "manual" | "vocab-promoted";
   safePatterns?: number[];
   blockedPatterns?: number[];
+  nounType?: PatternLabNounType;
+  comparableGroup?: string;
+  canPossess?: boolean;
+  actionFrame?: PatternLabActionFrame;
+  safeActionIds?: string[];
+  blockedActionIds?: string[];
+  safeAdjectiveIds?: string[];
+  blockedAdjectiveIds?: string[];
+  safeObjectNounIds?: string[];
+  blockedObjectNounIds?: string[];
+  safeSubjectNounIds?: string[];
+  blockedSubjectNounIds?: string[];
   objectTags?: string[];
   subjectTags?: string[];
   extraKind?: PatternLabExtraKind;
   tenseTags?: ("present" | "past" | "future")[];
   identityNoun?: boolean;
   naturalAsRequestItem?: boolean;
+  noObject?: boolean;
+  fixedSubjectKorean?: string;
+  fixedSubjectEnglish?: string;
   objectParticleForm?: string;
   subjectParticleForm?: string;
   topicParticleForm?: string;

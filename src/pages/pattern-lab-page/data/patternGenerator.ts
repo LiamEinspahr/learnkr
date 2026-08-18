@@ -1,6 +1,8 @@
 import type {
+  PatternLabActionFrame,
   PatternLabActionForms,
   PatternLabAdjectiveForms,
+  PatternLabNounType,
   PatternLabWord,
 } from "../../../types/PatternLabWord";
 
@@ -38,17 +40,30 @@ type Subject = {
 };
 
 type Noun = {
+  id?: string;
   ko: string;
   en: string;
   tags: string[];
+  nounType?: PatternLabNounType;
+  comparableGroup?: string;
+  canPossess?: boolean;
   identity?: boolean;
+  naturalAsRequestItem?: boolean;
   objectParticleForm?: string;
   subjectParticleForm?: string;
   topicParticleForm?: string;
+  safePatterns?: number[];
+  blockedPatterns?: number[];
+  safeActionIds?: string[];
+  blockedActionIds?: string[];
+  safeAdjectiveIds?: string[];
+  blockedAdjectiveIds?: string[];
 };
 
 type Action = {
+  id?: string;
   dictionary: string;
+  actionFrame?: PatternLabActionFrame;
   objectTags: string[];
   en: string;
   enPast: string;
@@ -62,9 +77,16 @@ type Action = {
   presentMod: string;
   ifForm: string;
   command: string;
+  safePatterns?: number[];
+  blockedPatterns?: number[];
+  safeObjectNounIds?: string[];
+  blockedObjectNounIds?: string[];
+  noObject?: boolean;
+  fixedSubject?: Subject;
 };
 
 type Adjective = {
+  id?: string;
   dictionary: string;
   subjectTags: string[];
   en: string;
@@ -84,6 +106,10 @@ type Adjective = {
   looks: string;
   became: string;
   apparently: string;
+  safePatterns?: number[];
+  blockedPatterns?: number[];
+  safeSubjectNounIds?: string[];
+  blockedSubjectNounIds?: string[];
 };
 
 type Extra = {
@@ -93,6 +119,8 @@ type Extra = {
   role: string;
   tenses?: ("present" | "past" | "future")[];
   tags?: string[];
+  safePatterns?: number[];
+  blockedPatterns?: number[];
 };
 
 type LabPlace = {
@@ -461,13 +489,24 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
   const patternNouns: Noun[] = enabledWords
     .filter((word) => word.kind === "noun")
     .map((word) => ({
+      id: word.id,
       ko: word.korean,
       en: word.english,
       tags: word.tags,
+      nounType: word.nounType,
+      comparableGroup: word.comparableGroup,
+      canPossess: word.canPossess,
       identity: word.identityNoun,
+      naturalAsRequestItem: word.naturalAsRequestItem,
       objectParticleForm: word.objectParticleForm ?? word.koreanWithParticle,
       subjectParticleForm: word.subjectParticleForm,
       topicParticleForm: word.topicParticleForm,
+      safePatterns: word.safePatterns,
+      blockedPatterns: word.blockedPatterns,
+      safeActionIds: word.safeActionIds,
+      blockedActionIds: word.blockedActionIds,
+      safeAdjectiveIds: word.safeAdjectiveIds,
+      blockedAdjectiveIds: word.blockedAdjectiveIds,
     }));
   const patternIdentityNouns = patternNouns.filter((word) => word.identity);
   const patternActions: Action[] = enabledWords
@@ -476,7 +515,9 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
       const forms = word.forms as PatternLabActionForms;
 
       return {
+        id: word.id,
         dictionary: word.korean,
+        actionFrame: word.actionFrame,
         objectTags: word.objectTags ?? [],
         en: word.english,
         enPast: word.englishPast ?? word.english,
@@ -490,6 +531,17 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
         presentMod: forms.presentModifier,
         ifForm: forms.ifForm,
         command: forms.command,
+        safePatterns: word.safePatterns,
+        blockedPatterns: word.blockedPatterns,
+        safeObjectNounIds: word.safeObjectNounIds,
+        blockedObjectNounIds: word.blockedObjectNounIds,
+        noObject:
+          word.noObject ??
+          ["intransitive", "fixed-subject", "weather"].includes(word.actionFrame ?? ""),
+        fixedSubject:
+          word.fixedSubjectKorean && word.fixedSubjectEnglish
+            ? { ko: word.fixedSubjectKorean, en: word.fixedSubjectEnglish }
+            : undefined,
       };
     });
   const patternAdjectives: Adjective[] = enabledWords
@@ -498,6 +550,7 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
       const forms = word.forms as PatternLabAdjectiveForms;
 
       return {
+        id: word.id,
         dictionary: word.korean,
         subjectTags: word.subjectTags ?? word.tags,
         en: word.english,
@@ -517,6 +570,10 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
         looks: forms.looks,
         became: forms.became,
         apparently: forms.apparently,
+        safePatterns: word.safePatterns,
+        blockedPatterns: word.blockedPatterns,
+        safeSubjectNounIds: word.safeSubjectNounIds,
+        blockedSubjectNounIds: word.blockedSubjectNounIds,
       };
     });
   const patternExtras: Extra[] = enabledWords
@@ -528,6 +585,8 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
       role: word.extraKind ?? "extra",
       tenses: word.tenseTags,
       tags: word.tags,
+      safePatterns: word.safePatterns,
+      blockedPatterns: word.blockedPatterns,
     }));
   const patternTimes = patternExtras.filter((extra) => extra.kind === "time");
   const patternFrequencies = patternExtras.filter((extra) => extra.kind === "frequency");
@@ -616,6 +675,33 @@ function choice<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+function allowsPattern(
+  item: { safePatterns?: number[]; blockedPatterns?: number[] },
+  patternId: number
+): boolean {
+  if (item.safePatterns && item.safePatterns.length > 0) {
+    return item.safePatterns.includes(patternId);
+  }
+
+  return !(item.blockedPatterns ?? []).includes(patternId);
+}
+
+function allowedForPattern<T extends { safePatterns?: number[]; blockedPatterns?: number[] }>(
+  items: T[],
+  patternId: number
+): T[] {
+  return items.filter((item) => allowsPattern(item, patternId));
+}
+
+function patternPool<T extends { safePatterns?: number[]; blockedPatterns?: number[] }>(
+  items: T[],
+  patternId: number,
+  fallback: T[]
+): T[] {
+  const matches = allowedForPattern(items, patternId);
+  return matches.length > 0 ? matches : fallback;
+}
+
 function shuffle<T>(items: T[]): T[] {
   return [...items].sort(() => Math.random() - 0.5);
 }
@@ -637,29 +723,130 @@ function extrasFor(
   ctx: BuildContext,
   allowed: ExtraKind[],
   tense: "present" | "past" | "future" = "present",
-  maxExtras = 1
+  maxExtras = 1,
+  patternId?: number
 ): Extra[] {
   const candidates: Extra[] = [];
 
   if (allowed.includes("time") && ctx.settings.time && Math.random() > 0.25) {
-    const tenseMatches = ctx.pools.times.filter((item) => !item.tenses || item.tenses.includes(tense));
+    const tenseMatches = ctx.pools.times.filter(
+      (item) =>
+        (!item.tenses || item.tenses.includes(tense)) &&
+        (!patternId || allowsPattern(item, patternId))
+    );
     if (tenseMatches.length > 0) candidates.push(choice(tenseMatches));
   }
 
   if (allowed.includes("frequency") && ctx.settings.frequency && Math.random() > 0.45) {
-    candidates.push(choice(ctx.pools.frequencies));
+    const frequencyMatches = patternId
+      ? allowedForPattern(ctx.pools.frequencies, patternId)
+      : ctx.pools.frequencies;
+    if (frequencyMatches.length > 0) candidates.push(choice(frequencyMatches));
   }
 
   if (allowed.includes("degree") && ctx.settings.degree && Math.random() > 0.4) {
-    candidates.push(choice(ctx.pools.degrees));
+    const degreeMatches = patternId
+      ? allowedForPattern(ctx.pools.degrees, patternId)
+      : ctx.pools.degrees;
+    if (degreeMatches.length > 0) candidates.push(choice(degreeMatches));
   }
 
   return shuffle(candidates).slice(0, maxExtras);
 }
 
-function compatibleNouns(ctx: BuildContext, tags: string[]): Noun[] {
-  const matches = ctx.pools.nouns.filter((noun) => noun.tags.some((tag) => tags.includes(tag)));
-  return matches.length > 0 ? matches : nouns.filter((noun) => noun.tags.some((tag) => tags.includes(tag)));
+function compatibleNouns(ctx: BuildContext, tags: string[], patternId?: number): Noun[] {
+  const matches = ctx.pools.nouns.filter(
+    (noun) =>
+      noun.tags.some((tag) => tags.includes(tag)) &&
+      isNaturalForRequestedTags(noun, tags) &&
+      (!patternId || allowsPattern(noun, patternId))
+  );
+  return matches.length > 0
+    ? matches
+    : nouns.filter(
+        (noun) =>
+          noun.tags.some((tag) => tags.includes(tag)) &&
+          isNaturalForRequestedTags(noun, tags)
+      );
+}
+
+function hasAny(values?: string[]): boolean {
+  return Boolean(values && values.length > 0);
+}
+
+function nounKey(noun: Noun): string {
+  return noun.id ?? noun.ko;
+}
+
+function actionKey(action: Action): string {
+  return action.id ?? action.dictionary;
+}
+
+function adjectiveKey(adjective: Adjective): string {
+  return adjective.id ?? adjective.dictionary;
+}
+
+function isAllowedByRelation(
+  targetId: string,
+  safeIds?: string[],
+  blockedIds?: string[]
+): boolean {
+  if (hasAny(safeIds) && !safeIds?.includes(targetId)) return false;
+  if (blockedIds?.includes(targetId)) return false;
+  return true;
+}
+
+function nounMatchesAction(noun: Noun, action: Action): boolean {
+  return (
+    isAllowedByRelation(nounKey(noun), action.safeObjectNounIds, action.blockedObjectNounIds) &&
+    isAllowedByRelation(actionKey(action), noun.safeActionIds, noun.blockedActionIds)
+  );
+}
+
+function nounMatchesAdjective(noun: Noun, adjective: Adjective): boolean {
+  return (
+    isAllowedByRelation(nounKey(noun), adjective.safeSubjectNounIds, adjective.blockedSubjectNounIds) &&
+    isAllowedByRelation(adjectiveKey(adjective), noun.safeAdjectiveIds, noun.blockedAdjectiveIds)
+  );
+}
+
+function compatibleActionNouns(ctx: BuildContext, action: Action, patternId?: number): Noun[] {
+  const matches = ctx.pools.nouns.filter(
+    (noun) =>
+      noun.tags.some((tag) => action.objectTags.includes(tag)) &&
+      isNaturalForRequestedTags(noun, action.objectTags) &&
+      nounMatchesAction(noun, action) &&
+      (!patternId || allowsPattern(noun, patternId))
+  );
+
+  return matches.length > 0 ? matches : compatibleNouns(ctx, action.objectTags, patternId);
+}
+
+function compatibleAdjectiveNouns(
+  ctx: BuildContext,
+  adjective: Adjective,
+  patternId?: number
+): Noun[] {
+  const matches = ctx.pools.nouns.filter(
+    (noun) =>
+      noun.tags.some((tag) => adjective.subjectTags.includes(tag)) &&
+      isNaturalForRequestedTags(noun, adjective.subjectTags) &&
+      nounMatchesAdjective(noun, adjective) &&
+      (!patternId || allowsPattern(noun, patternId))
+  );
+
+  return matches.length > 0 ? matches : compatibleNouns(ctx, adjective.subjectTags, patternId);
+}
+
+function isNaturalForRequestedTags(noun: Noun, requestedTags: string[]): boolean {
+  const isActivityLike = noun.tags.some((tag) => ["activity", "chore", "task"].includes(tag));
+  const requestedActivity = requestedTags.some((tag) => ["activity", "chore", "task"].includes(tag));
+  const requestedTasteSubject = requestedTags.some((tag) => ["food", "drink"].includes(tag));
+
+  if (isActivityLike && !requestedActivity) return false;
+  if (requestedTasteSubject && isActivityLike) return false;
+
+  return true;
 }
 
 function tangibleNouns(ctx: BuildContext): Noun[] {
@@ -668,6 +855,79 @@ function tangibleNouns(ctx: BuildContext): Noun[] {
   );
 
   return matches.length > 0 ? matches : ctx.pools.nouns;
+}
+
+function requestableNouns(ctx: BuildContext): Noun[] {
+  const matches = ctx.pools.nouns.filter(
+    (noun) => noun.naturalAsRequestItem && allowsPattern(noun, 5)
+  );
+
+  return matches.length > 0 ? matches : nouns.filter((noun) => noun.tags.includes("buyable"));
+}
+
+function possessibleNouns(ctx: BuildContext): Noun[] {
+  const blockedTags = ["place", "destination", "path", "weather"];
+  const matches = ctx.pools.nouns.filter(
+    (noun) =>
+      allowsPattern(noun, 3) &&
+      noun.canPossess !== false &&
+      !noun.tags.some((tag) => blockedTags.includes(tag))
+  );
+
+  return matches.length > 0
+    ? matches
+    : nouns.filter(
+        (noun) =>
+          noun.canPossess !== false &&
+          !noun.tags.some((tag) => blockedTags.includes(tag))
+      );
+}
+
+function comparisonCategory(noun: Noun): string {
+  if (noun.comparableGroup) return noun.comparableGroup;
+  if (noun.tags.some((tag) => ["food", "drink"].includes(tag))) return "consumable";
+  if (noun.tags.some((tag) => ["book", "movie", "music", "language"].includes(tag))) return "media";
+  if (noun.tags.some((tag) => ["time", "season", "day"].includes(tag))) return "time";
+  if (noun.tags.includes("transportation")) return "transportation";
+  if (noun.tags.includes("person")) return "person";
+  if (noun.tags.includes("place")) return "place";
+  if (noun.tags.includes("thing")) return "thing";
+
+  return "other";
+}
+
+function comparisonNouns(ctx: BuildContext): Noun[] {
+  const blockedTags = ["activity", "chore", "task", "abstract", "path", "destination", "weather"];
+  const matches = ctx.pools.nouns.filter(
+    (noun) =>
+      allowsPattern(noun, 52) &&
+      !noun.tags.some((tag) => blockedTags.includes(tag))
+  );
+
+  return matches.length > 1 ? matches : nouns.filter((noun) => allowsPattern(noun, 52));
+}
+
+function pairedComparisonNoun(first: Noun, candidates: Noun[]): Noun {
+  const category = comparisonCategory(first);
+  const matches = candidates.filter(
+    (noun) => noun.ko !== first.ko && comparisonCategory(noun) === category
+  );
+  const fallback = candidates.filter((noun) => noun.ko !== first.ko);
+
+  return choice(matches.length > 0 ? matches : fallback);
+}
+
+function comparisonPair(ctx: BuildContext): { first: Noun; second: Noun } {
+  const candidates = comparisonNouns(ctx);
+  const pairable = candidates.filter((noun) => {
+    const category = comparisonCategory(noun);
+    return candidates.some(
+      (other) => other.ko !== noun.ko && comparisonCategory(other) === category
+    );
+  });
+  const first = choice(pairable.length > 0 ? pairable : candidates);
+
+  return { first, second: pairedComparisonNoun(first, candidates) };
 }
 
 function nounPhrase(
@@ -692,8 +952,12 @@ function nounPhrase(
   };
 }
 
-function actionNoun(ctx: BuildContext, action: Action): ReturnType<typeof nounPhrase> {
-  return nounPhrase(ctx, choice(compatibleNouns(ctx, action.objectTags)), "object");
+function actionNoun(ctx: BuildContext, action: Action, patternId?: number): ReturnType<typeof nounPhrase> {
+  if (action.noObject) {
+    return { pieces: [], english: "", korean: "" };
+  }
+
+  return nounPhrase(ctx, choice(compatibleActionNouns(ctx, action, patternId)), "object");
 }
 
 function leadPieces(ctx: BuildContext, subj: Subject, extras: Extra[]): PuzzlePiece[] {
@@ -725,7 +989,20 @@ function pluralIdentity(noun: string): string {
 }
 
 function beVerb(subj: Subject): string {
+  if (["it", "he", "she"].includes(subj.en)) return "is";
   return subj.en === "I" ? "am" : "are";
+}
+
+function thirdPersonPresent(predicate: string): string {
+  const [verb, ...rest] = predicate.split(" ");
+  const suffix = rest.length > 0 ? ` ${rest.join(" ")}` : "";
+
+  if (verb === "have") return `has${suffix}`;
+  if (verb === "do") return `does${suffix}`;
+  if (/(s|sh|ch|x|z|o)$/.test(verb)) return `${verb}es${suffix}`;
+  if (/[^aeiou]y$/.test(verb)) return `${verb.slice(0, -1)}ies${suffix}`;
+
+  return `${verb}s${suffix}`;
 }
 
 function splitExtras(extras: Extra[]) {
@@ -762,7 +1039,13 @@ function formatEnglishAction(
     .filter(Boolean)
     .join(" ");
   const afterObject = degree?.en === "a little" ? " a little" : "";
-  const middle = [subj.en, beforeVerb, subjectPredicate, object].filter(Boolean).join(" ");
+  const naturalPredicate =
+    subj.en === "it" && !subjectPredicate.includes(" ")
+      ? thirdPersonPresent(subjectPredicate)
+      : subj.en === "it" && !/^(will|can|can't|must|may|should|have to|had better)\b/.test(subjectPredicate)
+        ? thirdPersonPresent(subjectPredicate)
+        : subjectPredicate;
+  const middle = [subj.en, beforeVerb, naturalPredicate, object].filter(Boolean).join(" ");
 
   return `${opener}${opener ? middle : capitalize(middle)}${afterObject}.`;
 }
@@ -798,6 +1081,18 @@ function formatEnglishAdjective(
   }
 
   return `${opener}${subject} ${degreeText}${adjectivePhrase}`;
+}
+
+function formatConnectorLead(connector: string, object: string): string {
+  const cleanObject = cleanNounArticle(object);
+
+  if (!cleanObject) return connector;
+
+  if (connector.includes(",")) {
+    return connector.replace(",", ` ${cleanObject},`);
+  }
+
+  return `${connector} ${cleanObject}`;
 }
 
 function makeCard(
@@ -894,20 +1189,26 @@ function verbPredicate(action: Action, id: number): { ko: string; en: string; te
 }
 
 function buildVerbCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
+  const action = choice(patternPool(ctx.pools.actions, pattern.id, actions));
   const subj =
-    pattern.id === 13
+    action.fixedSubject
+      ? action.fixedSubject
+      : pattern.id === 13
       ? { ko: "제가", en: "I" }
       : pattern.id === 19
         ? { ko: "우리", en: "we" }
         : subject(ctx);
-  const action = choice(ctx.pools.actions);
-  const object = actionNoun(ctx, action);
+  const object = actionNoun(ctx, action, pattern.id);
   const predicate = verbPredicate(action, pattern.id);
   const isCommand = [15, 16, 17].includes(pattern.id);
   const allowedExtras: ExtraKind[] = [11, 14, 59].includes(pattern.id)
     ? ["time"]
     : ["time", "frequency"];
-  const extras = isCommand ? [] : extrasFor(ctx, allowedExtras, predicate.tense);
+  const extras = isCommand ? [] : extrasFor(ctx, allowedExtras, predicate.tense, 1, pattern.id);
+  const objectEnglish = cleanNounArticle(object.english);
+  const predicateObject = [predicate.en, objectEnglish].filter(Boolean).join(" ");
+  const actionObject = [action.en, objectEnglish].filter(Boolean).join(" ");
+  const pastObject = [action.enPast, objectEnglish].filter(Boolean).join(" ");
   const pieces = [
     ...(isCommand ? [] : leadPieces(ctx, subj, extras)),
     ...object.pieces,
@@ -915,15 +1216,15 @@ function buildVerbCard(ctx: BuildContext, pattern: ConversationPattern): Generat
   ];
   const target = isCommand
     ? pattern.id === 17
-      ? `Please ${action.en} ${cleanNounArticle(object.english)} for me.`
-      : `${capitalize(predicate.en)} ${cleanNounArticle(object.english)}.`
+      ? `Please ${actionObject} for me.`
+      : `${capitalize(predicateObject)}.`
     : pattern.id === 19
-      ? `Shall we ${predicate.en.replace("shall we ", "")} ${cleanNounArticle(object.english)}?`
+      ? `Shall we ${[predicate.en.replace("shall we ", ""), objectEnglish].filter(Boolean).join(" ")}?`
       : pattern.id === 35
-        ? `${capitalize(subj.en)} have ${action.enPast} ${cleanNounArticle(object.english)} before.`
+        ? `${capitalize(subj.en)} have ${pastObject} before.`
       : pattern.id === 46
-        ? `It has been a year since ${subj.en} ${action.enPast} ${cleanNounArticle(object.english)}.`
-      : formatEnglishAction(subj, predicate.en, cleanNounArticle(object.english), extras);
+        ? `It has been a year since ${subj.en} ${pastObject}.`
+      : formatEnglishAction(subj, predicate.en, objectEnglish, extras);
 
   return makeCard(
     ctx,
@@ -937,8 +1238,20 @@ function buildVerbCard(ctx: BuildContext, pattern: ConversationPattern): Generat
 
 function buildNounCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
   const subj = subject(ctx);
-  const noun = choice(pattern.id <= 2 ? ctx.pools.identityNouns : ctx.pools.nouns);
-  const extras = extrasFor(ctx, pattern.id === 3 ? ["time"] : [], "present");
+  const nounPool =
+    pattern.id <= 2
+      ? ctx.pools.identityNouns
+      : pattern.id === 3
+        ? possessibleNouns(ctx)
+        : ctx.pools.nouns;
+  const nounFallback =
+    pattern.id <= 2
+      ? identityNouns
+      : pattern.id === 3
+        ? possessibleNouns({ ...ctx, pools: { ...ctx.pools, nouns } })
+        : nouns;
+  const noun = choice(patternPool(nounPool, pattern.id, nounFallback));
+  const extras = extrasFor(ctx, pattern.id === 3 ? ["time"] : [], "present", 1, pattern.id);
   let predicateText = identityForm(noun.ko);
   let target = formatEnglishIdentity(subj, noun.en);
   let roleGloss = "am / is / are";
@@ -969,7 +1282,7 @@ function buildNounCard(ctx: BuildContext, pattern: ConversationPattern): Generat
   }
 
   if (pattern.id === 5) {
-    const object = nounPhrase(ctx, choice(tangibleNouns(ctx)), "plain");
+    const object = nounPhrase(ctx, choice(requestableNouns(ctx)), "plain");
     return makeCard(
       ctx,
       pattern,
@@ -981,7 +1294,8 @@ function buildNounCard(ctx: BuildContext, pattern: ConversationPattern): Generat
   }
 
   if (pattern.id === 53) {
-    const onlyNoun = choice(tangibleNouns(ctx));
+    const onlyNounPool = tangibleNouns(ctx).filter((item) => allowsPattern(item, pattern.id));
+    const onlyNoun = choice(onlyNounPool.length > 0 ? onlyNounPool : tangibleNouns(ctx));
     return makeCard(
       ctx,
       pattern,
@@ -1011,8 +1325,9 @@ function buildNounCard(ctx: BuildContext, pattern: ConversationPattern): Generat
 
 function buildLikeCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
   const subj = subject(ctx);
-  const liked = nounPhrase(ctx, choice(ctx.pools.nouns), "object");
-  const extras = extrasFor(ctx, ["degree", "frequency"], "present");
+  const likedNouns = patternPool(ctx.pools.nouns, pattern.id, nouns);
+  const liked = nounPhrase(ctx, choice(likedNouns), "object");
+  const extras = extrasFor(ctx, ["degree", "frequency"], "present", 1, pattern.id);
 
   return makeCard(
     ctx,
@@ -1029,9 +1344,9 @@ function buildLikeCard(ctx: BuildContext, pattern: ConversationPattern): Generat
 }
 
 function buildAdjectiveCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
-  const adjective = choice(ctx.pools.adjectives);
-  const noun = choice(compatibleNouns(ctx, adjective.subjectTags));
-  const extras = extrasFor(ctx, ["degree", "time"], "present");
+  const adjective = choice(patternPool(ctx.pools.adjectives, pattern.id, adjectives));
+  const noun = choice(compatibleAdjectiveNouns(ctx, adjective, pattern.id));
+  const extras = extrasFor(ctx, ["degree", "time"], "present", 1, pattern.id);
   const nounPiece = piece(ctx.sequence, "noun", nounSubjectForm(noun), noun.en);
   let predicateText = adjective.exclaim;
   let adjectivePhrase = `is ${adjective.en}!`;
@@ -1075,10 +1390,10 @@ function buildAdjectiveCard(ctx: BuildContext, pattern: ConversationPattern): Ge
 
 function buildConnectorCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
   const subj = subject(ctx);
-  const action = choice(ctx.pools.actions);
-  const object = actionNoun(ctx, action);
-  const adjective = choice(ctx.pools.adjectives);
-  const adjectiveNoun = choice(compatibleNouns(ctx, adjective.subjectTags));
+  const action = choice(patternPool(ctx.pools.actions, pattern.id, actions));
+  const object = actionNoun(ctx, action, pattern.id);
+  const adjective = choice(patternPool(ctx.pools.adjectives, pattern.id, adjectives));
+  const adjectiveNoun = choice(compatibleAdjectiveNouns(ctx, adjective, pattern.id));
 
   if ([26, 27, 28, 29, 32, 49].includes(pattern.id)) {
     const connectorById: Record<number, { ko: string; en: string }> = {
@@ -1113,16 +1428,17 @@ function buildConnectorCard(ctx: BuildContext, pattern: ConversationPattern): Ge
     42: { ko: `${action.stem}고 나서`, en: `after ${action.enGerund}` },
     43: { ko: `${action.stem}자마자`, en: `as soon as ${action.enGerund}` },
     44: { ko: `${action.stem}면서`, en: `while ${action.enGerund}` },
-    45: { ko: `${action.stem}다가`, en: `while ${action.enGerund}, then` },
+    45: { ko: `${action.stem}다가`, en: `while ${action.enGerund}` },
     48: { ko: `${action.stem}려면`, en: `if you want to ${action.en}` },
     50: { ko: `${action.presentMod} 동안`, en: `while ${action.enGerund}` },
   };
   const connector = connectorTextById[pattern.id] ?? connectorTextById[30];
+  const connectorLead = formatConnectorLead(connector.en, object.english);
 
   return makeCard(
     ctx,
     pattern,
-    `${capitalize(connector.en)} ${cleanNounArticle(object.english)}, ${subj.en} listen to music.`,
+    `${capitalize(connectorLead)}, ${subj.en} listen to music.`,
     [
       ...object.pieces,
       piece(ctx.sequence, "connector", connector.ko, pattern.coreMeaning),
@@ -1137,9 +1453,7 @@ function buildConnectorCard(ctx: BuildContext, pattern: ConversationPattern): Ge
 
 function buildComparisonCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
   const subj = subject(ctx);
-  const first = choice(ctx.pools.nouns);
-  const secondPool = ctx.pools.nouns.filter((noun) => noun.ko !== first.ko);
-  const second = choice(secondPool.length > 0 ? secondPool : nouns.filter((noun) => noun.ko !== first.ko));
+  const { first, second } = comparisonPair(ctx);
 
   if (pattern.id === 52) {
     return makeCard(
@@ -1173,14 +1487,14 @@ function buildComparisonCard(ctx: BuildContext, pattern: ConversationPattern): G
 
 function buildMotionCard(ctx: BuildContext, pattern: ConversationPattern): GeneratedPatternCard {
   const subj = subject(ctx);
-  const action = choice(ctx.pools.actions);
-  const object = actionNoun(ctx, action);
+  const action = choice(patternPool(ctx.pools.actions, pattern.id, actions));
+  const object = actionNoun(ctx, action, pattern.id);
   const place = choice(ctx.pools.places);
 
   return makeCard(
     ctx,
     pattern,
-    `${capitalize(subj.en)} go to ${action.en} ${cleanNounArticle(object.english)}.`,
+    `${capitalize(subj.en)} go to ${[action.en, cleanNounArticle(object.english)].filter(Boolean).join(" ")}.`,
     [
       piece(ctx.sequence, "subject", subj.ko, subj.en),
       piece(ctx.sequence, "place", place.ko, place.en),

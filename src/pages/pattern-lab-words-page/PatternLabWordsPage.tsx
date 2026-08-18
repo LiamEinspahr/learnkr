@@ -7,9 +7,11 @@ import {
   updatePatternLabWord,
 } from "../../services/patternLabService";
 import type {
+  PatternLabActionFrame,
   PatternLabActionForms,
   PatternLabAdjectiveForms,
   PatternLabExtraKind,
+  PatternLabNounType,
   PatternLabWord,
   PatternLabWordKind,
 } from "../../types/PatternLabWord";
@@ -27,6 +29,18 @@ type PatternLabFormValues = {
   objectTags: string[];
   subjectTags: string[];
   extraKind: PatternLabExtraKind | "";
+  nounType: PatternLabNounType | "";
+  comparableGroup: string;
+  canPossess: boolean;
+  actionFrame: PatternLabActionFrame | "";
+  safeActionIds: string[];
+  blockedActionIds: string[];
+  safeAdjectiveIds: string[];
+  blockedAdjectiveIds: string[];
+  safeObjectNounIds: string[];
+  blockedObjectNounIds: string[];
+  safeSubjectNounIds: string[];
+  blockedSubjectNounIds: string[];
   tenseTags: ("present" | "past" | "future")[];
   identityNoun: boolean;
   naturalAsRequestItem: boolean;
@@ -57,6 +71,47 @@ const extraKindOptions: PatternLabExtraKind[] = [
   "pronoun",
 ];
 
+const nounTypeOptions: PatternLabNounType[] = [
+  "person",
+  "place",
+  "thing",
+  "food",
+  "drink",
+  "activity",
+  "time",
+  "abstract",
+  "transportation",
+  "media",
+  "language",
+  "money",
+  "health",
+  "weather",
+];
+
+const actionFrameOptions: PatternLabActionFrame[] = [
+  "transitive",
+  "intransitive",
+  "fixed-subject",
+  "fixed-object",
+  "motion",
+  "weather",
+];
+
+const comparableGroupOptions = [
+  "person",
+  "place",
+  "thing",
+  "food",
+  "drink",
+  "activity",
+  "time",
+  "transportation",
+  "media",
+  "language",
+  "money",
+  "weather",
+];
+
 const tagOptions = [
   "person",
   "people",
@@ -65,6 +120,8 @@ const tagOptions = [
   "abstract",
   "place",
   "time",
+  "season",
+  "day",
   "food",
   "drink",
   "book",
@@ -72,6 +129,24 @@ const tagOptions = [
   "music",
   "study",
   "language",
+  "activity",
+  "task",
+  "chore",
+  "phone",
+  "transportation",
+  "clothing",
+  "question",
+  "event",
+  "money",
+  "health",
+  "weather",
+  "path",
+  "destination",
+  "workplace",
+  "message",
+  "plant",
+  "trash",
+  "duration",
   "adjective",
   "verb",
   "degree",
@@ -94,6 +169,23 @@ const objectTagOptions = [
   "music",
   "study",
   "language",
+  "activity",
+  "task",
+  "chore",
+  "phone",
+  "transportation",
+  "clothing",
+  "question",
+  "event",
+  "money",
+  "weather",
+  "path",
+  "destination",
+  "workplace",
+  "message",
+  "plant",
+  "trash",
+  "duration",
 ];
 
 const emptyActionForms: PatternLabActionForms = {
@@ -138,6 +230,18 @@ const initialForm: PatternLabFormValues = {
   objectTags: [],
   subjectTags: [],
   extraKind: "",
+  nounType: "",
+  comparableGroup: "",
+  canPossess: true,
+  actionFrame: "",
+  safeActionIds: [],
+  blockedActionIds: [],
+  safeAdjectiveIds: [],
+  blockedAdjectiveIds: [],
+  safeObjectNounIds: [],
+  blockedObjectNounIds: [],
+  safeSubjectNounIds: [],
+  blockedSubjectNounIds: [],
   tenseTags: [],
   identityNoun: false,
   naturalAsRequestItem: false,
@@ -202,6 +306,18 @@ function formFromPatternLabWord(word: PatternLabWord): PatternLabFormValues {
     objectTags: word.objectTags ?? [],
     subjectTags: word.subjectTags ?? [],
     extraKind: word.extraKind ?? "",
+    nounType: word.nounType ?? "",
+    comparableGroup: word.comparableGroup ?? "",
+    canPossess: word.canPossess ?? true,
+    actionFrame: word.actionFrame ?? "",
+    safeActionIds: word.safeActionIds ?? [],
+    blockedActionIds: word.blockedActionIds ?? [],
+    safeAdjectiveIds: word.safeAdjectiveIds ?? [],
+    blockedAdjectiveIds: word.blockedAdjectiveIds ?? [],
+    safeObjectNounIds: word.safeObjectNounIds ?? [],
+    blockedObjectNounIds: word.blockedObjectNounIds ?? [],
+    safeSubjectNounIds: word.safeSubjectNounIds ?? [],
+    blockedSubjectNounIds: word.blockedSubjectNounIds ?? [],
     tenseTags: word.tenseTags ?? [],
     identityNoun: word.identityNoun ?? false,
     naturalAsRequestItem: word.naturalAsRequestItem ?? false,
@@ -239,6 +355,18 @@ function buildPatternLabWord(
   if (values.objectTags.length > 0) word.objectTags = values.objectTags;
   if (values.subjectTags.length > 0) word.subjectTags = values.subjectTags;
   if (values.extraKind) word.extraKind = values.extraKind;
+  if (values.nounType) word.nounType = values.nounType;
+  if (values.comparableGroup.trim()) word.comparableGroup = values.comparableGroup.trim();
+  if (!values.canPossess) word.canPossess = false;
+  if (values.actionFrame) word.actionFrame = values.actionFrame;
+  if (values.safeActionIds.length > 0) word.safeActionIds = values.safeActionIds;
+  if (values.blockedActionIds.length > 0) word.blockedActionIds = values.blockedActionIds;
+  if (values.safeAdjectiveIds.length > 0) word.safeAdjectiveIds = values.safeAdjectiveIds;
+  if (values.blockedAdjectiveIds.length > 0) word.blockedAdjectiveIds = values.blockedAdjectiveIds;
+  if (values.safeObjectNounIds.length > 0) word.safeObjectNounIds = values.safeObjectNounIds;
+  if (values.blockedObjectNounIds.length > 0) word.blockedObjectNounIds = values.blockedObjectNounIds;
+  if (values.safeSubjectNounIds.length > 0) word.safeSubjectNounIds = values.safeSubjectNounIds;
+  if (values.blockedSubjectNounIds.length > 0) word.blockedSubjectNounIds = values.blockedSubjectNounIds;
   if (values.tenseTags.length > 0) word.tenseTags = values.tenseTags;
   if (values.identityNoun) word.identityNoun = true;
   if (values.naturalAsRequestItem) word.naturalAsRequestItem = true;
@@ -285,6 +413,10 @@ function MultiCheckboxField<T extends string | number>({
   );
 }
 
+function wordOptionLabel(word: PatternLabWord): string {
+  return `${word.korean} (${word.english})`;
+}
+
 export default function PatternLabWordsPage() {
   const [words, setWords] = useState<PatternLabWord[]>([]);
   const [form, setForm] = useState<PatternLabFormValues>(initialForm);
@@ -317,6 +449,24 @@ export default function PatternLabWordsPage() {
     }, {});
   }, [words]);
 
+  const actionOptions = useMemo(
+    () => words.filter((word) => word.kind === "action").map((word) => word.id),
+    [words]
+  );
+  const adjectiveOptions = useMemo(
+    () => words.filter((word) => word.kind === "adjective").map((word) => word.id),
+    [words]
+  );
+  const nounOptions = useMemo(
+    () => words.filter((word) => word.kind === "noun").map((word) => word.id),
+    [words]
+  );
+  const wordLabelById = useMemo(
+    () =>
+      Object.fromEntries(words.map((word) => [word.id, wordOptionLabel(word)])),
+    [words]
+  );
+
   function setField<K extends keyof PatternLabFormValues>(
     key: K,
     value: PatternLabFormValues[K]
@@ -325,7 +475,18 @@ export default function PatternLabWordsPage() {
   }
 
   function toggleStringField(
-    key: "tags" | "objectTags" | "subjectTags",
+    key:
+      | "tags"
+      | "objectTags"
+      | "subjectTags"
+      | "safeActionIds"
+      | "blockedActionIds"
+      | "safeAdjectiveIds"
+      | "blockedAdjectiveIds"
+      | "safeObjectNounIds"
+      | "blockedObjectNounIds"
+      | "safeSubjectNounIds"
+      | "blockedSubjectNounIds",
     value: string
   ) {
     setForm((current) => ({
@@ -538,6 +699,166 @@ export default function PatternLabWordsPage() {
               onToggle={(value) => toggleStringField("subjectTags", value)}
             />
           </fieldset>
+
+          {form.kind === "noun" && (
+            <fieldset className={styles.fieldset}>
+              <legend className={styles.legend}>Noun Pairing Rules</legend>
+
+              <div className={styles.formGrid}>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="pattern-noun-type">
+                    Noun Type
+                  </label>
+                  <select
+                    id="pattern-noun-type"
+                    className={styles.input}
+                    value={form.nounType}
+                    onChange={(event) =>
+                      setField("nounType", event.target.value as PatternLabNounType | "")
+                    }
+                  >
+                    <option value="">none</option>
+                    {nounTypeOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="pattern-comparable-group">
+                    Comparable Group
+                  </label>
+                  <input
+                    id="pattern-comparable-group"
+                    className={styles.input}
+                    value={form.comparableGroup}
+                    onChange={(event) =>
+                      setField("comparableGroup", event.target.value)
+                    }
+                    list="pattern-comparable-groups"
+                    placeholder="food, person, place"
+                  />
+                  <datalist id="pattern-comparable-groups">
+                    {comparableGroupOptions.map((option) => (
+                      <option key={option} value={option} />
+                    ))}
+                  </datalist>
+                </div>
+              </div>
+
+              <div className={styles.checkboxRow}>
+                <label className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={form.canPossess}
+                    onChange={() => setField("canPossess", !form.canPossess)}
+                  />
+                  <span>Can appear with 있어요/없어요</span>
+                </label>
+              </div>
+
+              <MultiCheckboxField
+                label="Safe Actions"
+                values={form.safeActionIds}
+                options={actionOptions}
+                onToggle={(value) => toggleStringField("safeActionIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+
+              <MultiCheckboxField
+                label="Blocked Actions"
+                values={form.blockedActionIds}
+                options={actionOptions}
+                onToggle={(value) => toggleStringField("blockedActionIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+
+              <MultiCheckboxField
+                label="Safe Adjectives"
+                values={form.safeAdjectiveIds}
+                options={adjectiveOptions}
+                onToggle={(value) => toggleStringField("safeAdjectiveIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+
+              <MultiCheckboxField
+                label="Blocked Adjectives"
+                values={form.blockedAdjectiveIds}
+                options={adjectiveOptions}
+                onToggle={(value) => toggleStringField("blockedAdjectiveIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+            </fieldset>
+          )}
+
+          {form.kind === "action" && (
+            <fieldset className={styles.fieldset}>
+              <legend className={styles.legend}>Action Pairing Rules</legend>
+
+              <div className={styles.twoColumn}>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="pattern-action-frame">
+                    Action Frame
+                  </label>
+                  <select
+                    id="pattern-action-frame"
+                    className={styles.input}
+                    value={form.actionFrame}
+                    onChange={(event) =>
+                      setField("actionFrame", event.target.value as PatternLabActionFrame | "")
+                    }
+                  >
+                    <option value="">none</option>
+                    {actionFrameOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <MultiCheckboxField
+                label="Safe Object Nouns"
+                values={form.safeObjectNounIds}
+                options={nounOptions}
+                onToggle={(value) => toggleStringField("safeObjectNounIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+
+              <MultiCheckboxField
+                label="Blocked Object Nouns"
+                values={form.blockedObjectNounIds}
+                options={nounOptions}
+                onToggle={(value) => toggleStringField("blockedObjectNounIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+            </fieldset>
+          )}
+
+          {form.kind === "adjective" && (
+            <fieldset className={styles.fieldset}>
+              <legend className={styles.legend}>Adjective Pairing Rules</legend>
+
+              <MultiCheckboxField
+                label="Safe Subject Nouns"
+                values={form.safeSubjectNounIds}
+                options={nounOptions}
+                onToggle={(value) => toggleStringField("safeSubjectNounIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+
+              <MultiCheckboxField
+                label="Blocked Subject Nouns"
+                values={form.blockedSubjectNounIds}
+                options={nounOptions}
+                onToggle={(value) => toggleStringField("blockedSubjectNounIds", value)}
+                getLabel={(value) => wordLabelById[value] ?? value}
+              />
+            </fieldset>
+          )}
 
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>Pattern Lab Options</legend>
