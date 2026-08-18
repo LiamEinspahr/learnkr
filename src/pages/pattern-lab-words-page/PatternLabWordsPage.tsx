@@ -705,7 +705,7 @@ export default function PatternLabWordsPage() {
               onToggle={(value) => togglePatternField("safePatterns", value)}
               getLabel={(value) => {
                 const pattern = conversationPatterns.find((item) => item.id === value);
-                return pattern ? `#${pattern.id} ${pattern.koreanPattern}` : String(value);
+                return pattern?.koreanPattern ?? String(value);
               }}
             />
 
@@ -716,7 +716,7 @@ export default function PatternLabWordsPage() {
               onToggle={(value) => togglePatternField("blockedPatterns", value)}
               getLabel={(value) => {
                 const pattern = conversationPatterns.find((item) => item.id === value);
-                return pattern ? `#${pattern.id} ${pattern.koreanPattern}` : String(value);
+                return pattern?.koreanPattern ?? String(value);
               }}
             />
           </fieldset>
