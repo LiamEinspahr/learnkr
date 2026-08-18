@@ -5,6 +5,10 @@ import styles from "../VocabularyPage.module.css";
 function renderCell(word: VocabWord, key: keyof VocabWord) {
   const value = word[key];
 
+  if (value === undefined || value === null || value === "") {
+    return "";
+  }
+
   if (key === "korean" && typeof value === "string") {
     return <span className={styles.koreanCell}>{value}</span>;
   }
@@ -19,6 +23,13 @@ function renderCell(word: VocabWord, key: keyof VocabWord) {
 
   if (Array.isArray(value)) {
     return value.join(", ");
+  }
+
+  if (typeof value === "object" && !(value instanceof Date)) {
+    return Object.entries(value)
+      .filter(([, entryValue]) => entryValue)
+      .map(([entryKey]) => entryKey)
+      .join(", ");
   }
 
   if (value instanceof Date) {

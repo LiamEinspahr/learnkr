@@ -7,6 +7,8 @@ import NotesPage from "./pages/notes-page/NotesPage";
 import CategoriesPage from "./pages/categories-page/CategoriesPage";
 import ResourcesPage from "./pages/resources-page/ResourcesPage";
 import CharactersPage from "./pages/characters-page/CharactersPage";
+import PatternLabPage from "./pages/pattern-lab-page/PatternLabPage";
+import PatternLabWordsPage from "./pages/pattern-lab-words-page/PatternLabWordsPage";
 
 import type { User } from "firebase/auth";
 import LoginPage from "./pages/login-page/LoginPage";
@@ -59,6 +61,8 @@ export default function App() {
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/characters" element={<CharactersPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/pattern-lab" element={<PatternLabPage />} />
+        <Route path="/pattern-lab-words" element={<PatternLabWordsPage />} />
       </Routes>
     </div>
   );

@@ -1,0 +1,5717 @@
+{
+  "mode": "commit",
+  "projectId": "learnkr-3f4f5",
+  "userId": "Ti8YmHPI2CVHiUs8o6pzWVG5Lfs1",
+  "existingWordCount": 772,
+  "updateCount": 772,
+  "screenshotEntryCount": 97,
+  "additionCount": 77,
+  "additionPreview": [
+    {
+      "id": 803,
+      "korean": "진짜",
+      "english": "really; seriously; actually true",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree",
+        "emphasis",
+        "spoken"
+      ],
+      "semanticTags": [
+        "degree",
+        "emphasis",
+        "spoken"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 804,
+      "korean": "무척",
+      "english": "extremely; to an exceptional degree",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree",
+        "emphasis"
+      ],
+      "semanticTags": [
+        "degree",
+        "emphasis"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 805,
+      "korean": "정말",
+      "english": "really; truly; sincerely",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree",
+        "emphasis"
+      ],
+      "semanticTags": [
+        "degree",
+        "emphasis"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 806,
+      "korean": "되게",
+      "english": "really; very, casual intensifier",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "casual",
+        "degree"
+      ],
+      "semanticTags": [
+        "casual",
+        "degree"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 807,
+      "korean": "꽤",
+      "english": "quite; fairly; rather",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree"
+      ],
+      "semanticTags": [
+        "degree"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 808,
+      "korean": "상당히",
+      "english": "quite; fairly; to a considerable degree",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree"
+      ],
+      "semanticTags": [
+        "degree"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 809,
+      "korean": "약간",
+      "english": "slightly; somewhat",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree"
+      ],
+      "semanticTags": [
+        "degree"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 810,
+      "korean": "너무",
+      "english": "very; too much",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree"
+      ],
+      "semanticTags": [
+        "degree"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 811,
+      "korean": "매우",
+      "english": "very; extremely",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "degree"
+      ],
+      "semanticTags": [
+        "degree"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "degree-extra"
+      ],
+      "allowedWith": [
+        "degree-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "degree-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "degree"
+    },
+    {
+      "id": 812,
+      "korean": "기껏해야",
+      "english": "at most; no more than",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "limit",
+        "quantifier"
+      ],
+      "semanticTags": [
+        "limit",
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 813,
+      "korean": "적어도",
+      "english": "at least",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "minimum",
+        "quantifier"
+      ],
+      "semanticTags": [
+        "minimum",
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 814,
+      "korean": "둘 다 아니다",
+      "english": "neither; not both",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "phrase",
+      "sentenceRole": "object",
+      "tags": [
+        "negative",
+        "quantifier"
+      ],
+      "semanticTags": [
+        "negative",
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 815,
+      "korean": "어느 것이나",
+      "english": "either one; any one",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "choice",
+        "quantifier"
+      ],
+      "semanticTags": [
+        "choice",
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 816,
+      "korean": "둘 다",
+      "english": "both",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "phrase",
+      "sentenceRole": "object",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 817,
+      "korean": "각각",
+      "english": "each; respectively",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 818,
+      "korean": "덜",
+      "english": "less",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "comparison",
+        "quantifier"
+      ],
+      "semanticTags": [
+        "comparison",
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 819,
+      "korean": "몇몇",
+      "english": "some; a few",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "determiner",
+      "sentenceRole": "modifier",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 820,
+      "korean": "여러",
+      "english": "several; various",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "determiner",
+      "sentenceRole": "modifier",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 821,
+      "korean": "충분한",
+      "english": "enough; sufficient",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "determiner",
+      "sentenceRole": "modifier",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 822,
+      "korean": "많은",
+      "english": "many; much",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "determiner",
+      "sentenceRole": "modifier",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 823,
+      "korean": "대부분",
+      "english": "most; mostly",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "noun",
+      "sentenceRole": "object",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 824,
+      "korean": "전체",
+      "english": "the whole; the entire",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "noun",
+      "sentenceRole": "object",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 825,
+      "korean": "모든",
+      "english": "all; every",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "determiner",
+      "sentenceRole": "modifier",
+      "tags": [
+        "quantifier"
+      ],
+      "semanticTags": [
+        "quantifier"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "quantifier"
+    },
+    {
+      "id": 826,
+      "korean": "늘",
+      "english": "always, conversational",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "frequency"
+      ],
+      "semanticTags": [
+        "frequency"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 827,
+      "korean": "주로",
+      "english": "mainly; mostly; primarily",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "frequency"
+      ],
+      "semanticTags": [
+        "frequency"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 828,
+      "korean": "종종",
+      "english": "from time to time",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "frequency"
+      ],
+      "semanticTags": [
+        "frequency"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 829,
+      "korean": "절대",
+      "english": "never; absolutely",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "modifier",
+      "tags": [
+        "frequency",
+        "negative"
+      ],
+      "semanticTags": [
+        "frequency",
+        "negative"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra"
+      ],
+      "englishPlacement": "before-main-verb",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 830,
+      "korean": "매일",
+      "english": "every day",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "semanticTags": [
+        "frequency",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 831,
+      "korean": "매주",
+      "english": "every week",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "semanticTags": [
+        "frequency",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 832,
+      "korean": "매달",
+      "english": "every month",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "semanticTags": [
+        "frequency",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 833,
+      "korean": "매년",
+      "english": "every year",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "semanticTags": [
+        "frequency",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 834,
+      "korean": "그녀들",
+      "english": "those girls; they, feminine",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "people",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "people",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 835,
+      "korean": "그들",
+      "english": "those guys; they",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "people",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "people",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 836,
+      "korean": "그분들",
+      "english": "they, polite",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "people",
+        "polite",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "people",
+        "polite",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 837,
+      "korean": "그분",
+      "english": "he or she, polite",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "person",
+        "polite",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "person",
+        "polite",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 838,
+      "korean": "걔",
+      "english": "he or she, casual",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "casual",
+        "person",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "casual",
+        "person",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 839,
+      "korean": "그 사람",
+      "english": "he or she, casual",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "person",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "person",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 840,
+      "korean": "너희",
+      "english": "you all; you guys",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "casual",
+        "people",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "casual",
+        "people",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 841,
+      "korean": "당신들",
+      "english": "you all; you guys",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "people",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "people",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 842,
+      "korean": "저희",
+      "english": "we, polite/humble",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "people",
+        "polite",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "people",
+        "polite",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 843,
+      "korean": "당신",
+      "english": "you, polite",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "person",
+        "polite",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "person",
+        "polite",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 844,
+      "korean": "너",
+      "english": "you, casual",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "casual",
+        "person",
+        "pronoun"
+      ],
+      "semanticTags": [
+        "casual",
+        "person",
+        "pronoun"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 845,
+      "korean": "아무 때도",
+      "english": "no time",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "time",
+      "tags": [
+        "indefinite",
+        "negative",
+        "time"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "negative",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 846,
+      "korean": "아무것도",
+      "english": "nothing",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "indefinite",
+        "negative",
+        "thing"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "negative",
+        "thing"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 847,
+      "korean": "아무 데도",
+      "english": "no place; nowhere",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "place",
+      "tags": [
+        "indefinite",
+        "negative",
+        "place"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "negative",
+        "place"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 848,
+      "korean": "아무도",
+      "english": "no person; no one",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "indefinite",
+        "negative",
+        "person"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "negative",
+        "person"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 849,
+      "korean": "매번",
+      "english": "every time",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "semanticTags": [
+        "frequency",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "allowedWith": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "frequency-extra",
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "frequency"
+    },
+    {
+      "id": 850,
+      "korean": "무엇이나",
+      "english": "everything; anything",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "indefinite",
+        "thing"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "thing"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 851,
+      "korean": "어디나",
+      "english": "everywhere",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "place",
+      "tags": [
+        "indefinite",
+        "place"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "place"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 852,
+      "korean": "누구나",
+      "english": "everyone; anybody",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "indefinite",
+        "person"
+      ],
+      "semanticTags": [
+        "indefinite",
+        "person"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 853,
+      "korean": "언제든지",
+      "english": "anytime; whenever",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "time",
+      "tags": [
+        "free-choice",
+        "time"
+      ],
+      "semanticTags": [
+        "free-choice",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 854,
+      "korean": "뭐든지",
+      "english": "anything; whatever",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "free-choice",
+        "thing"
+      ],
+      "semanticTags": [
+        "free-choice",
+        "thing"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 855,
+      "korean": "무엇이든지",
+      "english": "anything; whatever",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "free-choice",
+        "thing"
+      ],
+      "semanticTags": [
+        "free-choice",
+        "thing"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 856,
+      "korean": "어디든지",
+      "english": "anywhere; wherever",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "place",
+      "tags": [
+        "free-choice",
+        "place"
+      ],
+      "semanticTags": [
+        "free-choice",
+        "place"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 857,
+      "korean": "누구든지",
+      "english": "anyone; whoever",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "free-choice",
+        "person"
+      ],
+      "semanticTags": [
+        "free-choice",
+        "person"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 858,
+      "korean": "언젠가",
+      "english": "sometime; unspecified time",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "time",
+      "tags": [
+        "time",
+        "unspecified"
+      ],
+      "semanticTags": [
+        "time",
+        "unspecified"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra",
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 859,
+      "korean": "무엇인가",
+      "english": "something; unspecified thing",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "thing",
+        "unspecified"
+      ],
+      "semanticTags": [
+        "thing",
+        "unspecified"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 860,
+      "korean": "어딘가",
+      "english": "someplace; unspecified place",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "place",
+      "tags": [
+        "place",
+        "unspecified"
+      ],
+      "semanticTags": [
+        "place",
+        "unspecified"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 861,
+      "korean": "누군가",
+      "english": "someone; unspecified person",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "person",
+        "unspecified"
+      ],
+      "semanticTags": [
+        "person",
+        "unspecified"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 862,
+      "korean": "어떤 때",
+      "english": "a certain time",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "phrase",
+      "sentenceRole": "time",
+      "tags": [
+        "specific",
+        "time"
+      ],
+      "semanticTags": [
+        "specific",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 863,
+      "korean": "어떤 곳",
+      "english": "a certain place",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "phrase",
+      "sentenceRole": "place",
+      "tags": [
+        "place",
+        "specific"
+      ],
+      "semanticTags": [
+        "place",
+        "specific"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 864,
+      "korean": "어떤 것",
+      "english": "a certain thing",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "phrase",
+      "sentenceRole": "object",
+      "tags": [
+        "specific",
+        "thing"
+      ],
+      "semanticTags": [
+        "specific",
+        "thing"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 865,
+      "korean": "어떤 사람",
+      "english": "a certain person",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "phrase",
+      "sentenceRole": "object",
+      "tags": [
+        "person",
+        "specific"
+      ],
+      "semanticTags": [
+        "person",
+        "specific"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 866,
+      "korean": "어떤",
+      "english": "a certain; specific but unidentified",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "determiner",
+      "sentenceRole": "modifier",
+      "tags": [
+        "specific"
+      ],
+      "semanticTags": [
+        "specific"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [],
+      "allowedWith": [],
+      "blockedPatterns": [],
+      "naturalPatterns": [],
+      "englishPlacement": "before-noun",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 867,
+      "korean": "모든 것",
+      "english": "everything; all things",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "all",
+        "thing"
+      ],
+      "semanticTags": [
+        "all",
+        "thing"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": true,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 868,
+      "korean": "모든 곳",
+      "english": "every place; all places",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "place",
+      "tags": [
+        "all",
+        "place"
+      ],
+      "semanticTags": [
+        "all",
+        "place"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 869,
+      "korean": "모든 사람",
+      "english": "every person; all people",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "pronoun",
+      "sentenceRole": "subject",
+      "tags": [
+        "all",
+        "person"
+      ],
+      "semanticTags": [
+        "all",
+        "person"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "allowedWith": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "을/를 좋아해요",
+        "이/가 아니에요",
+        "이/가 있어요/없어요",
+        "이에요/예요",
+        "주세요"
+      ],
+      "englishPlacement": "none",
+      "usageProfile": {
+        "canBeSubject": true,
+        "canBeObject": true,
+        "canTakeObjectParticle": true,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": true
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "pronoun"
+    },
+    {
+      "id": 870,
+      "korean": "모레",
+      "english": "day after tomorrow",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "future",
+        "time"
+      ],
+      "semanticTags": [
+        "future",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 871,
+      "korean": "그저께",
+      "english": "day before yesterday",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "semanticTags": [
+        "past",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 872,
+      "korean": "전에",
+      "english": "before",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "semanticTags": [
+        "past",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 873,
+      "korean": "최근에",
+      "english": "recently",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "semanticTags": [
+        "past",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 874,
+      "korean": "벌써",
+      "english": "already, unexpectedly",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "semanticTags": [
+        "past",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 875,
+      "korean": "바로",
+      "english": "immediately; right away",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "time"
+      ],
+      "semanticTags": [
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 876,
+      "korean": "곧",
+      "english": "soon",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "future",
+        "time"
+      ],
+      "semanticTags": [
+        "future",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 877,
+      "korean": "아까",
+      "english": "earlier; a little while ago",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "semanticTags": [
+        "past",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 878,
+      "korean": "방금",
+      "english": "just now",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "semanticTags": [
+        "past",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    },
+    {
+      "id": 879,
+      "korean": "지금 바로",
+      "english": "right now; immediately",
+      "honorificLevels": [],
+      "level": "beginner 1",
+      "needsReview": true,
+      "nuance": "",
+      "extraNotes": "Added from Pattern Lab screenshot vocab migration.",
+      "lastReviewed": "2026-08-10T05:43:16.947Z",
+      "lastModified": "2026-08-10T05:43:16.947Z",
+      "partOfSpeech": "adverb",
+      "sentenceRole": "time",
+      "tags": [
+        "present",
+        "time"
+      ],
+      "semanticTags": [
+        "present",
+        "time"
+      ],
+      "objectTags": [],
+      "verbType": "unknown",
+      "naturalWith": [
+        "time-extra"
+      ],
+      "allowedWith": [
+        "time-extra"
+      ],
+      "blockedPatterns": [],
+      "naturalPatterns": [
+        "time-extra"
+      ],
+      "englishPlacement": "sentence-front",
+      "usageProfile": {
+        "canBeSubject": false,
+        "canBeObject": false,
+        "canTakeObjectParticle": false,
+        "naturalAsRequestItem": false,
+        "naturalWithExistence": false
+      },
+      "source": "screenshot",
+      "isPatternPiece": true,
+      "modifierKind": "time"
+    }
+  ],
+  "updatePreview": [
+    {
+      "docId": "1",
+      "id": 1,
+      "korean": "안녕하세요",
+      "english": "Hello (Polite) / How are you? (Polite)",
+      "patch": {
+        "partOfSpeech": "phrase",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [],
+        "allowedWith": [],
+        "blockedPatterns": [],
+        "naturalPatterns": [],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "10",
+      "id": 10,
+      "korean": "따뜻하다",
+      "english": "To be warm",
+      "patch": {
+        "partOfSpeech": "adjective",
+        "sentenceRole": "predicate",
+        "tags": [
+          "adjective",
+          "descriptive"
+        ],
+        "semanticTags": [
+          "adjective",
+          "descriptive"
+        ],
+        "objectTags": [],
+        "verbType": "descriptive",
+        "naturalWith": [
+          "겠어요",
+          "네요",
+          "아/어 보여요",
+          "아/어졌어요",
+          "죠"
+        ],
+        "allowedWith": [
+          "겠어요",
+          "네요",
+          "아/어 보여요",
+          "아/어졌어요",
+          "죠"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "겠어요",
+          "네요",
+          "아/어 보여요",
+          "아/어졌어요",
+          "죠"
+        ],
+        "englishPlacement": "predicate",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "100",
+      "id": 100,
+      "korean": "주말",
+      "english": "Weekend",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "101",
+      "id": 101,
+      "korean": "저녁",
+      "english": "Dinner / Evening",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "person",
+          "pronoun",
+          "time"
+        ],
+        "semanticTags": [
+          "person",
+          "pronoun",
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "102",
+      "id": 102,
+      "korean": "점심",
+      "english": "Lunch / Afternoon",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "103",
+      "id": 103,
+      "korean": "어제",
+      "english": "Yesterday",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "104",
+      "id": 104,
+      "korean": "일",
+      "english": "Day",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "105",
+      "id": 105,
+      "korean": "달",
+      "english": "Month",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "106",
+      "id": 106,
+      "korean": "년",
+      "english": "Year",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "107",
+      "id": 107,
+      "korean": "오늘",
+      "english": "Today",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "108",
+      "id": 108,
+      "korean": "내일",
+      "english": "Tomorrow",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "109",
+      "id": 109,
+      "korean": "시",
+      "english": "Hour / Time",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "11",
+      "id": 11,
+      "korean": "떼다",
+      "english": "To remove / take off",
+      "patch": {
+        "partOfSpeech": "verb",
+        "sentenceRole": "predicate",
+        "tags": [
+          "verb"
+        ],
+        "semanticTags": [
+          "verb"
+        ],
+        "objectTags": [],
+        "verbType": "intransitive",
+        "naturalWith": [
+          "(으)ㄹ 거예요",
+          "고 싶어요",
+          "고 있어요",
+          "아/어요",
+          "았/었어요"
+        ],
+        "allowedWith": [
+          "(으)ㄹ 거예요",
+          "고 싶어요",
+          "고 있어요",
+          "아/어요",
+          "았/었어요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "(으)ㄹ 거예요",
+          "고 싶어요",
+          "고 있어요",
+          "아/어요",
+          "았/었어요"
+        ],
+        "englishPlacement": "predicate",
+        "usageProfile": {
+          "canBeSubject": false,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "110",
+      "id": 110,
+      "korean": "분",
+      "english": "Minute",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "111",
+      "id": 111,
+      "korean": "장래",
+      "english": "Future / Promise",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "112",
+      "id": 112,
+      "korean": "자주",
+      "english": "Often / Frequently",
+      "patch": {
+        "partOfSpeech": "adverb",
+        "sentenceRole": "modifier",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [],
+        "allowedWith": [],
+        "blockedPatterns": [],
+        "naturalPatterns": [],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": false,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "113",
+      "id": 113,
+      "korean": "지난",
+      "english": "Past",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "114",
+      "id": 114,
+      "korean": "지금",
+      "english": "Now",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "115",
+      "id": 115,
+      "korean": "항상",
+      "english": "Always",
+      "patch": {
+        "partOfSpeech": "adverb",
+        "sentenceRole": "modifier",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [],
+        "allowedWith": [],
+        "blockedPatterns": [],
+        "naturalPatterns": [],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": false,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "116",
+      "id": 116,
+      "korean": "가끔",
+      "english": "Sometimes",
+      "patch": {
+        "partOfSpeech": "adverb",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra"
+        ],
+        "allowedWith": [
+          "time-extra"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": false,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "117",
+      "id": 117,
+      "korean": "매",
+      "english": "Every",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "118",
+      "id": 118,
+      "korean": "보통",
+      "english": "Usually",
+      "patch": {
+        "partOfSpeech": "adverb",
+        "sentenceRole": "modifier",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [],
+        "allowedWith": [],
+        "blockedPatterns": [],
+        "naturalPatterns": [],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": false,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "119",
+      "id": 119,
+      "korean": "요즘",
+      "english": "Recently",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "12",
+      "id": 12,
+      "korean": "없다",
+      "english": "Not have / Does not exist / There isn't",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "120",
+      "id": 120,
+      "korean": "취직",
+      "english": "To get a job",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "121",
+      "id": 121,
+      "korean": "아르바이트",
+      "english": "Part-time job",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "time",
+        "tags": [
+          "time"
+        ],
+        "semanticTags": [
+          "time"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "time-extra",
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "sentence-front",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": true,
+        "modifierKind": "time"
+      }
+    },
+    {
+      "docId": "122",
+      "id": 122,
+      "korean": "생일",
+      "english": "Birthday (Polite)",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "123",
+      "id": 123,
+      "korean": "약속",
+      "english": "Appointment / Plans",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "124",
+      "id": 124,
+      "korean": "눈",
+      "english": "Eye / Snow",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "body"
+        ],
+        "semanticTags": [
+          "body"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "125",
+      "id": 125,
+      "korean": "코",
+      "english": "Nose",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "body"
+        ],
+        "semanticTags": [
+          "body"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "126",
+      "id": 126,
+      "korean": "구두",
+      "english": "Shoes",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "clothing"
+        ],
+        "semanticTags": [
+          "clothing"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "127",
+      "id": 127,
+      "korean": "바지",
+      "english": "Pants",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "clothing"
+        ],
+        "semanticTags": [
+          "clothing"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "128",
+      "id": 128,
+      "korean": "모자",
+      "english": "Cap",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [],
+        "semanticTags": [],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "129",
+      "id": 129,
+      "korean": "옷",
+      "english": "Clothes",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "clothing"
+        ],
+        "semanticTags": [
+          "clothing"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "13",
+      "id": 13,
+      "korean": "깨다",
+      "english": "To wake up / To break",
+      "patch": {
+        "partOfSpeech": "verb",
+        "sentenceRole": "predicate",
+        "tags": [
+          "verb"
+        ],
+        "semanticTags": [
+          "verb"
+        ],
+        "objectTags": [],
+        "verbType": "intransitive",
+        "naturalWith": [
+          "(으)ㄹ 거예요",
+          "고 싶어요",
+          "고 있어요",
+          "아/어요",
+          "았/었어요"
+        ],
+        "allowedWith": [
+          "(으)ㄹ 거예요",
+          "고 싶어요",
+          "고 있어요",
+          "아/어요",
+          "았/었어요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "(으)ㄹ 거예요",
+          "고 싶어요",
+          "고 있어요",
+          "아/어요",
+          "았/었어요"
+        ],
+        "englishPlacement": "predicate",
+        "usageProfile": {
+          "canBeSubject": false,
+          "canBeObject": false,
+          "canTakeObjectParticle": false,
+          "naturalAsRequestItem": false,
+          "naturalWithExistence": false
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "130",
+      "id": 130,
+      "korean": "주스",
+      "english": "Juice",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "drink"
+        ],
+        "semanticTags": [
+          "drink"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "131",
+      "id": 131,
+      "korean": "물",
+      "english": "Water",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "drink"
+        ],
+        "semanticTags": [
+          "drink"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "132",
+      "id": 132,
+      "korean": "빵",
+      "english": "Bread",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "food"
+        ],
+        "semanticTags": [
+          "food"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "133",
+      "id": 133,
+      "korean": "오렌지",
+      "english": "Orange",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "food"
+        ],
+        "semanticTags": [
+          "food"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    },
+    {
+      "docId": "134",
+      "id": 134,
+      "korean": "포도",
+      "english": "Grapes",
+      "patch": {
+        "partOfSpeech": "noun",
+        "sentenceRole": "object",
+        "tags": [
+          "food"
+        ],
+        "semanticTags": [
+          "food"
+        ],
+        "objectTags": [],
+        "verbType": "unknown",
+        "naturalWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "allowedWith": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "blockedPatterns": [],
+        "naturalPatterns": [
+          "을/를 좋아해요",
+          "이/가 아니에요",
+          "이/가 있어요/없어요",
+          "이에요/예요",
+          "주세요"
+        ],
+        "englishPlacement": "none",
+        "usageProfile": {
+          "canBeSubject": true,
+          "canBeObject": true,
+          "canTakeObjectParticle": true,
+          "naturalAsRequestItem": true,
+          "naturalWithExistence": true
+        },
+        "source": "legacy-import",
+        "isPatternPiece": false
+      }
+    }
+  ]
+}

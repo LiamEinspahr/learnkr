@@ -1,0 +1,2545 @@
+{
+  "mode": "commit",
+  "userId": "Ti8YmHPI2CVHiUs8o6pzWVG5Lfs1",
+  "vocabularyCount": 849,
+  "existingPatternLabCount": 0,
+  "candidateCount": 164,
+  "conversionCount": 164,
+  "cleanupDocCount": 849,
+  "cleanupFields": [
+    "partOfSpeech",
+    "sentenceRole",
+    "tags",
+    "semanticTags",
+    "objectTags",
+    "verbType",
+    "naturalWith",
+    "allowedWith",
+    "blockedPatterns",
+    "naturalPatterns",
+    "englishPlacement",
+    "usageProfile",
+    "source",
+    "isPatternPiece",
+    "modifierKind"
+  ],
+  "skippedCount": 0,
+  "converted": [
+    {
+      "id": "vocab-100-eca3bceba790",
+      "kind": "extra",
+      "korean": "주말",
+      "english": "Weekend",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 100,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-101-eca080eb8581",
+      "kind": "extra",
+      "korean": "저녁",
+      "english": "Dinner / Evening",
+      "tags": [
+        "person",
+        "pronoun",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 101,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-102-eca090ec8bac",
+      "kind": "extra",
+      "korean": "점심",
+      "english": "Lunch / Afternoon",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 102,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-103-ec96b4eca09c",
+      "kind": "extra",
+      "korean": "어제",
+      "english": "Yesterday",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 103,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-105-eb8bac",
+      "kind": "extra",
+      "korean": "달",
+      "english": "Month",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 105,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-106-eb8584",
+      "kind": "extra",
+      "korean": "년",
+      "english": "Year",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 106,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-107-ec98a4eb8a98",
+      "kind": "extra",
+      "korean": "오늘",
+      "english": "Today",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 107,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-108-eb82b4ec9dbc",
+      "kind": "extra",
+      "korean": "내일",
+      "english": "Tomorrow",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 108,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-109-ec8b9c",
+      "kind": "extra",
+      "korean": "시",
+      "english": "Hour / Time",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 109,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-112-ec9e90eca3bc",
+      "kind": "extra",
+      "korean": "자주",
+      "english": "Often / Frequently",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 112,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-114-eca780eab888",
+      "kind": "extra",
+      "korean": "지금",
+      "english": "Now",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 114,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-115-ed95adec8381",
+      "kind": "extra",
+      "korean": "항상",
+      "english": "Always",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 115,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-116-eab080eb8194",
+      "kind": "extra",
+      "korean": "가끔",
+      "english": "Sometimes",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 116,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-117-eba7a4",
+      "kind": "extra",
+      "korean": "매",
+      "english": "Every",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 117,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-118-ebb3b4ed86b5",
+      "kind": "extra",
+      "korean": "보통",
+      "english": "Usually",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 118,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-119-ec9a94eca698",
+      "kind": "extra",
+      "korean": "요즘",
+      "english": "Recently",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 119,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-121-ec9584eba5b4ebb094ec9db4ed8ab8",
+      "kind": "extra",
+      "korean": "아르바이트",
+      "english": "Part-time job",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 121,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-137-ebb0a4",
+      "kind": "extra",
+      "korean": "밤",
+      "english": "Chestnut / Night / Evening",
+      "tags": [
+        "body",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 137,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-209-ebad90",
+      "kind": "extra",
+      "korean": "뭐",
+      "english": "What",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 209,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-211-ec96b8eca09c",
+      "kind": "extra",
+      "korean": "언제",
+      "english": "When",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 211,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-214-ec96b4eb9494",
+      "kind": "extra",
+      "korean": "어디",
+      "english": "Where",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 214,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-215-ec999c",
+      "kind": "extra",
+      "korean": "왜",
+      "english": "Why",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 215,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-219-ec98a4eca084",
+      "kind": "extra",
+      "korean": "오전",
+      "english": "Morning",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 219,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-222-28ec9d842920eab1b0ec9888ec9a94",
+      "kind": "decoy",
+      "korean": "(을) 거예요",
+      "english": "Future tense talking about self",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 222
+    },
+    {
+      "id": "vocab-223-ec96b4ec9a94202f20ec9584ec9a94",
+      "kind": "decoy",
+      "korean": "어요 / 아요",
+      "english": "Present tense",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 223
+    },
+    {
+      "id": "vocab-224-ec9598ec96b4ec9a94202f20ec9788ec",
+      "kind": "decoy",
+      "korean": "았어요 / 었어요",
+      "english": "Past tense",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 224
+    },
+    {
+      "id": "vocab-225-28ec9cbc29ec84b8ec9a94",
+      "kind": "decoy",
+      "korean": "(으)세요",
+      "english": "Imperative mood (Command Form)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 225
+    },
+    {
+      "id": "vocab-239-ec98aced95b4",
+      "kind": "extra",
+      "korean": "올해",
+      "english": "This year",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 239,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-241-eb958c",
+      "kind": "decoy",
+      "korean": "때",
+      "english": "During (particle)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 241
+    },
+    {
+      "id": "vocab-246-ec8ab5eb8b88eb8ba4202f20e38582eb",
+      "kind": "decoy",
+      "korean": "습니다 / ㅂ니다",
+      "english": "Present Tense (Formal)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 246
+    },
+    {
+      "id": "vocab-247-ec9598ec8ab5eb8b88eb8ba4202f20ec",
+      "kind": "decoy",
+      "korean": "았습니다 / 었습니다",
+      "english": "Past Tense (Formal)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 247
+    },
+    {
+      "id": "vocab-249-ec8ab5eb8b88eab98c202f20e38582eb",
+      "kind": "decoy",
+      "korean": "습니까 / ㅂ니까",
+      "english": "Asking Form",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 249
+    },
+    {
+      "id": "vocab-260-ebaabb",
+      "kind": "decoy",
+      "korean": "못",
+      "english": "Cannot (particle)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 260
+    },
+    {
+      "id": "vocab-268-28ec9d842920eb9e98ec9a94",
+      "kind": "decoy",
+      "korean": "(을) 래요",
+      "english": "To want to",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 268
+    },
+    {
+      "id": "vocab-285-ec98a4eb9e9ceba78cec9db4ec9790ec",
+      "kind": "extra",
+      "korean": "오랜만이에요",
+      "english": "It has been a long time",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 285,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-286-eab7b8eb8f99ec958820ec96b4eb96bb",
+      "kind": "decoy",
+      "korean": "그동안 어떻게 지내요/지냈어요",
+      "english": "How are you? / How have you been?",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 286
+    },
+    {
+      "id": "vocab-287-ed9cb4eab08020eb958c20ebad9020ed",
+      "kind": "extra",
+      "korean": "휴가 때 뭐 했어요?",
+      "english": "During your vacation, what did you do?",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 287,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-288-ec9a94eca69820ec96b4eb96bbeab28c",
+      "kind": "extra",
+      "korean": "요즘 어떻게 지내요?",
+      "english": "Nowadays / Recently, how are you?",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 288,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-300-ec82bceab384ed8395",
+      "kind": "extra",
+      "korean": "삼계탕",
+      "english": "Chicken-Ginseng soup, a clear broth where a whole chicken is cooked",
+      "tags": [
+        "food"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 300,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-304-vowel-ending-consonant-ending",
+      "kind": "decoy",
+      "korean": "와 (vowel-ending) / 과 (consonant-ending)",
+      "english": "And (between nouns) / With (after noun)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 304
+    },
+    {
+      "id": "vocab-305-eb9e91202f20ec9db4eb9e91",
+      "kind": "decoy",
+      "korean": "랑 / 이랑",
+      "english": "And (between nouns) / With (after noun)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 305
+    },
+    {
+      "id": "vocab-309-ec98a4ed9b84",
+      "kind": "extra",
+      "korean": "오후",
+      "english": "Afternoon",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 309,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-319-28ec9cbc29eba19c",
+      "kind": "decoy",
+      "korean": "(으)로",
+      "english": "Particle, Indicates Direction",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 319
+    },
+    {
+      "id": "vocab-383-e384b4202f20ec9d80",
+      "kind": "decoy",
+      "korean": "ㄴ / 은",
+      "english": "Used when adj and verb in sentence, describes something specific",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 383
+    },
+    {
+      "id": "vocab-459-ec9e91eb8584",
+      "kind": "extra",
+      "korean": "작년",
+      "english": "Last year",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 459,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-494-ec9db4202f20ec9db4ebb9a8",
+      "kind": "decoy",
+      "korean": "이 / 이빨",
+      "english": "tooth / teeth",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 494
+    },
+    {
+      "id": "vocab-497-eb82abeb8ba4202f20ed9a8cebb3b5ed",
+      "kind": "decoy",
+      "korean": "낫다 / 회복하다",
+      "english": "Recovered (from illness)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 497
+    },
+    {
+      "id": "vocab-499-ec958820eca28bec9584ec9a94202f20",
+      "kind": "decoy",
+      "korean": "안 좋아요 / 아파요",
+      "english": "Not feel good",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 499
+    },
+    {
+      "id": "vocab-518-ecb488eb8ba4ec9ea5202f20ecb488eb",
+      "kind": "decoy",
+      "korean": "초다장 / 초대하다",
+      "english": "Invitation Card / To invite",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 518
+    },
+    {
+      "id": "vocab-527-ec8b9ceab084ec9d8420eca095ed9598",
+      "kind": "extra",
+      "korean": "시간을 정하다",
+      "english": "To setup a time",
+      "tags": [
+        "time",
+        "verb"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 527,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-532-eb8298eca491ec9790",
+      "kind": "extra",
+      "korean": "나중에",
+      "english": "Later (time)",
+      "tags": [
+        "person",
+        "pronoun",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 532,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-56-ebacb4ec8aa8",
+      "kind": "extra",
+      "korean": "무슨",
+      "english": "What kind of _?",
+      "tags": [],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 56,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-575-ecb298ec9d8c",
+      "kind": "extra",
+      "korean": "처음",
+      "english": "First / Beginning or First Time (No sequence)",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 575,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-576-28ec9d8429eb958c",
+      "kind": "decoy",
+      "korean": "(을)때",
+      "english": "When (attached to verb to indicate it happening)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 576
+    },
+    {
+      "id": "vocab-589-eb8298eca491ec979020ebb490ec9a94",
+      "kind": "extra",
+      "korean": "나중에 봐요 / 이따 봐요",
+      "english": "See you later",
+      "tags": [
+        "grammar",
+        "person",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 589,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-595-28ec9cbc29eb9fac20eab080eb8ba4",
+      "kind": "decoy",
+      "korean": "(으)러 가다",
+      "english": "To go somewhere for something specific",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 595
+    },
+    {
+      "id": "vocab-603-2e2e2e20ec9db42feab08020ec9584eb",
+      "kind": "decoy",
+      "korean": "... 이/가 아니다",
+      "english": "To not ...",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 603
+    },
+    {
+      "id": "vocab-614-ec9db42ceca780eb829c2ceb8ba4ec9d",
+      "kind": "extra",
+      "korean": "이,지난,다음 번",
+      "english": "This, Last, Next Time",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 614,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-619-28ec9db429eb8298",
+      "kind": "extra",
+      "korean": "(이)나",
+      "english": "Or (particle)",
+      "tags": [
+        "grammar",
+        "person",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 619,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-620-ec8b9ceab084ec9db420ec9e88ec9d84",
+      "kind": "extra",
+      "korean": "시간이 있을 때 하는 일 ...",
+      "english": "When I have free time I ...",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 620,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-635-28ec9cbc29eb8b88eab98c",
+      "kind": "decoy",
+      "korean": "(으)니까",
+      "english": "(1) reason for (2)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 635
+    },
+    {
+      "id": "vocab-67-ec9e94",
+      "kind": "decoy",
+      "korean": "잔",
+      "english": "Cup (counter particle)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 67
+    },
+    {
+      "id": "vocab-68-eab09c",
+      "kind": "decoy",
+      "korean": "개",
+      "english": "Generic counter particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 68
+    },
+    {
+      "id": "vocab-689-ec98a4eb9e98",
+      "kind": "extra",
+      "korean": "오래",
+      "english": "Long time",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 689,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-69-eab480",
+      "kind": "decoy",
+      "korean": "관",
+      "english": "Book counter particle",
+      "tags": [
+        "grammar",
+        "media"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 69
+    },
+    {
+      "id": "vocab-695-sino-number",
+      "kind": "extra",
+      "korean": "Sino Number + 주일",
+      "english": "N-weeks",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 695,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-696-sino-native",
+      "kind": "extra",
+      "korean": "Sino + 개월, Native + 달",
+      "english": "N-months",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 696,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-697-sino",
+      "kind": "extra",
+      "korean": "Sino + 년",
+      "english": "N-years",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 697,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-698-eb8f99ec9588",
+      "kind": "extra",
+      "korean": "동안",
+      "english": "During <time period>, For x amount of time",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 698,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-70-ebaa85",
+      "kind": "decoy",
+      "korean": "명",
+      "english": "People counter particle",
+      "tags": [
+        "grammar",
+        "person"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 70
+    },
+    {
+      "id": "vocab-706-ed9598eba3a8eca285ec9dbc",
+      "kind": "extra",
+      "korean": "하루종일",
+      "english": "All day, from morning until night",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 706,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-71-ebb391",
+      "kind": "decoy",
+      "korean": "병",
+      "english": "Bottle counter particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 71
+    },
+    {
+      "id": "vocab-715-28ec9cbc29eba9b4ec849c",
+      "kind": "decoy",
+      "korean": "(으)면서",
+      "english": "To express when two actions are done simueltaneously (or to connect two related clauses)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 715
+    },
+    {
+      "id": "vocab-716-28ec9cbc29eba9b4",
+      "kind": "decoy",
+      "korean": "(으)면",
+      "english": "If (verb) or when (verb)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 716
+    },
+    {
+      "id": "vocab-721-eb82ae",
+      "kind": "extra",
+      "korean": "낮",
+      "english": "Daytime",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 721,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-734-eba7a4eba0a5ec9db420ec9e88eb8ba4",
+      "kind": "extra",
+      "korean": "매력이 있다",
+      "english": "To be attractive",
+      "tags": [
+        "adjective",
+        "descriptive",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 734,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-74-ec9d98",
+      "kind": "decoy",
+      "korean": "의",
+      "english": "Possessive particle (gives noun ownership)",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 74
+    },
+    {
+      "id": "vocab-75-ec9d84",
+      "kind": "decoy",
+      "korean": "을",
+      "english": "Object particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 75
+    },
+    {
+      "id": "vocab-76-eba5bc",
+      "kind": "decoy",
+      "korean": "를",
+      "english": "Object particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 76
+    },
+    {
+      "id": "vocab-77-ec9d80",
+      "kind": "decoy",
+      "korean": "은",
+      "english": "Topic particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 77
+    },
+    {
+      "id": "vocab-78-eb8a94",
+      "kind": "decoy",
+      "korean": "는",
+      "english": "Topic particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 78
+    },
+    {
+      "id": "vocab-79-ec9db4",
+      "kind": "decoy",
+      "korean": "이",
+      "english": "Subject particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 79
+    },
+    {
+      "id": "vocab-80-eab080",
+      "kind": "decoy",
+      "korean": "가",
+      "english": "Subject particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 80
+    },
+    {
+      "id": "vocab-800-eab590ebb3b5202f20ec9ca0eb8b88ed",
+      "kind": "decoy",
+      "korean": "교복 / 유니폼",
+      "english": "Uniform",
+      "tags": [
+        "clothing",
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 800
+    },
+    {
+      "id": "vocab-801-eb9faceb8b98ec8594ecb8a0202f20eb",
+      "kind": "decoy",
+      "korean": "러님셔츠 / 내의",
+      "english": "Undershirt",
+      "tags": [
+        "clothing",
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 801
+    },
+    {
+      "id": "vocab-803-eca784eca79c",
+      "kind": "extra",
+      "korean": "진짜",
+      "english": "really; seriously; actually true",
+      "tags": [
+        "degree",
+        "emphasis",
+        "spoken"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 803,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-804-ebacb4ecb299",
+      "kind": "extra",
+      "korean": "무척",
+      "english": "extremely; to an exceptional degree",
+      "tags": [
+        "degree",
+        "emphasis"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 804,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-805-eca095eba790",
+      "kind": "extra",
+      "korean": "정말",
+      "english": "really; truly; sincerely",
+      "tags": [
+        "degree",
+        "emphasis"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 805,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-806-eb9098eab28c",
+      "kind": "extra",
+      "korean": "되게",
+      "english": "really; very, casual intensifier",
+      "tags": [
+        "casual",
+        "degree"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 806,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-807-eabda4",
+      "kind": "extra",
+      "korean": "꽤",
+      "english": "quite; fairly; rather",
+      "tags": [
+        "degree"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 807,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-808-ec8381eb8bb9ed9e88",
+      "kind": "extra",
+      "korean": "상당히",
+      "english": "quite; fairly; to a considerable degree",
+      "tags": [
+        "degree"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 808,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-809-ec95bdeab084",
+      "kind": "extra",
+      "korean": "약간",
+      "english": "slightly; somewhat",
+      "tags": [
+        "degree"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 809,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-81-eb93a4",
+      "kind": "decoy",
+      "korean": "들",
+      "english": "Plural particle",
+      "tags": [
+        "grammar"
+      ],
+      "enabled": false,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 81
+    },
+    {
+      "id": "vocab-810-eb8488ebacb4",
+      "kind": "extra",
+      "korean": "너무",
+      "english": "very; too much",
+      "tags": [
+        "degree"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 810,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-811-eba7a4ec9ab0",
+      "kind": "extra",
+      "korean": "매우",
+      "english": "very; extremely",
+      "tags": [
+        "degree"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 811,
+      "extraKind": "degree"
+    },
+    {
+      "id": "vocab-812-eab8b0eabb8fed95b4ec95bc",
+      "kind": "extra",
+      "korean": "기껏해야",
+      "english": "at most; no more than",
+      "tags": [
+        "limit",
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 812,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-813-eca081ec96b4eb8f84",
+      "kind": "extra",
+      "korean": "적어도",
+      "english": "at least",
+      "tags": [
+        "minimum",
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 813,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-814-eb919820eb8ba420ec9584eb8b88eb8b",
+      "kind": "extra",
+      "korean": "둘 다 아니다",
+      "english": "neither; not both",
+      "tags": [
+        "negative",
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 814,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-815-ec96b4eb8a9020eab283ec9db4eb8298",
+      "kind": "extra",
+      "korean": "어느 것이나",
+      "english": "either one; any one",
+      "tags": [
+        "choice",
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 815,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-816-eb919820eb8ba4",
+      "kind": "extra",
+      "korean": "둘 다",
+      "english": "both",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 816,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-817-eab081eab081",
+      "kind": "extra",
+      "korean": "각각",
+      "english": "each; respectively",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 817,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-818-eb8d9c",
+      "kind": "extra",
+      "korean": "덜",
+      "english": "less",
+      "tags": [
+        "comparison",
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 818,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-819-ebaa87ebaa87",
+      "kind": "extra",
+      "korean": "몇몇",
+      "english": "some; a few",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 819,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-820-ec97aceb9fac",
+      "kind": "extra",
+      "korean": "여러",
+      "english": "several; various",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 820,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-821-ecb6a9ebb684ed959c",
+      "kind": "extra",
+      "korean": "충분한",
+      "english": "enough; sufficient",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 821,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-822-eba78eec9d80",
+      "kind": "extra",
+      "korean": "많은",
+      "english": "many; much",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 822,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-823-eb8c80ebb680ebb684",
+      "kind": "extra",
+      "korean": "대부분",
+      "english": "most; mostly",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 823,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-824-eca084ecb2b4",
+      "kind": "extra",
+      "korean": "전체",
+      "english": "the whole; the entire",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 824,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-825-ebaaa8eb93a0",
+      "kind": "extra",
+      "korean": "모든",
+      "english": "all; every",
+      "tags": [
+        "quantifier"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 825,
+      "extraKind": "quantifier"
+    },
+    {
+      "id": "vocab-826-eb8a98",
+      "kind": "extra",
+      "korean": "늘",
+      "english": "always, conversational",
+      "tags": [
+        "frequency"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 826,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-827-eca3bceba19c",
+      "kind": "extra",
+      "korean": "주로",
+      "english": "mainly; mostly; primarily",
+      "tags": [
+        "frequency"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 827,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-828-eca285eca285",
+      "kind": "extra",
+      "korean": "종종",
+      "english": "from time to time",
+      "tags": [
+        "frequency"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 828,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-829-eca088eb8c80",
+      "kind": "extra",
+      "korean": "절대",
+      "english": "never; absolutely",
+      "tags": [
+        "frequency",
+        "negative"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 829,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-830-eba7a4ec9dbc",
+      "kind": "extra",
+      "korean": "매일",
+      "english": "every day",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 830,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-831-eba7a4eca3bc",
+      "kind": "extra",
+      "korean": "매주",
+      "english": "every week",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 831,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-832-eba7a4eb8bac",
+      "kind": "extra",
+      "korean": "매달",
+      "english": "every month",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 832,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-833-eba7a4eb8584",
+      "kind": "extra",
+      "korean": "매년",
+      "english": "every year",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 833,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-834-eab7b8eb8580eb93a4",
+      "kind": "extra",
+      "korean": "그녀들",
+      "english": "those girls; they, feminine",
+      "tags": [
+        "people",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.069Z",
+      "lastModified": "2026-08-17T06:13:31.069Z",
+      "originalVocabularyId": 834,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-835-eab7b8eb93a4",
+      "kind": "extra",
+      "korean": "그들",
+      "english": "those guys; they",
+      "tags": [
+        "people",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 835,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-836-eab7b8ebb684eb93a4",
+      "kind": "extra",
+      "korean": "그분들",
+      "english": "they, polite",
+      "tags": [
+        "people",
+        "polite",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 836,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-837-eab7b8ebb684",
+      "kind": "extra",
+      "korean": "그분",
+      "english": "he or she, polite",
+      "tags": [
+        "person",
+        "polite",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 837,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-838-eab194",
+      "kind": "extra",
+      "korean": "걔",
+      "english": "he or she, casual",
+      "tags": [
+        "casual",
+        "person",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 838,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-839-eab7b820ec82aceb9e8c",
+      "kind": "extra",
+      "korean": "그 사람",
+      "english": "he or she, casual",
+      "tags": [
+        "person",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 839,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-840-eb8488ed9dac",
+      "kind": "extra",
+      "korean": "너희",
+      "english": "you all; you guys",
+      "tags": [
+        "casual",
+        "people",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 840,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-841-eb8bb9ec8ba0eb93a4",
+      "kind": "extra",
+      "korean": "당신들",
+      "english": "you all; you guys",
+      "tags": [
+        "people",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 841,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-842-eca080ed9dac",
+      "kind": "extra",
+      "korean": "저희",
+      "english": "we, polite/humble",
+      "tags": [
+        "people",
+        "polite",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 842,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-843-eb8bb9ec8ba0",
+      "kind": "extra",
+      "korean": "당신",
+      "english": "you, polite",
+      "tags": [
+        "person",
+        "polite",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 843,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-844-eb8488",
+      "kind": "extra",
+      "korean": "너",
+      "english": "you, casual",
+      "tags": [
+        "casual",
+        "person",
+        "pronoun"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 844,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-845-ec9584ebacb420eb958ceb8f84",
+      "kind": "extra",
+      "korean": "아무 때도",
+      "english": "no time",
+      "tags": [
+        "indefinite",
+        "negative",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 845,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-846-ec9584ebacb4eab283eb8f84",
+      "kind": "extra",
+      "korean": "아무것도",
+      "english": "nothing",
+      "tags": [
+        "indefinite",
+        "negative",
+        "thing"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 846,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-847-ec9584ebacb420eb8db0eb8f84",
+      "kind": "extra",
+      "korean": "아무 데도",
+      "english": "no place; nowhere",
+      "tags": [
+        "indefinite",
+        "negative",
+        "place"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 847,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-848-ec9584ebacb4eb8f84",
+      "kind": "extra",
+      "korean": "아무도",
+      "english": "no person; no one",
+      "tags": [
+        "indefinite",
+        "negative",
+        "person"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 848,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-849-eba7a4ebb288",
+      "kind": "extra",
+      "korean": "매번",
+      "english": "every time",
+      "tags": [
+        "frequency",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 849,
+      "extraKind": "frequency"
+    },
+    {
+      "id": "vocab-850-ebacb4ec9787ec9db4eb8298",
+      "kind": "extra",
+      "korean": "무엇이나",
+      "english": "everything; anything",
+      "tags": [
+        "indefinite",
+        "thing"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 850,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-851-ec96b4eb9494eb8298",
+      "kind": "extra",
+      "korean": "어디나",
+      "english": "everywhere",
+      "tags": [
+        "indefinite",
+        "place"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 851,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-852-eb8884eab5aceb8298",
+      "kind": "extra",
+      "korean": "누구나",
+      "english": "everyone; anybody",
+      "tags": [
+        "indefinite",
+        "person"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 852,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-853-ec96b8eca09ceb93a0eca780",
+      "kind": "extra",
+      "korean": "언제든지",
+      "english": "anytime; whenever",
+      "tags": [
+        "free-choice",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 853,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-854-ebad90eb93a0eca780",
+      "kind": "extra",
+      "korean": "뭐든지",
+      "english": "anything; whatever",
+      "tags": [
+        "free-choice",
+        "thing"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 854,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-855-ebacb4ec9787ec9db4eb93a0eca780",
+      "kind": "extra",
+      "korean": "무엇이든지",
+      "english": "anything; whatever",
+      "tags": [
+        "free-choice",
+        "thing"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 855,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-856-ec96b4eb9494eb93a0eca780",
+      "kind": "extra",
+      "korean": "어디든지",
+      "english": "anywhere; wherever",
+      "tags": [
+        "free-choice",
+        "place"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 856,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-857-eb8884eab5aceb93a0eca780",
+      "kind": "extra",
+      "korean": "누구든지",
+      "english": "anyone; whoever",
+      "tags": [
+        "free-choice",
+        "person"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 857,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-858-ec96b8eca0a0eab080",
+      "kind": "extra",
+      "korean": "언젠가",
+      "english": "sometime; unspecified time",
+      "tags": [
+        "time",
+        "unspecified"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 858,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-859-ebacb4ec9787ec9db8eab080",
+      "kind": "extra",
+      "korean": "무엇인가",
+      "english": "something; unspecified thing",
+      "tags": [
+        "thing",
+        "unspecified"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 859,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-860-ec96b4eb9498eab080",
+      "kind": "extra",
+      "korean": "어딘가",
+      "english": "someplace; unspecified place",
+      "tags": [
+        "place",
+        "unspecified"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 860,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-861-eb8884eab5b0eab080",
+      "kind": "extra",
+      "korean": "누군가",
+      "english": "someone; unspecified person",
+      "tags": [
+        "person",
+        "unspecified"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 861,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-862-ec96b4eb96a420eb958c",
+      "kind": "extra",
+      "korean": "어떤 때",
+      "english": "a certain time",
+      "tags": [
+        "specific",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 862,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-863-ec96b4eb96a420eab3b3",
+      "kind": "extra",
+      "korean": "어떤 곳",
+      "english": "a certain place",
+      "tags": [
+        "place",
+        "specific"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 863,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-864-ec96b4eb96a420eab283",
+      "kind": "extra",
+      "korean": "어떤 것",
+      "english": "a certain thing",
+      "tags": [
+        "specific",
+        "thing"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 864,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-865-ec96b4eb96a420ec82aceb9e8c",
+      "kind": "extra",
+      "korean": "어떤 사람",
+      "english": "a certain person",
+      "tags": [
+        "person",
+        "specific"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 865,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-866-ec96b4eb96a4",
+      "kind": "extra",
+      "korean": "어떤",
+      "english": "a certain; specific but unidentified",
+      "tags": [
+        "specific"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 866,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-867-ebaaa8eb93a020eab283",
+      "kind": "extra",
+      "korean": "모든 것",
+      "english": "everything; all things",
+      "tags": [
+        "all",
+        "thing"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 867,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-868-ebaaa8eb93a020eab3b3",
+      "kind": "extra",
+      "korean": "모든 곳",
+      "english": "every place; all places",
+      "tags": [
+        "all",
+        "place"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 868,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-869-ebaaa8eb93a020ec82aceb9e8c",
+      "kind": "extra",
+      "korean": "모든 사람",
+      "english": "every person; all people",
+      "tags": [
+        "all",
+        "person"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 869,
+      "extraKind": "pronoun"
+    },
+    {
+      "id": "vocab-870-ebaaa8eba088",
+      "kind": "extra",
+      "korean": "모레",
+      "english": "day after tomorrow",
+      "tags": [
+        "future",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 870,
+      "extraKind": "time",
+      "tenseTags": [
+        "future"
+      ]
+    },
+    {
+      "id": "vocab-871-eab7b8eca080eabb98",
+      "kind": "extra",
+      "korean": "그저께",
+      "english": "day before yesterday",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 871,
+      "extraKind": "time",
+      "tenseTags": [
+        "past"
+      ]
+    },
+    {
+      "id": "vocab-872-eca084ec9790",
+      "kind": "extra",
+      "korean": "전에",
+      "english": "before",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 872,
+      "extraKind": "time",
+      "tenseTags": [
+        "past"
+      ]
+    },
+    {
+      "id": "vocab-873-ecb59ceab7bcec9790",
+      "kind": "extra",
+      "korean": "최근에",
+      "english": "recently",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 873,
+      "extraKind": "time",
+      "tenseTags": [
+        "past"
+      ]
+    },
+    {
+      "id": "vocab-874-ebb28cec8da8",
+      "kind": "extra",
+      "korean": "벌써",
+      "english": "already, unexpectedly",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 874,
+      "extraKind": "time",
+      "tenseTags": [
+        "past"
+      ]
+    },
+    {
+      "id": "vocab-875-ebb094eba19c",
+      "kind": "extra",
+      "korean": "바로",
+      "english": "immediately; right away",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 875,
+      "extraKind": "time"
+    },
+    {
+      "id": "vocab-876-eab3a7",
+      "kind": "extra",
+      "korean": "곧",
+      "english": "soon",
+      "tags": [
+        "future",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 876,
+      "extraKind": "time",
+      "tenseTags": [
+        "future"
+      ]
+    },
+    {
+      "id": "vocab-877-ec9584eab98c",
+      "kind": "extra",
+      "korean": "아까",
+      "english": "earlier; a little while ago",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 877,
+      "extraKind": "time",
+      "tenseTags": [
+        "past"
+      ]
+    },
+    {
+      "id": "vocab-878-ebb0a9eab888",
+      "kind": "extra",
+      "korean": "방금",
+      "english": "just now",
+      "tags": [
+        "past",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 878,
+      "extraKind": "time",
+      "tenseTags": [
+        "past"
+      ]
+    },
+    {
+      "id": "vocab-879-eca780eab88820ebb094eba19c",
+      "kind": "extra",
+      "korean": "지금 바로",
+      "english": "right now; immediately",
+      "tags": [
+        "present",
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 879,
+      "extraKind": "time",
+      "tenseTags": [
+        "present"
+      ]
+    },
+    {
+      "id": "vocab-99-eca3bc",
+      "kind": "extra",
+      "korean": "주",
+      "english": "Week",
+      "tags": [
+        "time"
+      ],
+      "enabled": true,
+      "source": "vocab-promoted",
+      "createdAt": "2026-08-17T06:13:31.070Z",
+      "lastModified": "2026-08-17T06:13:31.070Z",
+      "originalVocabularyId": 99,
+      "extraKind": "time"
+    }
+  ],
+  "skipped": []
+}
