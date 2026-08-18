@@ -63,6 +63,10 @@ export type PatternLabWord = {
   tenseTags?: ("present" | "past" | "future")[];
   identityNoun?: boolean;
   naturalAsRequestItem?: boolean;
+  objectParticleForm?: string;
+  subjectParticleForm?: string;
+  topicParticleForm?: string;
+  /** Legacy field kept so old saved rows can still be read. */
   koreanWithParticle?: string;
   forms?: PatternLabActionForms | PatternLabAdjectiveForms;
   createdAt?: Date;

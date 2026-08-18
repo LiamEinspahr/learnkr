@@ -30,7 +30,9 @@ type PatternLabFormValues = {
   tenseTags: ("present" | "past" | "future")[];
   identityNoun: boolean;
   naturalAsRequestItem: boolean;
-  koreanWithParticle: string;
+  objectParticleForm: string;
+  subjectParticleForm: string;
+  topicParticleForm: string;
   safePatterns: number[];
   blockedPatterns: number[];
   actionForms: PatternLabActionForms;
@@ -139,7 +141,9 @@ const initialForm: PatternLabFormValues = {
   tenseTags: [],
   identityNoun: false,
   naturalAsRequestItem: false,
-  koreanWithParticle: "",
+  objectParticleForm: "",
+  subjectParticleForm: "",
+  topicParticleForm: "",
   safePatterns: [],
   blockedPatterns: [],
   actionForms: emptyActionForms,
@@ -201,7 +205,9 @@ function formFromPatternLabWord(word: PatternLabWord): PatternLabFormValues {
     tenseTags: word.tenseTags ?? [],
     identityNoun: word.identityNoun ?? false,
     naturalAsRequestItem: word.naturalAsRequestItem ?? false,
-    koreanWithParticle: word.koreanWithParticle ?? "",
+    objectParticleForm: word.objectParticleForm ?? word.koreanWithParticle ?? "",
+    subjectParticleForm: word.subjectParticleForm ?? "",
+    topicParticleForm: word.topicParticleForm ?? "",
     safePatterns: word.safePatterns ?? [],
     blockedPatterns: word.blockedPatterns ?? [],
     actionForms: mergeStringRecord(emptyActionForms, word.forms),
@@ -236,9 +242,9 @@ function buildPatternLabWord(
   if (values.tenseTags.length > 0) word.tenseTags = values.tenseTags;
   if (values.identityNoun) word.identityNoun = true;
   if (values.naturalAsRequestItem) word.naturalAsRequestItem = true;
-  if (values.koreanWithParticle.trim()) {
-    word.koreanWithParticle = values.koreanWithParticle.trim();
-  }
+  if (values.objectParticleForm.trim()) word.objectParticleForm = values.objectParticleForm.trim();
+  if (values.subjectParticleForm.trim()) word.subjectParticleForm = values.subjectParticleForm.trim();
+  if (values.topicParticleForm.trim()) word.topicParticleForm = values.topicParticleForm.trim();
   if (values.safePatterns.length > 0) word.safePatterns = values.safePatterns;
   if (values.blockedPatterns.length > 0) word.blockedPatterns = values.blockedPatterns;
   if (kind === "action") word.forms = actionForms;
@@ -557,19 +563,51 @@ export default function PatternLabWordsPage() {
                   ))}
                 </select>
               </div>
+            </div>
 
+            <div className={styles.formGrid}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="pattern-particle">
-                  Korean With Particle
+                <label className={styles.label} htmlFor="pattern-object-form">
+                  Object Form
                 </label>
                 <input
-                  id="pattern-particle"
+                  id="pattern-object-form"
                   className={styles.input}
-                  value={form.koreanWithParticle}
+                  value={form.objectParticleForm}
                   onChange={(event) =>
-                    setField("koreanWithParticle", event.target.value)
+                    setField("objectParticleForm", event.target.value)
                   }
-                  placeholder="optional prebuilt form"
+                  placeholder="책을 / 커피를"
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="pattern-subject-form">
+                  Subject Form
+                </label>
+                <input
+                  id="pattern-subject-form"
+                  className={styles.input}
+                  value={form.subjectParticleForm}
+                  onChange={(event) =>
+                    setField("subjectParticleForm", event.target.value)
+                  }
+                  placeholder="책이 / 커피가"
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="pattern-topic-form">
+                  Topic Form
+                </label>
+                <input
+                  id="pattern-topic-form"
+                  className={styles.input}
+                  value={form.topicParticleForm}
+                  onChange={(event) =>
+                    setField("topicParticleForm", event.target.value)
+                  }
+                  placeholder="책은 / 커피는"
                 />
               </div>
             </div>

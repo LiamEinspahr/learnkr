@@ -42,6 +42,9 @@ type Noun = {
   en: string;
   tags: string[];
   identity?: boolean;
+  objectParticleForm?: string;
+  subjectParticleForm?: string;
+  topicParticleForm?: string;
 };
 
 type Action = {
@@ -458,10 +461,13 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
   const patternNouns: Noun[] = enabledWords
     .filter((word) => word.kind === "noun")
     .map((word) => ({
-      ko: word.koreanWithParticle ?? word.korean,
+      ko: word.korean,
       en: word.english,
       tags: word.tags,
       identity: word.identityNoun,
+      objectParticleForm: word.objectParticleForm ?? word.koreanWithParticle,
+      subjectParticleForm: word.subjectParticleForm,
+      topicParticleForm: word.topicParticleForm,
     }));
   const patternIdentityNouns = patternNouns.filter((word) => word.identity);
   const patternActions: Action[] = enabledWords
@@ -586,6 +592,18 @@ function subjectForm(noun: string): string {
   return particle(noun, "이", "가");
 }
 
+function nounObjectForm(noun: Noun): string {
+  return noun.objectParticleForm ?? objectForm(noun.ko);
+}
+
+function nounSubjectForm(noun: Noun): string {
+  return noun.subjectParticleForm ?? subjectForm(noun.ko);
+}
+
+function nounTopicForm(noun: Noun): string {
+  return noun.topicParticleForm ?? particle(noun.ko, "은", "는");
+}
+
 function identityForm(noun: string): string {
   return particle(noun, "이에요", "예요");
 }
@@ -662,7 +680,7 @@ function nounPhrase(
   );
   const quantifier = compatibleQuantifiers.length > 0 && Math.random() > 0.55 ? choice(compatibleQuantifiers) : null;
   const nounText =
-    form === "object" ? objectForm(noun.ko) : form === "subject" ? subjectForm(noun.ko) : noun.ko;
+    form === "object" ? nounObjectForm(noun) : form === "subject" ? nounSubjectForm(noun) : noun.ko;
 
   return {
     pieces: [
@@ -942,7 +960,7 @@ function buildNounCard(ctx: BuildContext, pattern: ConversationPattern): Generat
       target,
       [
         ...leadPieces(ctx, subj, extras),
-        piece(ctx.sequence, "noun", subjectForm(noun.ko), noun.en),
+        piece(ctx.sequence, "noun", nounSubjectForm(noun), noun.en),
         piece(ctx.sequence, "predicate", predicateText, roleGloss),
       ],
       "Use 이/가 before 있어요 or 없어요 for the thing that exists or is possessed.",
@@ -1014,7 +1032,7 @@ function buildAdjectiveCard(ctx: BuildContext, pattern: ConversationPattern): Ge
   const adjective = choice(ctx.pools.adjectives);
   const noun = choice(compatibleNouns(ctx, adjective.subjectTags));
   const extras = extrasFor(ctx, ["degree", "time"], "present");
-  const nounPiece = piece(ctx.sequence, "noun", subjectForm(noun.ko), noun.en);
+  const nounPiece = piece(ctx.sequence, "noun", nounSubjectForm(noun), noun.en);
   let predicateText = adjective.exclaim;
   let adjectivePhrase = `is ${adjective.en}!`;
 
@@ -1078,7 +1096,7 @@ function buildConnectorCard(ctx: BuildContext, pattern: ConversationPattern): Ge
       pattern,
       `${capitalize(adjectiveNoun.en)} ${connector.en} ${subj.en} ${action.en} ${object.english}.`,
       [
-        piece(ctx.sequence, "noun", subjectForm(adjectiveNoun.ko), adjectiveNoun.en),
+        piece(ctx.sequence, "noun", nounSubjectForm(adjectiveNoun), adjectiveNoun.en),
         piece(ctx.sequence, "connector", connector.ko, pattern.coreMeaning),
         piece(ctx.sequence, "subject", subj.ko, subj.en),
         ...object.pieces,
@@ -1131,7 +1149,7 @@ function buildComparisonCard(ctx: BuildContext, pattern: ConversationPattern): G
       [
         piece(ctx.sequence, "subject", subj.ko, subj.en),
         piece(ctx.sequence, "comparison", `${first.ko}보다 더`, `more than ${first.en}`),
-        piece(ctx.sequence, "noun", objectForm(second.ko), second.en),
+        piece(ctx.sequence, "noun", nounObjectForm(second), second.en),
         piece(ctx.sequence, "predicate", "좋아해요", "like"),
       ],
       "보다 더 marks the comparison target before the thing being preferred.",
