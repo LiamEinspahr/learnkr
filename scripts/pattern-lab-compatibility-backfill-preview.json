@@ -1,0 +1,2087 @@
+{
+  "mode": "commit",
+  "overwrite": true,
+  "userId": "Ti8YmHPI2CVHiUs8o6pzWVG5Lfs1",
+  "scannedCount": 165,
+  "updateCount": 160,
+  "updates": [
+    {
+      "id": "noun--",
+      "korean": "관광 안내원",
+      "english": "tour guide",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.766Z"
+      }
+    },
+    {
+      "id": "noun-1787020423300",
+      "korean": "저녁",
+      "english": "evening",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.766Z"
+      }
+    },
+    {
+      "id": "noun-1787020486039",
+      "korean": "정오/낮",
+      "english": "noon",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.766Z"
+      }
+    },
+    {
+      "id": "noun-1787020503470",
+      "korean": "자정",
+      "english": "midnight",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.766Z"
+      }
+    },
+    {
+      "id": "noun-1787020522528",
+      "korean": "새벽",
+      "english": "dawn",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020545684",
+      "korean": "일찍",
+      "english": "early",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020558308",
+      "korean": "늦게",
+      "english": "late",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020577572",
+      "korean": "봄",
+      "english": "spring",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020590918",
+      "korean": "여름",
+      "english": "summer",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020606534",
+      "korean": "가을",
+      "english": "autumn",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020619568",
+      "korean": "겨울",
+      "english": "winter",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020641034",
+      "korean": "월요일",
+      "english": "Monday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020656994",
+      "korean": "화요일",
+      "english": "Tuesday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020677909",
+      "korean": "수요일",
+      "english": "Wednesday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020715264",
+      "korean": "목요일",
+      "english": "Thursday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020733762",
+      "korean": "금요일",
+      "english": "Friday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020751646",
+      "korean": "토요일",
+      "english": "Saturday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787020770120",
+      "korean": "일요일",
+      "english": "Sunday",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021020619",
+      "korean": "시간",
+      "english": "time",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021361570",
+      "korean": "선생님",
+      "english": "teacher",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021399662",
+      "korean": "공무원",
+      "english": "civil servant",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021436811",
+      "korean": "회사원",
+      "english": "office worker",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021482424",
+      "korean": "경찰",
+      "english": "police officer",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021509411",
+      "korean": "의사",
+      "english": "doctor",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021536122",
+      "korean": "간호사",
+      "english": "nurse",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021568674",
+      "korean": "요리사",
+      "english": "chef",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021600894",
+      "korean": "사업가",
+      "english": "business owner",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021627665",
+      "korean": "미용사",
+      "english": "hairdresser",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021695324",
+      "korean": "영화배우",
+      "english": "movie star",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "noun-1787021718360",
+      "korean": "엔지니어",
+      "english": "engineer",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-answer-phone",
+      "korean": "받다",
+      "english": "answer",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "phone"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-ask",
+      "korean": "물어보다",
+      "english": "ask",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "question",
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-attend",
+      "korean": "다니다",
+      "english": "go to",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "destination",
+          "workplace"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-bring",
+      "korean": "가져오다",
+      "english": "bring",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "thing",
+          "buyable",
+          "food",
+          "drink"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-buy",
+      "korean": "사다",
+      "english": "buy",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "buyable",
+          "food",
+          "drink",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-catch-cold",
+      "korean": "감기에 걸리다",
+      "english": "catch a cold",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-change-clothes",
+      "korean": "갈아입다",
+      "english": "change into",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "clothing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-come",
+      "korean": "오다",
+      "english": "come",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-come-in",
+      "korean": "들어오다",
+      "english": "come in",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-congratulate",
+      "korean": "축하하다",
+      "english": "congratulate",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "person",
+          "event"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-contact",
+      "korean": "연락하다",
+      "english": "contact",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "person",
+          "phone"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-cook",
+      "korean": "요리하다",
+      "english": "cook",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "food"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-cough",
+      "korean": "기침을 하다",
+      "english": "cough",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-cross",
+      "korean": "건너다",
+      "english": "cross",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "path"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-decide",
+      "korean": "정하다",
+      "english": "decide",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "time",
+          "place",
+          "event"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-do",
+      "korean": "하다",
+      "english": "do",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "activity",
+          "task",
+          "chore"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-do-laundry",
+      "korean": "빨래하다",
+      "english": "do laundry",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-drink",
+      "korean": "마시다",
+      "english": "drink",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "drink"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-eat",
+      "korean": "먹다",
+      "english": "eat",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "food"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-enter",
+      "korean": "들어가다",
+      "english": "go in",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-exercise",
+      "korean": "운동하다",
+      "english": "exercise",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-gather",
+      "korean": "모으다",
+      "english": "collect",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "money",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-get-off",
+      "korean": "내리다",
+      "english": "get off",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "transportation"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-get-up",
+      "korean": "일어나다",
+      "english": "get up",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-give-honorific",
+      "korean": "드리다",
+      "english": "give",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "thing",
+          "buyable"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-go",
+      "korean": "가다",
+      "english": "go",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-go-down",
+      "korean": "내려가다",
+      "english": "go down",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-go-out",
+      "korean": "나가다",
+      "english": "go out",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-go-up",
+      "korean": "올라가다",
+      "english": "go up",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-have-fever",
+      "korean": "열이 나다",
+      "english": "have a fever",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-invite",
+      "korean": "초대하다",
+      "english": "invite",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-listen",
+      "korean": "듣다",
+      "english": "listen to",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "music",
+          "language"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-live",
+      "korean": "살다",
+      "english": "live",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-make",
+      "korean": "만들다",
+      "english": "make",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "food",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-meet",
+      "korean": "만나다",
+      "english": "meet",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-organize",
+      "korean": "정리하다",
+      "english": "organize",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "thing",
+          "clothing",
+          "trash"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-pass",
+      "korean": "지나다",
+      "english": "pass",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "path",
+          "place"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-practice",
+      "korean": "연습하다",
+      "english": "practice",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "language",
+          "activity",
+          "study"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-prepare",
+      "korean": "준비하다",
+      "english": "prepare",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "event",
+          "food",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-rain",
+      "korean": "비가 오다",
+      "english": "rain",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "fixed-subject",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-recover",
+      "korean": "회복하다",
+      "english": "recover",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-reserve",
+      "korean": "예약하다",
+      "english": "reserve",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "place"
+        ],
+        "lastModified": "2026-08-18T03:59:18.767Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-rest",
+      "korean": "쉬다",
+      "english": "rest",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-ride",
+      "korean": "타다",
+      "english": "ride",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "transportation"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-sightsee",
+      "korean": "구경하다",
+      "english": "look around",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "place",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-sleep",
+      "korean": "자다",
+      "english": "sleep",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-snow",
+      "korean": "눈이 오다",
+      "english": "snow",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "fixed-subject",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-speak",
+      "korean": "말하다",
+      "english": "speak",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "language"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-start",
+      "korean": "시작하다",
+      "english": "start",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "activity",
+          "task",
+          "study"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-take",
+      "korean": "가져가다",
+      "english": "take",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "thing",
+          "buyable",
+          "food",
+          "drink"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-take-time",
+      "korean": "걸리다",
+      "english": "take time",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "fixed-subject",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-talk",
+      "korean": "이야기하다",
+      "english": "talk",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-think",
+      "korean": "생각하다",
+      "english": "think",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-throw-away",
+      "korean": "버리다",
+      "english": "throw away",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "trash",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-transfer",
+      "korean": "갈아타다",
+      "english": "transfer to",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "transportation"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-travel",
+      "korean": "여행하다",
+      "english": "travel",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "place",
+          "destination"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-walk",
+      "korean": "걷다",
+      "english": "walk",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-wash-dishes",
+      "korean": "설거지하다",
+      "english": "wash the dishes",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-watch",
+      "korean": "보다",
+      "english": "watch",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "movie",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-water-plant",
+      "korean": "주다",
+      "english": "give",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "drink",
+          "plant"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-water-potted-plant",
+      "korean": "화분에 물을 주다",
+      "english": "water the plant",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-wind-blow",
+      "korean": "바람이 불다",
+      "english": "be windy",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "fixed-subject",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-work",
+      "korean": "일하다",
+      "english": "work",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-worry",
+      "korean": "걱정하다",
+      "english": "worry",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "intransitive",
+        "noObject": true,
+        "objectTags": [],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-action-write",
+      "korean": "쓰다",
+      "english": "write",
+      "kind": "action",
+      "patch": {
+        "actionFrame": "transitive",
+        "noObject": false,
+        "objectTags": [
+          "message",
+          "question"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-bad",
+      "korean": "나쁘다",
+      "english": "bad",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "person",
+          "place",
+          "weather",
+          "abstract"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-better",
+      "korean": "낫다",
+      "english": "better / recovered",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person",
+          "health"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-big",
+      "korean": "크다",
+      "english": "big",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "place",
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-bland",
+      "korean": "싱겁다",
+      "english": "bland",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "food"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-busy",
+      "korean": "바쁘다",
+      "english": "busy",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-complicated",
+      "korean": "복잡하다",
+      "english": "complicated/crowded",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "place",
+          "abstract"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-convenient",
+      "korean": "편리하다",
+      "english": "convenient",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "place"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-cool",
+      "korean": "멋있다",
+      "english": "cool",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person",
+          "thing",
+          "place"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-delicious",
+      "korean": "맛있다",
+      "english": "delicious",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "food",
+          "drink"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-dislike",
+      "korean": "싫다",
+      "english": "bad/unpleasant",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "person",
+          "food",
+          "drink",
+          "activity"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-exist",
+      "korean": "있다",
+      "english": "exist / be there",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "person",
+          "place",
+          "time",
+          "abstract"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-famous",
+      "korean": "유명하다",
+      "english": "famous",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person",
+          "place",
+          "thing"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-good",
+      "korean": "좋다",
+      "english": "good",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "person",
+          "place",
+          "weather",
+          "abstract",
+          "food",
+          "drink"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-handsome",
+      "korean": "잘생기다",
+      "english": "handsome",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-healthy",
+      "korean": "건강하다",
+      "english": "healthy",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-inconvenient",
+      "korean": "불편하다",
+      "english": "inconvenient",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "place",
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-late",
+      "korean": "늦다",
+      "english": "late",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person",
+          "time",
+          "event"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-many",
+      "korean": "많다",
+      "english": "many/much",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "person",
+          "abstract",
+          "time",
+          "money"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-noisy",
+      "korean": "시끄럽다",
+      "english": "noisy",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "place",
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-not-exist",
+      "korean": "없다",
+      "english": "not exist / not have",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "person",
+          "place",
+          "time",
+          "abstract"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-pretty",
+      "korean": "예쁘다",
+      "english": "pretty",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person",
+          "thing",
+          "place"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-quiet",
+      "korean": "조용하다",
+      "english": "quiet",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "place",
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-salty",
+      "korean": "짜다",
+      "english": "salty",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "food"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-simple",
+      "korean": "단순하다",
+      "english": "simple",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "abstract"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-small",
+      "korean": "작다",
+      "english": "small",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "thing",
+          "place",
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-spicy",
+      "korean": "맵다",
+      "english": "spicy",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "food"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-sweet",
+      "korean": "달다",
+      "english": "sweet",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "food",
+          "drink"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-adj-tired",
+      "korean": "피곤하다",
+      "english": "tired",
+      "kind": "adjective",
+      "patch": {
+        "subjectTags": [
+          "person"
+        ],
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-bus",
+      "korean": "버스",
+      "english": "the bus",
+      "kind": "noun",
+      "patch": {
+        "nounType": "transportation",
+        "comparableGroup": "transportation",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-bus-from",
+      "korean": "버스",
+      "english": "the bus",
+      "kind": "noun",
+      "patch": {
+        "nounType": "transportation",
+        "comparableGroup": "transportation",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-cafe-place",
+      "korean": "카페",
+      "english": "a cafe",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-clothes",
+      "korean": "옷",
+      "english": "clothes",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-contact",
+      "korean": "연락",
+      "english": "contact",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-cooking",
+      "korean": "요리",
+      "english": "cooking",
+      "kind": "noun",
+      "patch": {
+        "nounType": "food",
+        "comparableGroup": "activity",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-dishes",
+      "korean": "설거지",
+      "english": "the dishes",
+      "kind": "noun",
+      "patch": {
+        "nounType": "activity",
+        "comparableGroup": "activity",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-exercise",
+      "korean": "운동",
+      "english": "exercise",
+      "kind": "noun",
+      "patch": {
+        "nounType": "activity",
+        "comparableGroup": "activity",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-fee",
+      "korean": "회비",
+      "english": "dues",
+      "kind": "noun",
+      "patch": {
+        "nounType": "money",
+        "comparableGroup": "money",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-food",
+      "korean": "음식",
+      "english": "food",
+      "kind": "noun",
+      "patch": {
+        "nounType": "food",
+        "comparableGroup": "consumable",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-friend",
+      "korean": "친구",
+      "english": "a friend",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-gift",
+      "korean": "선물",
+      "english": "a gift",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-home-destination",
+      "korean": "집",
+      "english": "home",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-item",
+      "korean": "물건",
+      "english": "an item",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-kimchi",
+      "korean": "김치",
+      "english": "kimchi",
+      "kind": "noun",
+      "patch": {
+        "nounType": "food",
+        "comparableGroup": "consumable",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-korea-place",
+      "korean": "한국",
+      "english": "Korea",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-korean-language",
+      "korean": "한국어",
+      "english": "Korean",
+      "kind": "noun",
+      "patch": {
+        "nounType": "language",
+        "comparableGroup": "media",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-laundry",
+      "korean": "빨래",
+      "english": "laundry",
+      "kind": "noun",
+      "patch": {
+        "nounType": "activity",
+        "comparableGroup": "activity",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-letter",
+      "korean": "편지",
+      "english": "a letter",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-meeting",
+      "korean": "모임",
+      "english": "a meeting",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-movie",
+      "korean": "영화",
+      "english": "a movie",
+      "kind": "noun",
+      "patch": {
+        "nounType": "media",
+        "comparableGroup": "media",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-music",
+      "korean": "음악",
+      "english": "music",
+      "kind": "noun",
+      "patch": {
+        "nounType": "media",
+        "comparableGroup": "media",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-office-place",
+      "korean": "회사",
+      "english": "the office",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-phone-call",
+      "korean": "전화",
+      "english": "the phone",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-place",
+      "korean": "장소",
+      "english": "a place",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-plant",
+      "korean": "화분",
+      "english": "a plant",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-practice",
+      "korean": "연습",
+      "english": "practice",
+      "kind": "noun",
+      "patch": {
+        "nounType": "activity",
+        "comparableGroup": "activity",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-question",
+      "korean": "질문",
+      "english": "a question",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-road",
+      "korean": "길",
+      "english": "the road",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-school-destination",
+      "korean": "학교",
+      "english": "school",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-street",
+      "korean": "길",
+      "english": "the street",
+      "kind": "noun",
+      "patch": {
+        "nounType": "place",
+        "comparableGroup": "place",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-subway",
+      "korean": "지하철",
+      "english": "the subway",
+      "kind": "noun",
+      "patch": {
+        "nounType": "transportation",
+        "comparableGroup": "transportation",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-teacher",
+      "korean": "선생님",
+      "english": "a teacher",
+      "kind": "noun",
+      "patch": {
+        "nounType": "person",
+        "comparableGroup": "person",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-time",
+      "korean": "시간",
+      "english": "time",
+      "kind": "noun",
+      "patch": {
+        "nounType": "time",
+        "comparableGroup": "time",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-trash",
+      "korean": "쓰레기",
+      "english": "trash",
+      "kind": "noun",
+      "patch": {
+        "nounType": "thing",
+        "comparableGroup": "thing",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-water",
+      "korean": "물",
+      "english": "water",
+      "kind": "noun",
+      "patch": {
+        "nounType": "drink",
+        "comparableGroup": "consumable",
+        "canPossess": true,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    },
+    {
+      "id": "verb-seed-noun-work",
+      "korean": "일",
+      "english": "work",
+      "kind": "noun",
+      "patch": {
+        "nounType": "activity",
+        "comparableGroup": "activity",
+        "canPossess": false,
+        "lastModified": "2026-08-18T03:59:18.768Z"
+      }
+    }
+  ]
+}

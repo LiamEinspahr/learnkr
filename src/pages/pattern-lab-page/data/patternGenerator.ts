@@ -6,7 +6,13 @@ import type {
   PatternLabWord,
 } from "../../../types/PatternLabWord";
 
-export type ExtraKind = "time" | "frequency" | "degree" | "quantifier" | "pronoun";
+export type ExtraKind =
+  | "time"
+  | "frequency"
+  | "degree"
+  | "quantifier"
+  | "pronoun"
+  | "direction";
 
 export type ConversationPattern = {
   id: number;
@@ -150,6 +156,7 @@ type GeneratorPools = {
   frequencies: Extra[];
   degrees: Extra[];
   quantifiers: Extra[];
+  directions: Extra[];
   places: LabPlace[];
   decoys: DecoyPiece[];
   sourceLabel: string;
@@ -435,6 +442,14 @@ const quantifiers: Extra[] = [
   { kind: "quantifier", ko: "조금", en: "a little", role: "quantifier", tags: ["drink", "abstract"] },
 ];
 
+const directions: Extra[] = [
+  { kind: "direction", ko: "왼쪽으로", en: "to the left", role: "direction" },
+  { kind: "direction", ko: "오른쪽으로", en: "to the right", role: "direction" },
+  { kind: "direction", ko: "직진", en: "straight", role: "direction" },
+  { kind: "direction", ko: "이쪽으로", en: "this way", role: "direction" },
+  { kind: "direction", ko: "그쪽으로", en: "that way", role: "direction" },
+];
+
 const decoyTexts = [
   { text: "아직", gloss: "still / yet", role: "time" },
   { text: "전혀", gloss: "not at all", role: "frequency" },
@@ -476,6 +491,7 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
       frequencies,
       degrees,
       quantifiers,
+      directions,
       places,
       decoys: decoyTexts,
       sourceLabel: "Using starter Pattern Lab rows because the Pattern Lab table is still loading or empty.",
@@ -592,6 +608,7 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
   const patternFrequencies = patternExtras.filter((extra) => extra.kind === "frequency");
   const patternDegrees = patternExtras.filter((extra) => extra.kind === "degree");
   const patternQuantifiers = patternExtras.filter((extra) => extra.kind === "quantifier");
+  const patternDirections = patternExtras.filter((extra) => extra.kind === "direction");
   const patternPlaces: LabPlace[] = enabledWords
     .filter((word) => word.kind === "place")
     .map((word) => ({ ko: word.korean, en: word.english }));
@@ -612,6 +629,7 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
     patternFrequencies.length === 0 ||
     patternDegrees.length === 0 ||
     patternQuantifiers.length === 0 ||
+    patternDirections.length === 0 ||
     patternPlaces.length === 0 ||
     patternDecoys.length === 0;
 
@@ -625,6 +643,7 @@ function createPools(patternLabWords?: PatternLabWord[]): GeneratorPools {
     frequencies: patternFrequencies.length > 0 ? patternFrequencies : frequencies,
     degrees: patternDegrees.length > 0 ? patternDegrees : degrees,
     quantifiers: patternQuantifiers.length > 0 ? patternQuantifiers : quantifiers,
+    directions: patternDirections.length > 0 ? patternDirections : directions,
     places: patternPlaces.length > 0 ? patternPlaces : places,
     decoys: patternDecoys.length > 0 ? patternDecoys : decoyTexts,
     sourceLabel: isUsingFallback
@@ -749,6 +768,13 @@ function extrasFor(
       ? allowedForPattern(ctx.pools.degrees, patternId)
       : ctx.pools.degrees;
     if (degreeMatches.length > 0) candidates.push(choice(degreeMatches));
+  }
+
+  if (allowed.includes("direction") && ctx.settings.direction && Math.random() > 0.35) {
+    const directionMatches = patternId
+      ? allowedForPattern(ctx.pools.directions, patternId)
+      : ctx.pools.directions;
+    if (directionMatches.length > 0) candidates.push(choice(directionMatches));
   }
 
   return shuffle(candidates).slice(0, maxExtras);
@@ -1010,6 +1036,7 @@ function splitExtras(extras: Extra[]) {
     time: extras.find((extra) => extra.kind === "time"),
     frequency: extras.find((extra) => extra.kind === "frequency"),
     degree: extras.find((extra) => extra.kind === "degree"),
+    direction: extras.find((extra) => extra.kind === "direction"),
   };
 }
 
@@ -1019,7 +1046,7 @@ function formatEnglishAction(
   object: string,
   extras: Extra[] = []
 ): string {
-  const { time, frequency, degree } = splitExtras(extras);
+  const { time, frequency, degree, direction } = splitExtras(extras);
   const opener = time ? `${capitalize(time.en)}, ` : "";
   const subjectPredicate =
     predicate.startsWith("am ") && subj.en !== "I"
@@ -1031,7 +1058,7 @@ function formatEnglishAction(
       .filter(Boolean)
       .join(" ");
     const afterProgressiveObject = degree?.en === "a little" ? " a little" : "";
-    const middle = [subj.en, verbParts, object].filter(Boolean).join(" ");
+    const middle = [subj.en, verbParts, object, direction?.en].filter(Boolean).join(" ");
 
     return `${opener}${opener ? middle : capitalize(middle)}${afterProgressiveObject}.`;
   }
@@ -1045,7 +1072,7 @@ function formatEnglishAction(
       : subj.en === "it" && !/^(will|can|can't|must|may|should|have to|had better)\b/.test(subjectPredicate)
         ? thirdPersonPresent(subjectPredicate)
         : subjectPredicate;
-  const middle = [subj.en, beforeVerb, naturalPredicate, object].filter(Boolean).join(" ");
+  const middle = [subj.en, beforeVerb, naturalPredicate, object, direction?.en].filter(Boolean).join(" ");
 
   return `${opener}${opener ? middle : capitalize(middle)}${afterObject}.`;
 }
@@ -1203,7 +1230,9 @@ function buildVerbCard(ctx: BuildContext, pattern: ConversationPattern): Generat
   const isCommand = [15, 16, 17].includes(pattern.id);
   const allowedExtras: ExtraKind[] = [11, 14, 59].includes(pattern.id)
     ? ["time"]
-    : ["time", "frequency"];
+    : action.actionFrame === "motion"
+      ? ["time", "frequency", "direction"]
+      : ["time", "frequency"];
   const extras = isCommand ? [] : extrasFor(ctx, allowedExtras, predicate.tense, 1, pattern.id);
   const objectEnglish = cleanNounArticle(object.english);
   const predicateObject = [predicate.en, objectEnglish].filter(Boolean).join(" ");

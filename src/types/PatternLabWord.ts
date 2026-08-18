@@ -12,7 +12,8 @@ export type PatternLabExtraKind =
   | "frequency"
   | "degree"
   | "quantifier"
-  | "pronoun";
+  | "pronoun"
+  | "direction";
 
 export type PatternLabNounType =
   | "person"

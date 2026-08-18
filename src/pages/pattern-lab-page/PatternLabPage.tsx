@@ -18,6 +18,7 @@ const initialSettings: GeneratorSettings = {
   degree: true,
   quantifier: true,
   pronoun: true,
+  direction: true,
 };
 
 const settingLabels: { id: ExtraKind; label: string }[] = [
@@ -26,6 +27,7 @@ const settingLabels: { id: ExtraKind; label: string }[] = [
   { id: "degree", label: "Degree" },
   { id: "quantifier", label: "Quantifier" },
   { id: "pronoun", label: "Pronouns" },
+  { id: "direction", label: "Direction" },
 ];
 
 function getResultText(card: GeneratedPatternCard, selectedPieces: PuzzlePiece[]): string {
