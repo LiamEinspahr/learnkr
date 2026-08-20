@@ -1,18 +1,21 @@
+import type { EngineConstructionType } from "./EngineConstructionType";
 import { EngineSlot } from "../engine-slot/EngineSlot";
 
 
 export class EnginePattern {
-    private id: string;
-    private koreanTemplate: string;
+    private constructionType: EngineConstructionType;
     private englishTemplate: string;
-    private slots: EngineSlot[];
+    private id: string;
     private isEnabled: boolean;
-    private tags: string[];
+    private koreanTemplate: string;
     private notes: string;
+    private slots: EngineSlot[];
+    private tags: string[];
 
 
     constructor(
         id: string,
+        constructionType: EngineConstructionType,
         koreanTemplate: string,
         englishTemplate: string,
         slots: EngineSlot[],
@@ -21,6 +24,7 @@ export class EnginePattern {
         notes: string
         ) {
             this.id = id;
+            this.constructionType = constructionType;
             this.koreanTemplate = koreanTemplate;
             this.englishTemplate = englishTemplate;
             this.slots = slots;
@@ -28,6 +32,14 @@ export class EnginePattern {
             this.tags = tags;
             this.notes = notes;
         }
+
+    public getConstructionType(): EngineConstructionType {
+        return this.constructionType;
+    }
+
+    public setConstructionType(constructionType: EngineConstructionType): void {
+        this.constructionType = constructionType;
+    }
 
     public getId(): string {
         return this.id;

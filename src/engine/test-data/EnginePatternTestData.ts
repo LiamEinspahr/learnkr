@@ -4,6 +4,7 @@ import { EngineSlot } from "../structure/engine-slot/EngineSlot";
 export const enginePatternTestData: EnginePattern[] = [
     new EnginePattern(
         "likeDrinkWithOptionalDegree",
+        "Preference",
         "저는 {likedDrink} {degree} 좋아해요",
         "I {degree} like {likedDrink}",
         [
@@ -38,6 +39,7 @@ export const enginePatternTestData: EnginePattern[] = [
     ),
     new EnginePattern(
         "describePersonWithAttributiveState",
+        "Location",
         "그 {description} {person}은 {location}에 있어요",
         "That {description} {person} is {location}",
         [
@@ -84,6 +86,7 @@ export const enginePatternTestData: EnginePattern[] = [
     ),
     new EnginePattern(
         "requestCountedDrink",
+        "Request",
         "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
         "Please give me {countedQuantity} {counterClassifier} of {countedNoun}",
         [
@@ -130,6 +133,7 @@ export const enginePatternTestData: EnginePattern[] = [
     ),
     new EnginePattern(
         "discourseMarkerPreference",
+        "Preference",
         "{discourseMarker}, 저는 {likedDrink} 좋아해요",
         "{discourseMarker}, I like {likedDrink}",
         [
