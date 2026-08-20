@@ -6,6 +6,7 @@ import { EngineRenderer } from "../engine-renderer/EngineRenderer";
 import { EngineAlteration } from "../engine-alteration/EngineAlteration";
 import { EngineOutput } from "../../structure/engine-output/EngineOutput";
 import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/ResolvedEngineSlot";
+import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
 
 export class EngineOrchestrator {
     private id: string;
@@ -21,7 +22,8 @@ export class EngineOrchestrator {
     included slot, and return the resolved values needed by*/
     public resolvePattern(
         pattern: EnginePattern,
-        morphemes: EngineMorpheme[]
+        morphemes: EngineMorpheme[],
+        alterationDefinitions?: EngineAlterationDefinition[]
     ): EngineOutput {
 
         const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
@@ -84,7 +86,8 @@ export class EngineOrchestrator {
 
         const alteration = new EngineAlteration(
             "defaultAlteration",
-            "Alteration pass for generated engine output."
+            "Alteration pass for generated engine output.",
+            alterationDefinitions
         );
 
         const alteredResolvedSlots = alteration.alterResolvedSlots(resolvedSlots);

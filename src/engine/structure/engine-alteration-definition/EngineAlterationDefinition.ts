@@ -18,6 +18,7 @@ export type EngineAlterationTarget =
 export type EngineAlterationDefinition = {
     id: EngineAlterationDefinitionId;
     label: string;
+    korean: string;
     kind: EngineAlterationKind;
     canChangeHostWord: boolean;
     notes: string;

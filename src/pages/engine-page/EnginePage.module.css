@@ -1,0 +1,677 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.headerBand {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: end;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--text);
+}
+
+.description {
+  max-width: 760px;
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(86px, 1fr));
+  gap: 10px;
+}
+
+.metric {
+  min-height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--hill);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+}
+
+.metric strong {
+  font-size: 1.35rem;
+  color: var(--text);
+}
+
+.metric span {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.mainTabs,
+.configTabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab,
+.activeTab,
+.configTab,
+.activeConfigTab,
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+  min-height: 38px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.activeTab,
+.activeConfigTab {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 24%, transparent);
+  color: var(--text);
+}
+
+.primaryButton {
+  border-color: var(--magenta);
+  color: var(--text);
+  background: var(--magenta);
+  font-weight: 700;
+}
+
+.secondaryButton {
+  border-color: var(--blue);
+  color: var(--text);
+}
+
+.dangerButton {
+  border-color: var(--red);
+  color: var(--red-hover);
+}
+
+.editorToolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.practiceLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.practiceControls,
+.outputPanel,
+.historyList,
+.configPanel,
+.vocabularyPanel {
+  background: var(--surface);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.practiceControls {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  align-items: end;
+}
+
+.fieldGroup,
+.draftBar label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.fieldGroup {
+  flex: 1;
+}
+
+.fieldGroup select,
+.draftBar input,
+.modalForm input,
+.modalForm select,
+.modalForm textarea {
+  min-height: 40px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+}
+
+.modalForm textarea {
+  resize: vertical;
+}
+
+.outputPanel {
+  min-height: 260px;
+}
+
+.outputMeta,
+.itemHeader,
+.ruleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.outputMeta {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.completeBadge,
+.incompleteBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.completeBadge {
+  background: color-mix(in srgb, var(--okay) 18%, transparent);
+  color: var(--okay);
+}
+
+.incompleteBadge {
+  background: color-mix(in srgb, var(--red) 18%, transparent);
+  color: var(--red-hover);
+}
+
+.koreanOutput {
+  margin: 26px 0 8px;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.englishOutput {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.resolvedGrid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resolvedGrid span,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--blue) 15%, transparent);
+  font-size: 0.78rem;
+}
+
+.historyList h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.outputRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--mountain);
+}
+
+.outputRow span {
+  color: var(--text);
+}
+
+.outputRow small,
+.mutedLine,
+.emptyText {
+  color: var(--text-muted);
+}
+
+.configLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.configSearch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.configSearch input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+}
+
+.configSearch input:focus,
+.fieldGroup select:focus,
+.draftBar input:focus,
+.modalForm input:focus,
+.modalForm select:focus,
+.modalForm textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.draftBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.twoColumnForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.checkboxGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.errorText {
+  margin: 0;
+  color: var(--red-hover);
+}
+
+.itemGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.itemCard,
+.ruleCard,
+.vocabularyBlock {
+  min-height: 80px;
+  padding: 14px;
+  background: var(--hill);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+}
+
+.cardToggle {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardToggle span:first-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardToggle strong {
+  overflow-wrap: anywhere;
+}
+
+.cardToggle small {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.cardToggle > span:last-child {
+  flex: 0 0 auto;
+  color: var(--blue-hover);
+  font-size: 0.82rem;
+}
+
+.itemHeader h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.itemHeader span {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.templateText {
+  margin: 14px 0 4px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.templatePreview {
+  margin: -4px 0 2px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.templateChipLine {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.templateSlotChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.chipRow {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.pickChipRow {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.selectedChip,
+.pickChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.selectedChip {
+  border: 1px solid var(--blue);
+  color: var(--text);
+  background: color-mix(in srgb, var(--blue) 20%, transparent);
+}
+
+.pickChip {
+  border: 1px solid var(--mountain);
+  color: var(--text-muted);
+  background: var(--surface);
+}
+
+.tagPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tagPicker input {
+  min-height: 38px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+}
+
+.tagPickerLabel {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.inlineValueForm,
+.inlineEditForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.inlineEditForm {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  width: 100%;
+  margin-top: 0;
+}
+
+.inlineValueForm input,
+.inlineEditForm input {
+  min-height: 38px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.valueList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.valueItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 0;
+  border-top: 1px solid color-mix(in srgb, var(--mountain) 70%, transparent);
+}
+
+.valueActions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.valueActions .secondaryButton,
+.valueActions .dangerButton,
+.inlineEditForm .secondaryButton,
+.inlineEditForm .dangerButton {
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 0.82rem;
+}
+
+.cardActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ruleList,
+.vocabularyPanel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ruleRows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  border-top: 1px solid var(--mountain);
+}
+
+.ruleRow {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--mountain);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.ruleRow strong {
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.slotEditorList,
+.ruleEditor,
+.ruleSubsection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slotEditorHeader,
+.slotCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.slotEditorHeader strong,
+.slotCardHeader strong {
+  color: var(--text);
+}
+
+.slotEditorCard,
+.ruleEditorCard,
+.conditionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--hill) 72%, var(--surface));
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+}
+
+.slotGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.conditionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 980px) {
+  .headerBand,
+  .practiceLayout,
+  .itemGrid,
+  .ruleList,
+  .vocabularyPanel,
+  .slotGrid,
+  .conditionGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 18px;
+  }
+
+  .summaryGrid,
+  .draftBar,
+  .twoColumnForm,
+  .practiceControls,
+  .inlineValueForm,
+  .inlineEditForm {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .koreanOutput {
+    font-size: 1.55rem;
+  }
+}

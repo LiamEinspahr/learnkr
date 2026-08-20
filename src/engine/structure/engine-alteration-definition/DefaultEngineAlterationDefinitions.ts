@@ -4,6 +4,7 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
     {
         id: "attributivePresent",
         label: "Attributive Present",
+        korean: "(으)ㄴ / 는",
         kind: "conjugation",
         canChangeHostWord: true,
         notes: "Turns verbs/states into present noun-modifying forms.",
@@ -65,6 +66,7 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
     {
         id: "politePresent",
         label: "Polite Present",
+        korean: "아/어요",
         kind: "conjugation",
         canChangeHostWord: true,
         notes: "Basic 아/어요 style present polite form.",
@@ -116,6 +118,7 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
     {
         id: "becomingProgressivePastPolite",
         label: "Becoming Progressive Past Polite",
+        korean: "아/어지고 있었어요",
         kind: "conjugation",
         canChangeHostWord: true,
         notes: "Conversational state-change progressive past using 아/어지고 있었어요.",
@@ -151,6 +154,7 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
     {
         id: "instrumentalDirectionParticle",
         label: "으로/로",
+        korean: "으로/로",
         kind: "particle",
         canChangeHostWord: false,
         notes: "Selects 으로 or 로 from the linked/host slot's batchim.",
@@ -194,6 +198,7 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
     {
         id: "objectParticle",
         label: "을/를",
+        korean: "을/를",
         kind: "particle",
         canChangeHostWord: false,
         notes: "Selects 을 or 를 from the linked/host slot's batchim.",
@@ -225,6 +230,7 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
     {
         id: "quotedCommand",
         label: "라고 하다/으라고 하다",
+        korean: "라고 하다 / 으라고 하다",
         kind: "quotative",
         canChangeHostWord: true,
         notes: "Command quotative selected by verb stem batchim.",
