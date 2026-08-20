@@ -13,6 +13,8 @@ export class EngineSlot {
     private id: string;
     private isRequired: boolean;
     private linkedSlotId: string | null;
+    private maxNumericValue: number | null;
+    private minNumericValue: number | null;
     private notes: string;
     private requiredNumberSystem: EngineNumberSystem | null;
     private role: EngineSlotRole;
@@ -30,7 +32,9 @@ export class EngineSlot {
         fallbackMorphemeId: string | null,
         notes: string,
         alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[] = [],
-        requiredNumberSystem: EngineNumberSystem | null = null
+        requiredNumberSystem: EngineNumberSystem | null = null,
+        minNumericValue: number | null = null,
+        maxNumericValue: number | null = null
     ) {
         this.id = id;
         this.category = category;
@@ -44,6 +48,8 @@ export class EngineSlot {
         this.notes = notes;
         this.alterationDefinitionIds = this.normalizeAlterationDefinitionIds(alterationDefinitionIds);
         this.requiredNumberSystem = requiredNumberSystem;
+        this.minNumericValue = minNumericValue;
+        this.maxNumericValue = maxNumericValue;
     }
 
     public getAllowedTags(): string[] {
@@ -108,6 +114,22 @@ export class EngineSlot {
 
     public setLinkedSlotId(linkedSlotId: string | null): void {
         this.linkedSlotId = linkedSlotId;
+    }
+
+    public getMaxNumericValue(): number | null {
+        return this.maxNumericValue;
+    }
+
+    public setMaxNumericValue(maxNumericValue: number | null): void {
+        this.maxNumericValue = maxNumericValue;
+    }
+
+    public getMinNumericValue(): number | null {
+        return this.minNumericValue;
+    }
+
+    public setMinNumericValue(minNumericValue: number | null): void {
+        this.minNumericValue = minNumericValue;
     }
 
     public getNotes(): string {

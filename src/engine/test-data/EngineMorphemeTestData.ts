@@ -200,7 +200,8 @@ const baseEngineMorphemeTestData: EngineMorpheme[] = [
         "neutral",
         "Native Korean quantity form for counted phrases.",
         [],
-        "native"
+        "native",
+        2
     ),
     new EngineMorpheme(
         "three",
@@ -213,7 +214,8 @@ const baseEngineMorphemeTestData: EngineMorpheme[] = [
         "neutral",
         "Native Korean quantity form for counted phrases.",
         [],
-        "native"
+        "native",
+        3
     ),
     new EngineMorpheme(
         "counter_cup",

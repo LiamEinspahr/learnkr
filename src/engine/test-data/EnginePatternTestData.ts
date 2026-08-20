@@ -115,7 +115,9 @@ export const enginePatternTestData: EnginePattern[] = [
                 null,
                 "Quantity used in a counted noun phrase.",
                 [],
-                "native"
+                "native",
+                1,
+                99
             ),
             new EngineSlot(
                 "counterClassifier",

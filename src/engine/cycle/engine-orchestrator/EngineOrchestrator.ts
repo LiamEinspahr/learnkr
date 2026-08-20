@@ -178,6 +178,10 @@ export class EngineOrchestrator {
                 return false;
             }
 
+            if (!this.doesMorphemeMatchNumericRange(morpheme, slot)) {
+                return false;
+            }
+
             const currentMorphemeTags = morpheme.getTags();
 
             const currentMorphemeHasBlockedTag =
@@ -240,6 +244,7 @@ export class EngineOrchestrator {
                 fallbackMorpheme.getNumberSystem() !== slot.getRequiredNumberSystem() &&
                 slot.getRequiredNumberSystem() !== null
             ) ||
+            !this.doesMorphemeMatchNumericRange(fallbackMorpheme, slot) ||
             this.getSharedTags(blacklistTags, fallbackMorpheme.getTags()).length > 0
         ) {
             return null;
@@ -257,6 +262,34 @@ export class EngineOrchestrator {
         return morphemes.find((morpheme) =>
             morpheme.getId() === morphemeId
         ) ?? null;
+    }
+
+    private doesMorphemeMatchNumericRange(
+        morpheme: EngineMorpheme,
+        slot: EngineSlot
+    ): boolean {
+        const minNumericValue = slot.getMinNumericValue();
+        const maxNumericValue = slot.getMaxNumericValue();
+
+        if (minNumericValue === null && maxNumericValue === null) {
+            return true;
+        }
+
+        const numericValue = morpheme.getNumericValue();
+
+        if (numericValue === null) {
+            return false;
+        }
+
+        if (minNumericValue !== null && numericValue < minNumericValue) {
+            return false;
+        }
+
+        if (maxNumericValue !== null && numericValue > maxNumericValue) {
+            return false;
+        }
+
+        return true;
     }
 
     /* Compares two tag lists and returns the tags they have in common. 

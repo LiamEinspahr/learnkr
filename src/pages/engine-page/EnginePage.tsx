@@ -99,6 +99,8 @@ type SlotFormState = {
     fallbackMorphemeId: string;
     alterationDefinitionIds: string[];
     requiredNumberSystem: EngineNumberSystem | "";
+    minNumericValue: string;
+    maxNumericValue: string;
     notes: string;
 };
 
@@ -113,6 +115,7 @@ type MorphemeFormState = {
     hasBatchim: boolean;
     formality: EngineMorphemeFormality;
     numberSystem: EngineNumberSystem | "";
+    numericValue: string;
     notes: string;
 };
 
@@ -256,6 +259,18 @@ function uniqueSorted(values: string[]) {
     return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort();
 }
 
+function parseOptionalNumber(value: string): number | null {
+    const trimmedValue = value.trim();
+
+    if (trimmedValue === "") {
+        return null;
+    }
+
+    const numericValue = Number(trimmedValue);
+
+    return Number.isFinite(numericValue) ? numericValue : null;
+}
+
 function configValues(configLists: ConfigListMap, listName: string, currentValue?: string) {
     return uniqueSorted([
         ...(configLists[listName] ?? []),
@@ -372,6 +387,8 @@ function createSlotForm(index: number): SlotFormState {
         fallbackMorphemeId: "",
         alterationDefinitionIds: [],
         requiredNumberSystem: "",
+        minNumericValue: "",
+        maxNumericValue: "",
         notes: "",
     };
 }
@@ -390,6 +407,8 @@ function slotToForm(slot: EngineSlot, index: number): SlotFormState {
         fallbackMorphemeId: slot.getFallbackMorphemeId() ?? "",
         alterationDefinitionIds: slot.getAlterationDefinitionIds(),
         requiredNumberSystem: slot.getRequiredNumberSystem() ?? "",
+        minNumericValue: slot.getMinNumericValue() === null ? "" : String(slot.getMinNumericValue()),
+        maxNumericValue: slot.getMaxNumericValue() === null ? "" : String(slot.getMaxNumericValue()),
         notes: slot.getNotes(),
     };
 }
@@ -407,7 +426,9 @@ function slotFromForm(slot: SlotFormState) {
         slot.fallbackMorphemeId.trim() || null,
         slot.notes.trim(),
         slot.alterationDefinitionIds,
-        slot.requiredNumberSystem || null
+        slot.requiredNumberSystem || null,
+        parseOptionalNumber(slot.minNumericValue),
+        parseOptionalNumber(slot.maxNumericValue)
     );
 }
 
@@ -425,6 +446,8 @@ function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTe
         fallbackMorphemeId: slot.fallbackMorphemeId ?? "",
         alterationDefinitionIds: slot.alterationDefinitionIds,
         requiredNumberSystem: slot.requiredNumberSystem ?? "",
+        minNumericValue: slot.minNumericValue === null || slot.minNumericValue === undefined ? "" : String(slot.minNumericValue),
+        maxNumericValue: slot.maxNumericValue === null || slot.maxNumericValue === undefined ? "" : String(slot.maxNumericValue),
         notes: slot.notes,
     };
 }
@@ -442,6 +465,8 @@ function patternTemplateSlotFromForm(slot: SlotFormState) {
         fallbackMorphemeId: slot.fallbackMorphemeId.trim() || null,
         alterationDefinitionIds: slot.alterationDefinitionIds,
         requiredNumberSystem: slot.requiredNumberSystem || null,
+        minNumericValue: parseOptionalNumber(slot.minNumericValue),
+        maxNumericValue: parseOptionalNumber(slot.maxNumericValue),
         notes: slot.notes.trim(),
     };
 }
@@ -2437,6 +2462,14 @@ function SlotEditorCard({
                 <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Required Number System" name="requiredNumberSystem" value={slot.requiredNumberSystem} options={numberSystemOptions} onChange={handleSlotChange} allowEmpty />
+                <label className={styles.formField}>
+                    Min Numeric Value
+                    <input name="minNumericValue" type="number" value={slot.minNumericValue} onChange={handleSlotChange} />
+                </label>
+                <label className={styles.formField}>
+                    Max Numeric Value
+                    <input name="maxNumericValue" type="number" value={slot.maxNumericValue} onChange={handleSlotChange} />
+                </label>
             </div>
             <AlterationChainPicker
                 alterationDefinitionIds={slot.alterationDefinitionIds}
@@ -2577,6 +2610,9 @@ function MorphemeEditorModal({
         hasBatchim: modal.morpheme?.getHasBatchim() ?? false,
         formality: modal.morpheme?.getFormality() ?? "neutral",
         numberSystem: modal.morpheme?.getNumberSystem() ?? "",
+        numericValue: modal.morpheme?.getNumericValue() === null || modal.morpheme?.getNumericValue() === undefined
+            ? ""
+            : String(modal.morpheme.getNumericValue()),
         notes: modal.morpheme?.getNotes() ?? "",
     }));
     const [selectedMorphemeTemplateId, setSelectedMorphemeTemplateId] = useState("");
@@ -2653,7 +2689,8 @@ function MorphemeEditorModal({
                 form.formality,
                 form.notes.trim(),
                 form.naturalnessTags,
-                form.numberSystem || null
+                form.numberSystem || null,
+                parseOptionalNumber(form.numericValue)
             ),
             originalId
         );
@@ -2694,6 +2731,10 @@ function MorphemeEditorModal({
                     <Field label="English" name="english" value={form.english} onChange={handleChange} required />
                 </div>
                 <SelectField label="Number System" name="numberSystem" value={form.numberSystem} options={numberSystemOptions} onChange={handleChange} allowEmpty />
+                <label className={styles.formField}>
+                    Numeric Value
+                    <input name="numericValue" type="number" value={form.numericValue} onChange={handleChange} />
+                </label>
                 <TagPicker label="Morpheme Tags" selectedTags={form.tags} availableTags={configLists.tags ?? []} onChange={(tags) => setForm((currentForm) => ({ ...currentForm, tags }))} />
                 <TagPicker label="Naturalness Tags" selectedTags={form.naturalnessTags} availableTags={naturalnessTags} onChange={(nextNaturalnessTags) => setForm((currentForm) => ({ ...currentForm, naturalnessTags: nextNaturalnessTags }))} />
                 <label className={styles.formField}>

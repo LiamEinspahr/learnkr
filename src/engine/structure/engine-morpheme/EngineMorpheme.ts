@@ -13,6 +13,7 @@ export class EngineMorpheme {
     private korean: string;
     private naturalnessTags: string[];
     private notes: string;
+    private numericValue: number | null;
     private numberSystem: EngineNumberSystem | null;
     private tags: string[];
 
@@ -27,7 +28,8 @@ export class EngineMorpheme {
         formality: EngineMorphemeFormality,
         notes: string,
         naturalnessTags: string[] = [],
-        numberSystem: EngineNumberSystem | null = null
+        numberSystem: EngineNumberSystem | null = null,
+        numericValue: number | null = null
     ) {
         this.id = id;
         this.korean = korean;
@@ -40,6 +42,7 @@ export class EngineMorpheme {
         this.notes = notes;
         this.naturalnessTags = naturalnessTags;
         this.numberSystem = numberSystem ?? this.inferNumberSystemFromTags(tags);
+        this.numericValue = numericValue;
     }
 
     public getCategory(): EngineMorphemeCategory {
@@ -104,6 +107,14 @@ export class EngineMorpheme {
 
     public setNotes(notes: string): void {
         this.notes = notes;
+    }
+
+    public getNumericValue(): number | null {
+        return this.numericValue;
+    }
+
+    public setNumericValue(numericValue: number | null): void {
+        this.numericValue = numericValue;
     }
 
     public getNumberSystem(): EngineNumberSystem | null {

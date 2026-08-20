@@ -13,6 +13,8 @@ export type EnginePatternTemplateSlot = {
     fallbackMorphemeId: string | null;
     alterationDefinitionIds: string[];
     requiredNumberSystem?: EngineNumberSystem | null;
+    minNumericValue?: number | null;
+    maxNumericValue?: number | null;
     notes: string;
 };
 

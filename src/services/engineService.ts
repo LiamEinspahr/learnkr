@@ -184,6 +184,8 @@ type EngineSlotData = {
     alterationDefinitionId?: string;
     alterationDefinitionIds?: string[];
     requiredNumberSystem?: EngineNumberSystem | null;
+    minNumericValue?: number | null;
+    maxNumericValue?: number | null;
 };
 
 type EngineMorphemeData = {
@@ -198,6 +200,7 @@ type EngineMorphemeData = {
     notes: string;
     naturalnessTags?: string[];
     numberSystem?: EngineNumberSystem | null;
+    numericValue?: number | null;
 };
 
 function engineConfigDoc(userId: string) {
@@ -547,6 +550,8 @@ function serializeSlot(slot: EngineSlot): EngineSlotData {
         notes: slot.getNotes(),
         alterationDefinitionIds: slot.getAlterationDefinitionIds(),
         requiredNumberSystem: slot.getRequiredNumberSystem(),
+        minNumericValue: slot.getMinNumericValue(),
+        maxNumericValue: slot.getMaxNumericValue(),
     };
 }
 
@@ -563,7 +568,9 @@ function deserializeSlot(slot: EngineSlotData): EngineSlot {
         slot.fallbackMorphemeId ?? null,
         slot.notes ?? "",
         slot.alterationDefinitionIds ?? slot.alterationDefinitionId ?? [],
-        slot.requiredNumberSystem ?? null
+        slot.requiredNumberSystem ?? null,
+        slot.minNumericValue ?? null,
+        slot.maxNumericValue ?? null
     );
 }
 
@@ -580,6 +587,7 @@ function serializeMorpheme(morpheme: EngineMorpheme): EngineMorphemeData {
         notes: morpheme.getNotes(),
         naturalnessTags: morpheme.getNaturalnessTags(),
         numberSystem: morpheme.getNumberSystem(),
+        numericValue: morpheme.getNumericValue(),
     };
 }
 
@@ -595,7 +603,8 @@ function deserializeMorpheme(morpheme: EngineMorphemeData): EngineMorpheme {
         morpheme.formality ?? "neutral",
         morpheme.notes ?? "",
         morpheme.naturalnessTags ?? [],
-        morpheme.numberSystem ?? null
+        morpheme.numberSystem ?? null,
+        morpheme.numericValue ?? null
     );
 }
 
