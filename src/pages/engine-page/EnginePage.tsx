@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Modal from "../../components/modal/Modal";
 import { EngineGenerator } from "../../engine/cycle/engine-generator/EngineGenerator";
 import { defaultEngineAlterationDefinitions } from "../../engine/structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
@@ -16,10 +16,13 @@ import type { EngineMorphemeFormality } from "../../engine/structure/engine-morp
 import { EnginePattern } from "../../engine/structure/engine-pattern/EnginePattern";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
+import { auth } from "../../lib/firebase";
+import { fetchEngineConfig, saveEngineConfig } from "../../services/engineService";
 import styles from "./EnginePage.module.css";
 
 type MainTab = "practice" | "config";
 type ConfigTab = "patterns" | "morphemes" | "alterations" | "vocabularies";
+type PersistenceStatus = "loading" | "ready" | "saving" | "saved" | "error";
 type ConfigListMap = Record<string, string[]>;
 
 type EditorModal =
@@ -318,8 +321,99 @@ export default function EnginePage() {
             defaultEngineAlterationDefinitions
         )
     );
+    const [persistenceStatus, setPersistenceStatus] = useState<PersistenceStatus>("loading");
+    const [persistenceError, setPersistenceError] = useState("");
+    const hasLoadedEngineConfig = useRef(false);
 
     const normalizedConfigSearch = configSearch.trim().toLowerCase();
+
+    useEffect(() => {
+        let isCancelled = false;
+
+        async function loadEngineConfig() {
+            const user = auth.currentUser;
+
+            if (!user) {
+                setPersistenceStatus("error");
+                setPersistenceError("No signed-in user found for Engine persistence.");
+                return;
+            }
+
+            try {
+                setPersistenceStatus("loading");
+                const savedConfig = await fetchEngineConfig(user.uid);
+
+                if (isCancelled) return;
+
+                if (savedConfig !== null) {
+                    setPatterns(savedConfig.patterns);
+                    setMorphemes(savedConfig.morphemes);
+                    setAlterationDefinitions(savedConfig.alterationDefinitions);
+                    setConfigLists(savedConfig.configLists);
+                }
+
+                hasLoadedEngineConfig.current = true;
+                setPersistenceError("");
+
+                if (savedConfig === null) {
+                    setPersistenceStatus("saving");
+                    await saveEngineConfig(user.uid, {
+                        patterns,
+                        morphemes,
+                        alterationDefinitions,
+                        configLists,
+                    });
+
+                    if (isCancelled) return;
+                }
+
+                setPersistenceStatus("saved");
+            } catch (error) {
+                console.error("Failed to load Engine config:", error);
+                setPersistenceStatus("error");
+                setPersistenceError("Failed to load Engine config from Firebase.");
+            }
+        }
+
+        loadEngineConfig().catch((error) => {
+            console.error("Failed to load Engine config:", error);
+            setPersistenceStatus("error");
+            setPersistenceError("Failed to load Engine config from Firebase.");
+        });
+
+        return () => {
+            isCancelled = true;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!hasLoadedEngineConfig.current) return;
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        setPersistenceStatus("saving");
+
+        const saveTimeout = window.setTimeout(() => {
+            saveEngineConfig(user.uid, {
+                patterns,
+                morphemes,
+                alterationDefinitions,
+                configLists,
+            })
+                .then(() => {
+                    setPersistenceStatus("saved");
+                    setPersistenceError("");
+                })
+                .catch((error) => {
+                    console.error("Failed to save Engine config:", error);
+                    setPersistenceStatus("error");
+                    setPersistenceError("Failed to save Engine config to Firebase.");
+                });
+        }, 600);
+
+        return () => window.clearTimeout(saveTimeout);
+    }, [alterationDefinitions, configLists, morphemes, patterns]);
 
     const activeStructure = useMemo(() => new EngineStructure(
         "editableEngineStructure",
@@ -472,6 +566,10 @@ export default function EnginePage() {
                     <h1 className={styles.title}>Engine</h1>
                     <p className={styles.description}>
                         Build sentence patterns, morpheme pools, and rule-driven Korean alterations.
+                    </p>
+                    <p className={persistenceStatus === "error" ? styles.persistenceError : styles.persistenceStatus}>
+                        Firebase: {getPersistenceLabel(persistenceStatus)}
+                        {persistenceError ? ` - ${persistenceError}` : ""}
                     </p>
                 </div>
 
@@ -739,6 +837,21 @@ function Metric({ label, value }: { label: string; value: number }) {
             <span>{label}</span>
         </div>
     );
+}
+
+function getPersistenceLabel(status: PersistenceStatus) {
+    switch (status) {
+        case "loading":
+            return "Loading";
+        case "ready":
+            return "Ready";
+        case "saving":
+            return "Saving";
+        case "saved":
+            return "Saved";
+        case "error":
+            return "Error";
+    }
 }
 
 function CardActions({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {

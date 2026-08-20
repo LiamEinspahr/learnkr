@@ -29,6 +29,17 @@
   line-height: 1.45;
 }
 
+.persistenceStatus,
+.persistenceError {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.persistenceError {
+  color: var(--red-hover);
+}
+
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(86px, 1fr));

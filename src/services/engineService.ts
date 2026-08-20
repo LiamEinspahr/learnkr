@@ -1,0 +1,205 @@
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import type { EngineAlterationDefinition } from "../engine/structure/engine-alteration-definition/EngineAlterationDefinition";
+import { EngineMorpheme } from "../engine/structure/engine-morpheme/EngineMorpheme";
+import type { EngineMorphemeFormality } from "../engine/structure/engine-morpheme/EngineMorphemeFormality";
+import { EnginePattern } from "../engine/structure/engine-pattern/EnginePattern";
+import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
+import { db } from "../lib/firebase";
+import { normalizeFirestoreDates } from "./firestoreUtils";
+
+export type EngineConfigListMap = Record<string, string[]>;
+
+export type EngineConfigPayload = {
+    patterns: EnginePattern[];
+    morphemes: EngineMorpheme[];
+    alterationDefinitions: EngineAlterationDefinition[];
+    configLists: EngineConfigListMap;
+};
+
+type EngineConfigDocument = {
+    patterns: EnginePatternData[];
+    morphemes: EngineMorphemeData[];
+    alterationDefinitions: EngineAlterationDefinition[];
+    configLists: EngineConfigListMap;
+    updatedAt: Date;
+};
+
+type EnginePatternData = {
+    id: string;
+    constructionType: string;
+    koreanTemplate: string;
+    englishTemplate: string;
+    slots: EngineSlotData[];
+    isEnabled: boolean;
+    tags: string[];
+    notes: string;
+};
+
+type EngineSlotData = {
+    id: string;
+    category: string;
+    role: string;
+    isRequired: boolean;
+    allowedTags: string[];
+    blockedTags: string[];
+    chanceToInclude: number;
+    linkedSlotId: string | null;
+    fallbackMorphemeId: string | null;
+    notes: string;
+    alterationDefinitionId: string;
+};
+
+type EngineMorphemeData = {
+    id: string;
+    korean: string;
+    english: string;
+    category: string;
+    tags: string[];
+    isEnabled: boolean;
+    hasBatchim: boolean;
+    formality: EngineMorphemeFormality;
+    notes: string;
+};
+
+function engineConfigDoc(userId: string) {
+    return doc(db, "users", userId, "engineConfig", "current");
+}
+
+export async function fetchEngineConfig(userId: string): Promise<EngineConfigPayload | null> {
+    const snapshot = await getDoc(engineConfigDoc(userId));
+
+    if (!snapshot.exists()) {
+        return null;
+    }
+
+    return deserializeEngineConfig(
+        normalizeFirestoreDates(snapshot.data() as EngineConfigDocument)
+    );
+}
+
+export async function saveEngineConfig(userId: string, config: EngineConfigPayload) {
+    await setDoc(engineConfigDoc(userId), removeUndefinedValues({
+        ...serializeEngineConfig(config),
+        updatedAt: new Date(),
+    }));
+}
+
+function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDocument, "updatedAt"> {
+    return {
+        patterns: config.patterns.map(serializePattern),
+        morphemes: config.morphemes.map(serializeMorpheme),
+        alterationDefinitions: config.alterationDefinitions,
+        configLists: config.configLists,
+    };
+}
+
+function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayload {
+    return {
+        patterns: (config.patterns ?? []).map(deserializePattern),
+        morphemes: (config.morphemes ?? []).map(deserializeMorpheme),
+        alterationDefinitions: config.alterationDefinitions ?? [],
+        configLists: config.configLists ?? {},
+    };
+}
+
+function serializePattern(pattern: EnginePattern): EnginePatternData {
+    return {
+        id: pattern.getId(),
+        constructionType: pattern.getConstructionType(),
+        koreanTemplate: pattern.getKoreanTemplate(),
+        englishTemplate: pattern.getEnglishTemplate(),
+        slots: pattern.getSlots().map(serializeSlot),
+        isEnabled: pattern.getIsEnabled(),
+        tags: pattern.getTags(),
+        notes: pattern.getNotes(),
+    };
+}
+
+function deserializePattern(pattern: EnginePatternData): EnginePattern {
+    return new EnginePattern(
+        pattern.id,
+        pattern.constructionType,
+        pattern.koreanTemplate,
+        pattern.englishTemplate,
+        (pattern.slots ?? []).map(deserializeSlot),
+        pattern.isEnabled,
+        pattern.tags ?? [],
+        pattern.notes ?? ""
+    );
+}
+
+function serializeSlot(slot: EngineSlot): EngineSlotData {
+    return {
+        id: slot.getId(),
+        category: slot.getCategory(),
+        role: slot.getRole(),
+        isRequired: slot.getIsRequired(),
+        allowedTags: slot.getAllowedTags(),
+        blockedTags: slot.getBlockedTags(),
+        chanceToInclude: slot.getChanceToInclude(),
+        linkedSlotId: slot.getLinkedSlotId(),
+        fallbackMorphemeId: slot.getFallbackMorphemeId(),
+        notes: slot.getNotes(),
+        alterationDefinitionId: slot.getAlterationDefinitionId(),
+    };
+}
+
+function deserializeSlot(slot: EngineSlotData): EngineSlot {
+    return new EngineSlot(
+        slot.id,
+        slot.category,
+        slot.role,
+        slot.isRequired,
+        slot.allowedTags ?? [],
+        slot.blockedTags ?? [],
+        slot.chanceToInclude,
+        slot.linkedSlotId ?? null,
+        slot.fallbackMorphemeId ?? null,
+        slot.notes ?? "",
+        slot.alterationDefinitionId ?? "none"
+    );
+}
+
+function serializeMorpheme(morpheme: EngineMorpheme): EngineMorphemeData {
+    return {
+        id: morpheme.getId(),
+        korean: morpheme.getKorean(),
+        english: morpheme.getEnglish(),
+        category: morpheme.getCategory(),
+        tags: morpheme.getTags(),
+        isEnabled: morpheme.getIsEnabled(),
+        hasBatchim: morpheme.getHasBatchim(),
+        formality: morpheme.getFormality(),
+        notes: morpheme.getNotes(),
+    };
+}
+
+function deserializeMorpheme(morpheme: EngineMorphemeData): EngineMorpheme {
+    return new EngineMorpheme(
+        morpheme.id,
+        morpheme.korean,
+        morpheme.english,
+        morpheme.category,
+        morpheme.tags ?? [],
+        morpheme.isEnabled,
+        morpheme.hasBatchim,
+        morpheme.formality ?? "neutral",
+        morpheme.notes ?? ""
+    );
+}
+
+function removeUndefinedValues<T>(value: T): T {
+    if (Array.isArray(value)) {
+        return value.map(removeUndefinedValues) as T;
+    }
+
+    if (value instanceof Date || value === null || typeof value !== "object") {
+        return value;
+    }
+
+    return Object.fromEntries(
+        Object.entries(value)
+            .filter(([, item]) => item !== undefined)
+            .map(([key, item]) => [key, removeUndefinedValues(item)])
+    ) as T;
+}
