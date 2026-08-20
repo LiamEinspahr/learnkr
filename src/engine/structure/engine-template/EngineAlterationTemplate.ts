@@ -1,4 +1,4 @@
-import type { EngineAlterationKind } from "../engine-alteration-definition/EngineAlterationDefinition";
+import type { EngineAlterationKind, EngineAlterationRule } from "../engine-alteration-definition/EngineAlterationDefinition";
 
 export class EngineAlterationTemplate {
 
@@ -12,6 +12,7 @@ export class EngineAlterationTemplate {
     private notes: string;
     private requiredConditionTypes: string[];
     private requiredOperationTypes: string[];
+    private templateRules: EngineAlterationRule[];
 
     constructor(
         id: string,
@@ -23,7 +24,8 @@ export class EngineAlterationTemplate {
         requiredOperationTypes: string[],
         defaultOperationTypes: string[],
         isEnabled: boolean,
-        notes: string
+        notes: string,
+        templateRules: EngineAlterationRule[] = []
     ) {
         this.id = id;
         this.label = label;
@@ -35,6 +37,7 @@ export class EngineAlterationTemplate {
         this.defaultOperationTypes = defaultOperationTypes;
         this.isEnabled = isEnabled;
         this.notes = notes;
+        this.templateRules = templateRules;
     }
 
     public getCanChangeHostWord(): boolean {
@@ -115,5 +118,13 @@ export class EngineAlterationTemplate {
 
     public setRequiredOperationTypes(requiredOperationTypes: string[]): void {
         this.requiredOperationTypes = requiredOperationTypes;
+    }
+
+    public getTemplateRules(): EngineAlterationRule[] {
+        return this.templateRules;
+    }
+
+    public setTemplateRules(templateRules: EngineAlterationRule[]): void {
+        this.templateRules = templateRules;
     }
 }
