@@ -1,5 +1,6 @@
 import type { EngineMorphemeCategory } from "./EngineMorphemeCategory";
 import type { EngineMorphemeFormality } from "./EngineMorphemeFormality";
+import type { EngineNumberSystem } from "./EngineNumberSystem";
 
 export class EngineMorpheme {
 
@@ -12,6 +13,7 @@ export class EngineMorpheme {
     private korean: string;
     private naturalnessTags: string[];
     private notes: string;
+    private numberSystem: EngineNumberSystem | null;
     private tags: string[];
 
     constructor(
@@ -24,7 +26,8 @@ export class EngineMorpheme {
         hasBatchim: boolean,
         formality: EngineMorphemeFormality,
         notes: string,
-        naturalnessTags: string[] = []
+        naturalnessTags: string[] = [],
+        numberSystem: EngineNumberSystem | null = null
     ) {
         this.id = id;
         this.korean = korean;
@@ -36,6 +39,7 @@ export class EngineMorpheme {
         this.formality = formality;
         this.notes = notes;
         this.naturalnessTags = naturalnessTags;
+        this.numberSystem = numberSystem ?? this.inferNumberSystemFromTags(tags);
     }
 
     public getCategory(): EngineMorphemeCategory {
@@ -102,6 +106,14 @@ export class EngineMorpheme {
         this.notes = notes;
     }
 
+    public getNumberSystem(): EngineNumberSystem | null {
+        return this.numberSystem;
+    }
+
+    public setNumberSystem(numberSystem: EngineNumberSystem | null): void {
+        this.numberSystem = numberSystem;
+    }
+
     public getNaturalnessTags(): string[] {
         return this.naturalnessTags;
     }
@@ -116,5 +128,17 @@ export class EngineMorpheme {
 
     public setTags(tags: string[]): void {
         this.tags = tags;
+    }
+
+    private inferNumberSystemFromTags(tags: string[]): EngineNumberSystem | null {
+        if (tags.includes("native_number")) {
+            return "native";
+        }
+
+        if (tags.includes("sino_number")) {
+            return "sino";
+        }
+
+        return null;
     }
 }

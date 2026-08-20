@@ -15,6 +15,7 @@ import { EngineRegisterProfile } from "../../engine/structure/engine-register-pr
 import { EngineSemanticFrame } from "../../engine/structure/engine-semantic-frame/EngineSemanticFrame";
 import { EngineMorpheme } from "../../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../../engine/structure/engine-morpheme/EngineMorphemeFormality";
+import type { EngineNumberSystem } from "../../engine/structure/engine-morpheme/EngineNumberSystem";
 import { EnginePattern } from "../../engine/structure/engine-pattern/EnginePattern";
 import { EngineAlterationTemplate } from "../../engine/structure/engine-template/EngineAlterationTemplate";
 import { EngineConstructionTemplate } from "../../engine/structure/engine-template/EngineConstructionTemplate";
@@ -97,6 +98,7 @@ type SlotFormState = {
     linkedSlotId: string;
     fallbackMorphemeId: string;
     alterationDefinitionIds: string[];
+    requiredNumberSystem: EngineNumberSystem | "";
     notes: string;
 };
 
@@ -110,6 +112,7 @@ type MorphemeFormState = {
     isEnabled: boolean;
     hasBatchim: boolean;
     formality: EngineMorphemeFormality;
+    numberSystem: EngineNumberSystem | "";
     notes: string;
 };
 
@@ -201,6 +204,7 @@ const operationTypes: AlterationOperationType[] = [
     "applyAEO",
 ];
 const formalityOptions: EngineMorphemeFormality[] = ["casual", "neutral", "polite", "formal", "honorific", "slang"];
+const numberSystemOptions: EngineNumberSystem[] = ["native", "sino"];
 const variationModes: EngineVariationMode[] = [
     "newEverything",
     "samePatternNewMorphemes",
@@ -367,6 +371,7 @@ function createSlotForm(index: number): SlotFormState {
         linkedSlotId: "",
         fallbackMorphemeId: "",
         alterationDefinitionIds: [],
+        requiredNumberSystem: "",
         notes: "",
     };
 }
@@ -384,6 +389,7 @@ function slotToForm(slot: EngineSlot, index: number): SlotFormState {
         linkedSlotId: slot.getLinkedSlotId() ?? "",
         fallbackMorphemeId: slot.getFallbackMorphemeId() ?? "",
         alterationDefinitionIds: slot.getAlterationDefinitionIds(),
+        requiredNumberSystem: slot.getRequiredNumberSystem() ?? "",
         notes: slot.getNotes(),
     };
 }
@@ -400,7 +406,8 @@ function slotFromForm(slot: SlotFormState) {
         slot.linkedSlotId.trim() || null,
         slot.fallbackMorphemeId.trim() || null,
         slot.notes.trim(),
-        slot.alterationDefinitionIds
+        slot.alterationDefinitionIds,
+        slot.requiredNumberSystem || null
     );
 }
 
@@ -417,6 +424,7 @@ function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTe
         linkedSlotId: slot.linkedSlotId ?? "",
         fallbackMorphemeId: slot.fallbackMorphemeId ?? "",
         alterationDefinitionIds: slot.alterationDefinitionIds,
+        requiredNumberSystem: slot.requiredNumberSystem ?? "",
         notes: slot.notes,
     };
 }
@@ -433,6 +441,7 @@ function patternTemplateSlotFromForm(slot: SlotFormState) {
         linkedSlotId: slot.linkedSlotId.trim() || null,
         fallbackMorphemeId: slot.fallbackMorphemeId.trim() || null,
         alterationDefinitionIds: slot.alterationDefinitionIds,
+        requiredNumberSystem: slot.requiredNumberSystem || null,
         notes: slot.notes.trim(),
     };
 }
@@ -2427,6 +2436,7 @@ function SlotEditorCard({
                 </label>
                 <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Required Number System" name="requiredNumberSystem" value={slot.requiredNumberSystem} options={numberSystemOptions} onChange={handleSlotChange} allowEmpty />
             </div>
             <AlterationChainPicker
                 alterationDefinitionIds={slot.alterationDefinitionIds}
@@ -2566,6 +2576,7 @@ function MorphemeEditorModal({
         isEnabled: modal.morpheme?.getIsEnabled() ?? true,
         hasBatchim: modal.morpheme?.getHasBatchim() ?? false,
         formality: modal.morpheme?.getFormality() ?? "neutral",
+        numberSystem: modal.morpheme?.getNumberSystem() ?? "",
         notes: modal.morpheme?.getNotes() ?? "",
     }));
     const [selectedMorphemeTemplateId, setSelectedMorphemeTemplateId] = useState("");
@@ -2641,7 +2652,8 @@ function MorphemeEditorModal({
                 form.hasBatchim,
                 form.formality,
                 form.notes.trim(),
-                form.naturalnessTags
+                form.naturalnessTags,
+                form.numberSystem || null
             ),
             originalId
         );
@@ -2681,6 +2693,7 @@ function MorphemeEditorModal({
                     <Field label="Korean" name="korean" value={form.korean} onChange={handleChange} required />
                     <Field label="English" name="english" value={form.english} onChange={handleChange} required />
                 </div>
+                <SelectField label="Number System" name="numberSystem" value={form.numberSystem} options={numberSystemOptions} onChange={handleChange} allowEmpty />
                 <TagPicker label="Morpheme Tags" selectedTags={form.tags} availableTags={configLists.tags ?? []} onChange={(tags) => setForm((currentForm) => ({ ...currentForm, tags }))} />
                 <TagPicker label="Naturalness Tags" selectedTags={form.naturalnessTags} availableTags={naturalnessTags} onChange={(nextNaturalnessTags) => setForm((currentForm) => ({ ...currentForm, naturalnessTags: nextNaturalnessTags }))} />
                 <label className={styles.formField}>

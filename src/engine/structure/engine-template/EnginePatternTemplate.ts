@@ -1,4 +1,5 @@
 import type { EngineConstructionType } from "../engine-pattern/EngineConstructionType";
+import type { EngineNumberSystem } from "../engine-morpheme/EngineNumberSystem";
 
 export type EnginePatternTemplateSlot = {
     id: string;
@@ -11,6 +12,7 @@ export type EnginePatternTemplateSlot = {
     linkedSlotId: string | null;
     fallbackMorphemeId: string | null;
     alterationDefinitionIds: string[];
+    requiredNumberSystem?: EngineNumberSystem | null;
     notes: string;
 };
 

@@ -2,6 +2,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import type { EngineAlterationDefinition } from "../engine/structure/engine-alteration-definition/EngineAlterationDefinition";
 import { EngineMorpheme } from "../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../engine/structure/engine-morpheme/EngineMorphemeFormality";
+import type { EngineNumberSystem } from "../engine/structure/engine-morpheme/EngineNumberSystem";
 import { EnginePattern } from "../engine/structure/engine-pattern/EnginePattern";
 import { EngineRegisterProfile } from "../engine/structure/engine-register-profile/EngineRegisterProfile";
 import { EngineSemanticFrame } from "../engine/structure/engine-semantic-frame/EngineSemanticFrame";
@@ -182,6 +183,7 @@ type EngineSlotData = {
     notes: string;
     alterationDefinitionId?: string;
     alterationDefinitionIds?: string[];
+    requiredNumberSystem?: EngineNumberSystem | null;
 };
 
 type EngineMorphemeData = {
@@ -195,6 +197,7 @@ type EngineMorphemeData = {
     formality: EngineMorphemeFormality;
     notes: string;
     naturalnessTags?: string[];
+    numberSystem?: EngineNumberSystem | null;
 };
 
 function engineConfigDoc(userId: string) {
@@ -543,6 +546,7 @@ function serializeSlot(slot: EngineSlot): EngineSlotData {
         fallbackMorphemeId: slot.getFallbackMorphemeId(),
         notes: slot.getNotes(),
         alterationDefinitionIds: slot.getAlterationDefinitionIds(),
+        requiredNumberSystem: slot.getRequiredNumberSystem(),
     };
 }
 
@@ -558,7 +562,8 @@ function deserializeSlot(slot: EngineSlotData): EngineSlot {
         slot.linkedSlotId ?? null,
         slot.fallbackMorphemeId ?? null,
         slot.notes ?? "",
-        slot.alterationDefinitionIds ?? slot.alterationDefinitionId ?? []
+        slot.alterationDefinitionIds ?? slot.alterationDefinitionId ?? [],
+        slot.requiredNumberSystem ?? null
     );
 }
 
@@ -574,6 +579,7 @@ function serializeMorpheme(morpheme: EngineMorpheme): EngineMorphemeData {
         formality: morpheme.getFormality(),
         notes: morpheme.getNotes(),
         naturalnessTags: morpheme.getNaturalnessTags(),
+        numberSystem: morpheme.getNumberSystem(),
     };
 }
 
@@ -588,7 +594,8 @@ function deserializeMorpheme(morpheme: EngineMorphemeData): EngineMorpheme {
         morpheme.hasBatchim,
         morpheme.formality ?? "neutral",
         morpheme.notes ?? "",
-        morpheme.naturalnessTags ?? []
+        morpheme.naturalnessTags ?? [],
+        morpheme.numberSystem ?? null
     );
 }
 

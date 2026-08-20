@@ -1,4 +1,5 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
+import type { EngineNumberSystem } from "../engine-morpheme/EngineNumberSystem";
 import type { EngineAlterationDefinitionId } from "../engine-alteration-definition/EngineAlterationDefinition";
 import type { EngineSlotRole } from "./EngineSlotRole";
 
@@ -13,6 +14,7 @@ export class EngineSlot {
     private isRequired: boolean;
     private linkedSlotId: string | null;
     private notes: string;
+    private requiredNumberSystem: EngineNumberSystem | null;
     private role: EngineSlotRole;
     private alterationDefinitionIds: EngineAlterationDefinitionId[];
 
@@ -27,7 +29,8 @@ export class EngineSlot {
         linkedSlotId: string | null,
         fallbackMorphemeId: string | null,
         notes: string,
-        alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[] = []
+        alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[] = [],
+        requiredNumberSystem: EngineNumberSystem | null = null
     ) {
         this.id = id;
         this.category = category;
@@ -40,6 +43,7 @@ export class EngineSlot {
         this.fallbackMorphemeId = fallbackMorphemeId;
         this.notes = notes;
         this.alterationDefinitionIds = this.normalizeAlterationDefinitionIds(alterationDefinitionIds);
+        this.requiredNumberSystem = requiredNumberSystem;
     }
 
     public getAllowedTags(): string[] {
@@ -120,6 +124,14 @@ export class EngineSlot {
 
     public setRole(role: EngineSlotRole): void {
         this.role = role;
+    }
+
+    public getRequiredNumberSystem(): EngineNumberSystem | null {
+        return this.requiredNumberSystem;
+    }
+
+    public setRequiredNumberSystem(requiredNumberSystem: EngineNumberSystem | null): void {
+        this.requiredNumberSystem = requiredNumberSystem;
     }
 
     public getAlterationDefinitionId(): EngineAlterationDefinitionId {

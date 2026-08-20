@@ -160,6 +160,7 @@ export class EngineOrchestrator {
         const category = slot.getCategory();
         const whitelistTags = slot.getAllowedTags();
         const blacklistTags = slot.getBlockedTags();
+        const requiredNumberSystem = slot.getRequiredNumberSystem();
 
         const allPotentialCandidates = morphemes.filter((morpheme) => {
             if(!morpheme.getIsEnabled()) {
@@ -167,6 +168,13 @@ export class EngineOrchestrator {
             }
 
             if(morpheme.getCategory() !== category) {
+                return false;
+            }
+
+            if (
+                requiredNumberSystem !== null &&
+                morpheme.getNumberSystem() !== requiredNumberSystem
+            ) {
                 return false;
             }
 
@@ -228,6 +236,10 @@ export class EngineOrchestrator {
             fallbackMorpheme === null ||
             !fallbackMorpheme.getIsEnabled() ||
             fallbackMorpheme.getCategory() !== category ||
+            (
+                fallbackMorpheme.getNumberSystem() !== slot.getRequiredNumberSystem() &&
+                slot.getRequiredNumberSystem() !== null
+            ) ||
             this.getSharedTags(blacklistTags, fallbackMorpheme.getTags()).length > 0
         ) {
             return null;
