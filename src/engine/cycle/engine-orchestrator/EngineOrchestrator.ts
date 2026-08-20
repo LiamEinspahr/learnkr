@@ -2,10 +2,9 @@ import { EngineMorpheme } from "../../structure/engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "../../structure/engine-pattern/EnginePattern";
 import type { EngineSlot } from "../../structure/engine-slot/EngineSlot";
 
-import { EngineRenderer } from "../engine-renderer/EngineRenderer";
 import { EngineAlteration } from "../engine-alteration/EngineAlteration";
-import { EngineOutput } from "../../structure/engine-output/EngineOutput";
 import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/ResolvedEngineSlot";
+import type { ResolvedEnginePattern } from "../../structure/engine-resolved-pattern/ResolvedEnginePattern";
 import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
 
 export class EngineOrchestrator {
@@ -24,7 +23,7 @@ export class EngineOrchestrator {
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
         alterationDefinitions?: EngineAlterationDefinition[]
-    ): EngineOutput {
+    ): ResolvedEnginePattern {
 
         const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
         const resolvedSlotMorphemeIds: Record<string, string> = {};
@@ -94,27 +93,14 @@ export class EngineOrchestrator {
         const koreanSlotValues = this.getKoreanSlotValues(alteredResolvedSlots);
         const englishSlotValues = this.getEnglishSlotValues(alteredResolvedSlots);
 
-        const renderer = new EngineRenderer(
-            "defaultRenderer",
-            "Renderer for generated engine output."
-        );
-
-        const renderedPattern = renderer.renderPattern(
-            pattern.getKoreanTemplate(),
-            pattern.getEnglishTemplate(),
-            koreanSlotValues,
-            englishSlotValues
-        );
-
-        return new EngineOutput(
-            crypto.randomUUID(),
-            renderedPattern.korean,
-            renderedPattern.english,
-            pattern.getId(),
-            resolvedSlotMorphemeIds,
+        return {
+            englishSlotValues,
             isComplete,
-            "Generated from engine pattern."
-        );
+            koreanSlotValues,
+            notes: "Resolved from engine pattern.",
+            resolvedSlotMorphemeIds,
+            resolvedSlots: alteredResolvedSlots,
+        };
 
     }
 
