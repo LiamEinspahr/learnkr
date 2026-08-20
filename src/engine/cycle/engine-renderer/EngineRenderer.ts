@@ -51,6 +51,7 @@ export class EngineRenderer {
         return value
             .replace(/\s+/g, " ")
             .replace(/\s+([,.!?])/g, "$1")
+            .replace(/^[,.!?]\s*/g, "")
             .trim();
     }
 }

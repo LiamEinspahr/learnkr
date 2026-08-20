@@ -2,6 +2,11 @@ import { EngineMorpheme } from "../../structure/engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "../../structure/engine-pattern/EnginePattern";
 import type { EngineSlot } from "../../structure/engine-slot/EngineSlot";
 
+import { EngineRenderer } from "../engine-renderer/EngineRenderer";
+import { EngineAlteration } from "../engine-alteration/EngineAlteration";
+import { EngineOutput } from "../../structure/engine-output/EngineOutput";
+import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/ResolvedEngineSlot";
+
 export class EngineOrchestrator {
     private id: string;
     private notes: string;
@@ -17,16 +22,96 @@ export class EngineOrchestrator {
     public resolvePattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[]
-    ): void {
+    ): EngineOutput {
 
-        const koreanSlotValues: Record<string, string> = {};
-        const englishSlotValues: Record<string, string> = {};
+        const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
         const resolvedSlotMorphemeIds: Record<string, string> = {};
+
+        let isComplete = true;
+
 
         for (const slot of pattern.getSlots()) {
             const shouldIncludeSlot = this.shouldIncludeSlot(slot);
-            console.log(slot.getId(), shouldIncludeSlot);
+            const slotId = slot.getId();
+
+            if(!shouldIncludeSlot) {
+                resolvedSlots[slotId] = {
+                    slot,
+                    morpheme: null,
+                    korean: "",
+                    english: "",
+                    isIncluded: false,
+                    needsAlteration: false,
+                };
+
+                continue;
+            }
+
+            const morpheme = this.findMorphemeForSlot(
+                slot,
+                morphemes,
+                resolvedSlotMorphemeIds
+            );
+
+            if (morpheme === null) {
+                resolvedSlots[slotId] = {
+                    slot,
+                    morpheme: null,
+                    korean: "",
+                    english: "",
+                    isIncluded: true,
+                    needsAlteration: false,
+                };
+
+                if (slot.getIsRequired()) {
+                    isComplete = false;
+                }
+
+                continue;
+            }
+
+            resolvedSlots[slotId] = {
+                slot,
+                morpheme,
+                korean: morpheme.getKorean(),
+                english: morpheme.getEnglish(),
+                isIncluded: true,
+                needsAlteration: this.shouldSlotNeedAlteration(slot),
+            };
+
+            resolvedSlotMorphemeIds[slotId] = morpheme.getId();
         }
+
+        const alteration = new EngineAlteration(
+            "defaultAlteration",
+            "Alteration pass for generated engine output."
+        );
+
+        const alteredResolvedSlots = alteration.alterResolvedSlots(resolvedSlots);
+        const koreanSlotValues = this.getKoreanSlotValues(alteredResolvedSlots);
+        const englishSlotValues = this.getEnglishSlotValues(alteredResolvedSlots);
+
+        const renderer = new EngineRenderer(
+            "defaultRenderer",
+            "Renderer for generated engine output."
+        );
+
+        const renderedPattern = renderer.renderPattern(
+            pattern.getKoreanTemplate(),
+            pattern.getEnglishTemplate(),
+            koreanSlotValues,
+            englishSlotValues
+        );
+
+        return new EngineOutput(
+            crypto.randomUUID(),
+            renderedPattern.korean,
+            renderedPattern.english,
+            pattern.getId(),
+            resolvedSlotMorphemeIds,
+            isComplete,
+            "Generated from engine pattern."
+        );
 
     }
 
@@ -42,19 +127,124 @@ export class EngineOrchestrator {
         return Math.random() < slot.getChanceToInclude();
     }
 
+    private shouldSlotNeedAlteration(
+        slot: EngineSlot
+    ): boolean {
+        return slot.getAlterationDefinitionId() !== "none";
+    }
+
+    private getKoreanSlotValues(
+        resolvedSlots: Record<string, ResolvedEngineSlot>
+    ): Record<string, string> {
+        const koreanSlotValues: Record<string, string> = {};
+
+        for (const slotId in resolvedSlots) {
+            koreanSlotValues[slotId] = resolvedSlots[slotId].korean;
+        }
+
+        return koreanSlotValues;
+    }
+
+    private getEnglishSlotValues(
+        resolvedSlots: Record<string, ResolvedEngineSlot>
+    ): Record<string, string> {
+        const englishSlotValues: Record<string, string> = {};
+
+        for (const slotId in resolvedSlots) {
+            englishSlotValues[slotId] = resolvedSlots[slotId].english;
+        }
+
+        return englishSlotValues;
+    }
+
     /* Finds the best morpheme for a specific slot. It will filter by category, 
     enabled status, allowed tags, blocked tags, and eventually linked slot logic 
-    like counters. */
+    like counters. */  
     private findMorphemeForSlot(
-        slot: EngineSlot,
-        morphemes: EngineMorpheme[],
-        resolvedSlotMorphemeIds: Record<string, string>
+        slot: EngineSlot, // what kind of thing this slot needs
+        morphemes: EngineMorpheme[], // all possible choices
+        resolvedSlotMorphemeIds: Record<string, string> // previous choices this slot may depend on
     ): EngineMorpheme | null {
-        // later
-        void slot;
-        void morphemes;
-        void resolvedSlotMorphemeIds;
-        return null;
+        
+        // obtain the relevant information
+
+        const category = slot.getCategory();
+        const whitelistTags = slot.getAllowedTags();
+        const blacklistTags = slot.getBlockedTags();
+
+        const allPotentialCandidates = morphemes.filter((morpheme) => {
+            if(!morpheme.getIsEnabled()) {
+                return false;
+            }
+
+            if(morpheme.getCategory() !== category) {
+                return false;
+            }
+
+            const currentMorphemeTags = morpheme.getTags();
+
+            const currentMorphemeHasBlockedTag =
+                this.getSharedTags(blacklistTags, currentMorphemeTags).length > 0;
+
+            if (currentMorphemeHasBlockedTag) {
+                return false;
+            }
+
+            const matchesAllowedTags =
+                whitelistTags.length === 0 ||
+                this.getSharedTags(whitelistTags, currentMorphemeTags).length === whitelistTags.length;
+
+            return matchesAllowedTags;
+        });
+
+        const linkedSlotId = slot.getLinkedSlotId();
+
+        if (linkedSlotId !== null) {
+            const linkedMorphemeId = resolvedSlotMorphemeIds[linkedSlotId];
+
+            if (linkedMorphemeId !== undefined) {
+                const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
+
+                if (linkedMorpheme !== null) {
+                    const linkedCandidates = allPotentialCandidates.filter((candidate) =>
+                        this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
+                    );
+
+                    const selectedLinkedMorpheme =
+                        linkedCandidates[Math.floor(Math.random() * linkedCandidates.length)] ?? null;
+
+                    if (selectedLinkedMorpheme !== null) {
+                        return selectedLinkedMorpheme;
+                    }
+                }
+            }
+        }
+        
+        const selectedMorpheme =
+            allPotentialCandidates[Math.floor(Math.random() * allPotentialCandidates.length)] ?? null;
+
+        if (selectedMorpheme !== null) {
+            return selectedMorpheme;
+        }
+
+        const fallbackMorphemeId = slot.getFallbackMorphemeId();
+
+        if (fallbackMorphemeId === null) {
+            return null;
+        }
+
+        const fallbackMorpheme = this.findMorphemeById(fallbackMorphemeId, morphemes);
+
+        if (
+            fallbackMorpheme === null ||
+            !fallbackMorpheme.getIsEnabled() ||
+            fallbackMorpheme.getCategory() !== category ||
+            this.getSharedTags(blacklistTags, fallbackMorpheme.getTags()).length > 0
+        ) {
+            return null;
+        }
+
+        return fallbackMorpheme;
     }
 
     /* Looks up one specific morpheme by ID. Mainly useful for fallbacks 
@@ -63,10 +253,9 @@ export class EngineOrchestrator {
         morphemeId: string,
         morphemes: EngineMorpheme[]
     ): EngineMorpheme | null {
-        // later
-        void morphemeId;
-        void morphemes;
-        return null;
+        return morphemes.find((morpheme) =>
+            morpheme.getId() === morphemeId
+        ) ?? null;
     }
 
     /* Compares two tag lists and returns the tags they have in common. 
@@ -76,10 +265,7 @@ export class EngineOrchestrator {
         firstTags: string[],
         secondTags: string[]
     ): string[] {
-        // later
-        void firstTags;
-        void secondTags;
-        return [];
+        return firstTags.filter((tag) => secondTags.includes(tag));
     }
 
 }

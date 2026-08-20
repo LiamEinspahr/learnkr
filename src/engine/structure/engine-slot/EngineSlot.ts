@@ -1,4 +1,5 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
+import type { EngineAlterationDefinitionId } from "../engine-alteration-definition/EngineAlterationDefinition";
 import type { EngineSlotRole } from "./EngineSlotRole";
 
 export class EngineSlot {
@@ -13,6 +14,7 @@ export class EngineSlot {
     private linkedSlotId: string | null;
     private notes: string;
     private role: EngineSlotRole;
+    private alterationDefinitionId: EngineAlterationDefinitionId;
 
     constructor(
         id: string,
@@ -24,7 +26,8 @@ export class EngineSlot {
         chanceToInclude: number,
         linkedSlotId: string | null,
         fallbackMorphemeId: string | null,
-        notes: string
+        notes: string,
+        alterationDefinitionId: EngineAlterationDefinitionId = "none"
     ) {
         this.id = id;
         this.category = category;
@@ -36,6 +39,7 @@ export class EngineSlot {
         this.linkedSlotId = linkedSlotId;
         this.fallbackMorphemeId = fallbackMorphemeId;
         this.notes = notes;
+        this.alterationDefinitionId = alterationDefinitionId;
     }
 
     public getAllowedTags(): string[] {
@@ -117,4 +121,13 @@ export class EngineSlot {
     public setRole(role: EngineSlotRole): void {
         this.role = role;
     }
+
+    public getAlterationDefinitionId(): EngineAlterationDefinitionId {
+        return this.alterationDefinitionId;
+    }
+
+    public setAlterationDefinitionId(alterationDefinitionId: EngineAlterationDefinitionId): void {
+        this.alterationDefinitionId = alterationDefinitionId;
+    }
+
 }

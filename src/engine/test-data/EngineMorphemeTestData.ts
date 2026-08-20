@@ -46,6 +46,50 @@ export const engineMorphemeTestData: EngineMorpheme[] = [
         "Object noun for testing book counters."
     ),
     new EngineMorpheme(
+        "hand",
+        "손",
+        "hand",
+        "Object",
+        ["body_part", "instrument_host", "batchim_not_rieul"],
+        true,
+        true,
+        "neutral",
+        "Object noun for 으로/로 particle testing."
+    ),
+    new EngineMorpheme(
+        "foot",
+        "발",
+        "foot",
+        "Object",
+        ["body_part", "instrument_host", "rieul_batchim"],
+        true,
+        true,
+        "neutral",
+        "Object noun ending in ㄹ for 으로/로 particle testing."
+    ),
+    new EngineMorpheme(
+        "car",
+        "차",
+        "car",
+        "Object",
+        ["vehicle", "instrument_host", "no_batchim"],
+        true,
+        false,
+        "neutral",
+        "Object noun without batchim for 으로/로 particle testing."
+    ),
+    new EngineMorpheme(
+        "instrumental_direction_particle",
+        "으로",
+        "by",
+        "Particle",
+        ["instrumental_direction_particle"],
+        true,
+        false,
+        "neutral",
+        "Placeholder particle resolved by the instrumentalDirectionParticle alteration."
+    ),
+    new EngineMorpheme(
         "person",
         "사람",
         "person",
@@ -88,6 +132,28 @@ export const engineMorphemeTestData: EngineMorpheme[] = [
         false,
         "neutral",
         "Descriptive state that can become attributive or predicative later."
+    ),
+    new EngineMorpheme(
+        "cold",
+        "춥다",
+        "cold",
+        "DescriptiveState",
+        ["weather_state", "bieup_irregular"],
+        true,
+        true,
+        "neutral",
+        "ㅂ-irregular descriptive state for alteration testing."
+    ),
+    new EngineMorpheme(
+        "listen",
+        "듣다",
+        "listen",
+        "Action",
+        ["hearing_action", "digeut_irregular"],
+        true,
+        true,
+        "neutral",
+        "ㄷ-irregular action for alteration testing."
     ),
     new EngineMorpheme(
         "here",

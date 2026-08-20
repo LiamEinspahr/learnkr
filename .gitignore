@@ -12,6 +12,7 @@ serviceAccountKey.json
 node_modules
 dist
 dist-ssr
+.engine-test
 *.local
 dist/
 .env

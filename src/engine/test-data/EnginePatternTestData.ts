@@ -53,7 +53,8 @@ export const enginePatternTestData: EnginePattern[] = [
                 1,
                 null,
                 null,
-                "Description used before a noun, like 예쁜 사람."
+                "Description used before a noun, like 예쁜 사람.",
+                "attributivePresent"
             ),
             new EngineSlot(
                 "person",
@@ -165,5 +166,161 @@ export const enginePatternTestData: EnginePattern[] = [
         true,
         ["preference", "spoken", "discourse_marker"],
         "Tests optional conversation filler behavior."
+    ),
+    new EnginePattern(
+        "listenPolitePresent",
+        "BasicStatement",
+        "저는 음악을 {action}",
+        "I {action} to music",
+        [
+            new EngineSlot(
+                "action",
+                "Action",
+                "PredicateAction",
+                true,
+                ["hearing_action"],
+                [],
+                1,
+                null,
+                null,
+                "ㄷ-irregular present polite alteration test.",
+                "politePresent"
+            ),
+        ],
+        true,
+        ["alteration", "digeut_irregular"],
+        "Tests 듣다 -> 들어요."
+    ),
+    new EnginePattern(
+        "coldBecomingProgressivePast",
+        "Progressive",
+        "날씨가 {state}",
+        "The weather was getting {state}",
+        [
+            new EngineSlot(
+                "state",
+                "DescriptiveState",
+                "PredicateState",
+                true,
+                ["weather_state"],
+                [],
+                1,
+                null,
+                null,
+                "ㅂ-irregular becoming progressive past alteration test.",
+                "becomingProgressivePastPolite"
+            ),
+        ],
+        true,
+        ["alteration", "bieup_irregular", "progressive"],
+        "Tests 춥다 -> 추워지고 있었어요."
+    ),
+    new EnginePattern(
+        "instrumentParticleHand",
+        "BasicStatement",
+        "{tool}{particle} 만들어요",
+        "I make it by {tool}",
+        [
+            new EngineSlot(
+                "tool",
+                "Object",
+                "Object",
+                true,
+                ["batchim_not_rieul"],
+                [],
+                1,
+                null,
+                null,
+                "Host noun ending with batchim that is not ㄹ."
+            ),
+            new EngineSlot(
+                "particle",
+                "Particle",
+                "ParticleMarker",
+                true,
+                ["instrumental_direction_particle"],
+                [],
+                1,
+                "tool",
+                null,
+                "Particle selected from linked host noun.",
+                "instrumentalDirectionParticle"
+            ),
+        ],
+        true,
+        ["alteration", "particle", "instrumental_direction"],
+        "Tests 손 + 으로/로 -> 손으로."
+    ),
+    new EnginePattern(
+        "instrumentParticleFoot",
+        "BasicStatement",
+        "{tool}{particle} 가요",
+        "I go by {tool}",
+        [
+            new EngineSlot(
+                "tool",
+                "Object",
+                "Object",
+                true,
+                ["rieul_batchim"],
+                [],
+                1,
+                null,
+                null,
+                "Host noun ending with ㄹ batchim."
+            ),
+            new EngineSlot(
+                "particle",
+                "Particle",
+                "ParticleMarker",
+                true,
+                ["instrumental_direction_particle"],
+                [],
+                1,
+                "tool",
+                null,
+                "Particle selected from linked host noun.",
+                "instrumentalDirectionParticle"
+            ),
+        ],
+        true,
+        ["alteration", "particle", "instrumental_direction"],
+        "Tests 발 + 으로/로 -> 발로."
+    ),
+    new EnginePattern(
+        "instrumentParticleCar",
+        "BasicStatement",
+        "{tool}{particle} 가요",
+        "I go by {tool}",
+        [
+            new EngineSlot(
+                "tool",
+                "Object",
+                "Object",
+                true,
+                ["no_batchim"],
+                [],
+                1,
+                null,
+                null,
+                "Host noun without batchim."
+            ),
+            new EngineSlot(
+                "particle",
+                "Particle",
+                "ParticleMarker",
+                true,
+                ["instrumental_direction_particle"],
+                [],
+                1,
+                "tool",
+                null,
+                "Particle selected from linked host noun.",
+                "instrumentalDirectionParticle"
+            ),
+        ],
+        true,
+        ["alteration", "particle", "instrumental_direction"],
+        "Tests 차 + 으로/로 -> 차로."
     ),
 ];

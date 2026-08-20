@@ -10,6 +10,13 @@ const morphemes = engineStructureTestData.getMorphemes();
 
 for (const currPattern of engineStructureTestData.getPatterns()) {
     console.log("\n=========================================");
-    orchestrator.resolvePattern(currPattern, morphemes);
+    console.log(`Pattern: ${currPattern.getId()}`);
+
+    const output = orchestrator.resolvePattern(currPattern, morphemes);
+
+    console.log(`Korean: ${output.getKorean()}`);
+    console.log(`English: ${output.getEnglish()}`);
+    console.log(`Complete: ${output.getIsComplete()}`);
+    console.log("Resolved morphemes:", output.getResolvedSlotMorphemeIds());
     console.log("=========================================\n");
 }
