@@ -14,6 +14,8 @@ import { EngineStructure } from "../../engine/structure/EngineStructure";
 import { EngineMorpheme } from "../../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../../engine/structure/engine-morpheme/EngineMorphemeFormality";
 import { EnginePattern } from "../../engine/structure/engine-pattern/EnginePattern";
+import { EngineConstructionTemplate } from "../../engine/structure/engine-template/EngineConstructionTemplate";
+import { EnginePatternTemplate } from "../../engine/structure/engine-template/EnginePatternTemplate";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { engineDefaultImportPayload } from "../../engine/defaults/EngineDefaultImportPayload";
@@ -53,6 +55,13 @@ type PatternFormState = {
     notes: string;
     slots: SlotFormState[];
     isEnabled: boolean;
+};
+
+type PatternTemplateSavePayload = {
+    constructionTemplate: EngineConstructionTemplate;
+    patternTemplate: EnginePatternTemplate;
+    originalConstructionTemplateId?: string;
+    originalPatternTemplateId?: string;
 };
 
 type SlotFormState = {
@@ -307,6 +316,39 @@ function slotFromForm(slot: SlotFormState) {
     );
 }
 
+function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTemplateSlots"]>[number], index: number): SlotFormState {
+    return {
+        formId: `${slot.id || "template-slot"}-${Date.now()}-${index}`,
+        id: slot.id,
+        category: slot.category,
+        role: slot.role,
+        isRequired: slot.isRequired,
+        allowedTags: slot.allowedTags,
+        blockedTags: slot.blockedTags,
+        chanceToInclude: String(slot.chanceToInclude),
+        linkedSlotId: slot.linkedSlotId ?? "",
+        fallbackMorphemeId: slot.fallbackMorphemeId ?? "",
+        alterationDefinitionIds: slot.alterationDefinitionIds,
+        notes: slot.notes,
+    };
+}
+
+function patternTemplateSlotFromForm(slot: SlotFormState) {
+    return {
+        id: slot.id.trim(),
+        category: slot.category.trim(),
+        role: slot.role.trim(),
+        isRequired: slot.isRequired,
+        allowedTags: slot.allowedTags,
+        blockedTags: slot.blockedTags,
+        chanceToInclude: Number(slot.chanceToInclude) || 1,
+        linkedSlotId: slot.linkedSlotId.trim() || null,
+        fallbackMorphemeId: slot.fallbackMorphemeId.trim() || null,
+        alterationDefinitionIds: slot.alterationDefinitionIds,
+        notes: slot.notes.trim(),
+    };
+}
+
 function createRule(index: number): EngineAlterationRule {
     return {
         id: `rule-${index + 1}`,
@@ -387,6 +429,8 @@ export default function EnginePage() {
     const [patterns, setPatterns] = useState(() => [...engineStructureTestData.getPatterns()]);
     const [morphemes, setMorphemes] = useState(() => [...engineStructureTestData.getMorphemes()]);
     const [alterationDefinitions, setAlterationDefinitions] = useState(() => [...defaultEngineAlterationDefinitions]);
+    const [patternTemplates, setPatternTemplates] = useState(() => [...engineStructureTestData.getPatternTemplates()]);
+    const [constructionTemplates, setConstructionTemplates] = useState(() => [...engineStructureTestData.getConstructionTemplates()]);
     const [configLists, setConfigLists] = useState<ConfigListMap>(() =>
         getInitialConfigLists(
             engineStructureTestData.getPatterns(),
@@ -422,6 +466,14 @@ export default function EnginePage() {
                     setPatterns(savedConfig.patterns);
                     setMorphemes(savedConfig.morphemes);
                     setAlterationDefinitions(savedConfig.alterationDefinitions);
+                    setPatternTemplates(savedConfig.patternTemplates.length > 0
+                        ? savedConfig.patternTemplates
+                        : [...engineStructureTestData.getPatternTemplates()]
+                    );
+                    setConstructionTemplates(savedConfig.constructionTemplates.length > 0
+                        ? savedConfig.constructionTemplates
+                        : [...engineStructureTestData.getConstructionTemplates()]
+                    );
                     setConfigLists(savedConfig.configLists);
                 }
 
@@ -434,6 +486,8 @@ export default function EnginePage() {
                         patterns,
                         morphemes,
                         alterationDefinitions,
+                        patternTemplates,
+                        constructionTemplates,
                         configLists,
                     });
 
@@ -472,6 +526,8 @@ export default function EnginePage() {
                 patterns,
                 morphemes,
                 alterationDefinitions,
+                patternTemplates,
+                constructionTemplates,
                 configLists,
             })
                 .then(() => {
@@ -486,15 +542,23 @@ export default function EnginePage() {
         }, 600);
 
         return () => window.clearTimeout(saveTimeout);
-    }, [alterationDefinitions, configLists, morphemes, patterns]);
+    }, [alterationDefinitions, configLists, constructionTemplates, morphemes, patternTemplates, patterns]);
 
     const activeStructure = useMemo(() => new EngineStructure(
         "editableEngineStructure",
         morphemes,
         patterns,
         true,
-        "Editable engine structure for local Engine page configuration."
-    ), [morphemes, patterns]);
+        "Editable engine structure for local Engine page configuration.",
+        [],
+        [],
+        [],
+        [],
+        [],
+        patternTemplates,
+        [],
+        constructionTemplates
+    ), [constructionTemplates, morphemes, patternTemplates, patterns]);
 
     const filteredPatterns = useMemo(() => {
         if (normalizedConfigSearch === "") return patterns;
@@ -605,6 +669,32 @@ export default function EnginePage() {
             );
         });
         setEditorModal(null);
+    }
+
+    function upsertPatternTemplate(payload: PatternTemplateSavePayload) {
+        setPatternTemplates((currentTemplates) => {
+            if (payload.originalPatternTemplateId === undefined) {
+                return [payload.patternTemplate, ...currentTemplates.filter((template) =>
+                    template.getId() !== payload.patternTemplate.getId()
+                )];
+            }
+
+            return currentTemplates.map((template) =>
+                template.getId() === payload.originalPatternTemplateId ? payload.patternTemplate : template
+            );
+        });
+
+        setConstructionTemplates((currentTemplates) => {
+            if (payload.originalConstructionTemplateId === undefined) {
+                return [payload.constructionTemplate, ...currentTemplates.filter((template) =>
+                    template.getId() !== payload.constructionTemplate.getId()
+                )];
+            }
+
+            return currentTemplates.map((template) =>
+                template.getId() === payload.originalConstructionTemplateId ? payload.constructionTemplate : template
+            );
+        });
     }
 
     function addConfigListValue(listName: string, value: string) {
@@ -898,8 +988,11 @@ export default function EnginePage() {
                     configLists={configLists}
                     morphemes={morphemes}
                     alterationDefinitions={alterationDefinitions}
+                    patternTemplates={patternTemplates}
+                    constructionTemplates={constructionTemplates}
                     onClose={() => setEditorModal(null)}
                     onSubmit={upsertPattern}
+                    onSaveTemplate={upsertPatternTemplate}
                 />
             )}
 
@@ -1182,17 +1275,27 @@ function PatternEditorModal({
     configLists,
     morphemes,
     alterationDefinitions,
+    patternTemplates,
+    constructionTemplates,
     onClose,
     onSubmit,
+    onSaveTemplate,
 }: {
     modal: Extract<EditorModal, { kind: "pattern" }>;
     configLists: ConfigListMap;
     morphemes: EngineMorpheme[];
     alterationDefinitions: EngineAlterationDefinition[];
+    patternTemplates: EnginePatternTemplate[];
+    constructionTemplates: EngineConstructionTemplate[];
     onClose: () => void;
     onSubmit: (pattern: EnginePattern, originalId?: string) => void;
+    onSaveTemplate: (payload: PatternTemplateSavePayload) => void;
 }) {
     const originalId = modal.pattern?.getId();
+    const [selectedConstructionTemplateId, setSelectedConstructionTemplateId] = useState("");
+    const [templateSaveId, setTemplateSaveId] = useState(() =>
+        modal.pattern?.getId() ? `${modal.pattern.getId()}Template` : ""
+    );
     const [form, setForm] = useState<PatternFormState>(() => ({
         id: modal.pattern?.getId() ?? "",
         constructionType: modal.pattern?.getConstructionType() ?? "",
@@ -1205,6 +1308,7 @@ function PatternEditorModal({
     }));
     const availableTags = configLists.tags ?? [];
     const constructionTypeOptions = configValues(configLists, "constructionTypes", form.constructionType);
+    const templateOptions = constructionTemplates.filter((template) => template.getIsEnabled());
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
         const { name, value, type } = event.target;
@@ -1237,6 +1341,84 @@ function PatternEditorModal({
         }));
     }
 
+    function loadSelectedTemplate() {
+        const constructionTemplate = constructionTemplates.find((template) =>
+            template.getId() === selectedConstructionTemplateId
+        );
+
+        if (constructionTemplate === undefined) return;
+
+        const patternTemplate = patternTemplates.find((template) =>
+            constructionTemplate.getPatternTemplateIds().includes(template.getId())
+        );
+
+        if (patternTemplate === undefined) return;
+
+        setForm((currentForm) => ({
+            ...currentForm,
+            id: currentForm.id || patternTemplate.getId().replace(/Template$/i, ""),
+            constructionType: patternTemplate.getConstructionType(),
+            koreanTemplate: patternTemplate.getDefaultKoreanTemplate(),
+            englishTemplate: patternTemplate.getDefaultEnglishTemplate(),
+            tags: patternTemplate.getDefaultTags(),
+            notes: patternTemplate.getNotes(),
+            slots: patternTemplate.getTemplateSlots().map(patternTemplateSlotToForm),
+        }));
+    }
+
+    function saveCurrentAsTemplate() {
+        const normalizedTemplateId = templateSaveId.trim() || `${form.id.trim() || "pattern"}Template`;
+        const patternTemplateId = normalizedTemplateId.endsWith("PatternTemplate")
+            ? normalizedTemplateId
+            : `${normalizedTemplateId}PatternTemplate`;
+        const constructionTemplateId = normalizedTemplateId.endsWith("ConstructionTemplate")
+            ? normalizedTemplateId
+            : `${normalizedTemplateId}ConstructionTemplate`;
+
+        const existingConstructionTemplate = constructionTemplates.find((template) =>
+            template.getId() === constructionTemplateId
+        );
+        const existingPatternTemplate = patternTemplates.find((template) =>
+            template.getId() === patternTemplateId
+        );
+
+        onSaveTemplate({
+            patternTemplate: new EnginePatternTemplate(
+                patternTemplateId,
+                form.constructionType.trim(),
+                form.koreanTemplate.trim(),
+                form.englishTemplate.trim(),
+                form.slots.map(patternTemplateSlotFromForm).filter((slot) => slot.id !== ""),
+                uniqueSorted(form.slots.flatMap((slot) => slot.alterationDefinitionIds)),
+                form.tags,
+                [],
+                [],
+                [],
+                true,
+                form.notes.trim()
+            ),
+            constructionTemplate: new EngineConstructionTemplate(
+                constructionTemplateId,
+                form.constructionType.trim(),
+                [patternTemplateId],
+                [],
+                [],
+                uniqueSorted(form.slots.map((slot) => slot.role.trim()).filter(Boolean)),
+                form.tags,
+                [],
+                [],
+                [],
+                true,
+                form.notes.trim()
+            ),
+            originalConstructionTemplateId: existingConstructionTemplate?.getId(),
+            originalPatternTemplateId: existingPatternTemplate?.getId(),
+        });
+
+        setSelectedConstructionTemplateId(constructionTemplateId);
+        setTemplateSaveId(normalizedTemplateId);
+    }
+
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         onSubmit(
@@ -1257,6 +1439,29 @@ function PatternEditorModal({
     return (
         <Modal isOpen onClose={onClose} title={modal.mode === "add" ? "Add Pattern" : "Edit Pattern"} footer={<ModalFooter formId="engine-pattern-form" onClose={onClose} />}>
             <form id="engine-pattern-form" className={styles.modalForm} onSubmit={handleSubmit}>
+                <section className={styles.templateControlBar}>
+                    <label className={styles.formField}>
+                        Load Construction Template
+                        <select value={selectedConstructionTemplateId} onChange={(event) => setSelectedConstructionTemplateId(event.target.value)}>
+                            <option value="">Choose a template...</option>
+                            {templateOptions.map((template) => (
+                                <option key={template.getId()} value={template.getId()}>
+                                    {template.getId()} · {template.getConstructionType()}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <button type="button" className={styles.secondaryButton} onClick={loadSelectedTemplate} disabled={selectedConstructionTemplateId === ""}>
+                        Load
+                    </button>
+                    <label className={styles.formField}>
+                        Save Current As
+                        <input value={templateSaveId} onChange={(event) => setTemplateSaveId(event.target.value)} placeholder="template id" />
+                    </label>
+                    <button type="button" className={styles.secondaryButton} onClick={saveCurrentAsTemplate}>
+                        Save Template
+                    </button>
+                </section>
                 <div className={styles.twoColumnForm}>
                     <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
                     <SelectField label="Construction Type" name="constructionType" value={form.constructionType} options={constructionTypeOptions} onChange={handleChange} required />

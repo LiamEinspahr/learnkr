@@ -3,6 +3,8 @@ import type { EngineAlterationDefinition } from "../engine/structure/engine-alte
 import { EngineMorpheme } from "../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../engine/structure/engine-morpheme/EngineMorphemeFormality";
 import { EnginePattern } from "../engine/structure/engine-pattern/EnginePattern";
+import { EngineConstructionTemplate } from "../engine/structure/engine-template/EngineConstructionTemplate";
+import { EnginePatternTemplate, type EnginePatternTemplateSlot } from "../engine/structure/engine-template/EnginePatternTemplate";
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
 import { db } from "../lib/firebase";
 import { normalizeFirestoreDates } from "./firestoreUtils";
@@ -13,6 +15,8 @@ export type EngineConfigPayload = {
     patterns: EnginePattern[];
     morphemes: EngineMorpheme[];
     alterationDefinitions: EngineAlterationDefinition[];
+    patternTemplates: EnginePatternTemplate[];
+    constructionTemplates: EngineConstructionTemplate[];
     configLists: EngineConfigListMap;
 };
 
@@ -20,6 +24,8 @@ type EngineConfigDocument = {
     patterns: EnginePatternData[];
     morphemes: EngineMorphemeData[];
     alterationDefinitions: EngineAlterationDefinition[];
+    patternTemplates?: EnginePatternTemplateData[];
+    constructionTemplates?: EngineConstructionTemplateData[];
     configLists: EngineConfigListMap;
     updatedAt: Date;
 };
@@ -32,6 +38,36 @@ type EnginePatternData = {
     slots: EngineSlotData[];
     isEnabled: boolean;
     tags: string[];
+    notes: string;
+};
+
+type EnginePatternTemplateData = {
+    id: string;
+    constructionType: string;
+    defaultKoreanTemplate: string;
+    defaultEnglishTemplate: string;
+    templateSlots: EnginePatternTemplateSlot[];
+    suggestedAlterationDefinitionIds: string[];
+    defaultTags: string[];
+    defaultNaturalnessTags: string[];
+    preferredSemanticFrameIds: string[];
+    blockedSemanticFrameIds: string[];
+    isEnabled: boolean;
+    notes: string;
+};
+
+type EngineConstructionTemplateData = {
+    id: string;
+    constructionType: string;
+    patternTemplateIds: string[];
+    alterationTemplateIds: string[];
+    morphemeTemplateIds: string[];
+    requiredSlotRoles: string[];
+    defaultPatternTags: string[];
+    defaultNaturalnessTags: string[];
+    preferredSemanticFrameIds: string[];
+    preferredRegisterProfileIds: string[];
+    isEnabled: boolean;
     notes: string;
 };
 
@@ -90,6 +126,8 @@ function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDo
         patterns: config.patterns.map(serializePattern),
         morphemes: config.morphemes.map(serializeMorpheme),
         alterationDefinitions: config.alterationDefinitions,
+        patternTemplates: config.patternTemplates.map(serializePatternTemplate),
+        constructionTemplates: config.constructionTemplates.map(serializeConstructionTemplate),
         configLists: config.configLists,
     };
 }
@@ -99,6 +137,8 @@ function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayl
         patterns: (config.patterns ?? []).map(deserializePattern),
         morphemes: (config.morphemes ?? []).map(deserializeMorpheme),
         alterationDefinitions: config.alterationDefinitions ?? [],
+        patternTemplates: (config.patternTemplates ?? []).map(deserializePatternTemplate),
+        constructionTemplates: (config.constructionTemplates ?? []).map(deserializeConstructionTemplate),
         configLists: config.configLists ?? {},
     };
 }
@@ -126,6 +166,74 @@ function deserializePattern(pattern: EnginePatternData): EnginePattern {
         pattern.isEnabled,
         pattern.tags ?? [],
         pattern.notes ?? ""
+    );
+}
+
+function serializePatternTemplate(template: EnginePatternTemplate): EnginePatternTemplateData {
+    return {
+        id: template.getId(),
+        constructionType: template.getConstructionType(),
+        defaultKoreanTemplate: template.getDefaultKoreanTemplate(),
+        defaultEnglishTemplate: template.getDefaultEnglishTemplate(),
+        templateSlots: template.getTemplateSlots(),
+        suggestedAlterationDefinitionIds: template.getSuggestedAlterationDefinitionIds(),
+        defaultTags: template.getDefaultTags(),
+        defaultNaturalnessTags: template.getDefaultNaturalnessTags(),
+        preferredSemanticFrameIds: template.getPreferredSemanticFrameIds(),
+        blockedSemanticFrameIds: template.getBlockedSemanticFrameIds(),
+        isEnabled: template.getIsEnabled(),
+        notes: template.getNotes(),
+    };
+}
+
+function deserializePatternTemplate(template: EnginePatternTemplateData): EnginePatternTemplate {
+    return new EnginePatternTemplate(
+        template.id,
+        template.constructionType,
+        template.defaultKoreanTemplate,
+        template.defaultEnglishTemplate,
+        template.templateSlots ?? [],
+        template.suggestedAlterationDefinitionIds ?? [],
+        template.defaultTags ?? [],
+        template.defaultNaturalnessTags ?? [],
+        template.preferredSemanticFrameIds ?? [],
+        template.blockedSemanticFrameIds ?? [],
+        template.isEnabled,
+        template.notes ?? ""
+    );
+}
+
+function serializeConstructionTemplate(template: EngineConstructionTemplate): EngineConstructionTemplateData {
+    return {
+        id: template.getId(),
+        constructionType: template.getConstructionType(),
+        patternTemplateIds: template.getPatternTemplateIds(),
+        alterationTemplateIds: template.getAlterationTemplateIds(),
+        morphemeTemplateIds: template.getMorphemeTemplateIds(),
+        requiredSlotRoles: template.getRequiredSlotRoles(),
+        defaultPatternTags: template.getDefaultPatternTags(),
+        defaultNaturalnessTags: template.getDefaultNaturalnessTags(),
+        preferredSemanticFrameIds: template.getPreferredSemanticFrameIds(),
+        preferredRegisterProfileIds: template.getPreferredRegisterProfileIds(),
+        isEnabled: template.getIsEnabled(),
+        notes: template.getNotes(),
+    };
+}
+
+function deserializeConstructionTemplate(template: EngineConstructionTemplateData): EngineConstructionTemplate {
+    return new EngineConstructionTemplate(
+        template.id,
+        template.constructionType,
+        template.patternTemplateIds ?? [],
+        template.alterationTemplateIds ?? [],
+        template.morphemeTemplateIds ?? [],
+        template.requiredSlotRoles ?? [],
+        template.defaultPatternTags ?? [],
+        template.defaultNaturalnessTags ?? [],
+        template.preferredSemanticFrameIds ?? [],
+        template.preferredRegisterProfileIds ?? [],
+        template.isEnabled,
+        template.notes ?? ""
     );
 }
 
