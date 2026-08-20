@@ -10,6 +10,7 @@ export class EngineMorpheme {
     private id: string;
     private isEnabled: boolean;
     private korean: string;
+    private naturalnessTags: string[];
     private notes: string;
     private tags: string[];
 
@@ -22,7 +23,8 @@ export class EngineMorpheme {
         isEnabled: boolean,
         hasBatchim: boolean,
         formality: EngineMorphemeFormality,
-        notes: string
+        notes: string,
+        naturalnessTags: string[] = []
     ) {
         this.id = id;
         this.korean = korean;
@@ -33,6 +35,7 @@ export class EngineMorpheme {
         this.hasBatchim = hasBatchim;
         this.formality = formality;
         this.notes = notes;
+        this.naturalnessTags = naturalnessTags;
     }
 
     public getCategory(): EngineMorphemeCategory {
@@ -97,6 +100,14 @@ export class EngineMorpheme {
 
     public setNotes(notes: string): void {
         this.notes = notes;
+    }
+
+    public getNaturalnessTags(): string[] {
+        return this.naturalnessTags;
+    }
+
+    public setNaturalnessTags(naturalnessTags: string[]): void {
+        this.naturalnessTags = naturalnessTags;
     }
 
     public getTags(): string[] {

@@ -8,6 +8,7 @@ export class EnginePattern {
     private id: string;
     private isEnabled: boolean;
     private koreanTemplate: string;
+    private naturalnessTags: string[];
     private notes: string;
     private slots: EngineSlot[];
     private tags: string[];
@@ -21,7 +22,8 @@ export class EnginePattern {
         slots: EngineSlot[],
         isEnabled: boolean,
         tags: string[],
-        notes: string
+        notes: string,
+        naturalnessTags: string[] = []
         ) {
             this.id = id;
             this.constructionType = constructionType;
@@ -31,6 +33,7 @@ export class EnginePattern {
             this.isEnabled = isEnabled;
             this.tags = tags;
             this.notes = notes;
+            this.naturalnessTags = naturalnessTags;
         }
 
     public getConstructionType(): EngineConstructionType {
@@ -95,6 +98,14 @@ export class EnginePattern {
 
     public setNotes(notes: string): void {
         this.notes = notes;
+    }
+
+    public getNaturalnessTags(): string[] {
+        return this.naturalnessTags;
+    }
+
+    public setNaturalnessTags(naturalnessTags: string[]): void {
+        this.naturalnessTags = naturalnessTags;
     }
 
 
