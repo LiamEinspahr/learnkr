@@ -1,14 +1,17 @@
 import { EngineStructure } from "../../structure/EngineStructure";
 import { EngineOutput } from "../../structure/engine-output/EngineOutput";
+import { EngineMorpheme } from "../../structure/engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "../../structure/engine-pattern/EnginePattern";
 import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
 import { EngineOrchestrator } from "../engine-orchestrator/EngineOrchestrator";
+import { EngineRenderer } from "../engine-renderer/EngineRenderer";
 
 export class EngineGenerator {
 
     private id: string;
     private notes: string;
     private orchestrator: EngineOrchestrator;
+    private renderer: EngineRenderer;
 
     constructor(
         id: string,
@@ -16,11 +19,16 @@ export class EngineGenerator {
         orchestrator = new EngineOrchestrator(
             "defaultOrchestrator",
             "Default orchestrator for engine generation."
+        ),
+        renderer = new EngineRenderer(
+            "defaultRenderer",
+            "Default renderer for engine generation."
         )
     ) {
         this.id = id;
         this.notes = notes;
         this.orchestrator = orchestrator;
+        this.renderer = renderer;
     }
 
     public getId(): string {
@@ -53,7 +61,7 @@ export class EngineGenerator {
             return null;
         }
 
-        return this.orchestrator.resolvePattern(
+        return this.generateFromPattern(
             pattern,
             structure.getMorphemes(),
             alterationDefinitions
@@ -77,10 +85,39 @@ export class EngineGenerator {
             return null;
         }
 
-        return this.orchestrator.resolvePattern(
+        return this.generateFromPattern(
             pattern,
             structure.getMorphemes(),
             alterationDefinitions
+        );
+    }
+
+    private generateFromPattern(
+        pattern: EnginePattern,
+        morphemes: EngineMorpheme[],
+        alterationDefinitions?: EngineAlterationDefinition[]
+    ): EngineOutput {
+        const resolvedPattern = this.orchestrator.resolvePattern(
+            pattern,
+            morphemes,
+            alterationDefinitions
+        );
+
+        const renderedPattern = this.renderer.renderPattern(
+            pattern.getKoreanTemplate(),
+            pattern.getEnglishTemplate(),
+            resolvedPattern.koreanSlotValues,
+            resolvedPattern.englishSlotValues
+        );
+
+        return new EngineOutput(
+            crypto.randomUUID(),
+            renderedPattern.korean,
+            renderedPattern.english,
+            pattern.getId(),
+            resolvedPattern.resolvedSlotMorphemeIds,
+            resolvedPattern.isComplete,
+            "Generated from engine pattern."
         );
     }
 

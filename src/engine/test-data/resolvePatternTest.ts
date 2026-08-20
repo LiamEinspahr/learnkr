@@ -1,21 +1,29 @@
 import { engineStructureTestData } from "../test-data/EngineStructureTestData";
-import { EngineOrchestrator } from "../cycle/engine-orchestrator/EngineOrchestrator";
+import { EngineGenerator } from "../cycle/engine-generator/EngineGenerator";
 import type { EngineAlterationDefinition } from "../structure/engine-alteration-definition/EngineAlterationDefinition";
+import { EngineStructure } from "../structure/EngineStructure";
 import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
 
-const orchestrator = new EngineOrchestrator(
-    "testOrchestrator",
+const generator = new EngineGenerator(
+    "testGenerator",
     "Manual test runner"
 );
-
-const morphemes = engineStructureTestData.getMorphemes();
 
 for (const currPattern of engineStructureTestData.getPatterns()) {
     console.log("\n=========================================");
     console.log(`Pattern: ${currPattern.getId()}`);
 
-    const output = orchestrator.resolvePattern(currPattern, morphemes);
+    const output = generator.generateFromPatternId(
+        engineStructureTestData,
+        currPattern.getId()
+    );
+
+    if (output === null) {
+        console.log("No output generated.");
+        console.log("=========================================\n");
+        continue;
+    }
 
     console.log(`Korean: ${output.getKorean()}`);
     console.log(`English: ${output.getEnglish()}`);
@@ -95,16 +103,28 @@ const chainedPattern = new EnginePattern(
     "Tests chained alterations."
 );
 
-const chainedOutput = orchestrator.resolvePattern(
-    chainedPattern,
-    morphemes,
+const chainedStructure = new EngineStructure(
+    "chainedAlterationTestStructure",
+    engineStructureTestData.getMorphemes(),
+    [chainedPattern],
+    true,
+    "Temporary structure for chained alteration testing."
+);
+
+const chainedOutput = generator.generateFromPatternId(
+    chainedStructure,
+    chainedPattern.getId(),
     chainAlterationDefinitions
 );
 
 console.log("\n=========================================");
 console.log(`Pattern: ${chainedPattern.getId()}`);
-console.log(`Korean: ${chainedOutput.getKorean()}`);
-console.log(`English: ${chainedOutput.getEnglish()}`);
-console.log(`Complete: ${chainedOutput.getIsComplete()}`);
-console.log("Resolved morphemes:", chainedOutput.getResolvedSlotMorphemeIds());
+if (chainedOutput === null) {
+    console.log("No output generated.");
+} else {
+    console.log(`Korean: ${chainedOutput.getKorean()}`);
+    console.log(`English: ${chainedOutput.getEnglish()}`);
+    console.log(`Complete: ${chainedOutput.getIsComplete()}`);
+    console.log("Resolved morphemes:", chainedOutput.getResolvedSlotMorphemeIds());
+}
 console.log("=========================================\n");
