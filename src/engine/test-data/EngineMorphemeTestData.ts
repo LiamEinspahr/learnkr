@@ -1,6 +1,7 @@
 import { EngineMorpheme } from "../structure/engine-morpheme/EngineMorpheme";
+import { engineDefaultImportPayload } from "../defaults/EngineDefaultImportPayload";
 
-export const engineMorphemeTestData: EngineMorpheme[] = [
+const baseEngineMorphemeTestData: EngineMorpheme[] = [
     new EngineMorpheme(
         "coffee",
         "커피",
@@ -255,3 +256,18 @@ export const engineMorphemeTestData: EngineMorpheme[] = [
         "Fallback counter for generic objects."
     ),
 ];
+
+export const engineMorphemeTestData: EngineMorpheme[] = mergeMorphemes([
+    ...baseEngineMorphemeTestData,
+    ...engineDefaultImportPayload.morphemes,
+]);
+
+function mergeMorphemes(morphemes: EngineMorpheme[]): EngineMorpheme[] {
+    const morphemesById = new Map<string, EngineMorpheme>();
+
+    for (const morpheme of morphemes) {
+        morphemesById.set(morpheme.getId(), morpheme);
+    }
+
+    return [...morphemesById.values()];
+}

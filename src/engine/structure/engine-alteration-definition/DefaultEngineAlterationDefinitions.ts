@@ -1,6 +1,7 @@
 import type { EngineAlterationDefinition } from "./EngineAlterationDefinition";
+import { engineDefaultImportPayload } from "../../defaults/EngineDefaultImportPayload";
 
-export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = [
+const baseDefaultEngineAlterationDefinitions: EngineAlterationDefinition[] = [
     {
         id: "attributivePresent",
         label: "Attributive Present",
@@ -264,3 +265,21 @@ export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] = 
         ],
     },
 ];
+
+export const defaultEngineAlterationDefinitions: EngineAlterationDefinition[] =
+    mergeAlterationDefinitions([
+        ...baseDefaultEngineAlterationDefinitions,
+        ...engineDefaultImportPayload.alterationDefinitions,
+    ]);
+
+function mergeAlterationDefinitions(
+    alterationDefinitions: EngineAlterationDefinition[]
+): EngineAlterationDefinition[] {
+    const definitionsById = new Map<string, EngineAlterationDefinition>();
+
+    for (const alterationDefinition of alterationDefinitions) {
+        definitionsById.set(alterationDefinition.id, alterationDefinition);
+    }
+
+    return [...definitionsById.values()];
+}

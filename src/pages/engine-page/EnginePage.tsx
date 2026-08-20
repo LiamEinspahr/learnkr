@@ -16,6 +16,7 @@ import type { EngineMorphemeFormality } from "../../engine/structure/engine-morp
 import { EnginePattern } from "../../engine/structure/engine-pattern/EnginePattern";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
+import { engineDefaultImportPayload } from "../../engine/defaults/EngineDefaultImportPayload";
 import { auth } from "../../lib/firebase";
 import { fetchEngineConfig, saveEngineConfig } from "../../services/engineService";
 import styles from "./EnginePage.module.css";
@@ -65,7 +66,7 @@ type SlotFormState = {
     chanceToInclude: string;
     linkedSlotId: string;
     fallbackMorphemeId: string;
-    alterationDefinitionId: string;
+    alterationDefinitionIds: string[];
     notes: string;
 };
 
@@ -116,6 +117,28 @@ const operationTypes: AlterationOperationType[] = [
     "applyAEO",
 ];
 
+const operationDescriptions: Record<AlterationOperationType, string> = {
+    set: "Replace the target text completely.",
+    removeEnding: "Remove this exact ending if it is present.",
+    replaceEnding: "Swap one exact ending for another.",
+    append: "Add text to the end of the target.",
+    attachFinalConsonant: "Attach a final consonant to the last syllable.",
+    removeFinalBatchim: "Remove the final batchim, optionally only if it matches.",
+    replaceFinalBatchim: "Change one final batchim into another.",
+    applyAEO: "Apply 아/어 contraction, then add the suffix.",
+};
+
+const conditionDescriptions: Record<AlterationConditionType, string> = {
+    categoryIs: "Target morpheme category is one of these.",
+    hasTag: "Target morpheme has this tag.",
+    lacksTag: "Target morpheme does not have this tag.",
+    hasBatchim: "Target stem does or does not end with batchim.",
+    finalBatchimIs: "Target stem ends with one of these final consonants.",
+    finalBatchimIsNot: "Target stem does not end with these final consonants.",
+    baseEndsWith: "Current target text ends with one of these strings.",
+    stemEndsWith: "Target text without 다 ends with one of these strings.",
+};
+
 const generator = new EngineGenerator(
     "enginePageGenerator",
     "Generator used by the Engine practice page."
@@ -137,6 +160,56 @@ function configValues(configLists: ConfigListMap, listName: string, currentValue
         ...(configLists[listName] ?? []),
         ...(currentValue ? [currentValue] : []),
     ]);
+}
+
+function mergeMorphemesById(
+    currentMorphemes: EngineMorpheme[],
+    incomingMorphemes: EngineMorpheme[]
+) {
+    const morphemesById = new Map<string, EngineMorpheme>();
+
+    for (const morpheme of currentMorphemes) {
+        morphemesById.set(morpheme.getId(), morpheme);
+    }
+
+    for (const morpheme of incomingMorphemes) {
+        morphemesById.set(morpheme.getId(), morpheme);
+    }
+
+    return [...morphemesById.values()];
+}
+
+function mergeAlterationDefinitionsById(
+    currentDefinitions: EngineAlterationDefinition[],
+    incomingDefinitions: EngineAlterationDefinition[]
+) {
+    const definitionsById = new Map<string, EngineAlterationDefinition>();
+
+    for (const definition of currentDefinitions) {
+        definitionsById.set(definition.id, definition);
+    }
+
+    for (const definition of incomingDefinitions) {
+        definitionsById.set(definition.id, definition);
+    }
+
+    return [...definitionsById.values()];
+}
+
+function mergeConfigLists(
+    currentLists: ConfigListMap,
+    incomingLists: ConfigListMap
+) {
+    const mergedLists: ConfigListMap = { ...currentLists };
+
+    for (const [listName, values] of Object.entries(incomingLists)) {
+        mergedLists[listName] = uniqueSorted([
+            ...(mergedLists[listName] ?? []),
+            ...values,
+        ]);
+    }
+
+    return mergedLists;
 }
 
 function getInitialConfigLists(
@@ -196,7 +269,7 @@ function createSlotForm(index: number): SlotFormState {
         chanceToInclude: "1",
         linkedSlotId: "",
         fallbackMorphemeId: "",
-        alterationDefinitionId: "none",
+        alterationDefinitionIds: [],
         notes: "",
     };
 }
@@ -213,7 +286,7 @@ function slotToForm(slot: EngineSlot, index: number): SlotFormState {
         chanceToInclude: String(slot.getChanceToInclude()),
         linkedSlotId: slot.getLinkedSlotId() ?? "",
         fallbackMorphemeId: slot.getFallbackMorphemeId() ?? "",
-        alterationDefinitionId: slot.getAlterationDefinitionId(),
+        alterationDefinitionIds: slot.getAlterationDefinitionIds(),
         notes: slot.getNotes(),
     };
 }
@@ -230,7 +303,7 @@ function slotFromForm(slot: SlotFormState) {
         slot.linkedSlotId.trim() || null,
         slot.fallbackMorphemeId.trim() || null,
         slot.notes.trim(),
-        slot.alterationDefinitionId.trim() || "none"
+        slot.alterationDefinitionIds
     );
 }
 
@@ -557,6 +630,18 @@ export default function EnginePage() {
         }));
     }
 
+    function handleImportDefaultEnginePayload() {
+        setMorphemes((currentMorphemes) =>
+            mergeMorphemesById(currentMorphemes, engineDefaultImportPayload.morphemes)
+        );
+        setAlterationDefinitions((currentDefinitions) =>
+            mergeAlterationDefinitionsById(currentDefinitions, engineDefaultImportPayload.alterationDefinitions)
+        );
+        setConfigLists((currentLists) =>
+            mergeConfigLists(currentLists, engineDefaultImportPayload.configLists)
+        );
+    }
+
     const latestOutput = outputs[0] ?? null;
 
     return (
@@ -659,6 +744,16 @@ export default function EnginePage() {
                             </button>
                         ))}
                     </nav>
+
+                    <div className={styles.defaultImportBar}>
+                        <div>
+                            <strong>Offline Defaults</strong>
+                            <span>Merge common conjugations, quotatives, particles, and degree adverbs into this Firebase config.</span>
+                        </div>
+                        <button type="button" className={styles.primaryButton} onClick={handleImportDefaultEnginePayload}>
+                            Import Defaults
+                        </button>
+                    </div>
 
                     <div className={styles.configSearch}>
                         <label htmlFor="engine-config-search">Search {configTab === "vocabularies" ? "Config Lists" : configTab}</label>
@@ -1232,9 +1327,8 @@ function SlotEditorCard({
         ...(slot.fallbackMorphemeId ? [slot.fallbackMorphemeId] : []),
     ]);
     const alterationOptions = uniqueSorted([
-        "none",
         ...alterationDefinitions.map((definition) => definition.id),
-        ...(slot.alterationDefinitionId ? [slot.alterationDefinitionId] : []),
+        ...slot.alterationDefinitionIds,
     ]);
 
     function handleSlotChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
@@ -1260,8 +1354,12 @@ function SlotEditorCard({
                 </label>
                 <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Alteration Rule" name="alterationDefinitionId" value={slot.alterationDefinitionId} options={alterationOptions} onChange={handleSlotChange} />
             </div>
+            <AlterationChainPicker
+                alterationDefinitionIds={slot.alterationDefinitionIds}
+                alterationOptions={alterationOptions}
+                onChange={(alterationDefinitionIds) => onChange({ alterationDefinitionIds })}
+            />
             <div className={styles.checkboxGroup}>
                 <label className={styles.checkboxLabel}>
                     <input type="checkbox" name="isRequired" checked={slot.isRequired} onChange={handleSlotChange} />
@@ -1277,6 +1375,76 @@ function SlotEditorCard({
                 <textarea name="notes" value={slot.notes} onChange={handleSlotChange} rows={2} />
             </label>
         </section>
+    );
+}
+
+function AlterationChainPicker({
+    alterationDefinitionIds,
+    alterationOptions,
+    onChange,
+}: {
+    alterationDefinitionIds: string[];
+    alterationOptions: string[];
+    onChange: (alterationDefinitionIds: string[]) => void;
+}) {
+    const [selectedAlterationId, setSelectedAlterationId] = useState("");
+    const availableOptions = alterationOptions.filter((option) =>
+        !alterationDefinitionIds.includes(option)
+    );
+
+    function addAlteration() {
+        if (selectedAlterationId === "") return;
+
+        onChange([...alterationDefinitionIds, selectedAlterationId]);
+        setSelectedAlterationId("");
+    }
+
+    function removeAlteration(indexToRemove: number) {
+        onChange(alterationDefinitionIds.filter((_, index) => index !== indexToRemove));
+    }
+
+    function moveAlteration(indexToMove: number, direction: -1 | 1) {
+        const nextIndex = indexToMove + direction;
+
+        if (nextIndex < 0 || nextIndex >= alterationDefinitionIds.length) {
+            return;
+        }
+
+        const nextIds = [...alterationDefinitionIds];
+        const [movedId] = nextIds.splice(indexToMove, 1);
+        nextIds.splice(nextIndex, 0, movedId);
+        onChange(nextIds);
+    }
+
+    return (
+        <div className={styles.chainPicker}>
+            <span className={styles.tagPickerLabel}>Alteration Chain</span>
+            <div className={styles.chainAddRow}>
+                <select value={selectedAlterationId} onChange={(event) => setSelectedAlterationId(event.target.value)}>
+                    <option value="">Select alteration...</option>
+                    {availableOptions.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                    ))}
+                </select>
+                <button type="button" className={styles.secondaryButton} onClick={addAlteration}>Add</button>
+            </div>
+            {alterationDefinitionIds.length === 0 ? (
+                <p className={styles.emptyText}>No alteration chain.</p>
+            ) : (
+                <div className={styles.chainList}>
+                    {alterationDefinitionIds.map((alterationDefinitionId, index) => (
+                        <div key={`${alterationDefinitionId}-${index}`} className={styles.chainItem}>
+                            <span className={styles.chip}>{index + 1}. {alterationDefinitionId}</span>
+                            <div className={styles.valueActions}>
+                                <button type="button" className={styles.secondaryButton} disabled={index === 0} onClick={() => moveAlteration(index, -1)}>Up</button>
+                                <button type="button" className={styles.secondaryButton} disabled={index === alterationDefinitionIds.length - 1} onClick={() => moveAlteration(index, 1)}>Down</button>
+                                <button type="button" className={styles.dangerButton} onClick={() => removeAlteration(index)}>Remove</button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
     );
 }
 
@@ -1519,11 +1687,14 @@ function RuleEditorCard({
 
     return (
         <section className={styles.ruleEditorCard}>
-            <div className={styles.slotCardHeader}>
-                <strong>{rule.id || `Rule ${index + 1}`}</strong>
+            <div className={styles.ruleCardHeader}>
+                <div>
+                    <strong>{rule.id || `Rule ${index + 1}`}</strong>
+                    <span>Priority {rule.priority} · {rule.conditions.length} conditions · {rule.operations.length} operations</span>
+                </div>
                 <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
             </div>
-            <div className={styles.twoColumnForm}>
+            <div className={styles.ruleMetaGrid}>
                 <label className={styles.formField}>
                     Rule Id
                     <input value={rule.id} onChange={(event) => onChange({ id: event.target.value })} required />
@@ -1535,8 +1706,11 @@ function RuleEditorCard({
             </div>
 
             <div className={styles.ruleSubsection}>
-                <div className={styles.slotEditorHeader}>
-                    <strong>Conditions</strong>
+                <div className={styles.ruleSubsectionHeader}>
+                    <span>
+                        <strong>Conditions</strong>
+                        <small>All must match before operations run.</small>
+                    </span>
                     <button type="button" className={styles.secondaryButton} onClick={() => onChange({ conditions: [...rule.conditions, createCondition()] })}>
                         Add Condition
                     </button>
@@ -1557,8 +1731,11 @@ function RuleEditorCard({
             </div>
 
             <div className={styles.ruleSubsection}>
-                <div className={styles.slotEditorHeader}>
-                    <strong>Operations</strong>
+                <div className={styles.ruleSubsectionHeader}>
+                    <span>
+                        <strong>Operations</strong>
+                        <small>Applied in this order to the target text.</small>
+                    </span>
                     <button type="button" className={styles.secondaryButton} onClick={() => onChange({ operations: [...rule.operations, createOperation()] })}>
                         Add Operation
                     </button>
@@ -1602,7 +1779,7 @@ function ConditionEditor({
 
     return (
         <section className={styles.conditionCard}>
-            <div className={styles.conditionGrid}>
+            <div className={styles.compactRuleRow}>
                 <label className={styles.formField}>
                     Target
                     <select value={condition.target} onChange={(event) => updateTarget(event.target.value as EngineAlterationTarget)}>
@@ -1615,9 +1792,12 @@ function ConditionEditor({
                         {conditionTypes.map((type) => <option key={type} value={type}>{type}</option>)}
                     </select>
                 </label>
+                <span className={styles.ruleHint}>{conditionDescriptions[condition.type]}</span>
                 <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
             </div>
-            <ConditionValueEditor condition={condition} configLists={configLists} onChange={onChange} />
+            <div className={styles.ruleValueArea}>
+                <ConditionValueEditor condition={condition} configLists={configLists} onChange={onChange} />
+            </div>
         </section>
     );
 }
@@ -1689,8 +1869,8 @@ function OperationEditor({
     }
 
     return (
-        <section className={styles.conditionCard}>
-            <div className={styles.conditionGrid}>
+        <section className={`${styles.conditionCard} ${styles.operationCard}`}>
+            <div className={styles.compactRuleRow}>
                 <label className={styles.formField}>
                     Target
                     <select value={operation.target} onChange={(event) => updateTarget(event.target.value as EngineAlterationTarget)}>
@@ -1703,9 +1883,12 @@ function OperationEditor({
                         {operationTypes.map((type) => <option key={type} value={type}>{type}</option>)}
                     </select>
                 </label>
+                <span className={styles.ruleHint}>{operationDescriptions[operation.type]}</span>
                 <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
             </div>
-            <OperationValueEditor operation={operation} onChange={onChange} />
+            <div className={styles.ruleValueArea}>
+                <OperationValueEditor operation={operation} onChange={onChange} />
+            </div>
         </section>
     );
 }
@@ -1724,7 +1907,7 @@ function OperationValueEditor({
         case "attachFinalConsonant":
         case "removeFinalBatchim":
             return (
-                <label className={styles.formField}>
+                <label className={`${styles.formField} ${styles.compactValueField}`}>
                     Value
                     <input value={operation.value ?? ""} onChange={(event) => onChange({ ...operation, value: event.target.value })} />
                 </label>
@@ -1732,12 +1915,12 @@ function OperationValueEditor({
         case "replaceEnding":
         case "replaceFinalBatchim":
             return (
-                <div className={styles.twoColumnForm}>
-                    <label className={styles.formField}>
+                <div className={styles.compactValueGrid}>
+                    <label className={`${styles.formField} ${styles.compactValueField}`}>
                         From
                         <input value={operation.from} onChange={(event) => onChange({ ...operation, from: event.target.value })} />
                     </label>
-                    <label className={styles.formField}>
+                    <label className={`${styles.formField} ${styles.compactValueField}`}>
                         To
                         <input value={operation.to} onChange={(event) => onChange({ ...operation, to: event.target.value })} />
                     </label>
@@ -1745,7 +1928,7 @@ function OperationValueEditor({
             );
         case "applyAEO":
             return (
-                <label className={styles.formField}>
+                <label className={`${styles.formField} ${styles.compactValueField}`}>
                     Suffix
                     <input value={operation.suffix} onChange={(event) => onChange({ ...operation, suffix: event.target.value })} />
                 </label>

@@ -146,14 +146,30 @@ export class EngineAlteration {
             return;
         }
 
-        const alterationDefinition = this.findAlterationDefinition(
-            currentSlot.slot.getAlterationDefinitionId()
-        );
+        const alterationDefinitionIds = currentSlot.slot.getAlterationDefinitionIds();
 
-        if (alterationDefinition === null) {
-            return;
+        for (const alterationDefinitionId of alterationDefinitionIds) {
+            const alterationDefinition = this.findAlterationDefinition(alterationDefinitionId);
+
+            if (alterationDefinition === null) {
+                continue;
+            }
+
+            this.applyAlterationDefinition(
+                alterationDefinition,
+                currentSlotId,
+                orderedSlotIds,
+                resolvedSlots
+            );
         }
+    }
 
+    private applyAlterationDefinition(
+        alterationDefinition: EngineAlterationDefinition,
+        currentSlotId: string,
+        orderedSlotIds: string[],
+        resolvedSlots: Record<string, ResolvedEngineSlot>
+    ): void {
         const matchingRule = [...alterationDefinition.rules]
             .sort((firstRule, secondRule) => firstRule.priority - secondRule.priority)
             .find((rule) => this.doesRuleMatch(
@@ -184,7 +200,7 @@ export class EngineAlteration {
         return resolvedSlot.needsAlteration &&
             resolvedSlot.isIncluded &&
             resolvedSlot.morpheme !== null &&
-            resolvedSlot.slot.getAlterationDefinitionId() !== "none";
+            resolvedSlot.slot.getAlterationDefinitionIds().length > 0;
     }
 
     private findAlterationDefinition(

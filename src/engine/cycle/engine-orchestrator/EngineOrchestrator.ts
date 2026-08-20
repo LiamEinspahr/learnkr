@@ -133,7 +133,7 @@ export class EngineOrchestrator {
     private shouldSlotNeedAlteration(
         slot: EngineSlot
     ): boolean {
-        return slot.getAlterationDefinitionId() !== "none";
+        return slot.getAlterationDefinitionIds().length > 0;
     }
 
     private getKoreanSlotValues(

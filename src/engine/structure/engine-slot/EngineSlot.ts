@@ -14,7 +14,7 @@ export class EngineSlot {
     private linkedSlotId: string | null;
     private notes: string;
     private role: EngineSlotRole;
-    private alterationDefinitionId: EngineAlterationDefinitionId;
+    private alterationDefinitionIds: EngineAlterationDefinitionId[];
 
     constructor(
         id: string,
@@ -27,7 +27,7 @@ export class EngineSlot {
         linkedSlotId: string | null,
         fallbackMorphemeId: string | null,
         notes: string,
-        alterationDefinitionId: EngineAlterationDefinitionId = "none"
+        alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[] = []
     ) {
         this.id = id;
         this.category = category;
@@ -39,7 +39,7 @@ export class EngineSlot {
         this.linkedSlotId = linkedSlotId;
         this.fallbackMorphemeId = fallbackMorphemeId;
         this.notes = notes;
-        this.alterationDefinitionId = alterationDefinitionId;
+        this.alterationDefinitionIds = this.normalizeAlterationDefinitionIds(alterationDefinitionIds);
     }
 
     public getAllowedTags(): string[] {
@@ -123,11 +123,33 @@ export class EngineSlot {
     }
 
     public getAlterationDefinitionId(): EngineAlterationDefinitionId {
-        return this.alterationDefinitionId;
+        return this.alterationDefinitionIds[0] ?? "none";
     }
 
     public setAlterationDefinitionId(alterationDefinitionId: EngineAlterationDefinitionId): void {
-        this.alterationDefinitionId = alterationDefinitionId;
+        this.alterationDefinitionIds = this.normalizeAlterationDefinitionIds(alterationDefinitionId);
+    }
+
+    public getAlterationDefinitionIds(): EngineAlterationDefinitionId[] {
+        return this.alterationDefinitionIds;
+    }
+
+    public setAlterationDefinitionIds(alterationDefinitionIds: EngineAlterationDefinitionId[]): void {
+        this.alterationDefinitionIds = this.normalizeAlterationDefinitionIds(alterationDefinitionIds);
+    }
+
+    private normalizeAlterationDefinitionIds(
+        alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[]
+    ): EngineAlterationDefinitionId[] {
+        const ids = Array.isArray(alterationDefinitionIds)
+            ? alterationDefinitionIds
+            : [alterationDefinitionIds];
+
+        return ids
+            .map((alterationDefinitionId) => alterationDefinitionId.trim())
+            .filter((alterationDefinitionId) =>
+                alterationDefinitionId !== "" && alterationDefinitionId !== "none"
+            );
     }
 
 }

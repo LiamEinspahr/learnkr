@@ -46,7 +46,8 @@ type EngineSlotData = {
     linkedSlotId: string | null;
     fallbackMorphemeId: string | null;
     notes: string;
-    alterationDefinitionId: string;
+    alterationDefinitionId?: string;
+    alterationDefinitionIds?: string[];
 };
 
 type EngineMorphemeData = {
@@ -140,7 +141,7 @@ function serializeSlot(slot: EngineSlot): EngineSlotData {
         linkedSlotId: slot.getLinkedSlotId(),
         fallbackMorphemeId: slot.getFallbackMorphemeId(),
         notes: slot.getNotes(),
-        alterationDefinitionId: slot.getAlterationDefinitionId(),
+        alterationDefinitionIds: slot.getAlterationDefinitionIds(),
     };
 }
 
@@ -156,7 +157,7 @@ function deserializeSlot(slot: EngineSlotData): EngineSlot {
         slot.linkedSlotId ?? null,
         slot.fallbackMorphemeId ?? null,
         slot.notes ?? "",
-        slot.alterationDefinitionId ?? "none"
+        slot.alterationDefinitionIds ?? slot.alterationDefinitionId ?? []
     );
 }
 
