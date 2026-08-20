@@ -1,0 +1,109 @@
+import type { EngineMorphemeCategory } from "./EngineMorphemeCategory";
+import type { EngineMorphemeFormality } from "./EngineMorphemeFormality";
+
+export class EngineMorpheme {
+
+    private category: EngineMorphemeCategory;
+    private english: string;
+    private formality: EngineMorphemeFormality;
+    private hasBatchim: boolean;
+    private id: string;
+    private isEnabled: boolean;
+    private korean: string;
+    private notes: string;
+    private tags: string[];
+
+    constructor(
+        id: string,
+        korean: string,
+        english: string,
+        category: EngineMorphemeCategory,
+        tags: string[],
+        isEnabled: boolean,
+        hasBatchim: boolean,
+        formality: EngineMorphemeFormality,
+        notes: string
+    ) {
+        this.id = id;
+        this.korean = korean;
+        this.english = english;
+        this.category = category;
+        this.tags = tags;
+        this.isEnabled = isEnabled;
+        this.hasBatchim = hasBatchim;
+        this.formality = formality;
+        this.notes = notes;
+    }
+
+    public getCategory(): EngineMorphemeCategory {
+        return this.category;
+    }
+
+    public setCategory(category: EngineMorphemeCategory): void {
+        this.category = category;
+    }
+
+    public getEnglish(): string {
+        return this.english;
+    }
+
+    public setEnglish(english: string): void {
+        this.english = english;
+    }
+
+    public getFormality(): EngineMorphemeFormality {
+        return this.formality;
+    }
+
+    public setFormality(formality: EngineMorphemeFormality): void {
+        this.formality = formality;
+    }
+
+    public getHasBatchim(): boolean {
+        return this.hasBatchim;
+    }
+
+    public setHasBatchim(hasBatchim: boolean): void {
+        this.hasBatchim = hasBatchim;
+    }
+
+    public getId(): string {
+        return this.id;
+    }
+
+    public setId(id: string): void {
+        this.id = id;
+    }
+
+    public getIsEnabled(): boolean {
+        return this.isEnabled;
+    }
+
+    public setIsEnabled(isEnabled: boolean): void {
+        this.isEnabled = isEnabled;
+    }
+
+    public getKorean(): string {
+        return this.korean;
+    }
+
+    public setKorean(korean: string): void {
+        this.korean = korean;
+    }
+
+    public getNotes(): string {
+        return this.notes;
+    }
+
+    public setNotes(notes: string): void {
+        this.notes = notes;
+    }
+
+    public getTags(): string[] {
+        return this.tags;
+    }
+
+    public setTags(tags: string[]): void {
+        this.tags = tags;
+    }
+}

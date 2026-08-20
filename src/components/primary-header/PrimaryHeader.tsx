@@ -23,6 +23,9 @@ export default function PrimaryHeader() {
         <Link to="/characters" className={styles.primaryheader}>
           Characters
         </Link>
+        <Link to="/engine" className={styles.primaryheader}>
+          Engine
+        </Link>
         <Link to="/pattern-lab" className={styles.primaryheader}>
           Pattern Lab
         </Link>

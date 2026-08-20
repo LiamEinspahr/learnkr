@@ -1,0 +1,623 @@
+import type { EngineAlterationDefinition } from "../structure/engine-alteration-definition/EngineAlterationDefinition";
+import { EngineMorpheme } from "../structure/engine-morpheme/EngineMorpheme";
+
+const predicateCategories = ["Action", "DescriptiveState"];
+const nounLikeCategories = ["Drink", "Food", "Object", "Person", "LocationDirection", "Quantity", "Counter"];
+
+function aeoDefinition(
+    id: string,
+    label: string,
+    korean: string,
+    suffix: string,
+    notes: string,
+    kind: EngineAlterationDefinition["kind"] = "conjugation"
+): EngineAlterationDefinition {
+    return {
+        id,
+        label,
+        korean,
+        kind,
+        canChangeHostWord: true,
+        notes,
+        rules: [
+            {
+                id: "digeut-irregular",
+                priority: 10,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasTag", value: "digeut_irregular" },
+                    { target: "currentSlot", type: "finalBatchimIs", values: ["ㄷ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "replaceFinalBatchim", from: "ㄷ", to: "ㄹ" },
+                    { target: "currentSlot", type: "applyAEO", suffix },
+                ],
+                notes: "ㄷ irregular before 아/어.",
+            },
+            {
+                id: "bieup-irregular",
+                priority: 20,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasTag", value: "bieup_irregular" },
+                    { target: "currentSlot", type: "finalBatchimIs", values: ["ㅂ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "removeFinalBatchim", value: "ㅂ" },
+                    { target: "currentSlot", type: "append", value: `워${suffix}` },
+                ],
+                notes: "ㅂ irregular before 아/어.",
+            },
+            {
+                id: "default",
+                priority: 100,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "applyAEO", suffix },
+                ],
+                notes: "Default 아/어 contraction.",
+            },
+        ],
+    };
+}
+
+function eulDefinition(
+    id: string,
+    label: string,
+    korean: string,
+    suffix: string,
+    notes: string,
+    kind: EngineAlterationDefinition["kind"] = "conjugation"
+): EngineAlterationDefinition {
+    return {
+        id,
+        label,
+        korean,
+        kind,
+        canChangeHostWord: true,
+        notes,
+        rules: [
+            {
+                id: "rieul-batchim",
+                priority: 10,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "finalBatchimIs", values: ["ㄹ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "append", value: suffix },
+                ],
+                notes: "ㄹ batchim uses the bare suffix.",
+            },
+            {
+                id: "no-batchim",
+                priority: 20,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasBatchim", value: false },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "attachFinalConsonant", value: "ㄹ" },
+                    { target: "currentSlot", type: "append", value: suffix },
+                ],
+                notes: "No batchim takes ㄹ.",
+            },
+            {
+                id: "has-batchim-not-rieul",
+                priority: 30,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasBatchim", value: true },
+                    { target: "currentSlot", type: "finalBatchimIsNot", values: ["ㄹ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "append", value: `을${suffix}` },
+                ],
+                notes: "Batchim takes 을.",
+            },
+        ],
+    };
+}
+
+function euryeoDefinition(
+    id: string,
+    label: string,
+    korean: string,
+    notes: string
+): EngineAlterationDefinition {
+    return {
+        id,
+        label,
+        korean,
+        kind: "conjugation",
+        canChangeHostWord: true,
+        notes,
+        rules: [
+            {
+                id: "rieul-or-no-batchim",
+                priority: 10,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "finalBatchimIsNot", values: ["ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "append", value: "려고 하다" },
+                ],
+                notes: "No batchim or ㄹ batchim takes 려고 하다.",
+            },
+            {
+                id: "has-batchim-not-rieul",
+                priority: 20,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasBatchim", value: true },
+                    { target: "currentSlot", type: "finalBatchimIsNot", values: ["ㄹ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "append", value: "으려고 하다" },
+                ],
+                notes: "Batchim other than ㄹ takes 으려고 하다.",
+            },
+        ],
+    };
+}
+
+function simpleAppendDefinition(
+    id: string,
+    label: string,
+    korean: string,
+    suffix: string,
+    notes: string,
+    kind: EngineAlterationDefinition["kind"] = "conjugation",
+    categories: string[] = predicateCategories
+): EngineAlterationDefinition {
+    return {
+        id,
+        label,
+        korean,
+        kind,
+        canChangeHostWord: true,
+        notes,
+        rules: [
+            {
+                id: "default",
+                priority: 100,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: categories },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "append", value: suffix },
+                ],
+                notes,
+            },
+        ],
+    };
+}
+
+function linkedParticleDefinition(
+    id: string,
+    label: string,
+    korean: string,
+    batchimValue: string,
+    noBatchimValue: string,
+    notes: string
+): EngineAlterationDefinition {
+    return {
+        id,
+        label,
+        korean,
+        kind: "particle",
+        canChangeHostWord: false,
+        notes,
+        rules: [
+            {
+                id: "has-batchim",
+                priority: 10,
+                conditions: [
+                    { target: "linkedSlot", type: "hasBatchim", value: true },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "set", value: batchimValue },
+                ],
+                notes: `Batchim host takes ${batchimValue}.`,
+            },
+            {
+                id: "no-batchim",
+                priority: 20,
+                conditions: [
+                    { target: "linkedSlot", type: "hasBatchim", value: false },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "set", value: noBatchimValue },
+                ],
+                notes: `No-batchim host takes ${noBatchimValue}.`,
+            },
+        ],
+    };
+}
+
+export const engineDefaultImportPayload: {
+    morphemes: EngineMorpheme[];
+    alterationDefinitions: EngineAlterationDefinition[];
+    configLists: Record<string, string[]>;
+} = {
+    morphemes: [
+        new EngineMorpheme("degree_maeu", "매우", "very", "DegreeAdverb", ["degree_adverb", "high_degree", "formal"], true, false, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_aju", "아주", "very", "DegreeAdverb", ["degree_adverb", "high_degree"], true, false, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_neomu", "너무", "too / very", "DegreeAdverb", ["degree_adverb", "high_degree", "conversation"], true, false, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_jogeum", "조금", "a little", "DegreeAdverb", ["degree_adverb", "low_degree", "softener"], true, true, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_yakgan", "약간", "slightly", "DegreeAdverb", ["degree_adverb", "low_degree"], true, true, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_sangdanghi", "상당히", "quite / considerably", "DegreeAdverb", ["degree_adverb", "medium_high_degree"], true, false, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_kkwae", "꽤", "quite", "DegreeAdverb", ["degree_adverb", "medium_high_degree"], true, false, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_doege", "되게", "very", "DegreeAdverb", ["degree_adverb", "high_degree", "casual", "conversation"], true, false, "casual", "Common spoken degree adverb."),
+        new EngineMorpheme("degree_jeongmal", "정말", "really", "DegreeAdverb", ["degree_adverb", "emphasis", "conversation"], true, true, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_jinjja", "진짜", "really", "DegreeAdverb", ["degree_adverb", "emphasis", "casual", "conversation"], true, false, "casual", "Common spoken degree adverb."),
+        new EngineMorpheme("degree_mucheok", "무척", "very", "DegreeAdverb", ["degree_adverb", "high_degree"], true, true, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_jinjaro", "진짜로", "really", "DegreeAdverb", ["degree_adverb", "emphasis", "casual", "conversation"], true, false, "casual", "Common spoken degree adverb."),
+        new EngineMorpheme("degree_eomcheong", "엄청", "extremely", "DegreeAdverb", ["degree_adverb", "high_degree", "casual", "conversation"], true, true, "casual", "Common spoken degree adverb."),
+        new EngineMorpheme("degree_goengjanghi", "굉장히", "extremely", "DegreeAdverb", ["degree_adverb", "high_degree"], true, false, "neutral", "Common degree adverb."),
+        new EngineMorpheme("degree_wanjeon", "완전", "totally", "DegreeAdverb", ["degree_adverb", "high_degree", "casual", "conversation"], true, true, "casual", "Common spoken degree adverb."),
+        new EngineMorpheme("degree_jom", "좀", "a bit", "DegreeAdverb", ["degree_adverb", "low_degree", "softener", "conversation"], true, true, "casual", "Very common spoken softener."),
+        new EngineMorpheme("particle_topic", "은", "topic marker", "Particle", ["topic_particle", "particle"], true, true, "neutral", "Placeholder particle resolved by topicParticle."),
+        new EngineMorpheme("particle_subject", "이", "subject marker", "Particle", ["subject_particle", "particle"], true, false, "neutral", "Placeholder particle resolved by subjectParticle."),
+        new EngineMorpheme("particle_location", "에", "at / to", "Particle", ["location_particle", "particle"], true, false, "neutral", "Location particle."),
+        new EngineMorpheme("particle_instrumental_direction", "으로", "by / toward", "Particle", ["instrumental_direction_particle", "particle"], true, false, "neutral", "Placeholder particle resolved by instrumentalDirectionParticle."),
+    ],
+    alterationDefinitions: [
+        linkedParticleDefinition("topicParticle", "Topic Particle", "은/는", "은", "는", "Selects 은 or 는 from linked host batchim."),
+        linkedParticleDefinition("subjectParticle", "Subject Particle", "이/가", "이", "가", "Selects 이 or 가 from linked host batchim."),
+        linkedParticleDefinition("objectParticle", "Object Particle", "을/를", "을", "를", "Selects 을 or 를 from linked host batchim."),
+        {
+            id: "instrumentalDirectionParticle",
+            label: "Instrumental / Direction Particle",
+            korean: "으로/로",
+            kind: "particle",
+            canChangeHostWord: false,
+            notes: "Selects 으로 or 로 from linked host batchim, with ㄹ taking 로.",
+            rules: [
+                {
+                    id: "rieul-batchim",
+                    priority: 10,
+                    conditions: [{ target: "linkedSlot", type: "finalBatchimIs", values: ["ㄹ"] }],
+                    operations: [{ target: "currentSlot", type: "set", value: "로" }],
+                    notes: "ㄹ batchim takes 로.",
+                },
+                {
+                    id: "has-batchim-not-rieul",
+                    priority: 20,
+                    conditions: [
+                        { target: "linkedSlot", type: "hasBatchim", value: true },
+                        { target: "linkedSlot", type: "finalBatchimIsNot", values: ["ㄹ"] },
+                    ],
+                    operations: [{ target: "currentSlot", type: "set", value: "으로" }],
+                    notes: "Batchim other than ㄹ takes 으로.",
+                },
+                {
+                    id: "no-batchim",
+                    priority: 30,
+                    conditions: [{ target: "linkedSlot", type: "hasBatchim", value: false }],
+                    operations: [{ target: "currentSlot", type: "set", value: "로" }],
+                    notes: "No batchim takes 로.",
+                },
+            ],
+        },
+        {
+            id: "locationParticle",
+            label: "Location Particle",
+            korean: "에",
+            kind: "particle",
+            canChangeHostWord: false,
+            notes: "Static location particle.",
+            rules: [
+                {
+                    id: "default",
+                    priority: 100,
+                    conditions: [],
+                    operations: [{ target: "currentSlot", type: "set", value: "에" }],
+                    notes: "Always 에.",
+                },
+            ],
+        },
+        aeoDefinition("presentSimpleAEO", "Present Simple", "아/어", "", "Creates the informal 아/어 surface form."),
+        aeoDefinition("politePresent", "Polite Present", "아/어요", "요", "Creates the polite 아/어요 surface form."),
+        {
+            id: "politePast",
+            label: "Polite Past",
+            korean: "았/었어요",
+            kind: "conjugation",
+            canChangeHostWord: true,
+            notes: "Creates the polite past 았/었어요 surface form.",
+            rules: [
+                {
+                    id: "digeut-irregular",
+                    priority: 10,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                        { target: "currentSlot", type: "hasTag", value: "digeut_irregular" },
+                        { target: "currentSlot", type: "finalBatchimIs", values: ["ㄷ"] },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "replaceFinalBatchim", from: "ㄷ", to: "ㄹ" },
+                        { target: "currentSlot", type: "applyAEO", suffix: "" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㅆ" },
+                        { target: "currentSlot", type: "append", value: "어요" },
+                    ],
+                    notes: "듣다 -> 들었어요.",
+                },
+                {
+                    id: "bieup-irregular",
+                    priority: 20,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                        { target: "currentSlot", type: "hasTag", value: "bieup_irregular" },
+                        { target: "currentSlot", type: "finalBatchimIs", values: ["ㅂ"] },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "removeFinalBatchim", value: "ㅂ" },
+                        { target: "currentSlot", type: "append", value: "워" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㅆ" },
+                        { target: "currentSlot", type: "append", value: "어요" },
+                    ],
+                    notes: "춥다 -> 추웠어요.",
+                },
+                {
+                    id: "default",
+                    priority: 100,
+                    conditions: [{ target: "currentSlot", type: "categoryIs", values: predicateCategories }],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "applyAEO", suffix: "" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㅆ" },
+                        { target: "currentSlot", type: "append", value: "어요" },
+                    ],
+                    notes: "Default 았/었어요.",
+                },
+            ],
+        },
+        simpleAppendDefinition("presentProgressiveBase", "Present Progressive Base", "고 있다", "고 있다", "Creates 고 있다 for progressive actions."),
+        simpleAppendDefinition("wantToBase", "Want To Base", "고 싶다", "고 싶다", "Creates 고 싶다. Chain with politePresent or politePast."),
+        simpleAppendDefinition("thirdPersonWantBase", "Third Person Want Base", "고 싶어 하다", "고 싶어 하다", "Creates 고 싶어 하다 for another person's wants."),
+        eulDefinition("personalWillPreference", "Personal Will / Preference", "(으)ㄹ래", "래", "Creates (으)ㄹ래."),
+        simpleAppendDefinition("decidedPlanBase", "Decided / Planned", "기로 했다", "기로 했다", "Creates 기로 했다."),
+        euryeoDefinition("tentativePlanBase", "Tentative Plan", "(으)려고 하다", "Creates (으)려고 하다."),
+        aeoDefinition("obligationHadaBase", "Obligation", "아/어야 하다", "야 하다", "Creates 아/어야 하다."),
+        aeoDefinition("obligationDoedaBase", "Requirement", "아/어야 되다", "야 되다", "Creates 아/어야 되다."),
+        aeoDefinition("doForSomeoneBase", "Do For Someone", "아/어 주다", " 주다", "Creates 아/어 주다."),
+        aeoDefinition("politeRequestJuseyo", "Polite Request", "아/어 주세요", " 주세요", "Creates 아/어 주세요."),
+        simpleAppendDefinition("realizationGun", "Realization", "군", "군", "Creates 군."),
+        simpleAppendDefinition("reactionNe", "Reaction / Impression", "네", "네", "Creates 네."),
+        simpleAppendDefinition("prohibitionBase", "Prohibition", "지 말다", "지 말다", "Creates 지 말다."),
+        aeoDefinition("becomeChangeBase", "Become / Get", "아/어지다", "지다", "Creates 아/어지다."),
+        aeoDefinition("permissionPolite", "Permission", "아/어도 돼요", "도 돼요", "Creates 아/어도 돼요."),
+        aeoDefinition("offerHelpPolite", "Offer Help", "아/어 줄게요", " 줄게요", "Creates 아/어 줄게요."),
+        aeoDefinition("tryDoingBase", "Try Doing", "아/어 보다", " 보다", "Creates 아/어 보다."),
+        aeoDefinition("triedExperienceBase", "Tried / Experienced", "아/어 봤다", " 봤다", "Creates 아/어 봤다."),
+        simpleAppendDefinition("confirmationJiyo", "Confirmation", "지요", "지요", "Creates 지요."),
+        simpleAppendDefinition("confirmationJyo", "Confirmation Short", "죠", "죠", "Creates 죠."),
+        aeoDefinition("finishCompletelyBase", "Finish / End Up Doing", "아/어 버리다", " 버리다", "Creates 아/어 버리다."),
+        simpleAppendDefinition("becomeNaturallyBase", "Become Naturally", "게 되다", "게 되다", "Creates 게 되다."),
+        eulDefinition("canDoBase", "Can Do", "(으)ㄹ 수 있다", " 수 있다", "Creates (으)ㄹ 수 있다."),
+        eulDefinition("cannotDoBase", "Cannot Do", "(으)ㄹ 수 없다", " 수 없다", "Creates (으)ㄹ 수 없다."),
+        eulDefinition("possibleMightBase", "Might / Possibly", "(으)ㄹ 수도 있다", " 수도 있다", "Creates (으)ㄹ 수도 있다."),
+        simpleAppendDefinition("uncertainObservationBase", "Seems / I Think", "는 것 같다", "는 것 같다", "Creates 는 것 같다 for action observations.", "conjugation", ["Action"]),
+        eulDefinition("predictionGuessBase", "Prediction Guess", "(으)ㄹ 것 같다", " 것 같다", "Creates (으)ㄹ 것 같다."),
+        simpleAppendDefinition("looksLikeBase", "Looks Like", "나 보다", "나 보다", "Creates 나 보다."),
+        simpleAppendDefinition("whileDoingRealization", "Realization While Doing", "다 보니까", "다 보니까", "Creates 다 보니까."),
+        simpleAppendDefinition("quotedDescriptiveStatement", "Statement Quotative", "다고 하다", "다고 하다", "Descriptive statement quotative.", "quotative", ["DescriptiveState"]),
+        {
+            id: "quotedNounStatement",
+            label: "Noun Statement Quotative",
+            korean: "(이)라고 하다",
+            kind: "quotative",
+            canChangeHostWord: true,
+            notes: "Noun statement quotative.",
+            rules: [
+                {
+                    id: "has-batchim",
+                    priority: 10,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: nounLikeCategories },
+                        { target: "currentSlot", type: "hasBatchim", value: true },
+                    ],
+                    operations: [{ target: "currentSlot", type: "append", value: "이라고 하다" }],
+                    notes: "Batchim noun takes 이라고 하다.",
+                },
+                {
+                    id: "no-batchim",
+                    priority: 20,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: nounLikeCategories },
+                        { target: "currentSlot", type: "hasBatchim", value: false },
+                    ],
+                    operations: [{ target: "currentSlot", type: "append", value: "라고 하다" }],
+                    notes: "No-batchim noun takes 라고 하다.",
+                },
+            ],
+        },
+        {
+            id: "quotedPastStatement",
+            label: "Past Statement Quotative",
+            korean: "았/었다고 하다",
+            kind: "quotative",
+            canChangeHostWord: true,
+            notes: "Past statement quotative such as 갔다고 하다.",
+            rules: [
+                {
+                    id: "default",
+                    priority: 100,
+                    conditions: [{ target: "currentSlot", type: "categoryIs", values: predicateCategories }],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "applyAEO", suffix: "" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㅆ" },
+                        { target: "currentSlot", type: "append", value: "다고 하다" },
+                    ],
+                    notes: "가다 -> 갔다고 하다.",
+                },
+            ],
+        },
+        {
+            id: "quotedActionPresentStatement",
+            label: "Action Present Statement Quotative",
+            korean: "ㄴ/는다고 하다",
+            kind: "quotative",
+            canChangeHostWord: true,
+            notes: "Action present statement quotative such as 간다고 하다.",
+            rules: [
+                {
+                    id: "rieul-batchim",
+                    priority: 10,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: ["Action"] },
+                        { target: "currentSlot", type: "finalBatchimIs", values: ["ㄹ"] },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "removeFinalBatchim", value: "ㄹ" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㄴ" },
+                        { target: "currentSlot", type: "append", value: "다고 하다" },
+                    ],
+                    notes: "살다 -> 산다고 하다.",
+                },
+                {
+                    id: "no-batchim",
+                    priority: 20,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: ["Action"] },
+                        { target: "currentSlot", type: "hasBatchim", value: false },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㄴ" },
+                        { target: "currentSlot", type: "append", value: "다고 하다" },
+                    ],
+                    notes: "가다 -> 간다고 하다.",
+                },
+                {
+                    id: "has-batchim",
+                    priority: 30,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: ["Action"] },
+                        { target: "currentSlot", type: "hasBatchim", value: true },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "append", value: "는다고 하다" },
+                    ],
+                    notes: "먹다 -> 먹는다고 하다.",
+                },
+            ],
+        },
+        eulDefinition("quotedFutureStatement", "Future Statement Quotative", "(으)ㄹ 거라고 하다", " 거라고 하다", "Future statement quotative such as 갈 거라고 하다.", "quotative"),
+        simpleAppendDefinition("quotedQuestionNyago", "Question Quotative", "냐고 하다", "냐고 하다", "Question quotative.", "quotative"),
+        simpleAppendDefinition("quotedQuestionEunyago", "Question Quotative Formal", "으냐고 하다", "으냐고 하다", "으냐고 하다 question quotative.", "quotative"),
+        eulDefinition("quotedCommand", "Command Quotative", "(으)라고 하다", "라고 하다", "Command quotative.", "quotative"),
+        simpleAppendDefinition("quotedSuggestion", "Suggestion Quotative", "자고 하다", "자고 하다", "Suggestion quotative.", "quotative", ["Action"]),
+        aeoDefinition("quotedRequest", "Request Quotative", "아/어 달라고 하다", " 달라고 하다", "Request quotative.", "quotative"),
+        simpleAppendDefinition("quotedIntentionWill", "Intention / Will Quotative", "겠다고 하다", "겠다고 하다", "Intention or will quotative.", "quotative"),
+        simpleAppendDefinition("reassertionDagoYo", "Statement Reassertion", "다고요", "다고요", "Statement reassertion.", "quotative", ["DescriptiveState"]),
+        simpleAppendDefinition("reassertionRagoYo", "Noun Reassertion", "라고요", "라고요", "Noun reassertion.", "quotative", nounLikeCategories),
+        simpleAppendDefinition("reassertionNyagoYo", "Question Reassertion", "냐고요", "냐고요", "Question reassertion.", "quotative"),
+        {
+            id: "thinkStatement",
+            label: "I Think That",
+            korean: "(으)ㄴ/는다고 생각하다",
+            kind: "quotative",
+            canChangeHostWord: true,
+            notes: "Thought statement form for actions and descriptive states.",
+            rules: [
+                {
+                    id: "descriptive-default",
+                    priority: 10,
+                    conditions: [{ target: "currentSlot", type: "categoryIs", values: ["DescriptiveState"] }],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "append", value: "다고 생각하다" },
+                    ],
+                    notes: "좋다 -> 좋다고 생각하다.",
+                },
+                {
+                    id: "action-rieul-batchim",
+                    priority: 20,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: ["Action"] },
+                        { target: "currentSlot", type: "finalBatchimIs", values: ["ㄹ"] },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "removeFinalBatchim", value: "ㄹ" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㄴ" },
+                        { target: "currentSlot", type: "append", value: "다고 생각하다" },
+                    ],
+                    notes: "살다 -> 산다고 생각하다.",
+                },
+                {
+                    id: "action-no-batchim",
+                    priority: 30,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: ["Action"] },
+                        { target: "currentSlot", type: "hasBatchim", value: false },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "attachFinalConsonant", value: "ㄴ" },
+                        { target: "currentSlot", type: "append", value: "다고 생각하다" },
+                    ],
+                    notes: "가다 -> 간다고 생각하다.",
+                },
+                {
+                    id: "action-has-batchim",
+                    priority: 40,
+                    conditions: [
+                        { target: "currentSlot", type: "categoryIs", values: ["Action"] },
+                        { target: "currentSlot", type: "hasBatchim", value: true },
+                    ],
+                    operations: [
+                        { target: "currentSlot", type: "removeEnding", value: "다" },
+                        { target: "currentSlot", type: "append", value: "는다고 생각하다" },
+                    ],
+                    notes: "먹다 -> 먹는다고 생각하다.",
+                },
+            ],
+        },
+    ],
+    configLists: {
+        morphemeCategories: ["DegreeAdverb", "Particle", "FrequencyAdverb"],
+        slotRoles: ["DegreeModifier", "ParticleMarker", "Frequency"],
+        tags: [
+            "aeo",
+            "alteration",
+            "common",
+            "conversation",
+            "degree_adverb",
+            "emphasis",
+            "functional",
+            "grammar_default",
+            "high_degree",
+            "low_degree",
+            "medium_high_degree",
+            "particle",
+            "permission",
+            "quotative",
+            "request",
+            "softener",
+            "spoken",
+            "topic_particle",
+            "subject_particle",
+            "location_particle",
+        ],
+    },
+};

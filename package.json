@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "engine:test": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/resolvePatternTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/resolvePatternTest.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },

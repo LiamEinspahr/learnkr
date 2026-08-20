@@ -7,6 +7,7 @@ import NotesPage from "./pages/notes-page/NotesPage";
 import CategoriesPage from "./pages/categories-page/CategoriesPage";
 import ResourcesPage from "./pages/resources-page/ResourcesPage";
 import CharactersPage from "./pages/characters-page/CharactersPage";
+import EnginePage from "./pages/engine-page/EnginePage";
 import type { User } from "firebase/auth";
 import LoginPage from "./pages/login-page/LoginPage";
 import { listenToAuthChanges, logout } from "./services/authService";
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="/dailynotes" element={<DailyNotesPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/characters" element={<CharactersPage />} />
+        <Route path="/engine" element={<EnginePage />} />
         <Route path="/resources" element={<ResourcesPage />} />
       </Routes>
     </div>
