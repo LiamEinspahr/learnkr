@@ -200,27 +200,35 @@ export class EngineOrchestrator {
 
         const linkedSlotId = slot.getLinkedSlotId();
 
+        /* When a slot declares a link, agreement with the linked morpheme is mandatory, so a
+        failure here returns null rather than continuing on to the unlinked candidate pool.
+        Falling through would hand back a morpheme that disagrees with its partner, such as the
+        wrong counter for a noun, while the pattern still reported itself as complete.
+
+        Agreement is an intersection over the full tag lists, which is only safe because
+        counters carry nothing but their *_counter tags. Linking two content words, both of
+        which carry semantic tags, would need agreement scoped to a specific tag namespace. */
         if (linkedSlotId !== null) {
             const linkedMorphemeId = resolvedSlotMorphemeIds[linkedSlotId];
 
-            if (linkedMorphemeId !== undefined) {
-                const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
-
-                if (linkedMorpheme !== null) {
-                    const linkedCandidates = allPotentialCandidates.filter((candidate) =>
-                        this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
-                    );
-
-                    const selectedLinkedMorpheme =
-                        linkedCandidates[Math.floor(Math.random() * linkedCandidates.length)] ?? null;
-
-                    if (selectedLinkedMorpheme !== null) {
-                        return selectedLinkedMorpheme;
-                    }
-                }
+            if (linkedMorphemeId === undefined) {
+                return null;
             }
+
+            const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
+
+            if (linkedMorpheme === null) {
+                return null;
+            }
+
+            const linkedCandidates = allPotentialCandidates.filter((candidate) =>
+                this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
+            );
+
+            return linkedCandidates[Math.floor(Math.random() * linkedCandidates.length)] ?? null;
         }
-        
+
+
         const selectedMorpheme =
             allPotentialCandidates[Math.floor(Math.random() * allPotentialCandidates.length)] ?? null;
 

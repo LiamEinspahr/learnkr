@@ -1758,6 +1758,7 @@ function SelectField({
     onChange,
     required = false,
     allowEmpty = false,
+    placeholder = "Select...",
 }: {
     label: string;
     name: string;
@@ -1766,12 +1767,16 @@ function SelectField({
     onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
     required?: boolean;
     allowEmpty?: boolean;
+    placeholder?: string;
 }) {
     return (
         <label className={styles.formField}>
             {label}
             <select name={name} value={value} onChange={onChange} required={required}>
                 {allowEmpty && <option value="">None</option>}
+                {/* Without an option matching an empty value, the browser auto-selects the
+                    first option while form state stays "", silently saving a blank value. */}
+                {!allowEmpty && <option value="" disabled>{placeholder}</option>}
                 {options.map((option) => (
                     <option key={option} value={option}>{option}</option>
                 ))}
