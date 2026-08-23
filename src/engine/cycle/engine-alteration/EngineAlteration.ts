@@ -379,6 +379,12 @@ export class EngineAlteration {
     private applyAEO(
         stem: string
     ): string {
+        /*
+        * 하 + 여 -> 해
+        *
+        * This is handled specially because modern Korean contracts
+        * 하여 -> 해.
+        */
         if (stem.endsWith("하")) {
             return `${stem.slice(0, -1)}해`;
         }
@@ -392,17 +398,75 @@ export class EngineAlteration {
         const lastSyllable = stem[lastSyllableIndex];
         const decomposed = this.decomposeSyllable(lastSyllable);
 
-        if (decomposed === null || decomposed.finalIndex !== 0) {
-            return `${stem}${this.getAEOConnector(stem)}`;
+        if (decomposed === null) {
+            return `${stem}어`;
         }
 
         const medial = HANGUL_MEDIALS[decomposed.medialIndex];
+
+        /*
+        * If the stem ends in batchim, no vowel contraction can happen
+        * on the final syllable.
+        *
+        * 먹 -> 먹어
+        * 잡 -> 잡아
+        */
+        if (decomposed.finalIndex !== 0) {
+            const connector = this.getAEOConnector(stem);
+            return `${stem}${connector}`;
+        }
+
+        /*
+        * ㅡ is special because the preceding vowel determines
+        * whether it becomes ㅏ or ㅓ.
+        *
+        * 아프 -> 아파
+        * 바쁘 -> 바빠
+        * 쓰 -> 써
+        * 크 -> 커
+        */
+        if (medial === "ㅡ") {
+            return this.applyEuContraction(
+                stem,
+                lastSyllableIndex,
+                decomposed
+            );
+        }
+
         const connector = this.getAEOConnector(stem);
 
-        if (medial === "ㅏ" || medial === "ㅓ") {
+        /*
+        * ㅏ + 아 -> ㅏ
+        * 가 + 아 -> 가
+        *
+        * ㅓ + 어 -> ㅓ
+        * 서 + 어 -> 서
+        */
+        if (
+            (medial === "ㅏ" && connector === "아") ||
+            (medial === "ㅓ" && connector === "어")
+        ) {
             return stem;
         }
 
+        /*
+        * ㅐ + 어 -> ㅐ
+        * 보내 + 어 -> 보내
+        *
+        * ㅔ + 어 -> ㅔ
+        * 세 + 어 -> 세
+        */
+        if (
+            (medial === "ㅐ" || medial === "ㅔ") &&
+            connector === "어"
+        ) {
+            return stem;
+        }
+
+        /*
+        * ㅗ + 아 -> ㅘ
+        * 오 + 아 -> 와
+        */
         if (medial === "ㅗ" && connector === "아") {
             return this.replaceLastSyllable(stem, {
                 ...decomposed,
@@ -410,6 +474,11 @@ export class EngineAlteration {
             });
         }
 
+        /*
+        * ㅜ + 어 -> ㅝ
+        * 주 + 어 -> 줘
+        * 배우 + 어 -> 배워
+        */
         if (medial === "ㅜ" && connector === "어") {
             return this.replaceLastSyllable(stem, {
                 ...decomposed,
@@ -417,13 +486,10 @@ export class EngineAlteration {
             });
         }
 
-        if (medial === "ㅡ") {
-            return this.replaceLastSyllable(stem, {
-                ...decomposed,
-                medialIndex: HANGUL_MEDIALS.indexOf(connector === "아" ? "ㅏ" : "ㅓ"),
-            });
-        }
-
+        /*
+        * ㅣ + 어 -> ㅕ
+        * 마시 + 어 -> 마셔
+        */
         if (medial === "ㅣ" && connector === "어") {
             return this.replaceLastSyllable(stem, {
                 ...decomposed,
@@ -431,6 +497,25 @@ export class EngineAlteration {
             });
         }
 
+        /*
+        * ㅚ + 어 -> ㅙ
+        * 되 + 어 -> 돼
+        *
+        * This uses the common contracted modern form.
+        */
+        if (medial === "ㅚ" && connector === "어") {
+            return this.replaceLastSyllable(stem, {
+                ...decomposed,
+                medialIndex: HANGUL_MEDIALS.indexOf("ㅙ"),
+            });
+        }
+
+        /*
+        * No contraction rule matched.
+        *
+        * 먹 -> 먹어 is handled above by batchim.
+        * Other vowel-final stems simply receive 아/어.
+        */
         return `${stem}${connector}`;
     }
 
@@ -445,7 +530,6 @@ export class EngineAlteration {
 
         return "어";
     }
-
     private getLastVowel(
         value: string
     ): string | null {
@@ -620,4 +704,55 @@ export class EngineAlteration {
 
         return `${value.slice(0, lastSyllableIndex)}${this.composeSyllable(decomposed)}${value.slice(lastSyllableIndex + 1)}`;
     }
+
+
+
+
+    private applyEuContraction(
+    stem: string,
+    lastSyllableIndex: number,
+    decomposed: DecomposedSyllable
+    ): string {
+        /*
+        * For final ㅡ, Korean normally looks to the preceding vowel
+        * to determine 아 vs 어.
+        *
+        * If there is no preceding Korean vowel, default to 어.
+        */
+
+        const previousVowel = this.getPreviousVowel(
+            stem,
+            lastSyllableIndex
+        );
+
+        const replacementMedial =
+            previousVowel === "ㅏ" || previousVowel === "ㅗ"
+                ? "ㅏ"
+                : "ㅓ";
+
+        return this.replaceLastSyllable(stem, {
+            ...decomposed,
+            medialIndex: HANGUL_MEDIALS.indexOf(replacementMedial),
+        });
+    }
+
+    private getPreviousVowel(
+    value: string,
+    beforeIndex: number
+    ): string | null {
+        for (let i = beforeIndex - 1; i >= 0; i--) {
+            const decomposed = this.decomposeSyllable(value[i]);
+
+            if (decomposed !== null) {
+                return HANGUL_MEDIALS[decomposed.medialIndex];
+            }
+        }
+
+        return null;
+    }
+
+
 }
+
+
+
