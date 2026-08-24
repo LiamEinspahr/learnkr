@@ -27,7 +27,6 @@ import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSl
 import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
-import { engineDefaultImportPayload } from "../../engine/defaults/EngineDefaultImportPayload";
 import { auth } from "../../lib/firebase";
 import { fetchEngineConfig, saveEngineConfig } from "../../services/engineService";
 import styles from "./EnginePage.module.css";
@@ -267,56 +266,6 @@ function configValues(configLists: ConfigListMap, listName: string, currentValue
         ...(configLists[listName] ?? []),
         ...(currentValue ? [currentValue] : []),
     ]);
-}
-
-function mergeMorphemesById(
-    currentMorphemes: EngineMorpheme[],
-    incomingMorphemes: EngineMorpheme[]
-) {
-    const morphemesById = new Map<string, EngineMorpheme>();
-
-    for (const morpheme of currentMorphemes) {
-        morphemesById.set(morpheme.getId(), morpheme);
-    }
-
-    for (const morpheme of incomingMorphemes) {
-        morphemesById.set(morpheme.getId(), morpheme);
-    }
-
-    return [...morphemesById.values()];
-}
-
-function mergeAlterationDefinitionsById(
-    currentDefinitions: EngineAlterationDefinition[],
-    incomingDefinitions: EngineAlterationDefinition[]
-) {
-    const definitionsById = new Map<string, EngineAlterationDefinition>();
-
-    for (const definition of currentDefinitions) {
-        definitionsById.set(definition.id, definition);
-    }
-
-    for (const definition of incomingDefinitions) {
-        definitionsById.set(definition.id, definition);
-    }
-
-    return [...definitionsById.values()];
-}
-
-function mergeConfigLists(
-    currentLists: ConfigListMap,
-    incomingLists: ConfigListMap
-) {
-    const mergedLists: ConfigListMap = { ...currentLists };
-
-    for (const [listName, values] of Object.entries(incomingLists)) {
-        mergedLists[listName] = uniqueSorted([
-            ...(mergedLists[listName] ?? []),
-            ...values,
-        ]);
-    }
-
-    return mergedLists;
 }
 
 function getInitialConfigLists(
@@ -1092,18 +1041,6 @@ export default function EnginePage() {
         }));
     }
 
-    function handleImportDefaultEnginePayload() {
-        setMorphemes((currentMorphemes) =>
-            mergeMorphemesById(currentMorphemes, engineDefaultImportPayload.morphemes)
-        );
-        setAlterationDefinitions((currentDefinitions) =>
-            mergeAlterationDefinitionsById(currentDefinitions, engineDefaultImportPayload.alterationDefinitions)
-        );
-        setConfigLists((currentLists) =>
-            mergeConfigLists(currentLists, engineDefaultImportPayload.configLists)
-        );
-    }
-
     const latestOutput = outputs[0] ?? null;
     const isRandomPatternSelected = selectedPatternId === "random";
     const selectedPattern = patterns.find((pattern) => pattern.getId() === selectedPatternId) ?? null;
@@ -1309,16 +1246,6 @@ export default function EnginePage() {
                             </button>
                         ))}
                     </nav>
-
-                    <div className={styles.defaultImportBar}>
-                        <div>
-                            <strong>Offline Defaults</strong>
-                            <span>Merge common conjugations, quotatives, particles, and degree adverbs into this Firebase config.</span>
-                        </div>
-                        <button type="button" className={styles.primaryButton} onClick={handleImportDefaultEnginePayload}>
-                            Import Defaults
-                        </button>
-                    </div>
 
                     <div className={styles.configSearch}>
                         <label htmlFor="engine-config-search">Search {configTab === "vocabularies" ? "Config Lists" : configTab}</label>
