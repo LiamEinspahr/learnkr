@@ -26,14 +26,31 @@ export class EngineOrchestrator {
         lockedSlotMorphemeIds: Record<string, string> = {}
     ): ResolvedEnginePattern {
 
+        const slots = pattern.getSlots();
         const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
         const resolvedSlotMorphemeIds: Record<string, string> = {};
+
+        /* Pinning a slot in the practice UI has to pull in whatever that slot depends on,
+        or locking a counter would keep reintroducing the quantity-less phrase this
+        dependency check exists to prevent. */
+        const forcedSlotIds = this.getForcedSlotIds(slots, lockedSlotMorphemeIds);
 
         let isComplete = true;
 
 
-        for (const slot of pattern.getSlots()) {
+        for (const slot of slots) {
             const slotId = slot.getId();
+
+            /* A slot whose companion was dropped has nothing to attach to, so the dependency
+            is settled ahead of everything else, the lock included. Locks are already accounted
+            for: forcing a lock's whole requires-chain means a satisfiable lock never fails
+            here. This overrides isRequired, because a slot required within a phrase that was
+            itself dropped is required only relative to that phrase. */
+            if (!this.areSlotDependenciesMet(slot, resolvedSlots)) {
+                resolvedSlots[slotId] = this.buildExcludedSlot(slot);
+
+                continue;
+            }
 
             /* A locked slot keeps the morpheme the practice UI pinned, so it is always
             included even when it is optional. Alteration still runs over every slot
@@ -44,15 +61,28 @@ export class EngineOrchestrator {
                 lockedSlotMorphemeIds
             );
 
-            const shouldIncludeSlot = lockedMorpheme !== null || this.shouldIncludeSlot(slot);
+            const shouldIncludeSlot =
+                lockedMorpheme !== null ||
+                forcedSlotIds.has(slotId) ||
+                this.shouldIncludeSlot(slot);
 
             if(!shouldIncludeSlot) {
+                resolvedSlots[slotId] = this.buildExcludedSlot(slot);
+
+                continue;
+            }
+
+            /* A literal carries its own text, so it clears the gates and then stops: there is
+            no lexicon lookup, nothing that can fail, and so nothing that can make the pattern
+            incomplete. It records no morpheme id either, which is what keeps it out of the
+            linked-slot agreement checks that read that map. */
+            if (slot.getIsLiteral()) {
                 resolvedSlots[slotId] = {
                     slot,
                     morpheme: null,
-                    korean: "",
-                    english: "",
-                    isIncluded: false,
+                    korean: slot.getLiteralKorean(),
+                    english: slot.getLiteralEnglish(),
+                    isIncluded: true,
                     needsAlteration: false,
                 };
 
@@ -65,15 +95,13 @@ export class EngineOrchestrator {
                 resolvedSlotMorphemeIds
             );
 
+            /* Finding nothing means the slot contributes nothing, so it is recorded as
+            excluded rather than as an included slot holding an empty string. That keeps one
+            invariant the alteration and dependency passes both lean on: an included slot
+            always has a morpheme behind it. A required slot still marks the pattern
+            incomplete on its way out. */
             if (morpheme === null) {
-                resolvedSlots[slotId] = {
-                    slot,
-                    morpheme: null,
-                    korean: "",
-                    english: "",
-                    isIncluded: true,
-                    needsAlteration: false,
-                };
+                resolvedSlots[slotId] = this.buildExcludedSlot(slot);
 
                 if (slot.getIsRequired()) {
                     isComplete = false;
@@ -115,8 +143,99 @@ export class EngineOrchestrator {
 
     }
 
-    /* Decides whether a slot should appear in this generation. 
-    Required slots always get included. Optional slots use chanceToInclude */   
+    private buildExcludedSlot(
+        slot: EngineSlot
+    ): ResolvedEngineSlot {
+        return {
+            slot,
+            morpheme: null,
+            korean: "",
+            english: "",
+            isIncluded: false,
+            needsAlteration: false,
+        };
+    }
+
+    /* Checks the slots this one cannot stand without. Both dependencies point at slots
+    declared earlier, so they have already resolved by the time this runs; a reference that is
+    missing or points forward resolves to nothing and fails closed, matching how an unmatched
+    link already behaves. */
+    private areSlotDependenciesMet(
+        slot: EngineSlot,
+        resolvedSlots: Record<string, ResolvedEngineSlot>
+    ): boolean {
+        const requiresSlotId = slot.getRequiresSlotId();
+
+        if (
+            requiresSlotId !== null &&
+            !this.isSlotIncluded(requiresSlotId, resolvedSlots)
+        ) {
+            return false;
+        }
+
+        /* A linked slot exists to agree with its partner, so it cannot stand once that
+        partner is gone. Without this the link merely failed to find a candidate and left
+        behind a slot that called itself included while rendering nothing. */
+        const linkedSlotId = slot.getLinkedSlotId();
+
+        if (
+            linkedSlotId !== null &&
+            !this.isSlotIncluded(linkedSlotId, resolvedSlots)
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private isSlotIncluded(
+        slotId: string,
+        resolvedSlots: Record<string, ResolvedEngineSlot>
+    ): boolean {
+        return resolvedSlots[slotId]?.isIncluded === true;
+    }
+
+    /* Expands the locked slots into every slot that must come with them, by walking each
+    lock's dependencies back to their roots. The visited set both avoids repeat work and stops
+    a dependency cycle from looping forever. */
+    private getForcedSlotIds(
+        slots: EngineSlot[],
+        lockedSlotMorphemeIds: Record<string, string>
+    ): Set<string> {
+        const slotsById = new Map(slots.map((slot) => [slot.getId(), slot]));
+        const forcedSlotIds = new Set<string>();
+        const pendingSlotIds = Object.keys(lockedSlotMorphemeIds);
+
+        while (pendingSlotIds.length > 0) {
+            const slotId = pendingSlotIds.pop() as string;
+
+            if (forcedSlotIds.has(slotId)) {
+                continue;
+            }
+
+            forcedSlotIds.add(slotId);
+
+            const slot = slotsById.get(slotId);
+
+            if (slot === undefined) {
+                continue;
+            }
+
+            const dependencySlotIds = [
+                slot.getRequiresSlotId(),
+                slot.getLinkedSlotId(),
+            ].filter((dependencySlotId): dependencySlotId is string =>
+                dependencySlotId !== null
+            );
+
+            pendingSlotIds.push(...dependencySlotIds);
+        }
+
+        return forcedSlotIds;
+    }
+
+    /* Decides whether a slot should appear in this generation.
+    Required slots always get included. Optional slots use chanceToInclude */
     private shouldIncludeSlot(
         slot: EngineSlot
     ): boolean {

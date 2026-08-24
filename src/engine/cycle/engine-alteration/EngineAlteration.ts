@@ -290,6 +290,12 @@ export class EngineAlteration {
 
         const targetSlot = resolvedSlots[targetSlotId];
 
+        /* Writing into a dropped slot would put text back into the rendered sentence through a
+        slot that is supposed to contribute nothing. */
+        if (targetSlot === undefined || !targetSlot.isIncluded) {
+            return;
+        }
+
         resolvedSlots[targetSlotId] = {
             ...targetSlot,
             korean: this.applyOperation(targetSlot.korean, operation),
@@ -362,7 +368,21 @@ export class EngineAlteration {
             return null;
         }
 
-        return orderedSlotIds[currentSlotIndex - 1];
+        /* Walks back to the nearest slot holding an actual word. A particle needs the word
+        standing in front of it, which is not necessarily its neighbour in the pattern: slots
+        dropped from this generation are skipped, since reading one would pick a batchim off
+        an empty string, and so are literals, which carry fixed text rather than a morpheme
+        for a rule to inspect. */
+        for (let index = currentSlotIndex - 1; index >= 0; index--) {
+            const candidateSlotId = orderedSlotIds[index];
+            const candidateSlot = resolvedSlots[candidateSlotId];
+
+            if (candidateSlot?.isIncluded === true && candidateSlot.morpheme !== null) {
+                return candidateSlotId;
+            }
+        }
+
+        return null;
     }
 
     private removeEnding(

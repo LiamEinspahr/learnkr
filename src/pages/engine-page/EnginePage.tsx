@@ -23,6 +23,7 @@ import { EngineMorphemeTemplate } from "../../engine/structure/engine-template/E
 import { EnginePatternTemplate } from "../../engine/structure/engine-template/EnginePatternTemplate";
 import { EngineVariationControl, type EngineHideMode } from "../../engine/structure/engine-variation-control/EngineVariationControl";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
+import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSlotKind";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { engineDefaultImportPayload } from "../../engine/defaults/EngineDefaultImportPayload";
 import { auth } from "../../lib/firebase";
@@ -88,6 +89,9 @@ type AlterationTemplateSavePayload = {
 type SlotFormState = {
     formId: string;
     id: string;
+    kind: EngineSlotKind;
+    literalKorean: string;
+    literalEnglish: string;
     category: string;
     role: string;
     isRequired: boolean;
@@ -96,6 +100,7 @@ type SlotFormState = {
     blockedTags: string[];
     chanceToInclude: string;
     linkedSlotId: string;
+    requiresSlotId: string;
     fallbackMorphemeId: string;
     alterationDefinitionIds: string[];
     requiredNumberSystem: EngineNumberSystem | "";
@@ -199,6 +204,9 @@ const operationTypes: AlterationOperationType[] = [
 ];
 const formalityOptions: EngineMorphemeFormality[] = ["casual", "neutral", "polite", "formal", "honorific", "slang"];
 const numberSystemOptions: EngineNumberSystem[] = ["native", "sino"];
+/* Used only when no existing morpheme or slot carries a number, so a brand new config has a
+sensible starting point. Editable afterwards like any other config list. */
+const seedNumericCategories = ["Quantity"];
 /* Decided once per generation and stored on the output, so a random side does not reshuffle
 every time the practice panel re-renders. Kept at module scope because it is only ever called
 from the generate handler, never during render. */
@@ -333,11 +341,16 @@ function getInitialConfigLists(
     const constructionTypes = new Set<string>();
     const slotRoles = new Set<string>();
     const morphemeCategories = new Set<string>();
+    const numericCategories = new Set<string>();
     const tags = new Set<string>();
 
     for (const morpheme of morphemes) {
         morphemeCategories.add(morpheme.getCategory());
         morpheme.getTags().forEach((tag) => tags.add(tag));
+
+        if (morpheme.getNumberSystem() !== null || morpheme.getNumericValue() !== null) {
+            numericCategories.add(morpheme.getCategory());
+        }
     }
 
     for (const pattern of patterns) {
@@ -349,6 +362,14 @@ function getInitialConfigLists(
             morphemeCategories.add(slot.getCategory());
             slot.getAllowedTags().forEach((tag) => tags.add(tag));
             slot.getBlockedTags().forEach((tag) => tags.add(tag));
+
+            if (
+                slot.getRequiredNumberSystem() !== null ||
+                slot.getMinNumericValue() !== null ||
+                slot.getMaxNumericValue() !== null
+            ) {
+                numericCategories.add(slot.getCategory());
+            }
         }
     }
 
@@ -366,14 +387,57 @@ function getInitialConfigLists(
         constructionTypes: [...constructionTypes].sort(),
         slotRoles: [...slotRoles].sort(),
         morphemeCategories: [...morphemeCategories].sort(),
+        /* Derived from whatever actually carries a number rather than hardcoded, since
+        categories are data the user writes. Seeded only when nothing does, so a fresh config
+        still has somewhere to put its first counted noun. */
+        numericCategories: numericCategories.size > 0
+            ? [...numericCategories].sort()
+            : [...seedNumericCategories],
         tags: [...tags].sort(),
     };
+}
+
+/* A config saved before this list existed has no entry for it, and the numeric fields key off
+it. Deriving one from the saved data keeps those fields visible wherever they are already in
+use, instead of hiding values that are still filtering generation. */
+function withNumericCategories(
+    configLists: ConfigListMap,
+    patterns: EnginePattern[],
+    morphemes: EngineMorpheme[],
+    alterationDefinitions: EngineAlterationDefinition[]
+): ConfigListMap {
+    if (configLists.numericCategories !== undefined) {
+        return configLists;
+    }
+
+    return {
+        ...configLists,
+        numericCategories: getInitialConfigLists(
+            patterns,
+            morphemes,
+            alterationDefinitions
+        ).numericCategories,
+    };
+}
+
+/* Number system and numeric value only describe a counted word, so they are shown for the
+categories that use them plus any record already holding a value. That second half keeps one
+guarantee: if the field is not on screen, it is not set, so nothing can filter invisibly. */
+function shouldShowNumericFields(
+    configLists: ConfigListMap,
+    category: string,
+    hasExistingValue: boolean
+): boolean {
+    return hasExistingValue || (configLists.numericCategories ?? []).includes(category);
 }
 
 function createSlotForm(index: number): SlotFormState {
     return {
         formId: `slot-${Date.now()}-${index}`,
         id: "",
+        kind: "morpheme",
+        literalKorean: "",
+        literalEnglish: "",
         category: "",
         role: "",
         isRequired: true,
@@ -382,6 +446,7 @@ function createSlotForm(index: number): SlotFormState {
         blockedTags: [],
         chanceToInclude: "1",
         linkedSlotId: "",
+        requiresSlotId: "",
         fallbackMorphemeId: "",
         alterationDefinitionIds: [],
         requiredNumberSystem: "",
@@ -395,6 +460,9 @@ function slotToForm(slot: EngineSlot, index: number): SlotFormState {
     return {
         formId: `${slot.getId()}-${index}`,
         id: slot.getId(),
+        kind: slot.getKind(),
+        literalKorean: slot.getLiteralKorean(),
+        literalEnglish: slot.getLiteralEnglish(),
         category: slot.getCategory(),
         role: slot.getRole(),
         isRequired: slot.getIsRequired(),
@@ -403,6 +471,7 @@ function slotToForm(slot: EngineSlot, index: number): SlotFormState {
         blockedTags: slot.getBlockedTags(),
         chanceToInclude: String(slot.getChanceToInclude()),
         linkedSlotId: slot.getLinkedSlotId() ?? "",
+        requiresSlotId: slot.getRequiresSlotId() ?? "",
         fallbackMorphemeId: slot.getFallbackMorphemeId() ?? "",
         alterationDefinitionIds: slot.getAlterationDefinitionIds(),
         requiredNumberSystem: slot.getRequiredNumberSystem() ?? "",
@@ -428,7 +497,11 @@ function slotFromForm(slot: SlotFormState) {
         slot.requiredNumberSystem || null,
         parseOptionalNumber(slot.minNumericValue),
         parseOptionalNumber(slot.maxNumericValue),
-        slot.allowedMorphemeIds
+        slot.allowedMorphemeIds,
+        slot.requiresSlotId.trim() || null,
+        slot.kind,
+        slot.literalKorean,
+        slot.literalEnglish
     );
 }
 
@@ -436,6 +509,9 @@ function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTe
     return {
         formId: `${slot.id || "template-slot"}-${Date.now()}-${index}`,
         id: slot.id,
+        kind: slot.kind ?? "morpheme",
+        literalKorean: slot.literalKorean ?? "",
+        literalEnglish: slot.literalEnglish ?? "",
         category: slot.category,
         role: slot.role,
         isRequired: slot.isRequired,
@@ -444,6 +520,7 @@ function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTe
         blockedTags: slot.blockedTags,
         chanceToInclude: String(slot.chanceToInclude),
         linkedSlotId: slot.linkedSlotId ?? "",
+        requiresSlotId: slot.requiresSlotId ?? "",
         fallbackMorphemeId: slot.fallbackMorphemeId ?? "",
         alterationDefinitionIds: slot.alterationDefinitionIds,
         requiredNumberSystem: slot.requiredNumberSystem ?? "",
@@ -456,6 +533,9 @@ function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTe
 function patternTemplateSlotFromForm(slot: SlotFormState) {
     return {
         id: slot.id.trim(),
+        kind: slot.kind,
+        literalKorean: slot.literalKorean,
+        literalEnglish: slot.literalEnglish,
         category: slot.category.trim(),
         role: slot.role.trim(),
         isRequired: slot.isRequired,
@@ -464,6 +544,7 @@ function patternTemplateSlotFromForm(slot: SlotFormState) {
         blockedTags: slot.blockedTags,
         chanceToInclude: Number(slot.chanceToInclude) || 1,
         linkedSlotId: slot.linkedSlotId.trim() || null,
+        requiresSlotId: slot.requiresSlotId.trim() || null,
         fallbackMorphemeId: slot.fallbackMorphemeId.trim() || null,
         alterationDefinitionIds: slot.alterationDefinitionIds,
         requiredNumberSystem: slot.requiredNumberSystem || null,
@@ -656,7 +737,12 @@ export default function EnginePage() {
                         ? savedConfig.constructionTemplates
                         : [...engineStructureTestData.getConstructionTemplates()]
                     );
-                    setConfigLists(savedConfig.configLists);
+                    setConfigLists(withNumericCategories(
+                        savedConfig.configLists,
+                        savedConfig.patterns,
+                        savedConfig.morphemes,
+                        savedConfig.alterationDefinitions
+                    ));
                 }
 
                 hasLoadedEngineConfig.current = true;
@@ -1049,6 +1135,10 @@ export default function EnginePage() {
     const isRandomPatternSelected = selectedPatternId === "random";
     const selectedPattern = patterns.find((pattern) => pattern.getId() === selectedPatternId) ?? null;
     const selectedPatternSlots = selectedPattern?.getSlots() ?? [];
+    /* A literal has exactly one possible value, so there is nothing for a lock to hold. Its
+    checkbox would be inert: locking reads the previous generation's morpheme ids, and a
+    literal never records one. */
+    const lockableSlots = selectedPatternSlots.filter((slot) => !slot.getIsLiteral());
     const lockedSlotIds = variationControl.getLockedSlotIds();
     const isSentenceHidden = latestOutput !== null && latestOutput.hiddenSide !== null && !isRevealed;
 
@@ -1125,28 +1215,39 @@ export default function EnginePage() {
                                         </select>
                                     </label>
                                 </div>
-                                {selectedPatternSlots.length > 0 ? (
+                                {lockableSlots.length > 0 ? (
                                     <div className={styles.slotLockPanel}>
                                         <div className={styles.slotLockHeader}>
                                             <strong>Keep Slots</strong>
                                             <span className={styles.slotLockHint}>
                                                 Checked slots hold their current value the next time you generate.
+                                                A slot that is not in the current sentence has nothing to hold yet.
                                             </span>
                                         </div>
                                         <div className={styles.slotLockList}>
-                                            {selectedPatternSlots.map((slot) => {
+                                            {lockableSlots.map((slot) => {
                                                 const slotId = slot.getId();
                                                 const isSlotLocked = lockedSlotIds.includes(slotId);
                                                 const resolvedMorphemeId = latestOutput?.resolvedSlotMorphemeIds[slotId];
+                                                /* Locking reads the last generation, so a slot absent from it would
+                                                pin nothing. An existing lock stays clickable either way, or a slot
+                                                that dropped out could never be unchecked again. */
+                                                const canToggleLock = resolvedMorphemeId !== undefined || isSlotLocked;
 
                                                 return (
                                                     <label
                                                         key={slotId}
-                                                        className={isSlotLocked ? `${styles.slotLockChip} ${styles.slotLockChipActive}` : styles.slotLockChip}
+                                                        title={canToggleLock ? undefined : "Generate this slot first, then it can be kept."}
+                                                        className={[
+                                                            styles.slotLockChip,
+                                                            isSlotLocked ? styles.slotLockChipActive : "",
+                                                            canToggleLock ? "" : styles.slotLockChipInactive,
+                                                        ].filter((className) => className !== "").join(" ")}
                                                     >
                                                         <input
                                                             type="checkbox"
                                                             checked={isSlotLocked}
+                                                            disabled={!canToggleLock}
                                                             onChange={() => toggleLockedSlot(slotId)}
                                                         />
                                                         <span className={styles.slotLockSlotId}>{slotId}</span>
@@ -2250,6 +2351,13 @@ function SlotEditorCard({
     const linkedSlotOptions = slots
         .map((candidate) => candidate.id.trim())
         .filter((slotId) => slotId !== "" && slotId !== slot.id);
+    /* Slots resolve top to bottom, so only the ones above this card have an answer by the
+    time the dependency is checked. Offering the rest would let the editor build a reference
+    that silently keeps this slot out of every sentence. */
+    const requiresSlotOptions = slots
+        .slice(0, index)
+        .map((candidate) => candidate.id.trim())
+        .filter((slotId) => slotId !== "" && slotId !== slot.id);
     const fallbackOptions = uniqueSorted([
         ...morphemes.map((morpheme) => morpheme.getId()),
         ...(slot.fallbackMorphemeId ? [slot.fallbackMorphemeId] : []),
@@ -2258,12 +2366,54 @@ function SlotEditorCard({
         ...alterationDefinitions.map((definition) => definition.id),
         ...slot.alterationDefinitionIds,
     ]);
+    const slotKindOptions: EngineSlotKind[] = ["morpheme", "literal"];
+    const showNumericFields = shouldShowNumericFields(
+        configLists,
+        slot.category,
+        slot.requiredNumberSystem !== "" ||
+        slot.minNumericValue !== "" ||
+        slot.maxNumericValue !== ""
+    );
 
     function handleSlotChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
         const { name, value, type } = event.target;
         onChange({
             [name]: type === "checkbox" && "checked" in event.target ? event.target.checked : value,
         } as Partial<SlotFormState>);
+    }
+
+    /* A literal carries its own text, so every lexicon filter below is inert for it. They are
+    hidden rather than disabled: leaving a category or a tag picker on screen invites the
+    reader to believe it still narrows something. */
+    if (slot.kind === "literal") {
+        return (
+            <section className={styles.slotEditorCard}>
+                <div className={styles.slotCardHeader}>
+                    <strong>{slot.id || `Slot ${index + 1}`}</strong>
+                    <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
+                </div>
+                <div className={styles.slotGrid}>
+                    <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
+                    <SelectField label="Kind" name="kind" value={slot.kind} options={slotKindOptions} onChange={handleSlotChange} required />
+                    <Field label="Korean Text" name="literalKorean" value={slot.literalKorean} onChange={handleSlotChange} />
+                    <Field label="English Text" name="literalEnglish" value={slot.literalEnglish} onChange={handleSlotChange} />
+                    <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                    <label className={styles.formField}>
+                        Chance To Include
+                        <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
+                    </label>
+                </div>
+                <p className={styles.slotLockHint}>
+                    Fixed text written on this pattern rather than drawn from the lexicon. Leave a
+                    side blank to contribute nothing to that template. Set Requires Slot so the text
+                    leaves with the word it belongs to.
+                </p>
+                <label className={styles.formField}>
+                    Slot Notes
+                    <textarea name="notes" value={slot.notes} onChange={handleSlotChange} rows={2} />
+                </label>
+            </section>
+        );
     }
 
     return (
@@ -2274,6 +2424,7 @@ function SlotEditorCard({
             </div>
             <div className={styles.slotGrid}>
                 <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
+                <SelectField label="Kind" name="kind" value={slot.kind} options={slotKindOptions} onChange={handleSlotChange} required />
                 <SelectField label="Category" name="category" value={slot.category} options={categoryOptions} onChange={handleSlotChange} required />
                 <SelectField label="Role" name="role" value={slot.role} options={roleOptions} onChange={handleSlotChange} required />
                 <label className={styles.formField}>
@@ -2281,16 +2432,21 @@ function SlotEditorCard({
                     <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
                 </label>
                 <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Required Number System" name="requiredNumberSystem" value={slot.requiredNumberSystem} options={numberSystemOptions} onChange={handleSlotChange} allowEmpty />
-                <label className={styles.formField}>
-                    Min Numeric Value
-                    <input name="minNumericValue" type="number" value={slot.minNumericValue} onChange={handleSlotChange} />
-                </label>
-                <label className={styles.formField}>
-                    Max Numeric Value
-                    <input name="maxNumericValue" type="number" value={slot.maxNumericValue} onChange={handleSlotChange} />
-                </label>
+                {showNumericFields ? (
+                    <>
+                        <SelectField label="Required Number System" name="requiredNumberSystem" value={slot.requiredNumberSystem} options={numberSystemOptions} onChange={handleSlotChange} allowEmpty />
+                        <label className={styles.formField}>
+                            Min Numeric Value
+                            <input name="minNumericValue" type="number" value={slot.minNumericValue} onChange={handleSlotChange} />
+                        </label>
+                        <label className={styles.formField}>
+                            Max Numeric Value
+                            <input name="maxNumericValue" type="number" value={slot.maxNumericValue} onChange={handleSlotChange} />
+                        </label>
+                    </>
+                ) : null}
             </div>
             <AlterationChainPicker
                 alterationDefinitionIds={slot.alterationDefinitionIds}
@@ -2566,11 +2722,19 @@ function MorphemeEditorModal({
                     <Field label="Korean" name="korean" value={form.korean} onChange={handleChange} required />
                     <Field label="English" name="english" value={form.english} onChange={handleChange} required />
                 </div>
-                <SelectField label="Number System" name="numberSystem" value={form.numberSystem} options={numberSystemOptions} onChange={handleChange} allowEmpty />
-                <label className={styles.formField}>
-                    Numeric Value
-                    <input name="numericValue" type="number" value={form.numericValue} onChange={handleChange} />
-                </label>
+                {shouldShowNumericFields(
+                    configLists,
+                    form.category,
+                    form.numberSystem !== "" || form.numericValue !== ""
+                ) ? (
+                    <>
+                        <SelectField label="Number System" name="numberSystem" value={form.numberSystem} options={numberSystemOptions} onChange={handleChange} allowEmpty />
+                        <label className={styles.formField}>
+                            Numeric Value
+                            <input name="numericValue" type="number" value={form.numericValue} onChange={handleChange} />
+                        </label>
+                    </>
+                ) : null}
                 <TagPicker label="Morpheme Tags" selectedTags={form.tags} availableTags={configLists.tags ?? []} onChange={(tags) => setForm((currentForm) => ({ ...currentForm, tags }))} />
                 <TagPicker label="Naturalness Tags" selectedTags={form.naturalnessTags} availableTags={naturalnessTags} onChange={(nextNaturalnessTags) => setForm((currentForm) => ({ ...currentForm, naturalnessTags: nextNaturalnessTags }))} />
                 <label className={styles.formField}>
