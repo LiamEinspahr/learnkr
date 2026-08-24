@@ -22,7 +22,8 @@ export class EngineOrchestrator {
     public resolvePattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
-        alterationDefinitions?: EngineAlterationDefinition[]
+        alterationDefinitions?: EngineAlterationDefinition[],
+        lockedSlotMorphemeIds: Record<string, string> = {}
     ): ResolvedEnginePattern {
 
         const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
@@ -32,8 +33,18 @@ export class EngineOrchestrator {
 
 
         for (const slot of pattern.getSlots()) {
-            const shouldIncludeSlot = this.shouldIncludeSlot(slot);
             const slotId = slot.getId();
+
+            /* A locked slot keeps the morpheme the practice UI pinned, so it is always
+            included even when it is optional. Alteration still runs over every slot
+            afterwards, letting particles adapt as unlocked neighbours change. */
+            const lockedMorpheme = this.findLockedMorphemeForSlot(
+                slotId,
+                morphemes,
+                lockedSlotMorphemeIds
+            );
+
+            const shouldIncludeSlot = lockedMorpheme !== null || this.shouldIncludeSlot(slot);
 
             if(!shouldIncludeSlot) {
                 resolvedSlots[slotId] = {
@@ -48,7 +59,7 @@ export class EngineOrchestrator {
                 continue;
             }
 
-            const morpheme = this.findMorphemeForSlot(
+            const morpheme = lockedMorpheme ?? this.findMorphemeForSlot(
                 slot,
                 morphemes,
                 resolvedSlotMorphemeIds
@@ -261,7 +272,23 @@ export class EngineOrchestrator {
         return fallbackMorpheme;
     }
 
-    /* Looks up one specific morpheme by ID. Mainly useful for fallbacks 
+    /* Returns the morpheme a slot has been pinned to for this generation, or null when the
+    slot is unlocked or the pinned morpheme no longer exists. */
+    private findLockedMorphemeForSlot(
+        slotId: string,
+        morphemes: EngineMorpheme[],
+        lockedSlotMorphemeIds: Record<string, string>
+    ): EngineMorpheme | null {
+        const lockedMorphemeId = lockedSlotMorphemeIds[slotId];
+
+        if (lockedMorphemeId === undefined) {
+            return null;
+        }
+
+        return this.findMorphemeById(lockedMorphemeId, morphemes);
+    }
+
+    /* Looks up one specific morpheme by ID. Mainly useful for fallbacks
     like fallbackMorphemeId */
     private findMorphemeById(
         morphemeId: string,

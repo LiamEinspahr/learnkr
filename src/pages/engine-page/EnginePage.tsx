@@ -21,7 +21,7 @@ import { EngineAlterationTemplate } from "../../engine/structure/engine-template
 import { EngineConstructionTemplate } from "../../engine/structure/engine-template/EngineConstructionTemplate";
 import { EngineMorphemeTemplate } from "../../engine/structure/engine-template/EngineMorphemeTemplate";
 import { EnginePatternTemplate } from "../../engine/structure/engine-template/EnginePatternTemplate";
-import { EngineVariationControl, type EngineVariationMode } from "../../engine/structure/engine-variation-control/EngineVariationControl";
+import { EngineVariationControl, type EngineHideMode } from "../../engine/structure/engine-variation-control/EngineVariationControl";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { engineDefaultImportPayload } from "../../engine/defaults/EngineDefaultImportPayload";
@@ -45,8 +45,6 @@ type EditorModal =
     | { kind: "semanticFrame"; mode: "edit"; semanticFrame: EngineSemanticFrame }
     | { kind: "register"; mode: "add"; registerProfile: null }
     | { kind: "register"; mode: "edit"; registerProfile: EngineRegisterProfile }
-    | { kind: "variationControl"; mode: "add"; variationControl: null }
-    | { kind: "variationControl"; mode: "edit"; variationControl: EngineVariationControl }
     | null;
 
 type EngineOutputView = {
@@ -56,6 +54,7 @@ type EngineOutputView = {
     patternId: string;
     isComplete: boolean;
     resolvedSlotMorphemeIds: Record<string, string>;
+    hiddenSide: HiddenSide;
 };
 
 type PatternFormState = {
@@ -165,22 +164,13 @@ type RegisterProfileFormState = {
 
 type VariationControlFormState = {
     id: string;
-    mode: EngineVariationMode;
-    lockedPatternId: string;
-    lockedMorphemeIds: string[];
-    lockedSemanticFrameId: string;
-    lockedRegisterProfileId: string;
-    targetSemanticFrameId: string;
-    targetRegisterProfileId: string;
-    preferredPatternIds: string[];
-    blockedPatternIds: string[];
-    preferredMorphemeIds: string[];
-    blockedMorphemeIds: string[];
-    preferredConstructionTypes: string[];
-    blockedConstructionTypes: string[];
+    hideMode: EngineHideMode;
+    lockedSlotIds: string[];
     isEnabled: boolean;
     notes: string;
 };
+
+type HiddenSide = "korean" | "english" | null;
 
 type AlterationConditionType = EngineAlterationCondition["type"];
 type AlterationOperationType = EngineAlterationOperation["type"];
@@ -208,18 +198,24 @@ const operationTypes: AlterationOperationType[] = [
 ];
 const formalityOptions: EngineMorphemeFormality[] = ["casual", "neutral", "polite", "formal", "honorific", "slang"];
 const numberSystemOptions: EngineNumberSystem[] = ["native", "sino"];
-const variationModes: EngineVariationMode[] = [
-    "newEverything",
-    "samePatternNewMorphemes",
-    "sameMorphemesNewPattern",
-    "sameMeaningDifferentRegister",
-    "samePatternDifferentConstruction",
-    "toggleNegative",
-    "changeTense",
-    "changeFormality",
-    "changeSemanticFrame",
-    "minimalPair",
-];
+/* Decided once per generation and stored on the output, so a random side does not reshuffle
+every time the practice panel re-renders. Kept at module scope because it is only ever called
+from the generate handler, never during render. */
+function resolveHiddenSide(hideMode: EngineHideMode): HiddenSide {
+    if (hideMode === "hideKorean") return "korean";
+    if (hideMode === "hideEnglish") return "english";
+    if (hideMode === "hideRandom") return Math.random() < 0.5 ? "korean" : "english";
+
+    return null;
+}
+
+const hideModes: EngineHideMode[] = ["off", "hideKorean", "hideEnglish", "hideRandom"];
+const hideModeLabels: Record<EngineHideMode, string> = {
+    off: "Off",
+    hideKorean: "Hide Korean sentence",
+    hideEnglish: "Hide English sentence",
+    hideRandom: "Hide random side",
+};
 
 const operationDescriptions: Record<AlterationOperationType, string> = {
     set: "Replace the target text completely.",
@@ -574,8 +570,8 @@ export default function EnginePage() {
     const [mainTab, setMainTab] = useState<MainTab>("practice");
     const [configTab, setConfigTab] = useState<ConfigTab>("patterns");
     const [selectedPatternId, setSelectedPatternId] = useState("random");
-    const [selectedVariationControlId, setSelectedVariationControlId] = useState("");
     const [outputs, setOutputs] = useState<EngineOutputView[]>([]);
+    const [isRevealed, setIsRevealed] = useState(false);
     const [configSearch, setConfigSearch] = useState("");
     const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>({});
     const [editorModal, setEditorModal] = useState<EditorModal>(null);
@@ -585,7 +581,7 @@ export default function EnginePage() {
     const [semanticFrames, setSemanticFrames] = useState(() => [...engineStructureTestData.getSemanticFrames()]);
     const [registerProfiles, setRegisterProfiles] = useState(() => [...engineStructureTestData.getRegisterProfiles()]);
     const [naturalnessTags, setNaturalnessTags] = useState(() => [...engineStructureTestData.getNaturalnessTags()]);
-    const [variationControls, setVariationControls] = useState(() => [...engineStructureTestData.getVariationControls()]);
+    const [variationControl, setVariationControl] = useState(() => engineStructureTestData.getVariationControl());
     const [morphemeTemplates, setMorphemeTemplates] = useState(() => [...engineStructureTestData.getMorphemeTemplates()]);
     const [patternTemplates, setPatternTemplates] = useState(() => [...engineStructureTestData.getPatternTemplates()]);
     const [alterationTemplates, setAlterationTemplates] = useState(() => [...engineStructureTestData.getAlterationTemplates()]);
@@ -637,10 +633,7 @@ export default function EnginePage() {
                         ? savedConfig.naturalnessTags
                         : [...engineStructureTestData.getNaturalnessTags()]
                     );
-                    setVariationControls(savedConfig.variationControls.length > 0
-                        ? savedConfig.variationControls
-                        : [...engineStructureTestData.getVariationControls()]
-                    );
+                    setVariationControl(savedConfig.variationControl);
                     setMorphemeTemplates(savedConfig.morphemeTemplates.length > 0
                         ? savedConfig.morphemeTemplates
                         : [...engineStructureTestData.getMorphemeTemplates()]
@@ -672,7 +665,7 @@ export default function EnginePage() {
                         semanticFrames,
                         registerProfiles,
                         naturalnessTags,
-                        variationControls,
+                        variationControl,
                         morphemeTemplates,
                         patternTemplates,
                         alterationTemplates,
@@ -718,7 +711,7 @@ export default function EnginePage() {
                 semanticFrames,
                 registerProfiles,
                 naturalnessTags,
-                variationControls,
+                variationControl,
                 morphemeTemplates,
                 patternTemplates,
                 alterationTemplates,
@@ -737,7 +730,7 @@ export default function EnginePage() {
         }, 600);
 
         return () => window.clearTimeout(saveTimeout);
-    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, registerProfiles, semanticFrames, variationControls]);
+    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, registerProfiles, semanticFrames, variationControl]);
 
     const activeStructure = useMemo(() => new EngineStructure(
         "editableEngineStructure",
@@ -748,12 +741,12 @@ export default function EnginePage() {
         semanticFrames,
         registerProfiles,
         naturalnessTags,
-        variationControls,
+        variationControl,
         morphemeTemplates,
         patternTemplates,
         alterationTemplates,
         constructionTemplates
-    ), [alterationTemplates, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, registerProfiles, semanticFrames, variationControls]);
+    ), [alterationTemplates, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, registerProfiles, semanticFrames, variationControl]);
 
     const filteredPatterns = useMemo(() => {
         if (normalizedConfigSearch === "") return patterns;
@@ -816,66 +809,23 @@ export default function EnginePage() {
         });
     }, [configLists, normalizedConfigSearch]);
 
+    /* Hide mode and slot locks both key off a known pattern, so neither applies while the
+    practice tab is set to a random pattern. */
     function handleGenerate() {
-        const activeVariationControl = selectedPracticeVariationControl?.getIsEnabled()
-            ? selectedPracticeVariationControl
-            : null;
-        const structureForGeneration = activeVariationControl === null
-            ? activeStructure
-            : new EngineStructure(
-                activeStructure.getId(),
-                activeStructure.getMorphemes().filter((morpheme) =>
-                    !activeVariationControl.getBlockedMorphemeIds().includes(morpheme.getId())
-                ),
-                activeStructure.getPatterns().filter((pattern) => {
-                    const lockedPatternId = activeVariationControl.getLockedPatternId();
+        const activeVariationControl = isRandomPatternSelected ? null : variationControl;
 
-                    if (lockedPatternId !== null) {
-                        return pattern.getId() === lockedPatternId;
-                    }
-
-                    if (activeVariationControl.getBlockedPatternIds().includes(pattern.getId())) {
-                        return false;
-                    }
-
-                    if (activeVariationControl.getBlockedConstructionTypes().includes(pattern.getConstructionType())) {
-                        return false;
-                    }
-
-                    if (
-                        activeVariationControl.getPreferredPatternIds().length > 0 &&
-                        !activeVariationControl.getPreferredPatternIds().includes(pattern.getId())
-                    ) {
-                        return false;
-                    }
-
-                    if (
-                        activeVariationControl.getPreferredConstructionTypes().length > 0 &&
-                        !activeVariationControl.getPreferredConstructionTypes().includes(pattern.getConstructionType())
-                    ) {
-                        return false;
-                    }
-
-                    return true;
-                }),
-                activeStructure.getIsEnabled(),
-                activeStructure.getNotes(),
-                activeStructure.getSemanticFrames(),
-                activeStructure.getRegisterProfiles(),
-                activeStructure.getNaturalnessTags(),
-                activeStructure.getVariationControls(),
-                activeStructure.getMorphemeTemplates(),
-                activeStructure.getPatternTemplates(),
-                activeStructure.getAlterationTemplates(),
-                activeStructure.getConstructionTemplates()
+        const output = isRandomPatternSelected
+            ? generator.generateFromStructure(activeStructure, alterationDefinitions)
+            : generator.generateFromPatternId(
+                activeStructure,
+                selectedPatternId,
+                alterationDefinitions,
+                buildLockedSlotMorphemeIds(activeVariationControl?.getLockedSlotIds() ?? [])
             );
-        const patternIdForGeneration = activeVariationControl?.getLockedPatternId() ?? selectedPatternId;
-        const output = patternIdForGeneration === "random"
-            ? generator.generateFromStructure(structureForGeneration, alterationDefinitions)
-            : generator.generateFromPatternId(structureForGeneration, patternIdForGeneration, alterationDefinitions);
 
         if (output === null) return;
 
+        setIsRevealed(false);
         setOutputs((currentOutputs) => [
             {
                 id: output.getId(),
@@ -884,9 +834,34 @@ export default function EnginePage() {
                 patternId: output.getPatternId(),
                 isComplete: output.getIsComplete(),
                 resolvedSlotMorphemeIds: output.getResolvedSlotMorphemeIds(),
+                hiddenSide: resolveHiddenSide(activeVariationControl?.getHideMode() ?? "off"),
             },
             ...currentOutputs,
         ].slice(0, 12));
+    }
+
+    /* Locks pin a slot to whatever it resolved to on the previous output, so a slot that has
+    not been generated yet stays free rather than blocking generation. */
+    function buildLockedSlotMorphemeIds(lockedSlotIds: string[]): Record<string, string> {
+        if (latestOutput === null) {
+            return {};
+        }
+
+        const lockedEntries = lockedSlotIds
+            .map((slotId) => [slotId, latestOutput.resolvedSlotMorphemeIds[slotId]] as const)
+            .filter((entry): entry is readonly [string, string] => entry[1] !== undefined);
+
+        return Object.fromEntries(lockedEntries);
+    }
+
+    function toggleLockedSlot(slotId: string) {
+        const currentLockedSlotIds = variationControl.getLockedSlotIds();
+
+        updatePracticeVariationControl({
+            lockedSlotIds: currentLockedSlotIds.includes(slotId)
+                ? currentLockedSlotIds.filter((lockedSlotId) => lockedSlotId !== slotId)
+                : [...currentLockedSlotIds, slotId],
+        });
     }
 
     function toggleCollapsed(itemId: string) {
@@ -965,44 +940,14 @@ export default function EnginePage() {
         setEditorModal(null);
     }
 
-    function upsertVariationControl(variationControl: EngineVariationControl, originalId?: string) {
-        setVariationControls((currentControls) => {
-            if (originalId === undefined) {
-                return [variationControl, ...currentControls];
-            }
-
-            return currentControls.map((item) =>
-                item.getId() === originalId ? variationControl : item
-            );
-        });
-        setEditorModal(null);
-    }
-
     function updatePracticeVariationControl(updates: Partial<VariationControlFormState>) {
-        setVariationControls((currentControls) => currentControls.map((control) => {
-            if (control.getId() !== selectedVariationControlId) {
-                return control;
-            }
-
-            return new EngineVariationControl(
-                control.getId(),
-                updates.mode ?? control.getMode(),
-                updates.lockedPatternId !== undefined ? updates.lockedPatternId.trim() || null : control.getLockedPatternId(),
-                updates.lockedMorphemeIds ?? control.getLockedMorphemeIds(),
-                updates.lockedSemanticFrameId !== undefined ? updates.lockedSemanticFrameId.trim() || null : control.getLockedSemanticFrameId(),
-                updates.lockedRegisterProfileId !== undefined ? updates.lockedRegisterProfileId.trim() || null : control.getLockedRegisterProfileId(),
-                updates.targetSemanticFrameId !== undefined ? updates.targetSemanticFrameId.trim() || null : control.getTargetSemanticFrameId(),
-                updates.targetRegisterProfileId !== undefined ? updates.targetRegisterProfileId.trim() || null : control.getTargetRegisterProfileId(),
-                updates.preferredPatternIds ?? control.getPreferredPatternIds(),
-                updates.blockedPatternIds ?? control.getBlockedPatternIds(),
-                updates.preferredMorphemeIds ?? control.getPreferredMorphemeIds(),
-                updates.blockedMorphemeIds ?? control.getBlockedMorphemeIds(),
-                updates.preferredConstructionTypes ?? control.getPreferredConstructionTypes(),
-                updates.blockedConstructionTypes ?? control.getBlockedConstructionTypes(),
-                updates.isEnabled ?? control.getIsEnabled(),
-                updates.notes ?? control.getNotes()
-            );
-        }));
+        setVariationControl((currentControl) => new EngineVariationControl(
+            currentControl.getId(),
+            updates.hideMode ?? currentControl.getHideMode(),
+            updates.lockedSlotIds ?? currentControl.getLockedSlotIds(),
+            updates.isEnabled ?? currentControl.getIsEnabled(),
+            updates.notes ?? currentControl.getNotes()
+        ));
     }
 
     function upsertPatternTemplate(payload: PatternTemplateSavePayload) {
@@ -1094,10 +1039,12 @@ export default function EnginePage() {
         );
     }
 
-    const selectedPracticeVariationControl = variationControls.find((control) =>
-        control.getId() === selectedVariationControlId
-    ) ?? null;
     const latestOutput = outputs[0] ?? null;
+    const isRandomPatternSelected = selectedPatternId === "random";
+    const selectedPattern = patterns.find((pattern) => pattern.getId() === selectedPatternId) ?? null;
+    const selectedPatternSlots = selectedPattern?.getSlots() ?? [];
+    const lockedSlotIds = variationControl.getLockedSlotIds();
+    const isSentenceHidden = latestOutput !== null && latestOutput.hiddenSide !== null && !isRevealed;
 
     return (
         <main className={`page ${styles.page}`}>
@@ -1155,82 +1102,59 @@ export default function EnginePage() {
                                 <strong>Variation Controls</strong>
                                 <span>Generation-time knobs for shaping the next output.</span>
                             </div>
-                            <button type="button" className={styles.secondaryButton} onClick={() => setEditorModal({ kind: "variationControl", mode: "add", variationControl: null })}>
-                                Add Control
-                            </button>
                         </div>
-                        <div className={styles.variationControlGrid}>
-                            <label className={styles.formField}>
-                                Active Control
-                                <select value={selectedVariationControlId} onChange={(event) => setSelectedVariationControlId(event.target.value)}>
-                                    <option value="">No variation control</option>
-                                    {variationControls.map((control) => (
-                                        <option key={control.getId()} value={control.getId()}>
-                                            {control.getId()} · {control.getMode()}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            {selectedPracticeVariationControl ? (
-                                <>
+                        {isRandomPatternSelected ? (
+                            <p className={styles.emptyText}>
+                                Choose a specific pattern to hide a sentence or keep slots between generations.
+                            </p>
+                        ) : (
+                            <>
+                                <div className={styles.variationControlGrid}>
                                     <label className={styles.formField}>
-                                        Mode
-                                        <select value={selectedPracticeVariationControl.getMode()} onChange={(event) => updatePracticeVariationControl({ mode: event.target.value as EngineVariationMode })}>
-                                            {variationModes.map((mode) => <option key={mode} value={mode}>{mode}</option>)}
+                                        Hide
+                                        <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
+                                            {hideModes.map((hideMode) => (
+                                                <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
+                                            ))}
                                         </select>
                                     </label>
-                                    <SelectField
-                                        label="Locked Pattern"
-                                        name="lockedPatternId"
-                                        value={selectedPracticeVariationControl.getLockedPatternId() ?? ""}
-                                        options={patterns.map((pattern) => pattern.getId())}
-                                        onChange={(event) => updatePracticeVariationControl({ lockedPatternId: event.target.value })}
-                                        allowEmpty
-                                    />
-                                    <SelectField
-                                        label="Target Register"
-                                        name="targetRegisterProfileId"
-                                        value={selectedPracticeVariationControl.getTargetRegisterProfileId() ?? ""}
-                                        options={registerProfiles.map((profile) => profile.getId())}
-                                        onChange={(event) => updatePracticeVariationControl({ targetRegisterProfileId: event.target.value })}
-                                        allowEmpty
-                                    />
-                                    <SelectField
-                                        label="Target Semantic Frame"
-                                        name="targetSemanticFrameId"
-                                        value={selectedPracticeVariationControl.getTargetSemanticFrameId() ?? ""}
-                                        options={semanticFrames.map((frame) => frame.getId())}
-                                        onChange={(event) => updatePracticeVariationControl({ targetSemanticFrameId: event.target.value })}
-                                        allowEmpty
-                                    />
-                                    <label className={styles.checkboxLabel}>
-                                        <input type="checkbox" checked={selectedPracticeVariationControl.getIsEnabled()} onChange={(event) => updatePracticeVariationControl({ isEnabled: event.target.checked })} />
-                                        <span>Use this control</span>
-                                    </label>
-                                    <button type="button" className={styles.secondaryButton} onClick={() => setEditorModal({ kind: "variationControl", mode: "edit", variationControl: selectedPracticeVariationControl })}>
-                                        Edit Full Control
-                                    </button>
-                                </>
-                            ) : (
-                                <p className={styles.emptyText}>Pick a variation control when you want generation to follow a stored variation profile.</p>
-                            )}
-                        </div>
-                        {selectedPracticeVariationControl ? (
-                            <div className={styles.twoColumnForm}>
-                                <TagPicker
-                                    label="Preferred Morphemes"
-                                    selectedTags={selectedPracticeVariationControl.getPreferredMorphemeIds()}
-                                    availableTags={morphemes.map((morpheme) => morpheme.getId())}
-                                    onChange={(preferredMorphemeIds) => updatePracticeVariationControl({ preferredMorphemeIds })}
-                                />
-                                <TagPicker
-                                    label="Preferred Patterns"
-                                    selectedTags={selectedPracticeVariationControl.getPreferredPatternIds()}
-                                    availableTags={patterns.map((pattern) => pattern.getId())}
-                                    onChange={(preferredPatternIds) => updatePracticeVariationControl({ preferredPatternIds })}
-                                />
-                            </div>
-                        ) : null}
+                                </div>
+                                {selectedPatternSlots.length > 0 ? (
+                                    <div className={styles.slotLockPanel}>
+                                        <div className={styles.slotLockHeader}>
+                                            <strong>Keep Slots</strong>
+                                            <span className={styles.slotLockHint}>
+                                                Checked slots hold their current value the next time you generate.
+                                            </span>
+                                        </div>
+                                        <div className={styles.slotLockList}>
+                                            {selectedPatternSlots.map((slot) => {
+                                                const slotId = slot.getId();
+                                                const isSlotLocked = lockedSlotIds.includes(slotId);
+                                                const resolvedMorphemeId = latestOutput?.resolvedSlotMorphemeIds[slotId];
+
+                                                return (
+                                                    <label
+                                                        key={slotId}
+                                                        className={isSlotLocked ? `${styles.slotLockChip} ${styles.slotLockChipActive}` : styles.slotLockChip}
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={isSlotLocked}
+                                                            onChange={() => toggleLockedSlot(slotId)}
+                                                        />
+                                                        <span className={styles.slotLockSlotId}>{slotId}</span>
+                                                        {resolvedMorphemeId ? (
+                                                            <span className={styles.slotLockValue}>{resolvedMorphemeId}</span>
+                                                        ) : null}
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                ) : null}
+                            </>
+                        )}
                     </section>
 
                     <section className={styles.outputPanel}>
@@ -1242,13 +1166,30 @@ export default function EnginePage() {
                                         {latestOutput.isComplete ? "Complete" : "Incomplete"}
                                     </span>
                                 </div>
-                                <p className={styles.koreanOutput}>{latestOutput.korean}</p>
-                                <p className={styles.englishOutput}>{latestOutput.english}</p>
-                                <div className={styles.resolvedGrid}>
-                                    {Object.entries(latestOutput.resolvedSlotMorphemeIds).map(([slotId, morphemeId]) => (
-                                        <span key={slotId}>{slotId}: {morphemeId}</span>
-                                    ))}
-                                </div>
+                                <p className={styles.koreanOutput}>
+                                    {isSentenceHidden && latestOutput.hiddenSide === "korean" ? "• • •" : latestOutput.korean}
+                                </p>
+                                <p className={styles.englishOutput}>
+                                    {isSentenceHidden && latestOutput.hiddenSide === "english" ? "• • •" : latestOutput.english}
+                                </p>
+                                {latestOutput.hiddenSide !== null ? (
+                                    <button
+                                        type="button"
+                                        className={styles.secondaryButton}
+                                        onClick={() => setIsRevealed(true)}
+                                        disabled={isRevealed}
+                                    >
+                                        {isRevealed ? "Revealed" : "Reveal"}
+                                    </button>
+                                ) : null}
+                                {/* Resolved morpheme ids would give away a hidden sentence. */}
+                                {isSentenceHidden ? null : (
+                                    <div className={styles.resolvedGrid}>
+                                        {Object.entries(latestOutput.resolvedSlotMorphemeIds).map(([slotId, morphemeId]) => (
+                                            <span key={slotId}>{slotId}: {morphemeId}</span>
+                                        ))}
+                                    </div>
+                                )}
                             </>
                         ) : (
                             <p className={styles.emptyText}>Generate a sentence to inspect the resolved output.</p>
@@ -1262,7 +1203,12 @@ export default function EnginePage() {
                         ) : (
                             outputs.map((output) => (
                                 <article key={output.id} className={styles.outputRow}>
-                                    <span>{output.korean}</span>
+                                    {/* The newest row is the sentence being drilled, so it stays masked until revealed. */}
+                                    <span>
+                                        {output.id === latestOutput?.id && isSentenceHidden && output.hiddenSide === "korean"
+                                            ? "• • •"
+                                            : output.korean}
+                                    </span>
                                     <small>{output.patternId}</small>
                                 </article>
                             ))
@@ -1531,19 +1477,6 @@ export default function EnginePage() {
                     naturalnessTags={naturalnessTags}
                     onClose={() => setEditorModal(null)}
                     onSubmit={upsertRegisterProfile}
-                />
-            )}
-
-            {editorModal?.kind === "variationControl" && (
-                <VariationControlEditorModal
-                    modal={editorModal}
-                    patterns={patterns}
-                    morphemes={morphemes}
-                    semanticFrames={semanticFrames}
-                    registerProfiles={registerProfiles}
-                    configLists={configLists}
-                    onClose={() => setEditorModal(null)}
-                    onSubmit={upsertVariationControl}
                 />
             )}
 
@@ -2041,129 +1974,6 @@ function RegisterProfileEditorModal({
                     <TagPicker label="Preferred Construction Types" selectedTags={form.preferredConstructionTypes} availableTags={configLists.constructionTypes ?? []} onChange={(preferredConstructionTypes) => setForm((currentForm) => ({ ...currentForm, preferredConstructionTypes }))} />
                     <TagPicker label="Blocked Construction Types" selectedTags={form.blockedConstructionTypes} availableTags={configLists.constructionTypes ?? []} onChange={(blockedConstructionTypes) => setForm((currentForm) => ({ ...currentForm, blockedConstructionTypes }))} />
                 </div>
-                <label className={styles.formField}>
-                    Notes
-                    <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} />
-                </label>
-                <label className={styles.checkboxLabel}>
-                    <input type="checkbox" name="isEnabled" checked={form.isEnabled} onChange={handleChange} />
-                    <span>Enabled</span>
-                </label>
-            </form>
-        </Modal>
-    );
-}
-
-function VariationControlEditorModal({
-    modal,
-    patterns,
-    morphemes,
-    semanticFrames,
-    registerProfiles,
-    configLists,
-    onClose,
-    onSubmit,
-}: {
-    modal: Extract<EditorModal, { kind: "variationControl" }>;
-    patterns: EnginePattern[];
-    morphemes: EngineMorpheme[];
-    semanticFrames: EngineSemanticFrame[];
-    registerProfiles: EngineRegisterProfile[];
-    configLists: ConfigListMap;
-    onClose: () => void;
-    onSubmit: (variationControl: EngineVariationControl, originalId?: string) => void;
-}) {
-    const originalId = modal.variationControl?.getId();
-    const patternIds = patterns.map((pattern) => pattern.getId());
-    const morphemeIds = morphemes.map((morpheme) => morpheme.getId());
-    const semanticFrameIds = semanticFrames.map((frame) => frame.getId());
-    const registerProfileIds = registerProfiles.map((profile) => profile.getId());
-    const [form, setForm] = useState<VariationControlFormState>(() => ({
-        id: modal.variationControl?.getId() ?? "",
-        mode: modal.variationControl?.getMode() ?? "newEverything",
-        lockedPatternId: modal.variationControl?.getLockedPatternId() ?? "",
-        lockedMorphemeIds: modal.variationControl?.getLockedMorphemeIds() ?? [],
-        lockedSemanticFrameId: modal.variationControl?.getLockedSemanticFrameId() ?? "",
-        lockedRegisterProfileId: modal.variationControl?.getLockedRegisterProfileId() ?? "",
-        targetSemanticFrameId: modal.variationControl?.getTargetSemanticFrameId() ?? "",
-        targetRegisterProfileId: modal.variationControl?.getTargetRegisterProfileId() ?? "",
-        preferredPatternIds: modal.variationControl?.getPreferredPatternIds() ?? [],
-        blockedPatternIds: modal.variationControl?.getBlockedPatternIds() ?? [],
-        preferredMorphemeIds: modal.variationControl?.getPreferredMorphemeIds() ?? [],
-        blockedMorphemeIds: modal.variationControl?.getBlockedMorphemeIds() ?? [],
-        preferredConstructionTypes: modal.variationControl?.getPreferredConstructionTypes() ?? [],
-        blockedConstructionTypes: modal.variationControl?.getBlockedConstructionTypes() ?? [],
-        isEnabled: modal.variationControl?.getIsEnabled() ?? true,
-        notes: modal.variationControl?.getNotes() ?? "",
-    }));
-
-    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
-        const { name, value, type } = event.target;
-        setForm((currentForm) => ({
-            ...currentForm,
-            [name]: type === "checkbox" && "checked" in event.target ? event.target.checked : value,
-        }));
-    }
-
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        onSubmit(
-            new EngineVariationControl(
-                form.id.trim(),
-                form.mode,
-                form.lockedPatternId.trim() || null,
-                form.lockedMorphemeIds,
-                form.lockedSemanticFrameId.trim() || null,
-                form.lockedRegisterProfileId.trim() || null,
-                form.targetSemanticFrameId.trim() || null,
-                form.targetRegisterProfileId.trim() || null,
-                form.preferredPatternIds,
-                form.blockedPatternIds,
-                form.preferredMorphemeIds,
-                form.blockedMorphemeIds,
-                form.preferredConstructionTypes,
-                form.blockedConstructionTypes,
-                form.isEnabled,
-                form.notes.trim()
-            ),
-            originalId
-        );
-    }
-
-    return (
-        <Modal isOpen onClose={onClose} title={modal.mode === "add" ? "Add Variation Control" : "Edit Variation Control"} footer={<ModalFooter formId="engine-variation-control-form" onClose={onClose} />}>
-            <form id="engine-variation-control-form" className={styles.modalForm} onSubmit={handleSubmit}>
-                <div className={styles.twoColumnForm}>
-                    <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
-                    <label className={styles.formField}>
-                        Mode
-                        <select name="mode" value={form.mode} onChange={handleChange}>
-                            {variationModes.map((mode) => <option key={mode} value={mode}>{mode}</option>)}
-                        </select>
-                    </label>
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <SelectField label="Locked Pattern" name="lockedPatternId" value={form.lockedPatternId} options={patternIds} onChange={handleChange} allowEmpty />
-                    <SelectField label="Locked Semantic Frame" name="lockedSemanticFrameId" value={form.lockedSemanticFrameId} options={semanticFrameIds} onChange={handleChange} allowEmpty />
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <SelectField label="Locked Register" name="lockedRegisterProfileId" value={form.lockedRegisterProfileId} options={registerProfileIds} onChange={handleChange} allowEmpty />
-                    <SelectField label="Target Semantic Frame" name="targetSemanticFrameId" value={form.targetSemanticFrameId} options={semanticFrameIds} onChange={handleChange} allowEmpty />
-                </div>
-                <SelectField label="Target Register" name="targetRegisterProfileId" value={form.targetRegisterProfileId} options={registerProfileIds} onChange={handleChange} allowEmpty />
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Locked Morphemes" selectedTags={form.lockedMorphemeIds} availableTags={morphemeIds} onChange={(lockedMorphemeIds) => setForm((currentForm) => ({ ...currentForm, lockedMorphemeIds }))} />
-                    <TagPicker label="Preferred Morphemes" selectedTags={form.preferredMorphemeIds} availableTags={morphemeIds} onChange={(preferredMorphemeIds) => setForm((currentForm) => ({ ...currentForm, preferredMorphemeIds }))} />
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Blocked Morphemes" selectedTags={form.blockedMorphemeIds} availableTags={morphemeIds} onChange={(blockedMorphemeIds) => setForm((currentForm) => ({ ...currentForm, blockedMorphemeIds }))} />
-                    <TagPicker label="Preferred Patterns" selectedTags={form.preferredPatternIds} availableTags={patternIds} onChange={(preferredPatternIds) => setForm((currentForm) => ({ ...currentForm, preferredPatternIds }))} />
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Blocked Patterns" selectedTags={form.blockedPatternIds} availableTags={patternIds} onChange={(blockedPatternIds) => setForm((currentForm) => ({ ...currentForm, blockedPatternIds }))} />
-                    <TagPicker label="Preferred Construction Types" selectedTags={form.preferredConstructionTypes} availableTags={configLists.constructionTypes ?? []} onChange={(preferredConstructionTypes) => setForm((currentForm) => ({ ...currentForm, preferredConstructionTypes }))} />
-                </div>
-                <TagPicker label="Blocked Construction Types" selectedTags={form.blockedConstructionTypes} availableTags={configLists.constructionTypes ?? []} onChange={(blockedConstructionTypes) => setForm((currentForm) => ({ ...currentForm, blockedConstructionTypes }))} />
                 <label className={styles.formField}>
                     Notes
                     <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} />

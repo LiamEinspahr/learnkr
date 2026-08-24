@@ -68,10 +68,14 @@ export class EngineGenerator {
         );
     }
 
+    /* lockedSlotMorphemeIds pins individual slots to the morpheme they already resolved to,
+    so regenerating varies only the slots left unlocked. It is offered here rather than on
+    generateFromStructure because slot ids are meaningful only within a known pattern. */
     public generateFromPatternId(
         structure: EngineStructure,
         patternId: string,
-        alterationDefinitions?: EngineAlterationDefinition[]
+        alterationDefinitions?: EngineAlterationDefinition[],
+        lockedSlotMorphemeIds: Record<string, string> = {}
     ): EngineOutput | null {
         if (!structure.getIsEnabled()) {
             return null;
@@ -88,19 +92,22 @@ export class EngineGenerator {
         return this.generateFromPattern(
             pattern,
             structure.getMorphemes(),
-            alterationDefinitions
+            alterationDefinitions,
+            lockedSlotMorphemeIds
         );
     }
 
     private generateFromPattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
-        alterationDefinitions?: EngineAlterationDefinition[]
+        alterationDefinitions?: EngineAlterationDefinition[],
+        lockedSlotMorphemeIds: Record<string, string> = {}
     ): EngineOutput {
         const resolvedPattern = this.orchestrator.resolvePattern(
             pattern,
             morphemes,
-            alterationDefinitions
+            alterationDefinitions,
+            lockedSlotMorphemeIds
         );
 
         const renderedPattern = this.renderer.renderPattern(

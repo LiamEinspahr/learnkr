@@ -8,6 +8,18 @@ import { EngineConstructionTemplate } from "./engine-template/EngineConstruction
 import { EngineMorphemeTemplate } from "./engine-template/EngineMorphemeTemplate";
 import { EnginePatternTemplate } from "./engine-template/EnginePatternTemplate";
 
+/* A structure always carries exactly one variation control, so practice settings have a home
+even before anything has been saved. */
+export function createDefaultVariationControl(): EngineVariationControl {
+    return new EngineVariationControl(
+        "practiceVariationControl",
+        "off",
+        [],
+        true,
+        "Practice-time hide mode and kept slots."
+    );
+}
+
 export class EngineStructure {
 
     private alterationTemplates: EngineAlterationTemplate[];
@@ -22,7 +34,7 @@ export class EngineStructure {
     private patternTemplates: EnginePatternTemplate[];
     private registerProfiles: EngineRegisterProfile[];
     private semanticFrames: EngineSemanticFrame[];
-    private variationControls: EngineVariationControl[];
+    private variationControl: EngineVariationControl;
 
     constructor(
         id: string,
@@ -33,7 +45,7 @@ export class EngineStructure {
         semanticFrames: EngineSemanticFrame[] = [],
         registerProfiles: EngineRegisterProfile[] = [],
         naturalnessTags: string[] = [],
-        variationControls: EngineVariationControl[] = [],
+        variationControl: EngineVariationControl = createDefaultVariationControl(),
         morphemeTemplates: EngineMorphemeTemplate[] = [],
         patternTemplates: EnginePatternTemplate[] = [],
         alterationTemplates: EngineAlterationTemplate[] = [],
@@ -47,7 +59,7 @@ export class EngineStructure {
         this.semanticFrames = semanticFrames;
         this.registerProfiles = registerProfiles;
         this.naturalnessTags = naturalnessTags;
-        this.variationControls = variationControls;
+        this.variationControl = variationControl;
         this.morphemeTemplates = morphemeTemplates;
         this.patternTemplates = patternTemplates;
         this.alterationTemplates = alterationTemplates;
@@ -150,11 +162,11 @@ export class EngineStructure {
         this.semanticFrames = semanticFrames;
     }
 
-    public getVariationControls(): EngineVariationControl[] {
-        return this.variationControls;
+    public getVariationControl(): EngineVariationControl {
+        return this.variationControl;
     }
 
-    public setVariationControls(variationControls: EngineVariationControl[]): void {
-        this.variationControls = variationControls;
+    public setVariationControl(variationControl: EngineVariationControl): void {
+        this.variationControl = variationControl;
     }
 }

@@ -5,7 +5,7 @@ import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
 import { EngineRegisterProfile } from "../structure/engine-register-profile/EngineRegisterProfile";
 import { EngineSemanticFrame } from "../structure/engine-semantic-frame/EngineSemanticFrame";
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
-import { EngineVariationControl } from "../structure/engine-variation-control/EngineVariationControl";
+import { EngineVariationControl, type EngineHideMode } from "../structure/engine-variation-control/EngineVariationControl";
 import { engineStructureTestData } from "./EngineStructureTestData";
 
 const generator = new EngineGenerator(
@@ -101,7 +101,7 @@ const featureDemoStructure = new EngineStructure(
     engineStructureTestData.getSemanticFrames(),
     engineStructureTestData.getRegisterProfiles(),
     engineStructureTestData.getNaturalnessTags(),
-    engineStructureTestData.getVariationControls(),
+    engineStructureTestData.getVariationControl(),
     engineStructureTestData.getMorphemeTemplates(),
     engineStructureTestData.getPatternTemplates(),
     engineStructureTestData.getAlterationTemplates(),
@@ -169,17 +169,6 @@ function findRegisterProfileById(structure: EngineStructure, profileId: string):
     return profile;
 }
 
-function findVariationControlById(structure: EngineStructure, variationControlId: string): EngineVariationControl {
-    const variationControl = structure.getVariationControls().find((item) =>
-        item.getId() === variationControlId
-    );
-
-    if (variationControl === undefined) {
-        throw new Error(`Expected variation control ${variationControlId} to exist.`);
-    }
-
-    return variationControl;
-}
 
 function getPatternCandidatesForSemanticFrame(
     structure: EngineStructure,
@@ -231,29 +220,6 @@ function getMorphemeCandidatesForRegisterProfile(
     );
 }
 
-function getPatternCandidatesForVariation(
-    structure: EngineStructure,
-    variationControl: EngineVariationControl
-): EnginePattern[] {
-    return structure.getPatterns().filter((pattern) => {
-        const lockedPatternId = variationControl.getLockedPatternId();
-
-        if (lockedPatternId !== null && pattern.getId() !== lockedPatternId) {
-            return false;
-        }
-
-        if (variationControl.getBlockedPatternIds().includes(pattern.getId())) {
-            return false;
-        }
-
-        if (variationControl.getBlockedConstructionTypes().includes(pattern.getConstructionType())) {
-            return false;
-        }
-
-        return pattern.getIsEnabled();
-    });
-}
-
 function createFocusedStructure(
     id: string,
     patterns: EnginePattern[],
@@ -268,24 +234,12 @@ function createFocusedStructure(
         featureDemoStructure.getSemanticFrames(),
         featureDemoStructure.getRegisterProfiles(),
         featureDemoStructure.getNaturalnessTags(),
-        featureDemoStructure.getVariationControls(),
+        featureDemoStructure.getVariationControl(),
         featureDemoStructure.getMorphemeTemplates(),
         featureDemoStructure.getPatternTemplates(),
         featureDemoStructure.getAlterationTemplates(),
         featureDemoStructure.getConstructionTemplates()
     );
-}
-
-function createStructureWithOnlyOneDrink(
-    id: string,
-    patterns: EnginePattern[],
-    drinkMorphemeId: string
-): EngineStructure {
-    const focusedMorphemes = featureDemoStructure.getMorphemes().filter((morpheme) =>
-        morpheme.getCategory() !== "Drink" || morpheme.getId() === drinkMorphemeId
-    );
-
-    return createFocusedStructure(id, patterns, focusedMorphemes);
 }
 
 function runSemanticFrameDemo(): void {
@@ -413,53 +367,69 @@ function runNaturalnessDemo(): void {
 function runVariationDemo(): void {
     printSection("Variation Test");
 
-    const samePatternControl = findVariationControlById(featureDemoStructure, "samePatternNewMorphemes");
-    const politeRegisterControl = findVariationControlById(featureDemoStructure, "politeRegisterVariation");
+    const variationControl = featureDemoStructure.getVariationControl();
+    const hideModes: EngineHideMode[] = ["off", "hideKorean", "hideEnglish", "hideRandom"];
 
-    samePatternControl.setLockedPatternId("cafePreferenceFeature");
-    samePatternControl.setBlockedConstructionTypes(["Request"]);
-    samePatternControl.setPreferredMorphemeIds(["coffee", "water", "tea", "juice", "latte"]);
+    for (const hideMode of hideModes) {
+        variationControl.setHideMode(hideMode);
 
-    const samePatternCandidates = getPatternCandidatesForVariation(featureDemoStructure, samePatternControl);
+        assert(
+            featureDemoStructure.getVariationControl().getHideMode() === hideMode,
+            `Variation control should hold hide mode ${hideMode}.`
+        );
 
-    assert(samePatternCandidates.length === 1, "Locked variation should only keep one pattern.");
-    assert(samePatternCandidates[0].getId() === "cafePreferenceFeature", "Locked pattern should be cafePreferenceFeature.");
-    assert(politeRegisterControl.getTargetRegisterProfileId() === "politeConversation", "Polite variation should target politeConversation.");
+        console.log(`hideMode -> ${featureDemoStructure.getVariationControl().getHideMode()}`);
+    }
 
-    console.log(`Variation Control 1: ${samePatternControl.getId()}`);
-    console.log(`Mode: ${samePatternControl.getMode()}`);
-    console.log(`Forced to keep pattern: ${samePatternControl.getLockedPatternId()}`);
-    console.log(`Preferred morphemes to vary through: ${samePatternControl.getPreferredMorphemeIds().join(", ")}`);
-    console.log("Forced changed morpheme: coffee");
-    printGeneratedOutput(
-        "Generation 1",
-        generator.generateFromPatternId(
-            createStructureWithOnlyOneDrink("samePatternCoffeeVariationDemo", samePatternCandidates, "coffee"),
-            "cafePreferenceFeature"
-        )
-    );
-    console.log("Forced changed morpheme: tea");
-    printGeneratedOutput(
-        "Generation 2",
-        generator.generateFromPatternId(
-            createStructureWithOnlyOneDrink("samePatternTeaVariationDemo", samePatternCandidates, "tea"),
-            "cafePreferenceFeature"
-        )
-    );
-    console.log("Forced changed morpheme: juice");
-    printGeneratedOutput(
-        "Generation 3",
-        generator.generateFromPatternId(
-            createStructureWithOnlyOneDrink("samePatternJuiceVariationDemo", samePatternCandidates, "juice"),
-            "cafePreferenceFeature"
-        )
+    variationControl.setHideMode("off");
+
+    const lockedSlotId = "likedDrink";
+    const firstOutput = generator.generateFromPatternId(featureDemoStructure, "cafePreferenceFeature");
+
+    assert(firstOutput !== null, "Expected cafePreferenceFeature to generate an output.");
+
+    const lockedMorphemeId = firstOutput!.getResolvedSlotMorphemeIds()[lockedSlotId];
+
+    assert(lockedMorphemeId !== undefined, `Expected ${lockedSlotId} to resolve on the first generation.`);
+
+    variationControl.setLockedSlotIds([lockedSlotId]);
+
+    const lockedSlotMorphemeIds = Object.fromEntries(
+        variationControl.getLockedSlotIds().map((slotId) => [slotId, lockedMorphemeId])
     );
 
-    console.log(`\nVariation Control 2: ${politeRegisterControl.getId()}`);
-    console.log(`Mode: ${politeRegisterControl.getMode()}`);
-    console.log(`Forced target register: ${politeRegisterControl.getTargetRegisterProfileId()}`);
-    console.log("This control is stored and readable; generator behavior will use it once variation execution is wired in.");
+    console.log(`\nLocked slot: ${lockedSlotId} -> ${lockedMorphemeId}`);
+    printGeneratedOutput("Unlocked generation", firstOutput);
 
+    const otherSlotValues = new Set<string>();
+
+    for (let generationIndex = 1; generationIndex <= 6; generationIndex += 1) {
+        const lockedOutput = generator.generateFromPatternId(
+            featureDemoStructure,
+            "cafePreferenceFeature",
+            undefined,
+            lockedSlotMorphemeIds
+        );
+
+        assert(lockedOutput !== null, "Expected a locked generation to produce an output.");
+
+        const resolvedIds = lockedOutput!.getResolvedSlotMorphemeIds();
+
+        assert(
+            resolvedIds[lockedSlotId] === lockedMorphemeId,
+            `Locked slot ${lockedSlotId} should stay on ${lockedMorphemeId}.`
+        );
+
+        for (const [slotId, morphemeId] of Object.entries(resolvedIds)) {
+            if (slotId !== lockedSlotId) {
+                otherSlotValues.add(`${slotId}:${morphemeId}`);
+            }
+        }
+
+        printGeneratedOutput(`Locked generation ${generationIndex}`, lockedOutput);
+    }
+
+    console.log(`Unlocked slots still varied across ${otherSlotValues.size} distinct values.`);
     console.log("Variation control checks passed.");
 }
 

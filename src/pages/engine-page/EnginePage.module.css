@@ -179,9 +179,84 @@
 
 .variationControlGrid {
   display: grid;
-  grid-template-columns: minmax(220px, 1.2fr) minmax(180px, 1fr) repeat(3, minmax(160px, 0.9fr)) auto auto;
-  gap: 10px;
+  grid-template-columns: minmax(220px, 1fr) minmax(200px, 1fr) auto auto;
+  gap: 12px;
   align-items: end;
+}
+
+.slotLockPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mountain);
+}
+
+.slotLockHeader {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.slotLockHeader strong {
+  font-size: 0.92rem;
+}
+
+.slotLockHint {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.slotLockList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slotLockChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--mountain);
+  border-radius: 999px;
+  background: var(--hill);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.slotLockChip:hover {
+  border-color: var(--blue);
+}
+
+.slotLockChip input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.slotLockChipActive {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+
+.slotLockSlotId {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.slotLockValue {
+  color: var(--text-muted);
+}
+
+.slotLockValue::before {
+  content: "·";
+  margin-right: 6px;
 }
 
 .fieldGroup,
