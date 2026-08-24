@@ -15,6 +15,7 @@ export type EnginePatternTemplateSlot = {
     requiredNumberSystem?: EngineNumberSystem | null;
     minNumericValue?: number | null;
     maxNumericValue?: number | null;
+    allowedMorphemeIds?: string[];
     notes: string;
 };
 

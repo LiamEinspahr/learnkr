@@ -91,6 +91,7 @@ type SlotFormState = {
     category: string;
     role: string;
     isRequired: boolean;
+    allowedMorphemeIds: string[];
     allowedTags: string[];
     blockedTags: string[];
     chanceToInclude: string;
@@ -376,6 +377,7 @@ function createSlotForm(index: number): SlotFormState {
         category: "",
         role: "",
         isRequired: true,
+        allowedMorphemeIds: [],
         allowedTags: [],
         blockedTags: [],
         chanceToInclude: "1",
@@ -396,6 +398,7 @@ function slotToForm(slot: EngineSlot, index: number): SlotFormState {
         category: slot.getCategory(),
         role: slot.getRole(),
         isRequired: slot.getIsRequired(),
+        allowedMorphemeIds: slot.getAllowedMorphemeIds(),
         allowedTags: slot.getAllowedTags(),
         blockedTags: slot.getBlockedTags(),
         chanceToInclude: String(slot.getChanceToInclude()),
@@ -424,7 +427,8 @@ function slotFromForm(slot: SlotFormState) {
         slot.alterationDefinitionIds,
         slot.requiredNumberSystem || null,
         parseOptionalNumber(slot.minNumericValue),
-        parseOptionalNumber(slot.maxNumericValue)
+        parseOptionalNumber(slot.maxNumericValue),
+        slot.allowedMorphemeIds
     );
 }
 
@@ -435,6 +439,7 @@ function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTe
         category: slot.category,
         role: slot.role,
         isRequired: slot.isRequired,
+        allowedMorphemeIds: slot.allowedMorphemeIds ?? [],
         allowedTags: slot.allowedTags,
         blockedTags: slot.blockedTags,
         chanceToInclude: String(slot.chanceToInclude),
@@ -454,6 +459,7 @@ function patternTemplateSlotFromForm(slot: SlotFormState) {
         category: slot.category.trim(),
         role: slot.role.trim(),
         isRequired: slot.isRequired,
+        allowedMorphemeIds: slot.allowedMorphemeIds,
         allowedTags: slot.allowedTags,
         blockedTags: slot.blockedTags,
         chanceToInclude: Number(slot.chanceToInclude) || 1,
@@ -2298,6 +2304,21 @@ function SlotEditorCard({
                     <span>Required</span>
                 </label>
             </div>
+            <TagPicker
+                label="Allowed Morphemes"
+                selectedTags={slot.allowedMorphemeIds}
+                availableTags={morphemes
+                    .filter((morpheme) => slot.category === "" || morpheme.getCategory() === slot.category)
+                    .map((morpheme) => morpheme.getId())}
+                onChange={(allowedMorphemeIds) => onChange({ allowedMorphemeIds })}
+            />
+            {slot.allowedMorphemeIds.length > 0 ? (
+                <p className={styles.slotLockHint}>
+                    {slot.allowedTags.length > 0
+                        ? "These morphemes are always allowed, in addition to anything matching the allowed tags below."
+                        : "With no allowed tags set, this slot draws only from the morphemes named above."}
+                </p>
+            ) : null}
             <div className={styles.twoColumnForm}>
                 <TagPicker label="Allowed Tags" selectedTags={slot.allowedTags} availableTags={configLists.tags ?? []} onChange={(allowedTags) => onChange({ allowedTags })} />
                 <TagPicker label="Blocked Tags" selectedTags={slot.blockedTags} availableTags={configLists.tags ?? []} onChange={(blockedTags) => onChange({ blockedTags })} />

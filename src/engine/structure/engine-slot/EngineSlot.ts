@@ -5,6 +5,10 @@ import type { EngineSlotRole } from "./EngineSlotRole";
 
 export class EngineSlot {
 
+    /* Names the morphemes this slot accepts outright. When it holds anything, it replaces tag
+    matching for this slot, so a one-off choice does not need a tag invented to express it. The
+    slot's structural constraints (category, number system, numeric range) still apply. */
+    private allowedMorphemeIds: string[];
     private allowedTags: string[];
     private blockedTags: string[];
     private category: EngineMorphemeCategory;
@@ -34,7 +38,8 @@ export class EngineSlot {
         alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[] = [],
         requiredNumberSystem: EngineNumberSystem | null = null,
         minNumericValue: number | null = null,
-        maxNumericValue: number | null = null
+        maxNumericValue: number | null = null,
+        allowedMorphemeIds: string[] = []
     ) {
         this.id = id;
         this.category = category;
@@ -50,6 +55,15 @@ export class EngineSlot {
         this.requiredNumberSystem = requiredNumberSystem;
         this.minNumericValue = minNumericValue;
         this.maxNumericValue = maxNumericValue;
+        this.allowedMorphemeIds = allowedMorphemeIds;
+    }
+
+    public getAllowedMorphemeIds(): string[] {
+        return this.allowedMorphemeIds;
+    }
+
+    public setAllowedMorphemeIds(allowedMorphemeIds: string[]): void {
+        this.allowedMorphemeIds = allowedMorphemeIds;
     }
 
     public getAllowedTags(): string[] {

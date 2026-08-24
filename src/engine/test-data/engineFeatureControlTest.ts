@@ -364,6 +364,137 @@ function runNaturalnessDemo(): void {
     console.log("Naturalness checks passed.");
 }
 
+function runExplicitMorphemeDemo(): void {
+    printSection("Explicit Slot Morphemes");
+
+    const explicitDrinkIds = ["water", "tea"];
+
+    /* water lacks cafe_related and both drinks carry drink_counter, so the tag rules on this
+    slot would reject them. Naming the morphemes outright should win over both lists, while the
+    slot's Drink category still keeps a Person out. */
+    const explicitPattern = new EnginePattern(
+        "explicitDrinkFeature",
+        "Preference",
+        "저는 {likedDrink} 좋아해요",
+        "I like {likedDrink}",
+        [
+            new EngineSlot(
+                "likedDrink",
+                "Drink",
+                "Object",
+                true,
+                ["cafe_related"],
+                ["drink_counter"],
+                1,
+                null,
+                null,
+                "Drink named outright rather than described by tags.",
+                [],
+                null,
+                null,
+                null,
+                [...explicitDrinkIds, "teacher"]
+            ),
+        ],
+        true,
+        ["preference"],
+        "Feature demo for explicit slot morphemes.",
+        []
+    );
+
+    const explicitStructure = createFocusedStructure("explicitDrinkDemo", [explicitPattern]);
+    const selectedMorphemeIds = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 40; generationIndex += 1) {
+        const output = generator.generateFromPatternId(explicitStructure, "explicitDrinkFeature");
+
+        assert(output !== null, "Expected the explicit drink pattern to generate.");
+
+        selectedMorphemeIds.add(output!.getResolvedSlotMorphemeIds()["likedDrink"]);
+    }
+
+    console.log(`Slot names: ${explicitDrinkIds.join(", ")}, teacher`);
+    console.log("Allowed tag cafe_related would exclude water.");
+    console.log("Blocked tag drink_counter would exclude water and tea.");
+    console.log(`Selected across 40 generations: ${[...selectedMorphemeIds].sort().join(", ")}`);
+
+    assert(selectedMorphemeIds.has("water"), "An explicit list should override allowed tags.");
+    assert(selectedMorphemeIds.has("tea"), "An explicit list should override blocked tags.");
+    assert(!selectedMorphemeIds.has("teacher"), "Category should still keep a Person out of a Drink slot.");
+    assert(
+        [...selectedMorphemeIds].every((morphemeId) => explicitDrinkIds.includes(morphemeId)),
+        "Only morphemes named on the slot should be selected."
+    );
+
+    printGeneratedOutput(
+        "Explicit morpheme generation",
+        generator.generateFromPatternId(explicitStructure, "explicitDrinkFeature")
+    );
+
+    /* Same slot, but now the tag rule is left in place alongside a single named morpheme, so
+    the pool should be every cafe_related drink plus water. */
+    const mixedPattern = new EnginePattern(
+        "mixedDrinkFeature",
+        "Preference",
+        "저는 {likedDrink} 좋아해요",
+        "I like {likedDrink}",
+        [
+            new EngineSlot(
+                "likedDrink",
+                "Drink",
+                "Object",
+                true,
+                ["cafe_related"],
+                [],
+                1,
+                null,
+                null,
+                "Every cafe drink, plus water by name.",
+                [],
+                null,
+                null,
+                null,
+                ["water"]
+            ),
+        ],
+        true,
+        ["preference"],
+        "Feature demo for mixing tags with named morphemes.",
+        []
+    );
+
+    const mixedStructure = createFocusedStructure("mixedDrinkDemo", [mixedPattern]);
+    const mixedMorphemeIds = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 60; generationIndex += 1) {
+        const output = generator.generateFromPatternId(mixedStructure, "mixedDrinkFeature");
+
+        assert(output !== null, "Expected the mixed drink pattern to generate.");
+
+        mixedMorphemeIds.add(output!.getResolvedSlotMorphemeIds()["likedDrink"]);
+    }
+
+    console.log(`\nMixed slot: allowed tag cafe_related plus the named morpheme water`);
+    console.log(`Selected across 60 generations: ${[...mixedMorphemeIds].sort().join(", ")}`);
+
+    assert(mixedMorphemeIds.has("water"), "A named morpheme should be allowed alongside tag rules.");
+    assert(mixedMorphemeIds.has("coffee"), "Tag rules should keep working when a slot also names morphemes.");
+    assert(
+        [...mixedMorphemeIds].every((morphemeId) => {
+            if (morphemeId === "water") {
+                return true;
+            }
+
+            const morpheme = featureDemoStructure.getMorphemes().find((item) => item.getId() === morphemeId);
+
+            return morpheme !== undefined && morpheme.getTags().includes("cafe_related");
+        }),
+        "Every selection should be the named morpheme or carry the allowed tag."
+    );
+
+    console.log("Explicit slot morpheme checks passed.");
+}
+
 function runVariationDemo(): void {
     printSection("Variation Test");
 
@@ -437,5 +568,6 @@ printHeader("FEATURES TEST");
 runSemanticFrameDemo();
 runRegisterDemo();
 runNaturalnessDemo();
+runExplicitMorphemeDemo();
 runVariationDemo();
 console.log("\nAll feature control tests passed.");
