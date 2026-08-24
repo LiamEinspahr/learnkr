@@ -172,6 +172,8 @@ export class EngineOrchestrator {
         const whitelistTags = slot.getAllowedTags();
         const blacklistTags = slot.getBlockedTags();
         const requiredNumberSystem = slot.getRequiredNumberSystem();
+        const allowedMorphemeIds = slot.getAllowedMorphemeIds();
+        const hasExplicitMorphemes = allowedMorphemeIds.length > 0;
 
         const allPotentialCandidates = morphemes.filter((morpheme) => {
             if(!morpheme.getIsEnabled()) {
@@ -190,6 +192,19 @@ export class EngineOrchestrator {
             }
 
             if (!this.doesMorphemeMatchNumericRange(morpheme, slot)) {
+                return false;
+            }
+
+            /* Naming a morpheme is an affirmative statement about that one morpheme, so it is
+            admitted whatever the tag rules say. Everything else still goes through them, which
+            lets a slot mix the two: all drinks tagged cafe_related, plus water. */
+            if (allowedMorphemeIds.includes(morpheme.getId())) {
+                return true;
+            }
+
+            /* A slot that names morphemes and sets no allowed tags is asking for exactly those
+            morphemes, so an absent tag rule admits nothing rather than everything. */
+            if (hasExplicitMorphemes && whitelistTags.length === 0) {
                 return false;
             }
 
@@ -264,7 +279,12 @@ export class EngineOrchestrator {
                 slot.getRequiredNumberSystem() !== null
             ) ||
             !this.doesMorphemeMatchNumericRange(fallbackMorpheme, slot) ||
-            this.getSharedTags(blacklistTags, fallbackMorpheme.getTags()).length > 0
+            /* Matches the candidate pool above: a morpheme the slot names is exempt from the
+            tag rules, so a named fallback is not blocked by them either. */
+            (
+                !allowedMorphemeIds.includes(fallbackMorphemeId) &&
+                this.getSharedTags(blacklistTags, fallbackMorpheme.getTags()).length > 0
+            )
         ) {
             return null;
         }

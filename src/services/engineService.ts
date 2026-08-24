@@ -179,6 +179,7 @@ type EngineSlotData = {
     requiredNumberSystem?: EngineNumberSystem | null;
     minNumericValue?: number | null;
     maxNumericValue?: number | null;
+    allowedMorphemeIds?: string[];
 };
 
 type EngineMorphemeData = {
@@ -532,6 +533,7 @@ function serializeSlot(slot: EngineSlot): EngineSlotData {
         requiredNumberSystem: slot.getRequiredNumberSystem(),
         minNumericValue: slot.getMinNumericValue(),
         maxNumericValue: slot.getMaxNumericValue(),
+        allowedMorphemeIds: slot.getAllowedMorphemeIds(),
     };
 }
 
@@ -550,7 +552,8 @@ function deserializeSlot(slot: EngineSlotData): EngineSlot {
         slot.alterationDefinitionIds ?? slot.alterationDefinitionId ?? [],
         slot.requiredNumberSystem ?? null,
         slot.minNumericValue ?? null,
-        slot.maxNumericValue ?? null
+        slot.maxNumericValue ?? null,
+        slot.allowedMorphemeIds ?? []
     );
 }
 
