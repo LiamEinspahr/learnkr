@@ -1,6 +1,7 @@
 import { engineStructureTestData } from "../test-data/EngineStructureTestData";
 import { EngineGenerator } from "../cycle/engine-generator/EngineGenerator";
 import type { EngineAlterationDefinition } from "../structure/engine-alteration-definition/EngineAlterationDefinition";
+import { defaultEngineAlterationDefinitions } from "../structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
 import { EngineStructure } from "../structure/EngineStructure";
 import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
@@ -81,22 +82,33 @@ const chainAlterationDefinitions: EngineAlterationDefinition[] = [
 const chainedPattern = new EnginePattern(
     "listenWantToPastChain",
     "BasicStatement",
-    "저는 음악을 {action}",
-    "I wanted to {action} to music",
+    "{subject}{subjectParticle} 음악을 {action}",
+    "{subject} wanted to {action} to music",
     [
-        new EngineSlot(
-            "action",
-            "Action",
-            "PredicateAction",
-            true,
-            ["hearing_action"],
-            [],
-            1,
-            null,
-            null,
-            "Alteration chain smoke test.",
-            ["wantToBaseTest", "politePastTest"]
-        ),
+        new EngineSlot({
+            id: "subject",
+            category: "Pronoun",
+            role: "Subject",
+            allowedTags: ["first_person"],
+            notes: "First person pronoun, chosen by register.",
+        }),
+        new EngineSlot({
+            id: "subjectParticle",
+            category: "Particle",
+            role: "ParticleMarker",
+            allowedTags: ["topic_particle"],
+            linkedSlotId: "subject",
+            alterationDefinitionIds: ["topicParticle"],
+            notes: "Topic particle agreeing with the pronoun's batchim.",
+        }),
+        new EngineSlot({
+            id: "action",
+            category: "Action",
+            role: "PredicateAction",
+            allowedTags: ["hearing_action"],
+            alterationDefinitionIds: ["wantToBaseTest", "politePastTest"],
+            notes: "Alteration chain smoke test.",
+        }),
     ],
     true,
     ["alteration_chain"],
@@ -111,10 +123,12 @@ const chainedStructure = new EngineStructure(
     "Temporary structure for chained alteration testing."
 );
 
+/* Passing a definition list replaces the defaults rather than adding to them, so the topic
+particle has to come along or the subject slot renders its unaltered placeholder 은. */
 const chainedOutput = generator.generateFromPatternId(
     chainedStructure,
     chainedPattern.getId(),
-    chainAlterationDefinitions
+    [...chainAlterationDefinitions, ...defaultEngineAlterationDefinitions]
 );
 
 console.log("\n=========================================");

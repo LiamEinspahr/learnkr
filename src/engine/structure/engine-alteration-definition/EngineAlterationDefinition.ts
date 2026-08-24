@@ -1,4 +1,5 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
+import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeFormality";
 
 export type EngineAlterationDefinitionId = string;
 
@@ -21,6 +22,12 @@ export type EngineAlterationDefinition = {
     korean: string;
     kind: EngineAlterationKind;
     canChangeHostWord: boolean;
+    /* The speech level this definition produces, for the ones that end a sentence. A slot set
+    to conjugate to the active register looks for the definition carrying it, which keeps the
+    knowledge with the thing that has it: politePresent obviously produces the polite level, and
+    adding a fourth speech level becomes data rather than an edit to every pattern. Left unset
+    on definitions that are not sentence endings, such as particles and attributives. */
+    register?: EngineMorphemeFormality;
     notes: string;
     rules: EngineAlterationRule[];
 };

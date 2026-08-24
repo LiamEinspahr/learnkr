@@ -1,28 +1,9 @@
 import type { EngineConstructionType } from "../engine-pattern/EngineConstructionType";
-import type { EngineNumberSystem } from "../engine-morpheme/EngineNumberSystem";
-import type { EngineSlotKind } from "../engine-slot/EngineSlotKind";
+import type { EngineSlotInput } from "../engine-slot/EngineSlotFields";
 
-export type EnginePatternTemplateSlot = {
-    id: string;
-    category: string;
-    role: string;
-    isRequired: boolean;
-    allowedTags: string[];
-    blockedTags: string[];
-    chanceToInclude: number;
-    linkedSlotId: string | null;
-    fallbackMorphemeId: string | null;
-    alterationDefinitionIds: string[];
-    requiredNumberSystem?: EngineNumberSystem | null;
-    minNumericValue?: number | null;
-    maxNumericValue?: number | null;
-    allowedMorphemeIds?: string[];
-    requiresSlotId?: string | null;
-    kind?: EngineSlotKind;
-    literalKorean?: string;
-    literalEnglish?: string;
-    notes: string;
-};
+/* A template slot is the same field bag a real slot is built from, with everything but the id
+optional so a template can specify only what it wants to prefill. */
+export type EnginePatternTemplateSlot = EngineSlotInput;
 
 export class EnginePatternTemplate {
 

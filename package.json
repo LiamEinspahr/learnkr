@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "engine:test": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/resolvePatternTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/resolvePatternTest.js",
     "engine:test:features": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/engineFeatureControlTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineFeatureControlTest.js",
-    "engine:test:all": "npm run engine:test && npm run engine:test:features",
+    "engine:test:hangul": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/hangulTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/hangulTest.js",
+    "engine:test:all": "npm run engine:test:hangul && npm run engine:test && npm run engine:test:features",
     "lint": "eslint .",
     "preview": "vite preview"
   },

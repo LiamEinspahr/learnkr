@@ -6,6 +6,25 @@ import { EngineAlteration } from "../engine-alteration/EngineAlteration";
 import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/ResolvedEngineSlot";
 import type { ResolvedEnginePattern } from "../../structure/engine-resolved-pattern/ResolvedEnginePattern";
 import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
+import type { EngineSlotExclusionReason } from "../../structure/engine-resolved-slot/EngineSlotExclusionReason";
+import type { EngineMorphemeFormality } from "../../structure/engine-morpheme/EngineMorphemeFormality";
+import type { EngineGenerationProfile } from "../../structure/engine-generation-profile/EngineGenerationProfile";
+import { doesProfileAllowMorpheme } from "../../structure/engine-generation-profile/EngineGenerationProfileFilter";
+
+/* What one slot needs to know to resolve itself: the fixed inputs for this generation, plus
+what the slots ahead of it already produced. The two records are written by the fold as it
+runs, which is why they are handed over rather than rebuilt per slot. */
+type SlotResolutionContext = {
+    morphemes: EngineMorpheme[];
+    lockedSlotMorphemeIds: Record<string, string>;
+    forcedSlotIds: Set<string>;
+    /* Settled once for the whole sentence, before any slot resolves, so the pronoun and the
+    ending cannot disagree about how polite this sentence is. */
+    activeProfile: EngineGenerationProfile | null;
+    activeRegister: EngineMorphemeFormality | null;
+    resolvedSlots: Record<string, ResolvedEngineSlot>;
+    resolvedSlotMorphemeIds: Record<string, string>;
+};
 
 export class EngineOrchestrator {
     private id: string;
@@ -23,103 +42,39 @@ export class EngineOrchestrator {
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
         alterationDefinitions?: EngineAlterationDefinition[],
-        lockedSlotMorphemeIds: Record<string, string> = {}
+        lockedSlotMorphemeIds: Record<string, string> = {},
+        activeProfile: EngineGenerationProfile | null = null,
+        activeRegister: EngineMorphemeFormality | null = null
     ): ResolvedEnginePattern {
 
         const slots = pattern.getSlots();
-        const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
-        const resolvedSlotMorphemeIds: Record<string, string> = {};
 
-        /* Pinning a slot in the practice UI has to pull in whatever that slot depends on,
-        or locking a counter would keep reintroducing the quantity-less phrase this
-        dependency check exists to prevent. */
-        const forcedSlotIds = this.getForcedSlotIds(slots, lockedSlotMorphemeIds);
+        const context: SlotResolutionContext = {
+            morphemes,
+            lockedSlotMorphemeIds,
+            /* Pinning a slot in the practice UI has to pull in whatever that slot depends on,
+            or locking a counter would keep reintroducing the quantity-less phrase this
+            dependency check exists to prevent. */
+            forcedSlotIds: this.getForcedSlotIds(slots, lockedSlotMorphemeIds),
+            activeProfile,
+            activeRegister,
+            resolvedSlots: {},
+            resolvedSlotMorphemeIds: {},
+        };
 
-        let isComplete = true;
-
-
+        /* A fold rather than a map: each slot is handed what the slots before it resolved to,
+        which is how a linked counter agrees with a noun chosen two iterations earlier and how a
+        dependency knows whether its companion made it in. */
         for (const slot of slots) {
-            const slotId = slot.getId();
+            const resolvedSlot = this.resolveSlot(slot, context);
 
-            /* A slot whose companion was dropped has nothing to attach to, so the dependency
-            is settled ahead of everything else, the lock included. Locks are already accounted
-            for: forcing a lock's whole requires-chain means a satisfiable lock never fails
-            here. This overrides isRequired, because a slot required within a phrase that was
-            itself dropped is required only relative to that phrase. */
-            if (!this.areSlotDependenciesMet(slot, resolvedSlots)) {
-                resolvedSlots[slotId] = this.buildExcludedSlot(slot);
+            context.resolvedSlots[slot.getId()] = resolvedSlot;
 
-                continue;
+            /* The id map mirrors the slots holding a morpheme, so literals stay out of it
+            without being special-cased here. */
+            if (resolvedSlot.morpheme !== null) {
+                context.resolvedSlotMorphemeIds[slot.getId()] = resolvedSlot.morpheme.getId();
             }
-
-            /* A locked slot keeps the morpheme the practice UI pinned, so it is always
-            included even when it is optional. Alteration still runs over every slot
-            afterwards, letting particles adapt as unlocked neighbours change. */
-            const lockedMorpheme = this.findLockedMorphemeForSlot(
-                slotId,
-                morphemes,
-                lockedSlotMorphemeIds
-            );
-
-            const shouldIncludeSlot =
-                lockedMorpheme !== null ||
-                forcedSlotIds.has(slotId) ||
-                this.shouldIncludeSlot(slot);
-
-            if(!shouldIncludeSlot) {
-                resolvedSlots[slotId] = this.buildExcludedSlot(slot);
-
-                continue;
-            }
-
-            /* A literal carries its own text, so it clears the gates and then stops: there is
-            no lexicon lookup, nothing that can fail, and so nothing that can make the pattern
-            incomplete. It records no morpheme id either, which is what keeps it out of the
-            linked-slot agreement checks that read that map. */
-            if (slot.getIsLiteral()) {
-                resolvedSlots[slotId] = {
-                    slot,
-                    morpheme: null,
-                    korean: slot.getLiteralKorean(),
-                    english: slot.getLiteralEnglish(),
-                    isIncluded: true,
-                    needsAlteration: false,
-                };
-
-                continue;
-            }
-
-            const morpheme = lockedMorpheme ?? this.findMorphemeForSlot(
-                slot,
-                morphemes,
-                resolvedSlotMorphemeIds
-            );
-
-            /* Finding nothing means the slot contributes nothing, so it is recorded as
-            excluded rather than as an included slot holding an empty string. That keeps one
-            invariant the alteration and dependency passes both lean on: an included slot
-            always has a morpheme behind it. A required slot still marks the pattern
-            incomplete on its way out. */
-            if (morpheme === null) {
-                resolvedSlots[slotId] = this.buildExcludedSlot(slot);
-
-                if (slot.getIsRequired()) {
-                    isComplete = false;
-                }
-
-                continue;
-            }
-
-            resolvedSlots[slotId] = {
-                slot,
-                morpheme,
-                korean: morpheme.getKorean(),
-                english: morpheme.getEnglish(),
-                isIncluded: true,
-                needsAlteration: this.shouldSlotNeedAlteration(slot),
-            };
-
-            resolvedSlotMorphemeIds[slotId] = morpheme.getId();
         }
 
         const alteration = new EngineAlteration(
@@ -128,23 +83,105 @@ export class EngineOrchestrator {
             alterationDefinitions
         );
 
-        const alteredResolvedSlots = alteration.alterResolvedSlots(resolvedSlots);
-        const koreanSlotValues = this.getKoreanSlotValues(alteredResolvedSlots);
-        const englishSlotValues = this.getEnglishSlotValues(alteredResolvedSlots);
+        const alteredResolvedSlots = alteration.alterResolvedSlots(context.resolvedSlots, activeRegister);
 
         return {
-            englishSlotValues,
-            isComplete,
-            koreanSlotValues,
+            englishSlotValues: this.getSlotValues(alteredResolvedSlots, "english"),
+            isComplete: this.isPatternComplete(alteredResolvedSlots),
+            koreanSlotValues: this.getSlotValues(alteredResolvedSlots, "korean"),
             notes: "Resolved from engine pattern.",
-            resolvedSlotMorphemeIds,
+            resolvedSlotMorphemeIds: context.resolvedSlotMorphemeIds,
             resolvedSlots: alteredResolvedSlots,
         };
+    }
 
+    /* Decides what one slot contributes. Every path out of here produces a resolved slot, so
+    the caller only accumulates and never re-derives. */
+    private resolveSlot(
+        slot: EngineSlot,
+        context: SlotResolutionContext
+    ): ResolvedEngineSlot {
+        /* A slot whose companion was dropped has nothing to attach to, so the dependency is
+        settled ahead of everything else, the lock included. Locks are already accounted for:
+        forcing a lock's whole requires-chain means a satisfiable lock never fails here. This
+        overrides isRequired, because a slot required within a phrase that was itself dropped is
+        required only relative to that phrase. */
+        if (!this.areSlotDependenciesMet(slot, context.resolvedSlots)) {
+            return this.buildExcludedSlot(slot, "dependencyUnmet");
+        }
+
+        /* A locked slot keeps the morpheme the practice UI pinned, so it is always included
+        even when it is optional. Alteration still runs over every slot afterwards, letting
+        particles adapt as unlocked neighbours change. */
+        const lockedMorpheme = this.findLockedMorphemeForSlot(
+            slot.getId(),
+            context.morphemes,
+            context.lockedSlotMorphemeIds
+        );
+
+        const shouldIncludeSlot =
+            lockedMorpheme !== null ||
+            context.forcedSlotIds.has(slot.getId()) ||
+            this.shouldIncludeSlot(slot);
+
+        if (!shouldIncludeSlot) {
+            return this.buildExcludedSlot(slot, "notSelected");
+        }
+
+        /* A literal carries its own text, so it clears the gates and then stops: there is no
+        lexicon lookup and nothing that can fail. */
+        if (slot.getIsLiteral()) {
+            return {
+                slot,
+                morpheme: null,
+                korean: slot.getLiteralKorean(),
+                english: slot.getLiteralEnglish(),
+                isIncluded: true,
+                needsAlteration: false,
+                exclusionReason: null,
+            };
+        }
+
+        const morpheme = lockedMorpheme ?? this.findMorphemeForSlot(
+            slot,
+            context.morphemes,
+            context
+        );
+
+        /* Finding nothing means the slot contributes nothing, so it is recorded as excluded
+        rather than as an included slot holding an empty string. That keeps the invariant the
+        alteration and dependency passes both lean on: an included morpheme slot always has a
+        morpheme behind it. */
+        if (morpheme === null) {
+            return this.buildExcludedSlot(slot, "noMorphemeFound");
+        }
+
+        return {
+            slot,
+            morpheme,
+            korean: morpheme.getKorean(),
+            english: morpheme.getEnglish(),
+            isIncluded: true,
+            needsAlteration: this.shouldSlotNeedAlteration(slot),
+            exclusionReason: null,
+        };
+    }
+
+    /* Read off the resolved slots rather than tracked through the loop. Only a required slot
+    that went looking and found nothing counts as a failure: one dropped because its companion
+    is absent was required within a phrase that itself left. */
+    private isPatternComplete(
+        resolvedSlots: Record<string, ResolvedEngineSlot>
+    ): boolean {
+        return !Object.values(resolvedSlots).some((resolvedSlot) =>
+            resolvedSlot.exclusionReason === "noMorphemeFound" &&
+            resolvedSlot.slot.getIsRequired()
+        );
     }
 
     private buildExcludedSlot(
-        slot: EngineSlot
+        slot: EngineSlot,
+        exclusionReason: EngineSlotExclusionReason
     ): ResolvedEngineSlot {
         return {
             slot,
@@ -153,6 +190,7 @@ export class EngineOrchestrator {
             english: "",
             isIncluded: false,
             needsAlteration: false,
+            exclusionReason,
         };
     }
 
@@ -252,135 +290,155 @@ export class EngineOrchestrator {
         return slot.getAlterationDefinitionIds().length > 0;
     }
 
-    private getKoreanSlotValues(
-        resolvedSlots: Record<string, ResolvedEngineSlot>
+    /* The side is a parameter rather than a second copy of the function, so the two templates
+    can never fall out of step over how a slot's text reaches the renderer. */
+    private getSlotValues(
+        resolvedSlots: Record<string, ResolvedEngineSlot>,
+        side: "korean" | "english"
     ): Record<string, string> {
-        const koreanSlotValues: Record<string, string> = {};
-
-        for (const slotId in resolvedSlots) {
-            koreanSlotValues[slotId] = resolvedSlots[slotId].korean;
-        }
-
-        return koreanSlotValues;
+        return Object.fromEntries(
+            Object.entries(resolvedSlots).map(([slotId, resolvedSlot]) =>
+                [slotId, resolvedSlot[side]]
+            )
+        );
     }
 
-    private getEnglishSlotValues(
-        resolvedSlots: Record<string, ResolvedEngineSlot>
-    ): Record<string, string> {
-        const englishSlotValues: Record<string, string> = {};
-
-        for (const slotId in resolvedSlots) {
-            englishSlotValues[slotId] = resolvedSlots[slotId].english;
-        }
-
-        return englishSlotValues;
-    }
-
-    /* Finds the best morpheme for a specific slot. It will filter by category, 
-    enabled status, allowed tags, blocked tags, and eventually linked slot logic 
-    like counters. */  
+    /* Fills a slot, or reports that nothing fits. Selection and the fallback are deliberately
+    separate steps: whichever way selection came up empty, an exhausted pool or a link that
+    found no agreeing partner, the fallback gets its turn. Folding the two together is what
+    previously left a linked slot's fallback unreachable. */
     private findMorphemeForSlot(
-        slot: EngineSlot, // what kind of thing this slot needs
-        morphemes: EngineMorpheme[], // all possible choices
-        resolvedSlotMorphemeIds: Record<string, string> // previous choices this slot may depend on
+        slot: EngineSlot,
+        morphemes: EngineMorpheme[],
+        context: SlotResolutionContext
     ): EngineMorpheme | null {
-        
-        // obtain the relevant information
-
-        const category = slot.getCategory();
-        const whitelistTags = slot.getAllowedTags();
-        const blacklistTags = slot.getBlockedTags();
-        const requiredNumberSystem = slot.getRequiredNumberSystem();
-        const allowedMorphemeIds = slot.getAllowedMorphemeIds();
-        const hasExplicitMorphemes = allowedMorphemeIds.length > 0;
-
-        const allPotentialCandidates = morphemes.filter((morpheme) => {
-            if(!morpheme.getIsEnabled()) {
-                return false;
-            }
-
-            if(morpheme.getCategory() !== category) {
-                return false;
-            }
-
-            if (
-                requiredNumberSystem !== null &&
-                morpheme.getNumberSystem() !== requiredNumberSystem
-            ) {
-                return false;
-            }
-
-            if (!this.doesMorphemeMatchNumericRange(morpheme, slot)) {
-                return false;
-            }
-
-            /* Naming a morpheme is an affirmative statement about that one morpheme, so it is
-            admitted whatever the tag rules say. Everything else still goes through them, which
-            lets a slot mix the two: all drinks tagged cafe_related, plus water. */
-            if (allowedMorphemeIds.includes(morpheme.getId())) {
-                return true;
-            }
-
-            /* A slot that names morphemes and sets no allowed tags is asking for exactly those
-            morphemes, so an absent tag rule admits nothing rather than everything. */
-            if (hasExplicitMorphemes && whitelistTags.length === 0) {
-                return false;
-            }
-
-            const currentMorphemeTags = morpheme.getTags();
-
-            const currentMorphemeHasBlockedTag =
-                this.getSharedTags(blacklistTags, currentMorphemeTags).length > 0;
-
-            if (currentMorphemeHasBlockedTag) {
-                return false;
-            }
-
-            const matchesAllowedTags =
-                whitelistTags.length === 0 ||
-                this.getSharedTags(whitelistTags, currentMorphemeTags).length === whitelistTags.length;
-
-            return matchesAllowedTags;
-        });
-
-        const linkedSlotId = slot.getLinkedSlotId();
-
-        /* When a slot declares a link, agreement with the linked morpheme is mandatory, so a
-        failure here returns null rather than continuing on to the unlinked candidate pool.
-        Falling through would hand back a morpheme that disagrees with its partner, such as the
-        wrong counter for a noun, while the pattern still reported itself as complete.
-
-        Agreement is an intersection over the full tag lists, which is only safe because
-        counters carry nothing but their *_counter tags. Linking two content words, both of
-        which carry semantic tags, would need agreement scoped to a specific tag namespace. */
-        if (linkedSlotId !== null) {
-            const linkedMorphemeId = resolvedSlotMorphemeIds[linkedSlotId];
-
-            if (linkedMorphemeId === undefined) {
-                return null;
-            }
-
-            const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
-
-            if (linkedMorpheme === null) {
-                return null;
-            }
-
-            const linkedCandidates = allPotentialCandidates.filter((candidate) =>
-                this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
-            );
-
-            return linkedCandidates[Math.floor(Math.random() * linkedCandidates.length)] ?? null;
-        }
-
-
-        const selectedMorpheme =
-            allPotentialCandidates[Math.floor(Math.random() * allPotentialCandidates.length)] ?? null;
+        const selectedMorpheme = this.selectMorphemeForSlot(slot, morphemes, context);
 
         if (selectedMorpheme !== null) {
             return selectedMorpheme;
         }
 
+        return this.findFallbackMorphemeForSlot(slot, morphemes, context);
+    }
+
+    /* Draws from the slot's eligible pool, narrowed to the morphemes agreeing with a linked
+    partner when the slot declares one. */
+    private selectMorphemeForSlot(
+        slot: EngineSlot,
+        morphemes: EngineMorpheme[],
+        context: SlotResolutionContext
+    ): EngineMorpheme | null {
+        const resolvedSlotMorphemeIds = context.resolvedSlotMorphemeIds;
+
+        const candidates = morphemes.filter((morpheme) =>
+            this.isMorphemeEligibleForSlot(morpheme, slot) &&
+            this.isMorphemeAllowedByProfile(morpheme, context)
+        );
+
+        const linkedSlotId = slot.getLinkedSlotId();
+
+        if (linkedSlotId === null) {
+            return this.pickRandomFrom(candidates);
+        }
+
+        const linkedMorphemeId = resolvedSlotMorphemeIds[linkedSlotId];
+
+        if (linkedMorphemeId === undefined) {
+            return null;
+        }
+
+        const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
+
+        if (linkedMorpheme === null) {
+            return null;
+        }
+
+        /* Agreement is an intersection over the full tag lists, which is only safe because
+        counters carry nothing but their *_counter tags. Linking two content words, both of
+        which carry semantic tags, would need agreement scoped to a specific tag namespace. */
+        return this.pickRandomFrom(
+            candidates.filter((candidate) =>
+                this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
+            )
+        );
+    }
+
+    /* The single answer to "may this morpheme stand in this slot". Pool selection and the
+    fallback both come through here for the structural half, so the two cannot drift into
+    disagreeing about what the slot accepts. */
+    private isMorphemeEligibleForSlot(
+        morpheme: EngineMorpheme,
+        slot: EngineSlot
+    ): boolean {
+        if (!this.doesMorphemeMatchSlotStructure(morpheme, slot)) {
+            return false;
+        }
+
+        /* Naming a morpheme is an affirmative statement about that one morpheme, so it is
+        admitted whatever the tag rules say. Everything else still goes through them, which
+        lets a slot mix the two: all drinks tagged cafe_related, plus water. */
+        if (slot.getAllowedMorphemeIds().includes(morpheme.getId())) {
+            return true;
+        }
+
+        return this.doesMorphemeMatchSlotTagRules(morpheme, slot);
+    }
+
+    /* What the slot demands of a morpheme's shape rather than its meaning. Nothing overrides
+    these: a Drink slot cannot hold a Person however emphatically the morpheme was named. */
+    private doesMorphemeMatchSlotStructure(
+        morpheme: EngineMorpheme,
+        slot: EngineSlot
+    ): boolean {
+        if (!morpheme.getIsEnabled()) {
+            return false;
+        }
+
+        if (morpheme.getCategory() !== slot.getCategory()) {
+            return false;
+        }
+
+        const requiredNumberSystem = slot.getRequiredNumberSystem();
+
+        if (
+            requiredNumberSystem !== null &&
+            morpheme.getNumberSystem() !== requiredNumberSystem
+        ) {
+            return false;
+        }
+
+        return this.doesMorphemeMatchNumericRange(morpheme, slot);
+    }
+
+    private doesMorphemeMatchSlotTagRules(
+        morpheme: EngineMorpheme,
+        slot: EngineSlot
+    ): boolean {
+        const allowedTags = slot.getAllowedTags();
+        const morphemeTags = morpheme.getTags();
+
+        /* A slot that names morphemes and sets no allowed tags is asking for exactly those
+        morphemes, so an absent tag rule admits nothing rather than everything. */
+        if (slot.getAllowedMorphemeIds().length > 0 && allowedTags.length === 0) {
+            return false;
+        }
+
+        if (this.getSharedTags(slot.getBlockedTags(), morphemeTags).length > 0) {
+            return false;
+        }
+
+        return allowedTags.length === 0 ||
+            this.getSharedTags(allowedTags, morphemeTags).length === allowedTags.length;
+    }
+
+    /* The escape hatch for a slot whose pool came up empty. Naming a morpheme here is the same
+    affirmative statement allowedMorphemeIds makes, so the slot's tag rules do not apply to it
+    while the structural constraints still do. */
+    private findFallbackMorphemeForSlot(
+        slot: EngineSlot,
+        morphemes: EngineMorpheme[],
+        context: SlotResolutionContext
+    ): EngineMorpheme | null {
         const fallbackMorphemeId = slot.getFallbackMorphemeId();
 
         if (fallbackMorphemeId === null) {
@@ -391,24 +449,34 @@ export class EngineOrchestrator {
 
         if (
             fallbackMorpheme === null ||
-            !fallbackMorpheme.getIsEnabled() ||
-            fallbackMorpheme.getCategory() !== category ||
-            (
-                fallbackMorpheme.getNumberSystem() !== slot.getRequiredNumberSystem() &&
-                slot.getRequiredNumberSystem() !== null
-            ) ||
-            !this.doesMorphemeMatchNumericRange(fallbackMorpheme, slot) ||
-            /* Matches the candidate pool above: a morpheme the slot names is exempt from the
-            tag rules, so a named fallback is not blocked by them either. */
-            (
-                !allowedMorphemeIds.includes(fallbackMorphemeId) &&
-                this.getSharedTags(blacklistTags, fallbackMorpheme.getTags()).length > 0
-            )
+            !this.doesMorphemeMatchSlotStructure(fallbackMorpheme, slot) ||
+            !this.isMorphemeAllowedByProfile(fallbackMorpheme, context)
         ) {
             return null;
         }
 
         return fallbackMorpheme;
+    }
+
+    /* A profile narrows the pool on top of the slot's own rules, and the rolled speech level
+    narrows it again. Absent a profile the engine behaves exactly as it did before. */
+    private isMorphemeAllowedByProfile(
+        morpheme: EngineMorpheme,
+        context: SlotResolutionContext
+    ): boolean {
+        if (context.activeProfile === null) {
+            return true;
+        }
+
+        return doesProfileAllowMorpheme(context.activeProfile, morpheme, context.activeRegister);
+    }
+
+    /* Every random draw in this class goes through here, so seeding generation later is a
+    change to one method rather than a hunt for Math.random calls. */
+    private pickRandomFrom<ItemType>(
+        items: ItemType[]
+    ): ItemType | null {
+        return items[Math.floor(Math.random() * items.length)] ?? null;
     }
 
     /* Returns the morpheme a slot has been pinned to for this generation, or null when the

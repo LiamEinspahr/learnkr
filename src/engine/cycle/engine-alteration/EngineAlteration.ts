@@ -1,4 +1,5 @@
 import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/ResolvedEngineSlot";
+import type { EngineMorphemeFormality } from "../../structure/engine-morpheme/EngineMorphemeFormality";
 import { defaultEngineAlterationDefinitions } from "../../structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
 import type {
     EngineAlterationCondition,
@@ -7,80 +8,15 @@ import type {
     EngineAlterationRule,
     EngineAlterationTarget,
 } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
-
-const HANGUL_BASE_CODE = 0xac00;
-const HANGUL_LAST_CODE = 0xd7a3;
-const HANGUL_MEDIAL_COUNT = 21;
-const HANGUL_FINAL_COUNT = 28;
-const HANGUL_FINALS = [
-    "",
-    "ㄱ",
-    "ㄲ",
-    "ㄳ",
-    "ㄴ",
-    "ㄵ",
-    "ㄶ",
-    "ㄷ",
-    "ㄹ",
-    "ㄺ",
-    "ㄻ",
-    "ㄼ",
-    "ㄽ",
-    "ㄾ",
-    "ㄿ",
-    "ㅀ",
-    "ㅁ",
-    "ㅂ",
-    "ㅄ",
-    "ㅅ",
-    "ㅆ",
-    "ㅇ",
-    "ㅈ",
-    "ㅊ",
-    "ㅋ",
-    "ㅌ",
-    "ㅍ",
-    "ㅎ",
-];
-const HANGUL_MEDIALS = [
-    "ㅏ",
-    "ㅐ",
-    "ㅑ",
-    "ㅒ",
-    "ㅓ",
-    "ㅔ",
-    "ㅕ",
-    "ㅖ",
-    "ㅗ",
-    "ㅘ",
-    "ㅙ",
-    "ㅚ",
-    "ㅛ",
-    "ㅜ",
-    "ㅝ",
-    "ㅞ",
-    "ㅟ",
-    "ㅠ",
-    "ㅡ",
-    "ㅢ",
-    "ㅣ",
-];
-const FINAL_BY_JAMO: Record<string, number> = HANGUL_FINALS.reduce(
-    (result, final, index) => {
-        if (final !== "") {
-            result[final] = index;
-        }
-
-        return result;
-    },
-    {} as Record<string, number>
-);
-
-type DecomposedSyllable = {
-    initialIndex: number;
-    medialIndex: number;
-    finalIndex: number;
-};
+import {
+    applyAEO,
+    attachFinalConsonant,
+    getPredicateStem,
+    getStemBatchim,
+    removeEnding,
+    removeFinalBatchim,
+    replaceFinalBatchim,
+} from "../../hangul/Hangul";
 
 export class EngineAlteration {
 
@@ -123,13 +59,19 @@ export class EngineAlteration {
     }
 
     public alterResolvedSlots(
-        resolvedSlots: Record<string, ResolvedEngineSlot>
+        resolvedSlots: Record<string, ResolvedEngineSlot>,
+        activeRegister: EngineMorphemeFormality | null = null
     ): Record<string, ResolvedEngineSlot> {
         const alteredResolvedSlots: Record<string, ResolvedEngineSlot> = { ...resolvedSlots };
         const orderedSlotIds = Object.keys(alteredResolvedSlots);
 
         for (const currentSlotId of orderedSlotIds) {
-            this.alterResolvedSlot(currentSlotId, orderedSlotIds, alteredResolvedSlots);
+            this.alterResolvedSlot(
+                currentSlotId,
+                orderedSlotIds,
+                alteredResolvedSlots,
+                activeRegister
+            );
         }
 
         return alteredResolvedSlots;
@@ -138,7 +80,8 @@ export class EngineAlteration {
     private alterResolvedSlot(
         currentSlotId: string,
         orderedSlotIds: string[],
-        resolvedSlots: Record<string, ResolvedEngineSlot>
+        resolvedSlots: Record<string, ResolvedEngineSlot>,
+        activeRegister: EngineMorphemeFormality | null
     ): void {
         const currentSlot = resolvedSlots[currentSlotId];
 
@@ -146,15 +89,12 @@ export class EngineAlteration {
             return;
         }
 
-        const alterationDefinitionIds = currentSlot.slot.getAlterationDefinitionIds();
+        const alterationDefinitions = this.selectAlterationDefinitions(
+            currentSlot.slot.getAlterationDefinitionIds(),
+            activeRegister
+        );
 
-        for (const alterationDefinitionId of alterationDefinitionIds) {
-            const alterationDefinition = this.findAlterationDefinition(alterationDefinitionId);
-
-            if (alterationDefinition === null) {
-                continue;
-            }
-
+        for (const alterationDefinition of alterationDefinitions) {
             this.applyAlterationDefinition(
                 alterationDefinition,
                 currentSlotId,
@@ -162,6 +102,38 @@ export class EngineAlteration {
                 resolvedSlots
             );
         }
+    }
+
+    /* A slot may list one ending per speech level. Untagged definitions — particles,
+    attributives, anything that is not a sentence ending — always apply; among the register-tagged
+    ones exactly one does, the one matching the level rolled for this sentence. With no register
+    active the first tagged definition wins, which is how a pattern behaved before speech levels
+    existed. */
+    private selectAlterationDefinitions(
+        alterationDefinitionIds: string[],
+        activeRegister: EngineMorphemeFormality | null
+    ): EngineAlterationDefinition[] {
+        const definitions = alterationDefinitionIds
+            .map((alterationDefinitionId) => this.findAlterationDefinition(alterationDefinitionId))
+            .filter((definition): definition is EngineAlterationDefinition => definition !== null);
+
+        const registerDefinitions = definitions.filter(
+            (definition) => definition.register !== undefined
+        );
+
+        if (registerDefinitions.length === 0) {
+            return definitions;
+        }
+
+        const chosenRegisterDefinition =
+            (activeRegister === null
+                ? undefined
+                : registerDefinitions.find((definition) => definition.register === activeRegister))
+            ?? registerDefinitions[0];
+
+        return definitions.filter((definition) =>
+            definition.register === undefined || definition === chosenRegisterDefinition
+        );
     }
 
     private applyAlterationDefinition(
@@ -239,10 +211,8 @@ export class EngineAlteration {
             return false;
         }
 
-        const base = targetSlot.korean;
-        const stem = this.removeEnding(base, "다");
-        const finalBatchim = this.getFinalBatchim(stem);
-
+        /* Only the phonological conditions need the word taken apart, so the derivation happens
+        inside the branches that use it rather than ahead of a switch that usually discards it. */
         switch (condition.type) {
             case "categoryIs":
                 return condition.values.includes(targetSlot.morpheme.getCategory());
@@ -251,15 +221,24 @@ export class EngineAlteration {
             case "lacksTag":
                 return !targetSlot.morpheme.getTags().includes(condition.value);
             case "hasBatchim":
-                return (finalBatchim !== null) === condition.value;
-            case "finalBatchimIs":
+                return (getStemBatchim(targetSlot.korean) !== null) === condition.value;
+            case "finalBatchimIs": {
+                const finalBatchim = getStemBatchim(targetSlot.korean);
+
                 return finalBatchim !== null && condition.values.includes(finalBatchim);
-            case "finalBatchimIsNot":
+            }
+            case "finalBatchimIsNot": {
+                const finalBatchim = getStemBatchim(targetSlot.korean);
+
                 return finalBatchim === null || !condition.values.includes(finalBatchim);
+            }
             case "baseEndsWith":
-                return condition.values.some((ending) => base.endsWith(ending));
-            case "stemEndsWith":
+                return condition.values.some((ending) => targetSlot.korean.endsWith(ending));
+            case "stemEndsWith": {
+                const stem = getPredicateStem(targetSlot.korean);
+
                 return condition.values.some((ending) => stem.endsWith(ending));
+            }
         }
     }
 
@@ -310,7 +289,7 @@ export class EngineAlteration {
             case "set":
                 return operation.value;
             case "removeEnding":
-                return this.removeEnding(value, operation.value);
+                return removeEnding(value, operation.value);
             case "replaceEnding":
                 return value.endsWith(operation.from)
                     ? `${value.slice(0, -operation.from.length)}${operation.to}`
@@ -318,13 +297,13 @@ export class EngineAlteration {
             case "append":
                 return `${value}${operation.value}`;
             case "attachFinalConsonant":
-                return this.attachFinalConsonant(value, operation.value);
+                return attachFinalConsonant(value, operation.value);
             case "removeFinalBatchim":
-                return this.removeFinalBatchim(value, operation.value);
+                return removeFinalBatchim(value, operation.value);
             case "replaceFinalBatchim":
-                return this.replaceFinalBatchim(value, operation.from, operation.to);
+                return replaceFinalBatchim(value, operation.from, operation.to);
             case "applyAEO":
-                return `${this.applyAEO(value)}${operation.suffix}`;
+                return `${applyAEO(value)}${operation.suffix}`;
         }
     }
 
@@ -385,394 +364,4 @@ export class EngineAlteration {
         return null;
     }
 
-    private removeEnding(
-        value: string,
-        ending: string
-    ): string {
-        if (!value.endsWith(ending)) {
-            return value;
-        }
-
-        return value.slice(0, -ending.length);
-    }
-
-    private applyAEO(
-        stem: string
-    ): string {
-        /*
-        * 하 + 여 -> 해
-        *
-        * This is handled specially because modern Korean contracts
-        * 하여 -> 해.
-        */
-        if (stem.endsWith("하")) {
-            return `${stem.slice(0, -1)}해`;
-        }
-
-        const lastSyllableIndex = this.getLastSyllableIndex(stem);
-
-        if (lastSyllableIndex === -1) {
-            return `${stem}어`;
-        }
-
-        const lastSyllable = stem[lastSyllableIndex];
-        const decomposed = this.decomposeSyllable(lastSyllable);
-
-        if (decomposed === null) {
-            return `${stem}어`;
-        }
-
-        const medial = HANGUL_MEDIALS[decomposed.medialIndex];
-
-        /*
-        * If the stem ends in batchim, no vowel contraction can happen
-        * on the final syllable.
-        *
-        * 먹 -> 먹어
-        * 잡 -> 잡아
-        */
-        if (decomposed.finalIndex !== 0) {
-            const connector = this.getAEOConnector(stem);
-            return `${stem}${connector}`;
-        }
-
-        /*
-        * ㅡ is special because the preceding vowel determines
-        * whether it becomes ㅏ or ㅓ.
-        *
-        * 아프 -> 아파
-        * 바쁘 -> 바빠
-        * 쓰 -> 써
-        * 크 -> 커
-        */
-        if (medial === "ㅡ") {
-            return this.applyEuContraction(
-                stem,
-                lastSyllableIndex,
-                decomposed
-            );
-        }
-
-        const connector = this.getAEOConnector(stem);
-
-        /*
-        * ㅏ + 아 -> ㅏ
-        * 가 + 아 -> 가
-        *
-        * ㅓ + 어 -> ㅓ
-        * 서 + 어 -> 서
-        */
-        if (
-            (medial === "ㅏ" && connector === "아") ||
-            (medial === "ㅓ" && connector === "어")
-        ) {
-            return stem;
-        }
-
-        /*
-        * ㅐ + 어 -> ㅐ
-        * 보내 + 어 -> 보내
-        *
-        * ㅔ + 어 -> ㅔ
-        * 세 + 어 -> 세
-        */
-        if (
-            (medial === "ㅐ" || medial === "ㅔ") &&
-            connector === "어"
-        ) {
-            return stem;
-        }
-
-        /*
-        * ㅗ + 아 -> ㅘ
-        * 오 + 아 -> 와
-        */
-        if (medial === "ㅗ" && connector === "아") {
-            return this.replaceLastSyllable(stem, {
-                ...decomposed,
-                medialIndex: HANGUL_MEDIALS.indexOf("ㅘ"),
-            });
-        }
-
-        /*
-        * ㅜ + 어 -> ㅝ
-        * 주 + 어 -> 줘
-        * 배우 + 어 -> 배워
-        */
-        if (medial === "ㅜ" && connector === "어") {
-            return this.replaceLastSyllable(stem, {
-                ...decomposed,
-                medialIndex: HANGUL_MEDIALS.indexOf("ㅝ"),
-            });
-        }
-
-        /*
-        * ㅣ + 어 -> ㅕ
-        * 마시 + 어 -> 마셔
-        */
-        if (medial === "ㅣ" && connector === "어") {
-            return this.replaceLastSyllable(stem, {
-                ...decomposed,
-                medialIndex: HANGUL_MEDIALS.indexOf("ㅕ"),
-            });
-        }
-
-        /*
-        * ㅚ + 어 -> ㅙ
-        * 되 + 어 -> 돼
-        *
-        * This uses the common contracted modern form.
-        */
-        if (medial === "ㅚ" && connector === "어") {
-            return this.replaceLastSyllable(stem, {
-                ...decomposed,
-                medialIndex: HANGUL_MEDIALS.indexOf("ㅙ"),
-            });
-        }
-
-        /*
-        * No contraction rule matched.
-        *
-        * 먹 -> 먹어 is handled above by batchim.
-        * Other vowel-final stems simply receive 아/어.
-        */
-        return `${stem}${connector}`;
-    }
-
-    private getAEOConnector(
-        stem: string
-    ): "아" | "어" {
-        const lastVowel = this.getLastVowel(stem);
-
-        if (lastVowel === "ㅏ" || lastVowel === "ㅗ") {
-            return "아";
-        }
-
-        return "어";
-    }
-    private getLastVowel(
-        value: string
-    ): string | null {
-        for (let i = value.length - 1; i >= 0; i--) {
-            const decomposed = this.decomposeSyllable(value[i]);
-
-            if (decomposed !== null) {
-                return HANGUL_MEDIALS[decomposed.medialIndex];
-            }
-        }
-
-        return null;
-    }
-
-    private attachFinalConsonant(
-        value: string,
-        finalConsonant: string
-    ): string {
-        const finalIndex = FINAL_BY_JAMO[finalConsonant];
-
-        if (finalIndex === undefined) {
-            return value;
-        }
-
-        const lastSyllableIndex = this.getLastSyllableIndex(value);
-
-        if (lastSyllableIndex === -1) {
-            return value;
-        }
-
-        const decomposed = this.decomposeSyllable(value[lastSyllableIndex]);
-
-        if (decomposed === null || decomposed.finalIndex !== 0) {
-            return value;
-        }
-
-        return this.replaceLastSyllable(value, {
-            ...decomposed,
-            finalIndex,
-        });
-    }
-
-    private removeFinalBatchim(
-        value: string,
-        finalConsonant?: string
-    ): string {
-        const lastSyllableIndex = this.getLastSyllableIndex(value);
-
-        if (lastSyllableIndex === -1) {
-            return value;
-        }
-
-        const decomposed = this.decomposeSyllable(value[lastSyllableIndex]);
-
-        if (decomposed === null || decomposed.finalIndex === 0) {
-            return value;
-        }
-
-        const currentFinalConsonant = HANGUL_FINALS[decomposed.finalIndex];
-
-        if (finalConsonant !== undefined && currentFinalConsonant !== finalConsonant) {
-            return value;
-        }
-
-        return this.replaceLastSyllable(value, {
-            ...decomposed,
-            finalIndex: 0,
-        });
-    }
-
-    private replaceFinalBatchim(
-        value: string,
-        fromFinalConsonant: string,
-        toFinalConsonant: string
-    ): string {
-        const lastSyllableIndex = this.getLastSyllableIndex(value);
-        const toFinalIndex = FINAL_BY_JAMO[toFinalConsonant];
-
-        if (lastSyllableIndex === -1 || toFinalIndex === undefined) {
-            return value;
-        }
-
-        const decomposed = this.decomposeSyllable(value[lastSyllableIndex]);
-
-        if (decomposed === null) {
-            return value;
-        }
-
-        const currentFinalConsonant = HANGUL_FINALS[decomposed.finalIndex];
-
-        if (currentFinalConsonant !== fromFinalConsonant) {
-            return value;
-        }
-
-        return this.replaceLastSyllable(value, {
-            ...decomposed,
-            finalIndex: toFinalIndex,
-        });
-    }
-
-    private getFinalBatchim(
-        value: string
-    ): string | null {
-        const lastSyllableIndex = this.getLastSyllableIndex(value);
-
-        if (lastSyllableIndex === -1) {
-            return null;
-        }
-
-        const decomposed = this.decomposeSyllable(value[lastSyllableIndex]);
-
-        if (decomposed === null || decomposed.finalIndex === 0) {
-            return null;
-        }
-
-        return HANGUL_FINALS[decomposed.finalIndex];
-    }
-
-    private getLastSyllableIndex(
-        value: string
-    ): number {
-        for (let i = value.length - 1; i >= 0; i--) {
-            if (this.decomposeSyllable(value[i]) !== null) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    private decomposeSyllable(
-        syllable: string
-    ): DecomposedSyllable | null {
-        const syllableCode = syllable.charCodeAt(0);
-
-        if (syllableCode < HANGUL_BASE_CODE || syllableCode > HANGUL_LAST_CODE) {
-            return null;
-        }
-
-        const offset = syllableCode - HANGUL_BASE_CODE;
-        const initialIndex = Math.floor(offset / (HANGUL_MEDIAL_COUNT * HANGUL_FINAL_COUNT));
-        const medialIndex = Math.floor((offset % (HANGUL_MEDIAL_COUNT * HANGUL_FINAL_COUNT)) / HANGUL_FINAL_COUNT);
-        const finalIndex = offset % HANGUL_FINAL_COUNT;
-
-        return {
-            initialIndex,
-            medialIndex,
-            finalIndex,
-        };
-    }
-
-    private composeSyllable(
-        decomposed: DecomposedSyllable
-    ): string {
-        return String.fromCharCode(
-            HANGUL_BASE_CODE +
-            (decomposed.initialIndex * HANGUL_MEDIAL_COUNT * HANGUL_FINAL_COUNT) +
-            (decomposed.medialIndex * HANGUL_FINAL_COUNT) +
-            decomposed.finalIndex
-        );
-    }
-
-    private replaceLastSyllable(
-        value: string,
-        decomposed: DecomposedSyllable
-    ): string {
-        const lastSyllableIndex = this.getLastSyllableIndex(value);
-
-        if (lastSyllableIndex === -1) {
-            return value;
-        }
-
-        return `${value.slice(0, lastSyllableIndex)}${this.composeSyllable(decomposed)}${value.slice(lastSyllableIndex + 1)}`;
-    }
-
-
-
-
-    private applyEuContraction(
-    stem: string,
-    lastSyllableIndex: number,
-    decomposed: DecomposedSyllable
-    ): string {
-        /*
-        * For final ㅡ, Korean normally looks to the preceding vowel
-        * to determine 아 vs 어.
-        *
-        * If there is no preceding Korean vowel, default to 어.
-        */
-
-        const previousVowel = this.getPreviousVowel(
-            stem,
-            lastSyllableIndex
-        );
-
-        const replacementMedial =
-            previousVowel === "ㅏ" || previousVowel === "ㅗ"
-                ? "ㅏ"
-                : "ㅓ";
-
-        return this.replaceLastSyllable(stem, {
-            ...decomposed,
-            medialIndex: HANGUL_MEDIALS.indexOf(replacementMedial),
-        });
-    }
-
-    private getPreviousVowel(
-    value: string,
-    beforeIndex: number
-    ): string | null {
-        for (let i = beforeIndex - 1; i >= 0; i--) {
-            const decomposed = this.decomposeSyllable(value[i]);
-
-            if (decomposed !== null) {
-                return HANGUL_MEDIALS[decomposed.medialIndex];
-            }
-        }
-
-        return null;
-    }
-
-
 }
-
-
-

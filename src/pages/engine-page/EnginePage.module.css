@@ -512,6 +512,59 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
   font-size: 0.9rem;
 }
 
+.templateOverwriteWarning {
+  color: var(--red);
+  font-size: 0.8rem;
+  align-self: center;
+}
+
+/* Keeps the two descriptions of a slot — the placeholder and the slot card — reconciled, in
+both directions, so neither a missing slot nor a mistyped placeholder stays silent. */
+.templateReconciliation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.templateReconciliationRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.templateReconciliationHint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* A value the engine works out for itself, shown so it can be checked rather than entered. */
+.derivedField {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.derivedFieldLabel {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .checkboxGroup {
   display: flex;
   flex-wrap: wrap;

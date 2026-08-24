@@ -1,7 +1,7 @@
 import { EngineStructure } from "../structure/EngineStructure";
 import { engineMorphemeTestData } from "./EngineMorphemeTestData";
 import { enginePatternTestData } from "./EnginePatternTestData";
-import { engineRegisterProfileTestData } from "./EngineRegisterProfileTestData";
+import { engineGenerationProfileTestData } from "./EngineGenerationProfileTestData";
 import {
     engineAlterationTemplateTestData,
     engineConstructionTemplateTestData,
@@ -16,8 +16,7 @@ export const engineStructureTestData = new EngineStructure(
     enginePatternTestData,
     true,
     "Starter engine structure for testing generation with sample morphemes and patterns.",
-    [],
-    engineRegisterProfileTestData,
+    engineGenerationProfileTestData,
     [
         "common_spoken",
         "learner_friendly",

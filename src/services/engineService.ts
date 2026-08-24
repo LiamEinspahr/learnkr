@@ -1,11 +1,12 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import type { EngineAlterationDefinition } from "../engine/structure/engine-alteration-definition/EngineAlterationDefinition";
 import { EngineMorpheme } from "../engine/structure/engine-morpheme/EngineMorpheme";
+import type { EngineMorphemeInput } from "../engine/structure/engine-morpheme/EngineMorphemeFields";
 import type { EngineMorphemeFormality } from "../engine/structure/engine-morpheme/EngineMorphemeFormality";
 import type { EngineNumberSystem } from "../engine/structure/engine-morpheme/EngineNumberSystem";
 import { EnginePattern } from "../engine/structure/engine-pattern/EnginePattern";
-import { EngineRegisterProfile } from "../engine/structure/engine-register-profile/EngineRegisterProfile";
-import { EngineSemanticFrame } from "../engine/structure/engine-semantic-frame/EngineSemanticFrame";
+import { EngineGenerationProfile } from "../engine/structure/engine-generation-profile/EngineGenerationProfile";
+import type { EngineGenerationProfileInput } from "../engine/structure/engine-generation-profile/EngineGenerationProfileFields";
 import { EngineAlterationTemplate } from "../engine/structure/engine-template/EngineAlterationTemplate";
 import { EngineConstructionTemplate } from "../engine/structure/engine-template/EngineConstructionTemplate";
 import { EngineMorphemeTemplate } from "../engine/structure/engine-template/EngineMorphemeTemplate";
@@ -13,7 +14,7 @@ import { EnginePatternTemplate, type EnginePatternTemplateSlot } from "../engine
 import { EngineVariationControl, type EngineHideMode } from "../engine/structure/engine-variation-control/EngineVariationControl";
 import { createDefaultVariationControl } from "../engine/structure/EngineStructure";
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
-import type { EngineSlotKind } from "../engine/structure/engine-slot/EngineSlotKind";
+import type { EngineSlotInput } from "../engine/structure/engine-slot/EngineSlotFields";
 import { db } from "../lib/firebase";
 import { normalizeFirestoreDates } from "./firestoreUtils";
 
@@ -23,8 +24,7 @@ export type EngineConfigPayload = {
     patterns: EnginePattern[];
     morphemes: EngineMorpheme[];
     alterationDefinitions: EngineAlterationDefinition[];
-    semanticFrames: EngineSemanticFrame[];
-    registerProfiles: EngineRegisterProfile[];
+    generationProfiles: EngineGenerationProfile[];
     naturalnessTags: string[];
     variationControl: EngineVariationControl;
     morphemeTemplates: EngineMorphemeTemplate[];
@@ -38,8 +38,10 @@ type EngineConfigDocument = {
     patterns: EnginePatternData[];
     morphemes: EngineMorphemeData[];
     alterationDefinitions: EngineAlterationDefinition[];
-    semanticFrames?: EngineSemanticFrameData[];
-    registerProfiles?: EngineRegisterProfileData[];
+    generationProfiles?: EngineGenerationProfileData[];
+    /* Written before the two profile kinds were merged. Read on load, never written back. */
+    semanticFrames?: EngineGenerationProfileData[];
+    registerProfiles?: EngineGenerationProfileData[];
     naturalnessTags?: string[];
     variationControl?: EngineVariationControlData;
     /* Written when practice settings were still a named list. Read only, so an older config
@@ -78,46 +80,12 @@ type EngineMorphemeTemplateData = {
     notes: string;
 };
 
-type EngineSemanticFrameData = {
-    id: string;
-    preferredTags: string[];
-    blockedTags: string[];
-    preferredCategories: string[];
-    blockedCategories: string[];
-    preferredPatternTags: string[];
-    blockedPatternTags: string[];
-    preferredConstructionTypes: string[];
-    blockedConstructionTypes: string[];
-    weightBoost: number;
-    isEnabled: boolean;
-    notes: string;
-};
-
-type EngineRegisterProfileData = {
-    id: string;
-    preferredFormalities: EngineMorphemeFormality[];
-    blockedFormalities: EngineMorphemeFormality[];
-    preferredNaturalnessTags: string[];
-    blockedNaturalnessTags: string[];
-    preferredTags: string[];
-    blockedTags: string[];
-    preferredCategories: string[];
-    blockedCategories: string[];
-    preferredPatternTags: string[];
-    blockedPatternTags: string[];
-    preferredConstructionTypes: string[];
-    blockedConstructionTypes: string[];
-    weightBoost: number;
-    isEnabled: boolean;
-    notes: string;
-};
-
 type EngineVariationControlData = {
     id: string;
-    hideMode: EngineHideMode;
-    lockedSlotIds: string[];
-    isEnabled: boolean;
-    notes: string;
+    hideMode?: EngineHideMode;
+    lockedSlotIds?: string[];
+    isEnabled?: boolean;
+    notes?: string;
 };
 
 type EnginePatternTemplateData = {
@@ -164,43 +132,14 @@ type EngineAlterationTemplateData = {
     templateRules?: EngineAlterationDefinition["rules"];
 };
 
-type EngineSlotData = {
-    id: string;
-    category: string;
-    role: string;
-    isRequired: boolean;
-    allowedTags: string[];
-    blockedTags: string[];
-    chanceToInclude: number;
-    linkedSlotId: string | null;
-    fallbackMorphemeId: string | null;
-    notes: string;
-    alterationDefinitionId?: string;
-    alterationDefinitionIds?: string[];
-    requiredNumberSystem?: EngineNumberSystem | null;
-    minNumericValue?: number | null;
-    maxNumericValue?: number | null;
-    allowedMorphemeIds?: string[];
-    requiresSlotId?: string | null;
-    kind?: EngineSlotKind;
-    literalKorean?: string;
-    literalEnglish?: string;
-};
+/* The stored shape is the slot's own field bag, so a new slot field needs no edit here. The
+older singular alteration id is part of that type too, and EngineSlot migrates it on the way
+in. */
+type EngineSlotData = EngineSlotInput;
 
-type EngineMorphemeData = {
-    id: string;
-    korean: string;
-    english: string;
-    category: string;
-    tags: string[];
-    isEnabled: boolean;
-    hasBatchim: boolean;
-    formality: EngineMorphemeFormality;
-    notes: string;
-    naturalnessTags?: string[];
-    numberSystem?: EngineNumberSystem | null;
-    numericValue?: number | null;
-};
+/* The stored shape is the morpheme's own field bag, and the older single formality and
+hand-entered batchim are part of that type, migrated by EngineMorpheme on the way in. */
+type EngineMorphemeData = EngineMorphemeInput;
 
 function engineConfigDoc(userId: string) {
     return doc(db, "users", userId, "engineConfig", "current");
@@ -230,8 +169,7 @@ function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDo
         patterns: config.patterns.map(serializePattern),
         morphemes: config.morphemes.map(serializeMorpheme),
         alterationDefinitions: config.alterationDefinitions,
-        semanticFrames: config.semanticFrames.map(serializeSemanticFrame),
-        registerProfiles: config.registerProfiles.map(serializeRegisterProfile),
+        generationProfiles: config.generationProfiles.map(serializeGenerationProfile),
         naturalnessTags: config.naturalnessTags,
         variationControl: serializeVariationControl(config.variationControl),
         morphemeTemplates: config.morphemeTemplates.map(serializeMorphemeTemplate),
@@ -247,8 +185,7 @@ function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayl
         patterns: (config.patterns ?? []).map(deserializePattern),
         morphemes: (config.morphemes ?? []).map(deserializeMorpheme),
         alterationDefinitions: config.alterationDefinitions ?? [],
-        semanticFrames: (config.semanticFrames ?? []).map(deserializeSemanticFrame),
-        registerProfiles: (config.registerProfiles ?? []).map(deserializeRegisterProfile),
+        generationProfiles: deserializeGenerationProfiles(config),
         naturalnessTags: config.naturalnessTags ?? [],
         variationControl: deserializeVariationControl(
             config.variationControl ?? config.variationControls?.[0]
@@ -319,80 +256,28 @@ function deserializeMorphemeTemplate(template: EngineMorphemeTemplateData): Engi
     );
 }
 
-function serializeSemanticFrame(frame: EngineSemanticFrame): EngineSemanticFrameData {
-    return {
-        id: frame.getId(),
-        preferredTags: frame.getPreferredTags(),
-        blockedTags: frame.getBlockedTags(),
-        preferredCategories: frame.getPreferredCategories(),
-        blockedCategories: frame.getBlockedCategories(),
-        preferredPatternTags: frame.getPreferredPatternTags(),
-        blockedPatternTags: frame.getBlockedPatternTags(),
-        preferredConstructionTypes: frame.getPreferredConstructionTypes(),
-        blockedConstructionTypes: frame.getBlockedConstructionTypes(),
-        weightBoost: frame.getWeightBoost(),
-        isEnabled: frame.getIsEnabled(),
-        notes: frame.getNotes(),
-    };
+type EngineGenerationProfileData = EngineGenerationProfileInput;
+
+function serializeGenerationProfile(profile: EngineGenerationProfile): EngineGenerationProfileData {
+    return profile.toFields();
 }
 
-function deserializeSemanticFrame(frame: EngineSemanticFrameData): EngineSemanticFrame {
-    return new EngineSemanticFrame(
-        frame.id,
-        frame.preferredTags ?? [],
-        frame.blockedTags ?? [],
-        frame.preferredCategories ?? [],
-        frame.blockedCategories ?? [],
-        frame.preferredPatternTags ?? [],
-        frame.blockedPatternTags ?? [],
-        frame.preferredConstructionTypes ?? [],
-        frame.blockedConstructionTypes ?? [],
-        frame.weightBoost ?? 1,
-        frame.isEnabled ?? true,
-        frame.notes ?? ""
-    );
-}
+/* A config saved before the merge holds two separate arrays. Both are read into the one list and
+tagged with the kind they used to be, so nothing a user authored is lost on first load. Once
+saved again the document carries only generationProfiles. */
+function deserializeGenerationProfiles(config: EngineConfigDocument): EngineGenerationProfile[] {
+    if (config.generationProfiles !== undefined) {
+        return config.generationProfiles.map((profile) => new EngineGenerationProfile(profile));
+    }
 
-function serializeRegisterProfile(profile: EngineRegisterProfile): EngineRegisterProfileData {
-    return {
-        id: profile.getId(),
-        preferredFormalities: profile.getPreferredFormalities(),
-        blockedFormalities: profile.getBlockedFormalities(),
-        preferredNaturalnessTags: profile.getPreferredNaturalnessTags(),
-        blockedNaturalnessTags: profile.getBlockedNaturalnessTags(),
-        preferredTags: profile.getPreferredTags(),
-        blockedTags: profile.getBlockedTags(),
-        preferredCategories: profile.getPreferredCategories(),
-        blockedCategories: profile.getBlockedCategories(),
-        preferredPatternTags: profile.getPreferredPatternTags(),
-        blockedPatternTags: profile.getBlockedPatternTags(),
-        preferredConstructionTypes: profile.getPreferredConstructionTypes(),
-        blockedConstructionTypes: profile.getBlockedConstructionTypes(),
-        weightBoost: profile.getWeightBoost(),
-        isEnabled: profile.getIsEnabled(),
-        notes: profile.getNotes(),
-    };
-}
-
-function deserializeRegisterProfile(profile: EngineRegisterProfileData): EngineRegisterProfile {
-    return new EngineRegisterProfile(
-        profile.id,
-        profile.preferredFormalities ?? [],
-        profile.blockedFormalities ?? [],
-        profile.preferredNaturalnessTags ?? [],
-        profile.blockedNaturalnessTags ?? [],
-        profile.preferredTags ?? [],
-        profile.blockedTags ?? [],
-        profile.preferredCategories ?? [],
-        profile.blockedCategories ?? [],
-        profile.preferredPatternTags ?? [],
-        profile.blockedPatternTags ?? [],
-        profile.preferredConstructionTypes ?? [],
-        profile.blockedConstructionTypes ?? [],
-        profile.weightBoost ?? 1,
-        profile.isEnabled ?? true,
-        profile.notes ?? ""
-    );
+    return [
+        ...(config.semanticFrames ?? []).map((frame) =>
+            new EngineGenerationProfile({ kind: "semantic", ...frame })
+        ),
+        ...(config.registerProfiles ?? []).map((profile) =>
+            new EngineGenerationProfile({ kind: "register", ...profile })
+        ),
+    ];
 }
 
 function serializeVariationControl(control: EngineVariationControl): EngineVariationControlData {
@@ -523,85 +408,19 @@ function deserializeConstructionTemplate(template: EngineConstructionTemplateDat
 }
 
 function serializeSlot(slot: EngineSlot): EngineSlotData {
-    return {
-        id: slot.getId(),
-        category: slot.getCategory(),
-        role: slot.getRole(),
-        isRequired: slot.getIsRequired(),
-        allowedTags: slot.getAllowedTags(),
-        blockedTags: slot.getBlockedTags(),
-        chanceToInclude: slot.getChanceToInclude(),
-        linkedSlotId: slot.getLinkedSlotId(),
-        fallbackMorphemeId: slot.getFallbackMorphemeId(),
-        notes: slot.getNotes(),
-        alterationDefinitionIds: slot.getAlterationDefinitionIds(),
-        requiredNumberSystem: slot.getRequiredNumberSystem(),
-        minNumericValue: slot.getMinNumericValue(),
-        maxNumericValue: slot.getMaxNumericValue(),
-        allowedMorphemeIds: slot.getAllowedMorphemeIds(),
-        requiresSlotId: slot.getRequiresSlotId(),
-        kind: slot.getKind(),
-        literalKorean: slot.getLiteralKorean(),
-        literalEnglish: slot.getLiteralEnglish(),
-    };
+    return slot.toFields();
 }
 
 function deserializeSlot(slot: EngineSlotData): EngineSlot {
-    return new EngineSlot(
-        slot.id,
-        slot.category,
-        slot.role,
-        slot.isRequired,
-        slot.allowedTags ?? [],
-        slot.blockedTags ?? [],
-        slot.chanceToInclude,
-        slot.linkedSlotId ?? null,
-        slot.fallbackMorphemeId ?? null,
-        slot.notes ?? "",
-        slot.alterationDefinitionIds ?? slot.alterationDefinitionId ?? [],
-        slot.requiredNumberSystem ?? null,
-        slot.minNumericValue ?? null,
-        slot.maxNumericValue ?? null,
-        slot.allowedMorphemeIds ?? [],
-        slot.requiresSlotId ?? null,
-        slot.kind ?? "morpheme",
-        slot.literalKorean ?? "",
-        slot.literalEnglish ?? ""
-    );
+    return new EngineSlot(slot);
 }
 
 function serializeMorpheme(morpheme: EngineMorpheme): EngineMorphemeData {
-    return {
-        id: morpheme.getId(),
-        korean: morpheme.getKorean(),
-        english: morpheme.getEnglish(),
-        category: morpheme.getCategory(),
-        tags: morpheme.getTags(),
-        isEnabled: morpheme.getIsEnabled(),
-        hasBatchim: morpheme.getHasBatchim(),
-        formality: morpheme.getFormality(),
-        notes: morpheme.getNotes(),
-        naturalnessTags: morpheme.getNaturalnessTags(),
-        numberSystem: morpheme.getNumberSystem(),
-        numericValue: morpheme.getNumericValue(),
-    };
+    return morpheme.toFields();
 }
 
 function deserializeMorpheme(morpheme: EngineMorphemeData): EngineMorpheme {
-    return new EngineMorpheme(
-        morpheme.id,
-        morpheme.korean,
-        morpheme.english,
-        morpheme.category,
-        morpheme.tags ?? [],
-        morpheme.isEnabled,
-        morpheme.hasBatchim,
-        morpheme.formality ?? "neutral",
-        morpheme.notes ?? "",
-        morpheme.naturalnessTags ?? [],
-        morpheme.numberSystem ?? null,
-        morpheme.numericValue ?? null
-    );
+    return new EngineMorpheme(morpheme);
 }
 
 function removeUndefinedValues<T>(value: T): T {

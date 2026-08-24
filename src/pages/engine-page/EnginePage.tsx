@@ -11,8 +11,8 @@ import type {
     EngineAlterationTarget,
 } from "../../engine/structure/engine-alteration-definition/EngineAlterationDefinition";
 import { EngineStructure } from "../../engine/structure/EngineStructure";
-import { EngineRegisterProfile } from "../../engine/structure/engine-register-profile/EngineRegisterProfile";
-import { EngineSemanticFrame } from "../../engine/structure/engine-semantic-frame/EngineSemanticFrame";
+import { EngineGenerationProfile } from "../../engine/structure/engine-generation-profile/EngineGenerationProfile";
+import type { EngineGenerationProfileKind } from "../../engine/structure/engine-generation-profile/EngineGenerationProfileFields";
 import { EngineMorpheme } from "../../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../../engine/structure/engine-morpheme/EngineMorphemeFormality";
 import type { EngineNumberSystem } from "../../engine/structure/engine-morpheme/EngineNumberSystem";
@@ -24,6 +24,8 @@ import { EnginePatternTemplate } from "../../engine/structure/engine-template/En
 import { EngineVariationControl, type EngineHideMode } from "../../engine/structure/engine-variation-control/EngineVariationControl";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSlotKind";
+import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
+import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { engineDefaultImportPayload } from "../../engine/defaults/EngineDefaultImportPayload";
 import { auth } from "../../lib/firebase";
@@ -42,10 +44,8 @@ type EditorModal =
     | { kind: "morpheme"; mode: "edit"; morpheme: EngineMorpheme }
     | { kind: "alteration"; mode: "add"; definition: null }
     | { kind: "alteration"; mode: "edit"; definition: EngineAlterationDefinition }
-    | { kind: "semanticFrame"; mode: "add"; semanticFrame: null }
-    | { kind: "semanticFrame"; mode: "edit"; semanticFrame: EngineSemanticFrame }
-    | { kind: "register"; mode: "add"; registerProfile: null }
-    | { kind: "register"; mode: "edit"; registerProfile: EngineRegisterProfile }
+    | { kind: "generationProfile"; mode: "add"; generationProfile: null }
+    | { kind: "generationProfile"; mode: "edit"; generationProfile: EngineGenerationProfile }
     | null;
 
 type EngineOutputView = {
@@ -117,8 +117,7 @@ type MorphemeFormState = {
     tags: string[];
     naturalnessTags: string[];
     isEnabled: boolean;
-    hasBatchim: boolean;
-    formality: EngineMorphemeFormality;
+    formalities: EngineMorphemeFormality[];
     numberSystem: EngineNumberSystem | "";
     numericValue: string;
     notes: string;
@@ -134,24 +133,10 @@ type AlterationFormState = {
     rules: EngineAlterationRule[];
 };
 
-type SemanticFrameFormState = {
+type GenerationProfileFormState = {
     id: string;
-    preferredTags: string[];
-    blockedTags: string[];
-    preferredCategories: string[];
-    blockedCategories: string[];
-    preferredPatternTags: string[];
-    blockedPatternTags: string[];
-    preferredConstructionTypes: string[];
-    blockedConstructionTypes: string[];
-    weightBoost: string;
-    isEnabled: boolean;
-    notes: string;
-};
-
-type RegisterProfileFormState = {
-    id: string;
-    preferredFormalities: EngineMorphemeFormality[];
+    kind: EngineGenerationProfileKind;
+    registers: EngineMorphemeFormality[];
     blockedFormalities: EngineMorphemeFormality[];
     preferredNaturalnessTags: string[];
     blockedNaturalnessTags: string[];
@@ -203,6 +188,7 @@ const operationTypes: AlterationOperationType[] = [
     "applyAEO",
 ];
 const formalityOptions: EngineMorphemeFormality[] = ["casual", "neutral", "polite", "formal", "honorific", "slang"];
+const generationProfileKinds: EngineGenerationProfileKind[] = ["semantic", "register", "custom"];
 const numberSystemOptions: EngineNumberSystem[] = ["native", "sino"];
 /* Used only when no existing morpheme or slot carries a number, so a brand new config has a
 sensible starting point. Editable afterwards like any other config list. */
@@ -456,81 +442,47 @@ function createSlotForm(index: number): SlotFormState {
     };
 }
 
-function slotToForm(slot: EngineSlot, index: number): SlotFormState {
+/* Form state is the one slot shape that genuinely differs, because every input hands back a
+string. These two functions are the whole boundary: saved slots and template slots are the same
+field bag now, so both directions convert once rather than once per source. */
+function slotFieldsToForm(fields: EngineSlotInput, formId: string): SlotFormState {
     return {
-        formId: `${slot.getId()}-${index}`,
-        id: slot.getId(),
-        kind: slot.getKind(),
-        literalKorean: slot.getLiteralKorean(),
-        literalEnglish: slot.getLiteralEnglish(),
-        category: slot.getCategory(),
-        role: slot.getRole(),
-        isRequired: slot.getIsRequired(),
-        allowedMorphemeIds: slot.getAllowedMorphemeIds(),
-        allowedTags: slot.getAllowedTags(),
-        blockedTags: slot.getBlockedTags(),
-        chanceToInclude: String(slot.getChanceToInclude()),
-        linkedSlotId: slot.getLinkedSlotId() ?? "",
-        requiresSlotId: slot.getRequiresSlotId() ?? "",
-        fallbackMorphemeId: slot.getFallbackMorphemeId() ?? "",
-        alterationDefinitionIds: slot.getAlterationDefinitionIds(),
-        requiredNumberSystem: slot.getRequiredNumberSystem() ?? "",
-        minNumericValue: slot.getMinNumericValue() === null ? "" : String(slot.getMinNumericValue()),
-        maxNumericValue: slot.getMaxNumericValue() === null ? "" : String(slot.getMaxNumericValue()),
-        notes: slot.getNotes(),
+        formId,
+        id: fields.id,
+        kind: fields.kind ?? "morpheme",
+        literalKorean: fields.literalKorean ?? "",
+        literalEnglish: fields.literalEnglish ?? "",
+        category: fields.category ?? "",
+        role: fields.role ?? "",
+        isRequired: fields.isRequired ?? true,
+        allowedMorphemeIds: fields.allowedMorphemeIds ?? [],
+        allowedTags: fields.allowedTags ?? [],
+        blockedTags: fields.blockedTags ?? [],
+        chanceToInclude: String(fields.chanceToInclude ?? 1),
+        linkedSlotId: fields.linkedSlotId ?? "",
+        requiresSlotId: fields.requiresSlotId ?? "",
+        fallbackMorphemeId: fields.fallbackMorphemeId ?? "",
+        alterationDefinitionIds: fields.alterationDefinitionIds ?? [],
+        requiredNumberSystem: fields.requiredNumberSystem ?? "",
+        minNumericValue: fields.minNumericValue == null ? "" : String(fields.minNumericValue),
+        maxNumericValue: fields.maxNumericValue == null ? "" : String(fields.maxNumericValue),
+        notes: fields.notes ?? "",
     };
+}
+
+function slotToForm(slot: EngineSlot, index: number): SlotFormState {
+    return slotFieldsToForm(slot.toFields(), `${slot.getId()}-${index}`);
 }
 
 function slotFromForm(slot: SlotFormState) {
-    return new EngineSlot(
-        slot.id.trim(),
-        slot.category.trim(),
-        slot.role.trim(),
-        slot.isRequired,
-        slot.allowedTags,
-        slot.blockedTags,
-        Number(slot.chanceToInclude) || 1,
-        slot.linkedSlotId.trim() || null,
-        slot.fallbackMorphemeId.trim() || null,
-        slot.notes.trim(),
-        slot.alterationDefinitionIds,
-        slot.requiredNumberSystem || null,
-        parseOptionalNumber(slot.minNumericValue),
-        parseOptionalNumber(slot.maxNumericValue),
-        slot.allowedMorphemeIds,
-        slot.requiresSlotId.trim() || null,
-        slot.kind,
-        slot.literalKorean,
-        slot.literalEnglish
-    );
+    return new EngineSlot(patternTemplateSlotFromForm(slot));
 }
 
-function patternTemplateSlotToForm(slot: ReturnType<EnginePatternTemplate["getTemplateSlots"]>[number], index: number): SlotFormState {
-    return {
-        formId: `${slot.id || "template-slot"}-${Date.now()}-${index}`,
-        id: slot.id,
-        kind: slot.kind ?? "morpheme",
-        literalKorean: slot.literalKorean ?? "",
-        literalEnglish: slot.literalEnglish ?? "",
-        category: slot.category,
-        role: slot.role,
-        isRequired: slot.isRequired,
-        allowedMorphemeIds: slot.allowedMorphemeIds ?? [],
-        allowedTags: slot.allowedTags,
-        blockedTags: slot.blockedTags,
-        chanceToInclude: String(slot.chanceToInclude),
-        linkedSlotId: slot.linkedSlotId ?? "",
-        requiresSlotId: slot.requiresSlotId ?? "",
-        fallbackMorphemeId: slot.fallbackMorphemeId ?? "",
-        alterationDefinitionIds: slot.alterationDefinitionIds,
-        requiredNumberSystem: slot.requiredNumberSystem ?? "",
-        minNumericValue: slot.minNumericValue === null || slot.minNumericValue === undefined ? "" : String(slot.minNumericValue),
-        maxNumericValue: slot.maxNumericValue === null || slot.maxNumericValue === undefined ? "" : String(slot.maxNumericValue),
-        notes: slot.notes,
-    };
+function patternTemplateSlotToForm(slot: EngineSlotInput, index: number): SlotFormState {
+    return slotFieldsToForm(slot, `${slot.id || "template-slot"}-${Date.now()}-${index}`);
 }
 
-function patternTemplateSlotFromForm(slot: SlotFormState) {
+function patternTemplateSlotFromForm(slot: SlotFormState): EngineSlotFields {
     return {
         id: slot.id.trim(),
         kind: slot.kind,
@@ -592,6 +544,27 @@ function createRule(index: number): EngineAlterationRule {
         operations: [],
         notes: "",
     };
+}
+
+/* Reads a morpheme the way the alteration rules read it, so the editor shows the conclusion the
+engine will actually reach rather than asking anyone to assert it. A predicate is measured by
+its stem, which is why 먹다 has a batchim even though the word ends in a vowel. */
+function describeBatchim(korean: string): string {
+    const trimmedKorean = korean.trim();
+
+    if (trimmedKorean === "") {
+        return "Enter Korean to see this.";
+    }
+
+    const stem = getPredicateStem(trimmedKorean);
+    const batchim = getStemBatchim(trimmedKorean);
+    const stemNote = stem === trimmedKorean ? "" : ` (stem ${stem})`;
+
+    if (batchim === null) {
+        return `None — ends on a vowel${stemNote}`;
+    }
+
+    return `${batchim}${stemNote}`;
 }
 
 function createCondition(): EngineAlterationCondition {
@@ -665,8 +638,7 @@ export default function EnginePage() {
     const [patterns, setPatterns] = useState(() => [...engineStructureTestData.getPatterns()]);
     const [morphemes, setMorphemes] = useState(() => [...engineStructureTestData.getMorphemes()]);
     const [alterationDefinitions, setAlterationDefinitions] = useState(() => [...defaultEngineAlterationDefinitions]);
-    const [semanticFrames, setSemanticFrames] = useState(() => [...engineStructureTestData.getSemanticFrames()]);
-    const [registerProfiles, setRegisterProfiles] = useState(() => [...engineStructureTestData.getRegisterProfiles()]);
+    const [generationProfiles, setGenerationProfiles] = useState(() => [...engineStructureTestData.getGenerationProfiles()]);
     const [naturalnessTags, setNaturalnessTags] = useState(() => [...engineStructureTestData.getNaturalnessTags()]);
     const [variationControl, setVariationControl] = useState(() => engineStructureTestData.getVariationControl());
     const [morphemeTemplates, setMorphemeTemplates] = useState(() => [...engineStructureTestData.getMorphemeTemplates()]);
@@ -708,13 +680,9 @@ export default function EnginePage() {
                     setPatterns(savedConfig.patterns);
                     setMorphemes(savedConfig.morphemes);
                     setAlterationDefinitions(savedConfig.alterationDefinitions);
-                    setSemanticFrames(savedConfig.semanticFrames.length > 0
-                        ? savedConfig.semanticFrames
-                        : [...engineStructureTestData.getSemanticFrames()]
-                    );
-                    setRegisterProfiles(savedConfig.registerProfiles.length > 0
-                        ? savedConfig.registerProfiles
-                        : [...engineStructureTestData.getRegisterProfiles()]
+                    setGenerationProfiles(savedConfig.generationProfiles.length > 0
+                        ? savedConfig.generationProfiles
+                        : [...engineStructureTestData.getGenerationProfiles()]
                     );
                     setNaturalnessTags(savedConfig.naturalnessTags.length > 0
                         ? savedConfig.naturalnessTags
@@ -754,8 +722,7 @@ export default function EnginePage() {
                         patterns,
                         morphemes,
                         alterationDefinitions,
-                        semanticFrames,
-                        registerProfiles,
+                        generationProfiles,
                         naturalnessTags,
                         variationControl,
                         morphemeTemplates,
@@ -800,8 +767,7 @@ export default function EnginePage() {
                 patterns,
                 morphemes,
                 alterationDefinitions,
-                semanticFrames,
-                registerProfiles,
+                generationProfiles,
                 naturalnessTags,
                 variationControl,
                 morphemeTemplates,
@@ -822,7 +788,7 @@ export default function EnginePage() {
         }, 600);
 
         return () => window.clearTimeout(saveTimeout);
-    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, registerProfiles, semanticFrames, variationControl]);
+    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variationControl]);
 
     const activeStructure = useMemo(() => new EngineStructure(
         "editableEngineStructure",
@@ -830,15 +796,14 @@ export default function EnginePage() {
         patterns,
         true,
         "Editable engine structure for local Engine page configuration.",
-        semanticFrames,
-        registerProfiles,
+        generationProfiles,
         naturalnessTags,
         variationControl,
         morphemeTemplates,
         patternTemplates,
         alterationTemplates,
         constructionTemplates
-    ), [alterationTemplates, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, registerProfiles, semanticFrames, variationControl]);
+    ), [alterationTemplates, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variationControl]);
 
     const filteredPatterns = useMemo(() => {
         if (normalizedConfigSearch === "") return patterns;
@@ -868,25 +833,18 @@ export default function EnginePage() {
         );
     }, [alterationDefinitions, normalizedConfigSearch]);
 
-    const filteredSemanticFrames = useMemo(() => {
-        if (normalizedConfigSearch === "") return semanticFrames;
+    const filteredGenerationProfiles = useMemo(() => {
+        if (normalizedConfigSearch === "") return generationProfiles;
 
-        return semanticFrames.filter((frame) =>
-            frame.getId().toLowerCase().includes(normalizedConfigSearch) ||
-            frame.getPreferredTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch)) ||
-            frame.getPreferredPatternTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch))
-        );
-    }, [normalizedConfigSearch, semanticFrames]);
-
-    const filteredRegisterProfiles = useMemo(() => {
-        if (normalizedConfigSearch === "") return registerProfiles;
-
-        return registerProfiles.filter((profile) =>
+        return generationProfiles.filter((profile) =>
             profile.getId().toLowerCase().includes(normalizedConfigSearch) ||
+            profile.getKind().toLowerCase().includes(normalizedConfigSearch) ||
+            profile.getRegisters().some((register) => register.toLowerCase().includes(normalizedConfigSearch)) ||
             profile.getPreferredTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch)) ||
+            profile.getPreferredPatternTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch)) ||
             profile.getPreferredNaturalnessTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch))
         );
-    }, [normalizedConfigSearch, registerProfiles]);
+    }, [normalizedConfigSearch, generationProfiles]);
 
     const visibleConfigLists = useMemo(() => {
         return Object.entries(configLists).map(([listName, values]) => {
@@ -1006,27 +964,14 @@ export default function EnginePage() {
         setEditorModal(null);
     }
 
-    function upsertSemanticFrame(semanticFrame: EngineSemanticFrame, originalId?: string) {
-        setSemanticFrames((currentFrames) => {
+    function upsertGenerationProfile(generationProfile: EngineGenerationProfile, originalId?: string) {
+        setGenerationProfiles((currentProfiles) => {
             if (originalId === undefined) {
-                return [semanticFrame, ...currentFrames];
-            }
-
-            return currentFrames.map((item) =>
-                item.getId() === originalId ? semanticFrame : item
-            );
-        });
-        setEditorModal(null);
-    }
-
-    function upsertRegisterProfile(registerProfile: EngineRegisterProfile, originalId?: string) {
-        setRegisterProfiles((currentProfiles) => {
-            if (originalId === undefined) {
-                return [registerProfile, ...currentProfiles];
+                return [generationProfile, ...currentProfiles];
             }
 
             return currentProfiles.map((item) =>
-                item.getId() === originalId ? registerProfile : item
+                item.getId() === originalId ? generationProfile : item
             );
         });
         setEditorModal(null);
@@ -1066,6 +1011,34 @@ export default function EnginePage() {
                 template.getId() === payload.originalConstructionTemplateId ? payload.constructionTemplate : template
             );
         });
+    }
+
+    /* Templates could be created and silently overwritten but never removed, and construction
+    templates were written as a side effect of saving a pattern template without ever being
+    shown. Deleting one only removes the template: patterns and morphemes already built from it
+    are independent copies and are untouched. */
+    function deletePatternTemplate(templateId: string) {
+        setPatternTemplates((currentTemplates) =>
+            currentTemplates.filter((template) => template.getId() !== templateId)
+        );
+    }
+
+    function deleteConstructionTemplate(templateId: string) {
+        setConstructionTemplates((currentTemplates) =>
+            currentTemplates.filter((template) => template.getId() !== templateId)
+        );
+    }
+
+    function deleteMorphemeTemplate(templateId: string) {
+        setMorphemeTemplates((currentTemplates) =>
+            currentTemplates.filter((template) => template.getId() !== templateId)
+        );
+    }
+
+    function deleteAlterationTemplate(templateId: string) {
+        setAlterationTemplates((currentTemplates) =>
+            currentTemplates.filter((template) => template.getId() !== templateId)
+        );
     }
 
     function upsertMorphemeTemplate(payload: MorphemeTemplateSavePayload) {
@@ -1466,38 +1439,52 @@ export default function EnginePage() {
                     {configTab === "vocabularies" && (
                         <section className={styles.configPanel}>
                             <div className={styles.vocabularyPanel}>
+                                <TemplateListBlock
+                                    title="patternTemplates"
+                                    templateIds={patternTemplates.map((template) => template.getId())}
+                                    isCollapsed={isCollapsed("templates:patternTemplates")}
+                                    onToggle={() => toggleCollapsed("templates:patternTemplates")}
+                                    onDelete={deletePatternTemplate}
+                                />
+                                <TemplateListBlock
+                                    title="constructionTemplates"
+                                    templateIds={constructionTemplates.map((template) => template.getId())}
+                                    isCollapsed={isCollapsed("templates:constructionTemplates")}
+                                    onToggle={() => toggleCollapsed("templates:constructionTemplates")}
+                                    onDelete={deleteConstructionTemplate}
+                                />
+                                <TemplateListBlock
+                                    title="morphemeTemplates"
+                                    templateIds={morphemeTemplates.map((template) => template.getId())}
+                                    isCollapsed={isCollapsed("templates:morphemeTemplates")}
+                                    onToggle={() => toggleCollapsed("templates:morphemeTemplates")}
+                                    onDelete={deleteMorphemeTemplate}
+                                />
+                                <TemplateListBlock
+                                    title="alterationTemplates"
+                                    templateIds={alterationTemplates.map((template) => template.getId())}
+                                    isCollapsed={isCollapsed("templates:alterationTemplates")}
+                                    onToggle={() => toggleCollapsed("templates:alterationTemplates")}
+                                    onDelete={deleteAlterationTemplate}
+                                />
                                 <VocabularyObjectBlock
-                                    title="semanticFrames"
-                                    count={filteredSemanticFrames.length}
-                                    isCollapsed={isCollapsed("vocabulary:semanticFrames")}
-                                    onToggle={() => toggleCollapsed("vocabulary:semanticFrames")}
-                                    onAdd={() => setEditorModal({ kind: "semanticFrame", mode: "add", semanticFrame: null })}
+                                    title="generationProfiles"
+                                    count={filteredGenerationProfiles.length}
+                                    isCollapsed={isCollapsed("vocabulary:generationProfiles")}
+                                    onToggle={() => toggleCollapsed("vocabulary:generationProfiles")}
+                                    onAdd={() => setEditorModal({ kind: "generationProfile", mode: "add", generationProfile: null })}
                                 >
-                                    {filteredSemanticFrames.map((frame) => (
-                                        <div key={frame.getId()} className={styles.valueItem}>
-                                            <span className={styles.chip}>{frame.getId()}</span>
-                                            <span className={styles.valueMeta}>{frame.getIsEnabled() ? "enabled" : "disabled"} · boost {frame.getWeightBoost()}</span>
-                                            <div className={styles.valueActions}>
-                                                <button type="button" className={styles.secondaryButton} onClick={() => setEditorModal({ kind: "semanticFrame", mode: "edit", semanticFrame: frame })}>Edit</button>
-                                                <button type="button" className={styles.dangerButton} onClick={() => setSemanticFrames((currentFrames) => currentFrames.filter((item) => item.getId() !== frame.getId()))}>Delete</button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </VocabularyObjectBlock>
-                                <VocabularyObjectBlock
-                                    title="registerProfiles"
-                                    count={filteredRegisterProfiles.length}
-                                    isCollapsed={isCollapsed("vocabulary:registerProfiles")}
-                                    onToggle={() => toggleCollapsed("vocabulary:registerProfiles")}
-                                    onAdd={() => setEditorModal({ kind: "register", mode: "add", registerProfile: null })}
-                                >
-                                    {filteredRegisterProfiles.map((profile) => (
+                                    {filteredGenerationProfiles.map((profile) => (
                                         <div key={profile.getId()} className={styles.valueItem}>
                                             <span className={styles.chip}>{profile.getId()}</span>
-                                            <span className={styles.valueMeta}>{profile.getIsEnabled() ? "enabled" : "disabled"} · boost {profile.getWeightBoost()}</span>
+                                            <span className={styles.valueMeta}>
+                                                {profile.getKind()}
+                                                {profile.getRegisters().length > 0 ? ` · ${profile.getRegisters().join(", ")}` : ""}
+                                                {profile.getIsEnabled() ? " · enabled" : " · disabled"}
+                                            </span>
                                             <div className={styles.valueActions}>
-                                                <button type="button" className={styles.secondaryButton} onClick={() => setEditorModal({ kind: "register", mode: "edit", registerProfile: profile })}>Edit</button>
-                                                <button type="button" className={styles.dangerButton} onClick={() => setRegisterProfiles((currentProfiles) => currentProfiles.filter((item) => item.getId() !== profile.getId()))}>Delete</button>
+                                                <button type="button" className={styles.secondaryButton} onClick={() => setEditorModal({ kind: "generationProfile", mode: "edit", generationProfile: profile })}>Edit</button>
+                                                <button type="button" className={styles.dangerButton} onClick={() => setGenerationProfiles((currentProfiles) => currentProfiles.filter((item) => item.getId() !== profile.getId()))}>Delete</button>
                                             </div>
                                         </div>
                                     ))}
@@ -1568,22 +1555,13 @@ export default function EnginePage() {
                 />
             )}
 
-            {editorModal?.kind === "semanticFrame" && (
-                <SemanticFrameEditorModal
-                    modal={editorModal}
-                    configLists={configLists}
-                    onClose={() => setEditorModal(null)}
-                    onSubmit={upsertSemanticFrame}
-                />
-            )}
-
-            {editorModal?.kind === "register" && (
-                <RegisterProfileEditorModal
+            {editorModal?.kind === "generationProfile" && (
+                <GenerationProfileEditorModal
                     modal={editorModal}
                     configLists={configLists}
                     naturalnessTags={naturalnessTags}
                     onClose={() => setEditorModal(null)}
-                    onSubmit={upsertRegisterProfile}
+                    onSubmit={upsertGenerationProfile}
                 />
             )}
 
@@ -1712,6 +1690,57 @@ function VocabularyBlock({
     );
 }
 
+/* Templates only ever needed listing and removal: they are created from the editor modals and
+changed by loading one, editing, and saving over the same id. What was missing was any way to
+see what exists and any way to get rid of it. */
+function TemplateListBlock({
+    title,
+    templateIds,
+    isCollapsed,
+    onToggle,
+    onDelete,
+}: {
+    title: string;
+    templateIds: string[];
+    isCollapsed: boolean;
+    onToggle: () => void;
+    onDelete: (templateId: string) => void;
+}) {
+    return (
+        <section className={styles.vocabularyBlock}>
+            <button type="button" className={styles.cardToggle} onClick={onToggle} aria-expanded={!isCollapsed}>
+                <span>
+                    <strong>{title}</strong>
+                    <small>{templateIds.length} items</small>
+                </span>
+                <span>{isCollapsed ? "Show" : "Hide"}</span>
+            </button>
+            {isCollapsed ? null : (
+                <div className={styles.valueList}>
+                    {templateIds.length === 0 ? (
+                        <p className={styles.emptyText}>None saved yet.</p>
+                    ) : (
+                        templateIds.map((templateId) => (
+                            <div key={templateId} className={styles.valueItem}>
+                                <span className={styles.chip}>{templateId}</span>
+                                <div className={styles.valueActions}>
+                                    <button
+                                        type="button"
+                                        className={styles.dangerButton}
+                                        onClick={() => onDelete(templateId)}
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            )}
+        </section>
+    );
+}
+
 function VocabularyObjectBlock({
     title,
     count,
@@ -1747,6 +1776,85 @@ function VocabularyObjectBlock({
                 </>
             )}
         </section>
+    );
+}
+
+/* Both templates are read together, since a slot may appear on only one side — a literal
+carrying English glue never shows up in the Korean. */
+function getTemplatePlaceholderIds(form: { koreanTemplate: string; englishTemplate: string }): string[] {
+    const placeholderIds = [...`${form.koreanTemplate} ${form.englishTemplate}`.matchAll(/\{([^}]+)\}/g)]
+        .map((match) => match[1].trim())
+        .filter((placeholderId) => placeholderId !== "");
+
+    return uniqueSorted(placeholderIds);
+}
+
+function getMissingSlotIds(form: PatternFormState): string[] {
+    const declaredSlotIds = form.slots.map((slot) => slot.id.trim());
+
+    return getTemplatePlaceholderIds(form).filter((placeholderId) =>
+        !declaredSlotIds.includes(placeholderId)
+    );
+}
+
+/* The other direction, which is how a mistyped placeholder becomes visible: a slot nobody
+references contributes nothing, and so does {countedNounn}. Both used to render as an empty
+string indistinguishable from a slot that was deliberately dropped. */
+function getUnreferencedSlotIds(form: PatternFormState): string[] {
+    const placeholderIds = getTemplatePlaceholderIds(form);
+
+    return form.slots
+        .map((slot) => slot.id.trim())
+        .filter((slotId) => slotId !== "" && !placeholderIds.includes(slotId));
+}
+
+function TemplateReconciliation({
+    form,
+    onAddMissingSlots,
+}: {
+    form: PatternFormState;
+    onAddMissingSlots: () => void;
+}) {
+    const missingSlotIds = getMissingSlotIds(form);
+    const unreferencedSlotIds = getUnreferencedSlotIds(form);
+
+    if (missingSlotIds.length === 0 && unreferencedSlotIds.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={styles.templateReconciliation}>
+            {missingSlotIds.length > 0 ? (
+                <div className={styles.templateReconciliationRow}>
+                    <span>
+                        {missingSlotIds.length === 1
+                            ? "1 placeholder has no slot:"
+                            : `${missingSlotIds.length} placeholders have no slot:`}
+                    </span>
+                    {missingSlotIds.map((slotId) => (
+                        <span key={slotId} className={styles.chip}>{slotId}</span>
+                    ))}
+                    <button type="button" className={styles.secondaryButton} onClick={onAddMissingSlots}>
+                        {missingSlotIds.length === 1 ? "Add it" : "Add them"}
+                    </button>
+                </div>
+            ) : null}
+            {unreferencedSlotIds.length > 0 ? (
+                <div className={styles.templateReconciliationRow}>
+                    <span>
+                        {unreferencedSlotIds.length === 1
+                            ? "1 slot is in no template:"
+                            : `${unreferencedSlotIds.length} slots are in no template:`}
+                    </span>
+                    {unreferencedSlotIds.map((slotId) => (
+                        <span key={slotId} className={styles.chip}>{slotId}</span>
+                    ))}
+                    <span className={styles.templateReconciliationHint}>
+                        Check for a typo — these contribute nothing.
+                    </span>
+                </div>
+            ) : null}
+        </div>
     );
 }
 
@@ -1886,135 +1994,42 @@ function TagPicker({
     );
 }
 
-function SemanticFrameEditorModal({
-    modal,
-    configLists,
-    onClose,
-    onSubmit,
-}: {
-    modal: Extract<EditorModal, { kind: "semanticFrame" }>;
-    configLists: ConfigListMap;
-    onClose: () => void;
-    onSubmit: (semanticFrame: EngineSemanticFrame, originalId?: string) => void;
-}) {
-    const originalId = modal.semanticFrame?.getId();
-    const [form, setForm] = useState<SemanticFrameFormState>(() => ({
-        id: modal.semanticFrame?.getId() ?? "",
-        preferredTags: modal.semanticFrame?.getPreferredTags() ?? [],
-        blockedTags: modal.semanticFrame?.getBlockedTags() ?? [],
-        preferredCategories: modal.semanticFrame?.getPreferredCategories() ?? [],
-        blockedCategories: modal.semanticFrame?.getBlockedCategories() ?? [],
-        preferredPatternTags: modal.semanticFrame?.getPreferredPatternTags() ?? [],
-        blockedPatternTags: modal.semanticFrame?.getBlockedPatternTags() ?? [],
-        preferredConstructionTypes: modal.semanticFrame?.getPreferredConstructionTypes() ?? [],
-        blockedConstructionTypes: modal.semanticFrame?.getBlockedConstructionTypes() ?? [],
-        weightBoost: String(modal.semanticFrame?.getWeightBoost() ?? 1),
-        isEnabled: modal.semanticFrame?.getIsEnabled() ?? true,
-        notes: modal.semanticFrame?.getNotes() ?? "",
-    }));
-
-    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-        const { name, value, type } = event.target;
-        setForm((currentForm) => ({
-            ...currentForm,
-            [name]: type === "checkbox" && "checked" in event.target ? event.target.checked : value,
-        }));
-    }
-
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        onSubmit(
-            new EngineSemanticFrame(
-                form.id.trim(),
-                form.preferredTags,
-                form.blockedTags,
-                form.preferredCategories,
-                form.blockedCategories,
-                form.preferredPatternTags,
-                form.blockedPatternTags,
-                form.preferredConstructionTypes,
-                form.blockedConstructionTypes,
-                Number(form.weightBoost) || 1,
-                form.isEnabled,
-                form.notes.trim()
-            ),
-            originalId
-        );
-    }
-
-    return (
-        <Modal isOpen onClose={onClose} title={modal.mode === "add" ? "Add Semantic Frame" : "Edit Semantic Frame"} footer={<ModalFooter formId="engine-semantic-frame-form" onClose={onClose} />}>
-            <form id="engine-semantic-frame-form" className={styles.modalForm} onSubmit={handleSubmit}>
-                <div className={styles.twoColumnForm}>
-                    <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
-                    <label className={styles.formField}>
-                        Weight Boost
-                        <input name="weightBoost" type="number" min="0" step="0.05" value={form.weightBoost} onChange={handleChange} />
-                    </label>
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Preferred Morpheme Tags" selectedTags={form.preferredTags} availableTags={configLists.tags ?? []} onChange={(preferredTags) => setForm((currentForm) => ({ ...currentForm, preferredTags }))} />
-                    <TagPicker label="Blocked Morpheme Tags" selectedTags={form.blockedTags} availableTags={configLists.tags ?? []} onChange={(blockedTags) => setForm((currentForm) => ({ ...currentForm, blockedTags }))} />
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Preferred Categories" selectedTags={form.preferredCategories} availableTags={configLists.morphemeCategories ?? []} onChange={(preferredCategories) => setForm((currentForm) => ({ ...currentForm, preferredCategories }))} />
-                    <TagPicker label="Blocked Categories" selectedTags={form.blockedCategories} availableTags={configLists.morphemeCategories ?? []} onChange={(blockedCategories) => setForm((currentForm) => ({ ...currentForm, blockedCategories }))} />
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Preferred Pattern Tags" selectedTags={form.preferredPatternTags} availableTags={configLists.tags ?? []} onChange={(preferredPatternTags) => setForm((currentForm) => ({ ...currentForm, preferredPatternTags }))} />
-                    <TagPicker label="Blocked Pattern Tags" selectedTags={form.blockedPatternTags} availableTags={configLists.tags ?? []} onChange={(blockedPatternTags) => setForm((currentForm) => ({ ...currentForm, blockedPatternTags }))} />
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Preferred Construction Types" selectedTags={form.preferredConstructionTypes} availableTags={configLists.constructionTypes ?? []} onChange={(preferredConstructionTypes) => setForm((currentForm) => ({ ...currentForm, preferredConstructionTypes }))} />
-                    <TagPicker label="Blocked Construction Types" selectedTags={form.blockedConstructionTypes} availableTags={configLists.constructionTypes ?? []} onChange={(blockedConstructionTypes) => setForm((currentForm) => ({ ...currentForm, blockedConstructionTypes }))} />
-                </div>
-                <label className={styles.formField}>
-                    Notes
-                    <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} />
-                </label>
-                <label className={styles.checkboxLabel}>
-                    <input type="checkbox" name="isEnabled" checked={form.isEnabled} onChange={handleChange} />
-                    <span>Enabled</span>
-                </label>
-            </form>
-        </Modal>
-    );
-}
-
-function RegisterProfileEditorModal({
+function GenerationProfileEditorModal({
     modal,
     configLists,
     naturalnessTags,
     onClose,
     onSubmit,
 }: {
-    modal: Extract<EditorModal, { kind: "register" }>;
+    modal: Extract<EditorModal, { kind: "generationProfile" }>;
     configLists: ConfigListMap;
     naturalnessTags: string[];
     onClose: () => void;
-    onSubmit: (registerProfile: EngineRegisterProfile, originalId?: string) => void;
+    onSubmit: (generationProfile: EngineGenerationProfile, originalId?: string) => void;
 }) {
-    const originalId = modal.registerProfile?.getId();
-    const [form, setForm] = useState<RegisterProfileFormState>(() => ({
-        id: modal.registerProfile?.getId() ?? "",
-        preferredFormalities: modal.registerProfile?.getPreferredFormalities() ?? [],
-        blockedFormalities: modal.registerProfile?.getBlockedFormalities() ?? [],
-        preferredNaturalnessTags: modal.registerProfile?.getPreferredNaturalnessTags() ?? [],
-        blockedNaturalnessTags: modal.registerProfile?.getBlockedNaturalnessTags() ?? [],
-        preferredTags: modal.registerProfile?.getPreferredTags() ?? [],
-        blockedTags: modal.registerProfile?.getBlockedTags() ?? [],
-        preferredCategories: modal.registerProfile?.getPreferredCategories() ?? [],
-        blockedCategories: modal.registerProfile?.getBlockedCategories() ?? [],
-        preferredPatternTags: modal.registerProfile?.getPreferredPatternTags() ?? [],
-        blockedPatternTags: modal.registerProfile?.getBlockedPatternTags() ?? [],
-        preferredConstructionTypes: modal.registerProfile?.getPreferredConstructionTypes() ?? [],
-        blockedConstructionTypes: modal.registerProfile?.getBlockedConstructionTypes() ?? [],
-        weightBoost: String(modal.registerProfile?.getWeightBoost() ?? 1),
-        isEnabled: modal.registerProfile?.getIsEnabled() ?? true,
-        notes: modal.registerProfile?.getNotes() ?? "",
+    const profile = modal.generationProfile;
+    const originalId = profile?.getId();
+    const [form, setForm] = useState<GenerationProfileFormState>(() => ({
+        id: profile?.getId() ?? "",
+        kind: profile?.getKind() ?? "custom",
+        registers: profile?.getRegisters() ?? [],
+        blockedFormalities: profile?.getBlockedFormalities() ?? [],
+        preferredNaturalnessTags: profile?.getPreferredNaturalnessTags() ?? [],
+        blockedNaturalnessTags: profile?.getBlockedNaturalnessTags() ?? [],
+        preferredTags: profile?.getPreferredTags() ?? [],
+        blockedTags: profile?.getBlockedTags() ?? [],
+        preferredCategories: profile?.getPreferredCategories() ?? [],
+        blockedCategories: profile?.getBlockedCategories() ?? [],
+        preferredPatternTags: profile?.getPreferredPatternTags() ?? [],
+        blockedPatternTags: profile?.getBlockedPatternTags() ?? [],
+        preferredConstructionTypes: profile?.getPreferredConstructionTypes() ?? [],
+        blockedConstructionTypes: profile?.getBlockedConstructionTypes() ?? [],
+        weightBoost: String(profile?.getWeightBoost() ?? 1),
+        isEnabled: profile?.getIsEnabled() ?? true,
+        notes: profile?.getNotes() ?? "",
     }));
 
-    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
         const { name, value, type } = event.target;
         setForm((currentForm) => ({
             ...currentForm,
@@ -2025,40 +2040,47 @@ function RegisterProfileEditorModal({
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         onSubmit(
-            new EngineRegisterProfile(
-                form.id.trim(),
-                form.preferredFormalities,
-                form.blockedFormalities,
-                form.preferredNaturalnessTags,
-                form.blockedNaturalnessTags,
-                form.preferredTags,
-                form.blockedTags,
-                form.preferredCategories,
-                form.blockedCategories,
-                form.preferredPatternTags,
-                form.blockedPatternTags,
-                form.preferredConstructionTypes,
-                form.blockedConstructionTypes,
-                Number(form.weightBoost) || 1,
-                form.isEnabled,
-                form.notes.trim()
-            ),
+            new EngineGenerationProfile({
+                id: form.id.trim(),
+                kind: form.kind,
+                registers: form.registers,
+                blockedFormalities: form.blockedFormalities,
+                preferredNaturalnessTags: form.preferredNaturalnessTags,
+                blockedNaturalnessTags: form.blockedNaturalnessTags,
+                preferredTags: form.preferredTags,
+                blockedTags: form.blockedTags,
+                preferredCategories: form.preferredCategories,
+                blockedCategories: form.blockedCategories,
+                preferredPatternTags: form.preferredPatternTags,
+                blockedPatternTags: form.blockedPatternTags,
+                preferredConstructionTypes: form.preferredConstructionTypes,
+                blockedConstructionTypes: form.blockedConstructionTypes,
+                weightBoost: Number(form.weightBoost) || 1,
+                isEnabled: form.isEnabled,
+                notes: form.notes.trim(),
+            }),
             originalId
         );
     }
 
     return (
-        <Modal isOpen onClose={onClose} title={modal.mode === "add" ? "Add Register" : "Edit Register"} footer={<ModalFooter formId="engine-register-form" onClose={onClose} />}>
-            <form id="engine-register-form" className={styles.modalForm} onSubmit={handleSubmit}>
+        <Modal isOpen onClose={onClose} title={modal.mode === "add" ? "Add Generation Profile" : "Edit Generation Profile"} footer={<ModalFooter formId="engine-generation-profile-form" onClose={onClose} />}>
+            <form id="engine-generation-profile-form" className={styles.modalForm} onSubmit={handleSubmit}>
                 <div className={styles.twoColumnForm}>
                     <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
+                    <SelectField label="Kind" name="kind" value={form.kind} options={generationProfileKinds} onChange={handleChange} required />
+                </div>
+                <TagPicker label="Registers" selectedTags={form.registers} availableTags={formalityOptions} onChange={(registers) => setForm((currentForm) => ({ ...currentForm, registers: registers as EngineMorphemeFormality[] }))} />
+                <p className={styles.slotLockHint}>
+                    One of these speech levels is picked per sentence. That single choice decides both
+                    which morphemes are admitted and which ending the final verb takes, so the pronoun
+                    and the ending always agree. Leave it empty to let the pattern decide.
+                </p>
+                <div className={styles.twoColumnForm}>
                     <label className={styles.formField}>
                         Weight Boost
                         <input name="weightBoost" type="number" min="0" step="0.05" value={form.weightBoost} onChange={handleChange} />
                     </label>
-                </div>
-                <div className={styles.twoColumnForm}>
-                    <TagPicker label="Preferred Formalities" selectedTags={form.preferredFormalities} availableTags={formalityOptions} onChange={(preferredFormalities) => setForm((currentForm) => ({ ...currentForm, preferredFormalities: preferredFormalities as EngineMorphemeFormality[] }))} />
                     <TagPicker label="Blocked Formalities" selectedTags={form.blockedFormalities} availableTags={formalityOptions} onChange={(blockedFormalities) => setForm((currentForm) => ({ ...currentForm, blockedFormalities: blockedFormalities as EngineMorphemeFormality[] }))} />
                 </div>
                 <div className={styles.twoColumnForm}>
@@ -2094,6 +2116,7 @@ function RegisterProfileEditorModal({
     );
 }
 
+
 function PatternEditorModal({
     modal,
     configLists,
@@ -2119,6 +2142,9 @@ function PatternEditorModal({
     const [selectedConstructionTemplateId, setSelectedConstructionTemplateId] = useState("");
     const [templateSaveId, setTemplateSaveId] = useState(() =>
         modal.pattern?.getId() ? `${modal.pattern.getId()}Template` : ""
+    );
+    const willOverwriteTemplate = patternTemplates.some((template) =>
+        template.getId() === templateSaveId.trim()
     );
     const [form, setForm] = useState<PatternFormState>(() => ({
         id: modal.pattern?.getId() ?? "",
@@ -2155,6 +2181,22 @@ function PatternEditorModal({
         setForm((currentForm) => ({
             ...currentForm,
             slots: [...currentForm.slots, createSlotForm(currentForm.slots.length)],
+        }));
+    }
+
+    /* Creates a slot for every placeholder that has none, in the order they appear. Typing
+    {subject} and then typing "subject" again into a slot card is two chances to disagree, and
+    a disagreement renders as an empty string with nothing to say why. */
+    function addMissingSlots() {
+        setForm((currentForm) => ({
+            ...currentForm,
+            slots: [
+                ...currentForm.slots,
+                ...getMissingSlotIds(currentForm).map((slotId, index) => ({
+                    ...createSlotForm(currentForm.slots.length + index),
+                    id: slotId,
+                })),
+            ],
         }));
     }
 
@@ -2283,8 +2325,15 @@ function PatternEditorModal({
                         <input value={templateSaveId} onChange={(event) => setTemplateSaveId(event.target.value)} placeholder="template id" />
                     </label>
                     <button type="button" className={styles.secondaryButton} onClick={saveCurrentAsTemplate}>
-                        Save Template
+                        {willOverwriteTemplate ? "Replace Template" : "Save Template"}
                     </button>
+                    {/* Saving over an existing id has always replaced it outright. The only
+                    thing missing was being told before it happened. */}
+                    {willOverwriteTemplate ? (
+                        <span className={styles.templateOverwriteWarning}>
+                            Replaces the existing {templateSaveId.trim()} template.
+                        </span>
+                    ) : null}
                 </section>
                 <div className={styles.twoColumnForm}>
                     <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
@@ -2294,6 +2343,7 @@ function PatternEditorModal({
                 <TemplateWithSlotChips template={form.koreanTemplate} className={styles.templatePreview} />
                 <Field label="English Template" name="englishTemplate" value={form.englishTemplate} onChange={handleChange} required />
                 <TemplateWithSlotChips template={form.englishTemplate} className={styles.templatePreview} />
+                <TemplateReconciliation form={form} onAddMissingSlots={addMissingSlots} />
                 <TagPicker label="Pattern Tags" selectedTags={form.tags} availableTags={availableTags} onChange={(tags) => setForm((currentForm) => ({ ...currentForm, tags }))} />
                 <div className={styles.slotEditorList}>
                     <div className={styles.slotEditorHeader}>
@@ -2599,8 +2649,7 @@ function MorphemeEditorModal({
         tags: modal.morpheme?.getTags() ?? [],
         naturalnessTags: modal.morpheme?.getNaturalnessTags() ?? [],
         isEnabled: modal.morpheme?.getIsEnabled() ?? true,
-        hasBatchim: modal.morpheme?.getHasBatchim() ?? false,
-        formality: modal.morpheme?.getFormality() ?? "neutral",
+        formalities: modal.morpheme?.getFormalities() ?? [],
         numberSystem: modal.morpheme?.getNumberSystem() ?? "",
         numericValue: modal.morpheme?.getNumericValue() === null || modal.morpheme?.getNumericValue() === undefined
             ? ""
@@ -2609,6 +2658,9 @@ function MorphemeEditorModal({
     }));
     const [selectedMorphemeTemplateId, setSelectedMorphemeTemplateId] = useState("");
     const [templateSaveId, setTemplateSaveId] = useState("");
+    const willOverwriteTemplate = morphemeTemplates.some((template) =>
+        template.getId() === templateSaveId.trim()
+    );
     const categoryOptions = configValues(configLists, "morphemeCategories", form.category);
     const templateOptions = morphemeTemplates.filter((template) => template.getIsEnabled());
 
@@ -2653,7 +2705,7 @@ function MorphemeEditorModal({
                 form.category.trim(),
                 form.tags,
                 form.naturalnessTags,
-                form.formality,
+                form.formalities[0] ?? "neutral",
                 form.isEnabled,
                 [],
                 ["id", "korean", "english"],
@@ -2670,20 +2722,19 @@ function MorphemeEditorModal({
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         onSubmit(
-            new EngineMorpheme(
-                form.id.trim(),
-                form.korean.trim(),
-                form.english.trim(),
-                form.category.trim(),
-                form.tags,
-                form.isEnabled,
-                form.hasBatchim,
-                form.formality,
-                form.notes.trim(),
-                form.naturalnessTags,
-                form.numberSystem || null,
-                parseOptionalNumber(form.numericValue)
-            ),
+            new EngineMorpheme({
+                id: form.id.trim(),
+                korean: form.korean.trim(),
+                english: form.english.trim(),
+                category: form.category.trim(),
+                tags: form.tags,
+                naturalnessTags: form.naturalnessTags,
+                isEnabled: form.isEnabled,
+                formalities: form.formalities,
+                numberSystem: form.numberSystem || null,
+                numericValue: parseOptionalNumber(form.numericValue),
+                notes: form.notes.trim(),
+            }),
             originalId
         );
     }
@@ -2711,8 +2762,15 @@ function MorphemeEditorModal({
                         <input value={templateSaveId} onChange={(event) => setTemplateSaveId(event.target.value)} placeholder="template id" />
                     </label>
                     <button type="button" className={styles.secondaryButton} onClick={saveCurrentAsTemplate}>
-                        Save Template
+                        {willOverwriteTemplate ? "Replace Template" : "Save Template"}
                     </button>
+                    {/* Saving over an existing id has always replaced it outright. The only
+                    thing missing was being told before it happened. */}
+                    {willOverwriteTemplate ? (
+                        <span className={styles.templateOverwriteWarning}>
+                            Replaces the existing {templateSaveId.trim()} template.
+                        </span>
+                    ) : null}
                 </section>
                 <div className={styles.twoColumnForm}>
                     <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
@@ -2737,25 +2795,27 @@ function MorphemeEditorModal({
                 ) : null}
                 <TagPicker label="Morpheme Tags" selectedTags={form.tags} availableTags={configLists.tags ?? []} onChange={(tags) => setForm((currentForm) => ({ ...currentForm, tags }))} />
                 <TagPicker label="Naturalness Tags" selectedTags={form.naturalnessTags} availableTags={naturalnessTags} onChange={(nextNaturalnessTags) => setForm((currentForm) => ({ ...currentForm, naturalnessTags: nextNaturalnessTags }))} />
-                <label className={styles.formField}>
-                    Formality
-                    <select name="formality" value={form.formality} onChange={handleChange}>
-                        <option value="casual">casual</option>
-                        <option value="neutral">neutral</option>
-                        <option value="polite">polite</option>
-                        <option value="formal">formal</option>
-                    </select>
-                </label>
+                <TagPicker
+                    label="Speech Levels"
+                    selectedTags={form.formalities}
+                    availableTags={formalityOptions}
+                    onChange={(formalities) => setForm((currentForm) => ({ ...currentForm, formalities: formalities as EngineMorphemeFormality[] }))}
+                />
+                <p className={styles.slotLockHint}>
+                    Which speech levels this word suits. 저 is both polite and formal; 나 is casual
+                    only. Leave empty for the usual case — 커피 is 커피 however politely you ask —
+                    and the word is admitted at every level.
+                </p>
                 <div className={styles.checkboxGroup}>
                     <label className={styles.checkboxLabel}>
                         <input type="checkbox" name="isEnabled" checked={form.isEnabled} onChange={handleChange} />
                         <span>Enabled</span>
                     </label>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" name="hasBatchim" checked={form.hasBatchim} onChange={handleChange} />
-                        <span>Has batchim</span>
-                    </label>
                 </div>
+                <p className={styles.derivedField}>
+                    <span className={styles.derivedFieldLabel}>Batchim</span>
+                    <span>{describeBatchim(form.korean)}</span>
+                </p>
                 <label className={styles.formField}>
                     Notes
                     <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} />
@@ -2792,6 +2852,9 @@ function AlterationEditorModal({
     }));
     const [selectedAlterationTemplateId, setSelectedAlterationTemplateId] = useState("");
     const [templateSaveId, setTemplateSaveId] = useState("");
+    const willOverwriteTemplate = alterationTemplates.some((template) =>
+        template.getId() === templateSaveId.trim()
+    );
     const templateOptions = alterationTemplates.filter((template) => template.getIsEnabled());
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
@@ -2912,8 +2975,15 @@ function AlterationEditorModal({
                         <input value={templateSaveId} onChange={(event) => setTemplateSaveId(event.target.value)} placeholder="template id" />
                     </label>
                     <button type="button" className={styles.secondaryButton} onClick={saveCurrentAsTemplate}>
-                        Save Template
+                        {willOverwriteTemplate ? "Replace Template" : "Save Template"}
                     </button>
+                    {/* Saving over an existing id has always replaced it outright. The only
+                    thing missing was being told before it happened. */}
+                    {willOverwriteTemplate ? (
+                        <span className={styles.templateOverwriteWarning}>
+                            Replaces the existing {templateSaveId.trim()} template.
+                        </span>
+                    ) : null}
                 </section>
                 <div className={styles.twoColumnForm}>
                     <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
