@@ -10,7 +10,8 @@ import { EngineAlterationTemplate } from "../engine/structure/engine-template/En
 import { EngineConstructionTemplate } from "../engine/structure/engine-template/EngineConstructionTemplate";
 import { EngineMorphemeTemplate } from "../engine/structure/engine-template/EngineMorphemeTemplate";
 import { EnginePatternTemplate, type EnginePatternTemplateSlot } from "../engine/structure/engine-template/EnginePatternTemplate";
-import { EngineVariationControl, type EngineVariationMode } from "../engine/structure/engine-variation-control/EngineVariationControl";
+import { EngineVariationControl, type EngineHideMode } from "../engine/structure/engine-variation-control/EngineVariationControl";
+import { createDefaultVariationControl } from "../engine/structure/EngineStructure";
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
 import { db } from "../lib/firebase";
 import { normalizeFirestoreDates } from "./firestoreUtils";
@@ -24,7 +25,7 @@ export type EngineConfigPayload = {
     semanticFrames: EngineSemanticFrame[];
     registerProfiles: EngineRegisterProfile[];
     naturalnessTags: string[];
-    variationControls: EngineVariationControl[];
+    variationControl: EngineVariationControl;
     morphemeTemplates: EngineMorphemeTemplate[];
     patternTemplates: EnginePatternTemplate[];
     alterationTemplates: EngineAlterationTemplate[];
@@ -39,6 +40,9 @@ type EngineConfigDocument = {
     semanticFrames?: EngineSemanticFrameData[];
     registerProfiles?: EngineRegisterProfileData[];
     naturalnessTags?: string[];
+    variationControl?: EngineVariationControlData;
+    /* Written when practice settings were still a named list. Read only, so an older config
+    keeps its first control instead of silently resetting. */
     variationControls?: EngineVariationControlData[];
     morphemeTemplates?: EngineMorphemeTemplateData[];
     patternTemplates?: EnginePatternTemplateData[];
@@ -109,19 +113,8 @@ type EngineRegisterProfileData = {
 
 type EngineVariationControlData = {
     id: string;
-    mode: EngineVariationMode;
-    lockedPatternId: string | null;
-    lockedMorphemeIds: string[];
-    lockedSemanticFrameId: string | null;
-    lockedRegisterProfileId: string | null;
-    targetSemanticFrameId: string | null;
-    targetRegisterProfileId: string | null;
-    preferredPatternIds: string[];
-    blockedPatternIds: string[];
-    preferredMorphemeIds: string[];
-    blockedMorphemeIds: string[];
-    preferredConstructionTypes: string[];
-    blockedConstructionTypes: string[];
+    hideMode: EngineHideMode;
+    lockedSlotIds: string[];
     isEnabled: boolean;
     notes: string;
 };
@@ -234,7 +227,7 @@ function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDo
         semanticFrames: config.semanticFrames.map(serializeSemanticFrame),
         registerProfiles: config.registerProfiles.map(serializeRegisterProfile),
         naturalnessTags: config.naturalnessTags,
-        variationControls: config.variationControls.map(serializeVariationControl),
+        variationControl: serializeVariationControl(config.variationControl),
         morphemeTemplates: config.morphemeTemplates.map(serializeMorphemeTemplate),
         patternTemplates: config.patternTemplates.map(serializePatternTemplate),
         alterationTemplates: config.alterationTemplates.map(serializeAlterationTemplate),
@@ -251,7 +244,9 @@ function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayl
         semanticFrames: (config.semanticFrames ?? []).map(deserializeSemanticFrame),
         registerProfiles: (config.registerProfiles ?? []).map(deserializeRegisterProfile),
         naturalnessTags: config.naturalnessTags ?? [],
-        variationControls: (config.variationControls ?? []).map(deserializeVariationControl),
+        variationControl: deserializeVariationControl(
+            config.variationControl ?? config.variationControls?.[0]
+        ),
         morphemeTemplates: (config.morphemeTemplates ?? []).map(deserializeMorphemeTemplate),
         patternTemplates: (config.patternTemplates ?? []).map(deserializePatternTemplate),
         alterationTemplates: (config.alterationTemplates ?? []).map(deserializeAlterationTemplate),
@@ -397,40 +392,25 @@ function deserializeRegisterProfile(profile: EngineRegisterProfileData): EngineR
 function serializeVariationControl(control: EngineVariationControl): EngineVariationControlData {
     return {
         id: control.getId(),
-        mode: control.getMode(),
-        lockedPatternId: control.getLockedPatternId(),
-        lockedMorphemeIds: control.getLockedMorphemeIds(),
-        lockedSemanticFrameId: control.getLockedSemanticFrameId(),
-        lockedRegisterProfileId: control.getLockedRegisterProfileId(),
-        targetSemanticFrameId: control.getTargetSemanticFrameId(),
-        targetRegisterProfileId: control.getTargetRegisterProfileId(),
-        preferredPatternIds: control.getPreferredPatternIds(),
-        blockedPatternIds: control.getBlockedPatternIds(),
-        preferredMorphemeIds: control.getPreferredMorphemeIds(),
-        blockedMorphemeIds: control.getBlockedMorphemeIds(),
-        preferredConstructionTypes: control.getPreferredConstructionTypes(),
-        blockedConstructionTypes: control.getBlockedConstructionTypes(),
+        hideMode: control.getHideMode(),
+        lockedSlotIds: control.getLockedSlotIds(),
         isEnabled: control.getIsEnabled(),
         notes: control.getNotes(),
     };
 }
 
-function deserializeVariationControl(control: EngineVariationControlData): EngineVariationControl {
+/* Documents written before variation controls were reduced to hideMode and lockedSlotIds
+carry the old mode and locked/preferred id lists. Those fields are simply dropped here, and
+the defaults below let such a document load as an inert "off" control. */
+function deserializeVariationControl(control?: EngineVariationControlData): EngineVariationControl {
+    if (control === undefined) {
+        return createDefaultVariationControl();
+    }
+
     return new EngineVariationControl(
         control.id,
-        control.mode ?? "newEverything",
-        control.lockedPatternId ?? null,
-        control.lockedMorphemeIds ?? [],
-        control.lockedSemanticFrameId ?? null,
-        control.lockedRegisterProfileId ?? null,
-        control.targetSemanticFrameId ?? null,
-        control.targetRegisterProfileId ?? null,
-        control.preferredPatternIds ?? [],
-        control.blockedPatternIds ?? [],
-        control.preferredMorphemeIds ?? [],
-        control.blockedMorphemeIds ?? [],
-        control.preferredConstructionTypes ?? [],
-        control.blockedConstructionTypes ?? [],
+        control.hideMode ?? "off",
+        control.lockedSlotIds ?? [],
         control.isEnabled ?? true,
         control.notes ?? ""
     );

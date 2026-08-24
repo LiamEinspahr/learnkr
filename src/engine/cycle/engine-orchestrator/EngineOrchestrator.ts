@@ -22,7 +22,8 @@ export class EngineOrchestrator {
     public resolvePattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
-        alterationDefinitions?: EngineAlterationDefinition[]
+        alterationDefinitions?: EngineAlterationDefinition[],
+        lockedSlotMorphemeIds: Record<string, string> = {}
     ): ResolvedEnginePattern {
 
         const resolvedSlots: Record<string, ResolvedEngineSlot> = {};
@@ -32,8 +33,18 @@ export class EngineOrchestrator {
 
 
         for (const slot of pattern.getSlots()) {
-            const shouldIncludeSlot = this.shouldIncludeSlot(slot);
             const slotId = slot.getId();
+
+            /* A locked slot keeps the morpheme the practice UI pinned, so it is always
+            included even when it is optional. Alteration still runs over every slot
+            afterwards, letting particles adapt as unlocked neighbours change. */
+            const lockedMorpheme = this.findLockedMorphemeForSlot(
+                slotId,
+                morphemes,
+                lockedSlotMorphemeIds
+            );
+
+            const shouldIncludeSlot = lockedMorpheme !== null || this.shouldIncludeSlot(slot);
 
             if(!shouldIncludeSlot) {
                 resolvedSlots[slotId] = {
@@ -48,7 +59,7 @@ export class EngineOrchestrator {
                 continue;
             }
 
-            const morpheme = this.findMorphemeForSlot(
+            const morpheme = lockedMorpheme ?? this.findMorphemeForSlot(
                 slot,
                 morphemes,
                 resolvedSlotMorphemeIds
@@ -200,27 +211,35 @@ export class EngineOrchestrator {
 
         const linkedSlotId = slot.getLinkedSlotId();
 
+        /* When a slot declares a link, agreement with the linked morpheme is mandatory, so a
+        failure here returns null rather than continuing on to the unlinked candidate pool.
+        Falling through would hand back a morpheme that disagrees with its partner, such as the
+        wrong counter for a noun, while the pattern still reported itself as complete.
+
+        Agreement is an intersection over the full tag lists, which is only safe because
+        counters carry nothing but their *_counter tags. Linking two content words, both of
+        which carry semantic tags, would need agreement scoped to a specific tag namespace. */
         if (linkedSlotId !== null) {
             const linkedMorphemeId = resolvedSlotMorphemeIds[linkedSlotId];
 
-            if (linkedMorphemeId !== undefined) {
-                const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
-
-                if (linkedMorpheme !== null) {
-                    const linkedCandidates = allPotentialCandidates.filter((candidate) =>
-                        this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
-                    );
-
-                    const selectedLinkedMorpheme =
-                        linkedCandidates[Math.floor(Math.random() * linkedCandidates.length)] ?? null;
-
-                    if (selectedLinkedMorpheme !== null) {
-                        return selectedLinkedMorpheme;
-                    }
-                }
+            if (linkedMorphemeId === undefined) {
+                return null;
             }
+
+            const linkedMorpheme = this.findMorphemeById(linkedMorphemeId, morphemes);
+
+            if (linkedMorpheme === null) {
+                return null;
+            }
+
+            const linkedCandidates = allPotentialCandidates.filter((candidate) =>
+                this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
+            );
+
+            return linkedCandidates[Math.floor(Math.random() * linkedCandidates.length)] ?? null;
         }
-        
+
+
         const selectedMorpheme =
             allPotentialCandidates[Math.floor(Math.random() * allPotentialCandidates.length)] ?? null;
 
@@ -253,7 +272,23 @@ export class EngineOrchestrator {
         return fallbackMorpheme;
     }
 
-    /* Looks up one specific morpheme by ID. Mainly useful for fallbacks 
+    /* Returns the morpheme a slot has been pinned to for this generation, or null when the
+    slot is unlocked or the pinned morpheme no longer exists. */
+    private findLockedMorphemeForSlot(
+        slotId: string,
+        morphemes: EngineMorpheme[],
+        lockedSlotMorphemeIds: Record<string, string>
+    ): EngineMorpheme | null {
+        const lockedMorphemeId = lockedSlotMorphemeIds[slotId];
+
+        if (lockedMorphemeId === undefined) {
+            return null;
+        }
+
+        return this.findMorphemeById(lockedMorphemeId, morphemes);
+    }
+
+    /* Looks up one specific morpheme by ID. Mainly useful for fallbacks
     like fallbackMorphemeId */
     private findMorphemeById(
         morphemeId: string,
