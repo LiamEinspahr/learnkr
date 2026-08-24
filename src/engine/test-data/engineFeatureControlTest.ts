@@ -495,6 +495,327 @@ function runExplicitMorphemeDemo(): void {
     console.log("Explicit slot morpheme checks passed.");
 }
 
+function runDependentSlotDemo(): void {
+    printSection("Dependent Slots");
+
+    /* The counter agrees with the noun through its link, but the thing it cannot survive
+    without is the quantity, which nothing previously tied it to. Dropping the quantity on its
+    own roll used to leave 커피 잔 주세요 behind, reported as complete. */
+    const dependentPattern = new EnginePattern(
+        "dependentCounterFeature",
+        "Request",
+        "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
+        "Please give me {countedQuantity} {counterClassifier} of {countedNoun}",
+        [
+            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
+            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", false, ["counted_quantity"], [], 0.5, null, null, "Quantity that may be dropped."),
+            new EngineSlot(
+                "counterClassifier",
+                "Counter",
+                "CounterClassifier",
+                true,
+                ["drink_counter"],
+                [],
+                1,
+                "countedNoun",
+                "counter_generic",
+                "Counter that cannot stand without its quantity.",
+                [],
+                null,
+                null,
+                null,
+                [],
+                "countedQuantity"
+            ),
+        ],
+        true,
+        ["request", "counter", "spoken", "cafe_order"],
+        "Feature demo for dependent slots.",
+        []
+    );
+
+    const dependentStructure = createFocusedStructure("dependentSlotDemo", [dependentPattern]);
+
+    let quantityDroppedCount = 0;
+    let quantityKeptCount = 0;
+
+    for (let generationIndex = 0; generationIndex < 200; generationIndex += 1) {
+        const output = generator.generateFromPatternId(dependentStructure, "dependentCounterFeature");
+
+        assert(output !== null, "Expected the dependent counter pattern to generate.");
+
+        const resolvedIds = output!.getResolvedSlotMorphemeIds();
+        const hasQuantity = resolvedIds["countedQuantity"] !== undefined;
+        const hasCounter = resolvedIds["counterClassifier"] !== undefined;
+
+        if (hasQuantity) {
+            quantityKeptCount += 1;
+        } else {
+            quantityDroppedCount += 1;
+        }
+
+        assert(
+            hasQuantity || !hasCounter,
+            `A counter appeared without its quantity: ${output!.getKorean()}`
+        );
+
+        /* The counter is the slot marked required, so the old code would have reported the
+        pattern incomplete here rather than simply leaving the phrase out. */
+        assert(
+            output!.getIsComplete(),
+            `Dropping an optional quantity should not report the pattern incomplete: ${output!.getKorean()}`
+        );
+    }
+
+    console.log(`Quantity kept in ${quantityKeptCount} of 200 generations, dropped in ${quantityDroppedCount}.`);
+
+    assert(quantityKeptCount > 0, "Expected the optional quantity to survive at least once.");
+    assert(quantityDroppedCount > 0, "Expected the optional quantity to drop at least once.");
+
+    printGeneratedOutput(
+        "Dependent slot generation",
+        generator.generateFromPatternId(dependentStructure, "dependentCounterFeature")
+    );
+
+    /* Pinning the counter has to drag its quantity back in, or the practice UI would keep
+    reproducing the exact phrase the dependency exists to prevent. */
+    let lockedCounterMorphemeId: string | undefined;
+
+    for (let generationIndex = 0; generationIndex < 50 && lockedCounterMorphemeId === undefined; generationIndex += 1) {
+        const output = generator.generateFromPatternId(dependentStructure, "dependentCounterFeature");
+
+        lockedCounterMorphemeId = output?.getResolvedSlotMorphemeIds()["counterClassifier"];
+    }
+
+    assert(lockedCounterMorphemeId !== undefined, "Expected the counter to resolve at least once before locking.");
+
+    for (let generationIndex = 0; generationIndex < 50; generationIndex += 1) {
+        const lockedOutput = generator.generateFromPatternId(
+            dependentStructure,
+            "dependentCounterFeature",
+            undefined,
+            { counterClassifier: lockedCounterMorphemeId as string }
+        );
+
+        assert(lockedOutput !== null, "Expected a locked dependent generation to produce an output.");
+
+        const resolvedIds = lockedOutput!.getResolvedSlotMorphemeIds();
+
+        assert(
+            resolvedIds["counterClassifier"] === lockedCounterMorphemeId,
+            "Locked counter should stay pinned."
+        );
+        assert(
+            resolvedIds["countedQuantity"] !== undefined,
+            `Locking the counter should force its quantity in: ${lockedOutput!.getKorean()}`
+        );
+        assert(
+            resolvedIds["countedNoun"] !== undefined,
+            `Locking the counter should force the noun it agrees with in: ${lockedOutput!.getKorean()}`
+        );
+    }
+
+    console.log(`Locked counter ${lockedCounterMorphemeId} forced its quantity in across 50 generations.`);
+    console.log("Dependent slot checks passed.");
+}
+
+function runLiteralSlotDemo(): void {
+    printSection("Literal Slots");
+
+    /* The English template needs glue the Korean one does not: an "of" between the counter and
+    the noun, and a plural ending on the counter. Both belong to the quantity, so both are
+    literal slots that require it and leave when it does. Previously "of" was stranded in the
+    template and rendered "Please give me of coffee". */
+    const literalPattern = new EnginePattern(
+        "literalCounterFeature",
+        "Request",
+        "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
+        "Please give me {countedQuantity} {counterClassifier}{pluralS} {ofWord} {countedNoun}",
+        [
+            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
+            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", false, ["counted_quantity"], [], 0.5, null, null, "Quantity that may be dropped."),
+            new EngineSlot(
+                "counterClassifier", "Counter", "CounterClassifier", true, ["drink_counter"], [], 1,
+                "countedNoun", "counter_generic", "Counter tied to the quantity.",
+                [], null, null, null, [], "countedQuantity"
+            ),
+            new EngineSlot(
+                "pluralS", "", "", false, [], [], 1, null, null,
+                "English plural ending carried by the pattern.",
+                [], null, null, null, [], "countedQuantity", "literal", "", "s"
+            ),
+            new EngineSlot(
+                "ofWord", "", "", false, [], [], 1, null, null,
+                "English preposition with no Korean counterpart.",
+                [], null, null, null, [], "countedQuantity", "literal", "", "of"
+            ),
+        ],
+        true,
+        ["request", "counter", "spoken"],
+        "Feature demo for literal slots.",
+        []
+    );
+
+    const literalStructure = createFocusedStructure("literalSlotDemo", [literalPattern]);
+    const droppedSamples = new Set<string>();
+    const keptSamples = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 200; generationIndex += 1) {
+        const output = generator.generateFromPatternId(literalStructure, "literalCounterFeature");
+
+        assert(output !== null, "Expected the literal counter pattern to generate.");
+
+        const english = output!.getEnglish();
+        const korean = output!.getKorean();
+        const hasQuantity = output!.getResolvedSlotMorphemeIds()["countedQuantity"] !== undefined;
+
+        if (hasQuantity) {
+            keptSamples.add(english);
+
+            assert(english.includes(" of "), `Kept quantity should keep its preposition: ${english}`);
+        } else {
+            droppedSamples.add(english);
+
+            /* The whole point: the glue is gone, not stranded. */
+            assert(!english.includes(" of "), `Dropped quantity should take its preposition with it: ${english}`);
+            assert(!english.includes("s "), `Dropped quantity should take its plural with it: ${english}`);
+        }
+
+        /* A literal writes into one template only, so an English-only fragment must never
+        surface on the Korean side. */
+        assert(!korean.includes("of"), `Literal English text should not reach the Korean: ${korean}`);
+        assert(!korean.includes("s"), `Literal English text should not reach the Korean: ${korean}`);
+
+        assert(output!.getIsComplete(), `A literal cannot fail, so it cannot make a pattern incomplete: ${english}`);
+    }
+
+    console.log(`Quantity kept: ${[...keptSamples].sort().slice(0, 3).join(" | ")}`);
+    console.log(`Quantity dropped: ${[...droppedSamples].sort().slice(0, 3).join(" | ")}`);
+
+    assert(keptSamples.size > 0, "Expected the quantity to survive at least once.");
+    assert(droppedSamples.size > 0, "Expected the quantity to drop at least once.");
+
+    printGeneratedOutput(
+        "Literal slot generation",
+        generator.generateFromPatternId(literalStructure, "literalCounterFeature")
+    );
+
+    console.log("Note: the plural tracks whether the quantity appears, not its value, so a");
+    console.log("quantity of one would still read \"one cups\" until slot conditions land.");
+    console.log("Literal slot checks passed.");
+}
+
+/* Mirrors buildLockedSlotMorphemeIds in the practice UI: a slot that resolved to no morpheme
+last time contributes no lock, so it stays free rather than blocking generation. */
+function buildLockedSlotMorphemeIds(
+    lockedSlotIds: string[],
+    resolvedSlotMorphemeIds: Record<string, string>
+): Record<string, string> {
+    return Object.fromEntries(
+        lockedSlotIds
+            .map((slotId) => [slotId, resolvedSlotMorphemeIds[slotId]] as const)
+            .filter((entry): entry is readonly [string, string] => entry[1] !== undefined)
+    );
+}
+
+function runLockedDependencyDemo(): void {
+    printSection("Locks Across Dependencies");
+
+    const lockPattern = new EnginePattern(
+        "lockedCounterFeature",
+        "Request",
+        "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
+        "Please give me {countedQuantity} {counterClassifier}{pluralLiteral} {ofLiteral} {countedNoun}",
+        [
+            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
+            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", false, ["counted_quantity"], [], 0.5, null, null, "Quantity that may be dropped."),
+            new EngineSlot(
+                "counterClassifier", "Counter", "CounterClassifier", true, ["drink_counter"], [], 1,
+                "countedNoun", "counter_generic", "Counter tied to noun and quantity.",
+                [], null, null, null, [], "countedQuantity"
+            ),
+            new EngineSlot(
+                "pluralLiteral", "", "", false, [], [], 1, null, null, "English plural ending.",
+                [], null, null, null, [], "countedQuantity", "literal", "", "s"
+            ),
+            new EngineSlot(
+                "ofLiteral", "", "", false, [], [], 1, null, null, "English preposition.",
+                [], null, null, null, [], "countedQuantity", "literal", "", "of"
+            ),
+        ],
+        true,
+        ["request", "counter", "spoken"],
+        "Feature demo for locking across dependencies.",
+        []
+    );
+
+    const lockStructure = createFocusedStructure("lockedDependencyDemo", [lockPattern]);
+
+    function generateWithLocks(lockedSlotIds: string[], seedIds: Record<string, string>) {
+        const output = generator.generateFromPatternId(
+            lockStructure,
+            "lockedCounterFeature",
+            undefined,
+            buildLockedSlotMorphemeIds(lockedSlotIds, seedIds)
+        );
+
+        assert(output !== null, `Locking ${lockedSlotIds.join(", ")} should still generate.`);
+
+        return output!;
+    }
+
+    /* Seed from a generation that actually produced a counter, which is what the practice UI
+    would have on screen before the box is ticked. */
+    let seedIds: Record<string, string> = {};
+
+    for (let index = 0; index < 50 && seedIds["counterClassifier"] === undefined; index += 1) {
+        seedIds = generator
+            .generateFromPatternId(lockStructure, "lockedCounterFeature")!
+            .getResolvedSlotMorphemeIds();
+    }
+
+    assert(seedIds["counterClassifier"] !== undefined, "Expected a seed generation holding a counter.");
+
+    const scenarios: Array<{ label: string; lockedSlotIds: string[] }> = [
+        { label: "counter only", lockedSlotIds: ["counterClassifier"] },
+        { label: "quantity only", lockedSlotIds: ["countedQuantity"] },
+        { label: "plural literal only", lockedSlotIds: ["pluralLiteral"] },
+        { label: "counter and one literal", lockedSlotIds: ["counterClassifier", "ofLiteral"] },
+    ];
+
+    for (const scenario of scenarios) {
+        const quantityPresence = new Set<boolean>();
+
+        for (let index = 0; index < 100; index += 1) {
+            const output = generateWithLocks(scenario.lockedSlotIds, seedIds);
+            const english = output.getEnglish();
+            const resolvedIds = output.getResolvedSlotMorphemeIds();
+            const hasQuantity = resolvedIds["countedQuantity"] !== undefined;
+
+            quantityPresence.add(hasQuantity);
+
+            assert(output.getKorean() !== "", `Locking ${scenario.label} should not empty the Korean.`);
+            assert(output.getIsComplete(), `Locking ${scenario.label} should stay complete: ${english}`);
+
+            /* The counter and both literals belong to the quantity, so none of them may
+            outlive it no matter which of them the lock pinned. */
+            if (!hasQuantity) {
+                assert(resolvedIds["counterClassifier"] === undefined, `Counter outlived its quantity under ${scenario.label}: ${english}`);
+                assert(!english.includes(" of "), `Preposition outlived its quantity under ${scenario.label}: ${english}`);
+                assert(!english.includes("s "), `Plural outlived its quantity under ${scenario.label}: ${english}`);
+            } else {
+                assert(resolvedIds["counterClassifier"] !== undefined, `Quantity kept but counter dropped under ${scenario.label}: ${english}`);
+            }
+        }
+
+        const varied = quantityPresence.size > 1;
+
+        console.log(`Locked ${scenario.label}: quantity ${varied ? "still varied" : quantityPresence.has(true) ? "always present" : "always absent"}`);
+    }
+
+    console.log("Locked dependency checks passed.");
+}
+
 function runVariationDemo(): void {
     printSection("Variation Test");
 
@@ -569,5 +890,8 @@ runSemanticFrameDemo();
 runRegisterDemo();
 runNaturalnessDemo();
 runExplicitMorphemeDemo();
+runDependentSlotDemo();
+runLiteralSlotDemo();
+runLockedDependencyDemo();
 runVariationDemo();
 console.log("\nAll feature control tests passed.");

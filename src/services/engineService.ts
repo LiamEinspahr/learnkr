@@ -13,6 +13,7 @@ import { EnginePatternTemplate, type EnginePatternTemplateSlot } from "../engine
 import { EngineVariationControl, type EngineHideMode } from "../engine/structure/engine-variation-control/EngineVariationControl";
 import { createDefaultVariationControl } from "../engine/structure/EngineStructure";
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
+import type { EngineSlotKind } from "../engine/structure/engine-slot/EngineSlotKind";
 import { db } from "../lib/firebase";
 import { normalizeFirestoreDates } from "./firestoreUtils";
 
@@ -180,6 +181,10 @@ type EngineSlotData = {
     minNumericValue?: number | null;
     maxNumericValue?: number | null;
     allowedMorphemeIds?: string[];
+    requiresSlotId?: string | null;
+    kind?: EngineSlotKind;
+    literalKorean?: string;
+    literalEnglish?: string;
 };
 
 type EngineMorphemeData = {
@@ -534,6 +539,10 @@ function serializeSlot(slot: EngineSlot): EngineSlotData {
         minNumericValue: slot.getMinNumericValue(),
         maxNumericValue: slot.getMaxNumericValue(),
         allowedMorphemeIds: slot.getAllowedMorphemeIds(),
+        requiresSlotId: slot.getRequiresSlotId(),
+        kind: slot.getKind(),
+        literalKorean: slot.getLiteralKorean(),
+        literalEnglish: slot.getLiteralEnglish(),
     };
 }
 
@@ -553,7 +562,11 @@ function deserializeSlot(slot: EngineSlotData): EngineSlot {
         slot.requiredNumberSystem ?? null,
         slot.minNumericValue ?? null,
         slot.maxNumericValue ?? null,
-        slot.allowedMorphemeIds ?? []
+        slot.allowedMorphemeIds ?? [],
+        slot.requiresSlotId ?? null,
+        slot.kind ?? "morpheme",
+        slot.literalKorean ?? "",
+        slot.literalEnglish ?? ""
     );
 }
 

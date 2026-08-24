@@ -2,8 +2,17 @@ import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCa
 import type { EngineNumberSystem } from "../engine-morpheme/EngineNumberSystem";
 import type { EngineAlterationDefinitionId } from "../engine-alteration-definition/EngineAlterationDefinition";
 import type { EngineSlotRole } from "./EngineSlotRole";
+import type { EngineSlotKind } from "./EngineSlotKind";
 
 export class EngineSlot {
+
+    /* Distinguishes a slot that resolves a morpheme from one that carries fixed text. A
+    literal skips morpheme selection entirely, so every field below that filters the lexicon
+    is inert for it: category, tags, named morphemes, number system, numeric range, fallback,
+    link, and alteration chain. */
+    private kind: EngineSlotKind;
+    private literalEnglish: string;
+    private literalKorean: string;
 
     /* Names the morphemes this slot accepts outright. When it holds anything, it replaces tag
     matching for this slot, so a one-off choice does not need a tag invented to express it. The
@@ -21,6 +30,11 @@ export class EngineSlot {
     private minNumericValue: number | null;
     private notes: string;
     private requiredNumberSystem: EngineNumberSystem | null;
+    /* Names a slot this one cannot appear without, for pairs that are only grammatical
+    together: a counter needs its quantity, a particle needs its host. The dependency gates
+    inclusion ahead of chanceToInclude and ahead of isRequired, since a slot required inside a
+    phrase that was itself dropped has nothing to attach to. */
+    private requiresSlotId: string | null;
     private role: EngineSlotRole;
     private alterationDefinitionIds: EngineAlterationDefinitionId[];
 
@@ -39,7 +53,11 @@ export class EngineSlot {
         requiredNumberSystem: EngineNumberSystem | null = null,
         minNumericValue: number | null = null,
         maxNumericValue: number | null = null,
-        allowedMorphemeIds: string[] = []
+        allowedMorphemeIds: string[] = [],
+        requiresSlotId: string | null = null,
+        kind: EngineSlotKind = "morpheme",
+        literalKorean: string = "",
+        literalEnglish: string = ""
     ) {
         this.id = id;
         this.category = category;
@@ -56,6 +74,38 @@ export class EngineSlot {
         this.minNumericValue = minNumericValue;
         this.maxNumericValue = maxNumericValue;
         this.allowedMorphemeIds = allowedMorphemeIds;
+        this.requiresSlotId = requiresSlotId;
+        this.kind = kind;
+        this.literalKorean = literalKorean;
+        this.literalEnglish = literalEnglish;
+    }
+
+    public getKind(): EngineSlotKind {
+        return this.kind;
+    }
+
+    public setKind(kind: EngineSlotKind): void {
+        this.kind = kind;
+    }
+
+    public getIsLiteral(): boolean {
+        return this.kind === "literal";
+    }
+
+    public getLiteralKorean(): string {
+        return this.literalKorean;
+    }
+
+    public setLiteralKorean(literalKorean: string): void {
+        this.literalKorean = literalKorean;
+    }
+
+    public getLiteralEnglish(): string {
+        return this.literalEnglish;
+    }
+
+    public setLiteralEnglish(literalEnglish: string): void {
+        this.literalEnglish = literalEnglish;
     }
 
     public getAllowedMorphemeIds(): string[] {
@@ -152,6 +202,14 @@ export class EngineSlot {
 
     public setNotes(notes: string): void {
         this.notes = notes;
+    }
+
+    public getRequiresSlotId(): string | null {
+        return this.requiresSlotId;
+    }
+
+    public setRequiresSlotId(requiresSlotId: string | null): void {
+        this.requiresSlotId = requiresSlotId;
     }
 
     public getRole(): EngineSlotRole {

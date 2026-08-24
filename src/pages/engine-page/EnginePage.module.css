@@ -245,6 +245,21 @@
   background: color-mix(in srgb, var(--blue) 18%, transparent);
 }
 
+/* A slot that resolved to nothing last time has no value to hold, so its chip reads as
+unavailable rather than offering a checkbox that would quietly do nothing. */
+.slotLockChipInactive,
+.slotLockChipInactive input {
+  cursor: not-allowed;
+}
+
+.slotLockChipInactive {
+  opacity: 0.45;
+}
+
+.slotLockChipInactive:hover {
+  border-color: var(--mountain);
+}
+
 .slotLockSlotId {
   color: var(--text);
   font-weight: 600;

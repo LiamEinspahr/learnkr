@@ -1,5 +1,6 @@
 import type { EngineConstructionType } from "../engine-pattern/EngineConstructionType";
 import type { EngineNumberSystem } from "../engine-morpheme/EngineNumberSystem";
+import type { EngineSlotKind } from "../engine-slot/EngineSlotKind";
 
 export type EnginePatternTemplateSlot = {
     id: string;
@@ -16,6 +17,10 @@ export type EnginePatternTemplateSlot = {
     minNumericValue?: number | null;
     maxNumericValue?: number | null;
     allowedMorphemeIds?: string[];
+    requiresSlotId?: string | null;
+    kind?: EngineSlotKind;
+    literalKorean?: string;
+    literalEnglish?: string;
     notes: string;
 };
 
