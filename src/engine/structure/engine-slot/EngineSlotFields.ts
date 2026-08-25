@@ -20,6 +20,10 @@ export type EngineSlotFields = {
     allowedMorphemeIds: string[];
     linkedSlotId: string | null;
     requiresSlotId: string | null;
+    /* The inverse: this slot appears only while the named one is absent. Pairing an optional
+    slot with a required one excluded by it makes an either/or — 물 두 잔 주세요 or 물 좀 주세요,
+    exactly one every time, never both and never neither. */
+    excludedBySlotId: string | null;
     fallbackMorphemeId: string | null;
     requiredNumberSystem: EngineNumberSystem | null;
     minNumericValue: number | null;
@@ -52,6 +56,7 @@ export const engineSlotFieldDefaults: Omit<EngineSlotFields, "id"> = {
     allowedMorphemeIds: [],
     linkedSlotId: null,
     requiresSlotId: null,
+    excludedBySlotId: null,
     fallbackMorphemeId: null,
     requiredNumberSystem: null,
     minNumericValue: null,

@@ -21,6 +21,8 @@ type SlotResolutionContext = {
     morphemes: EngineMorpheme[];
     lockedSlotMorphemeIds: Record<string, string>;
     forcedSlotIds: Set<string>;
+    /* Rivals of the slots a lock pinned, which have to lose so the lock can win. */
+    suppressedSlotIds: Set<string>;
     /* Settled once for the whole sentence, before any slot resolves, so the pronoun and the
     ending cannot disagree about how polite this sentence is. */
     activeProfile: EngineGenerationProfile | null;
@@ -59,6 +61,7 @@ export class EngineOrchestrator {
             or locking a counter would keep reintroducing the quantity-less phrase this
             dependency check exists to prevent. */
             forcedSlotIds: this.getForcedSlotIds(slots, lockedSlotMorphemeIds),
+            suppressedSlotIds: this.getSuppressedSlotIds(slots, lockedSlotMorphemeIds),
             activeProfile,
             activeVariants,
             resolvedSlots: {},
@@ -112,6 +115,24 @@ export class EngineOrchestrator {
         required only relative to that phrase. */
         if (!this.areSlotDependenciesMet(slot, context.resolvedSlots)) {
             return this.buildExcludedSlot(slot, "dependencyUnmet");
+        }
+
+        /* The mirror of the dependency check: a slot can also be ruled out by something that did
+        turn up. Pairing an optional slot with a required one excluded by it yields exactly one of
+        the two, every time. */
+        const excludedBySlotId = slot.getExcludedBySlotId();
+
+        if (
+            excludedBySlotId !== null &&
+            this.isSlotIncluded(excludedBySlotId, context.resolvedSlots)
+        ) {
+            return this.buildExcludedSlot(slot, "excludedBySlot");
+        }
+
+        /* Pinning this slot means its rival has to stand down, or the lock would silently do
+        nothing whenever the rival happened to roll in. */
+        if (context.suppressedSlotIds.has(slot.getId())) {
+            return this.buildExcludedSlot(slot, "excludedBySlot");
         }
 
         /* A locked slot keeps the morpheme the practice UI pinned, so it is always included
@@ -274,6 +295,26 @@ export class EngineOrchestrator {
         }
 
         return forcedSlotIds;
+    }
+
+    /* A lock on a slot that yields to a rival has to remove the rival, or pinning "물 좀 주세요"
+    would keep losing to a quantity that rolled in first. */
+    private getSuppressedSlotIds(
+        slots: EngineSlot[],
+        lockedSlotMorphemeIds: Record<string, string>
+    ): Set<string> {
+        const slotsById = new Map(slots.map((slot) => [slot.getId(), slot]));
+        const suppressedSlotIds = new Set<string>();
+
+        for (const lockedSlotId of Object.keys(lockedSlotMorphemeIds)) {
+            const excludedBySlotId = slotsById.get(lockedSlotId)?.getExcludedBySlotId() ?? null;
+
+            if (excludedBySlotId !== null) {
+                suppressedSlotIds.add(excludedBySlotId);
+            }
+        }
+
+        return suppressedSlotIds;
     }
 
     /* Decides whether a slot should appear in this generation.

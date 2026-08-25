@@ -40,6 +40,7 @@ export class EngineSlot {
     inclusion ahead of chanceToInclude and ahead of isRequired, since a slot required inside a
     phrase that was itself dropped has nothing to attach to. */
     private requiresSlotId: string | null;
+    private excludedBySlotId: string | null;
     private role: EngineSlotRole;
     private alterationDefinitionIds: EngineAlterationDefinitionId[];
 
@@ -71,6 +72,7 @@ export class EngineSlot {
         this.allowedMorphemeIds = resolvedFields.allowedMorphemeIds;
         this.linkedSlotId = resolvedFields.linkedSlotId;
         this.requiresSlotId = resolvedFields.requiresSlotId;
+        this.excludedBySlotId = resolvedFields.excludedBySlotId;
         this.fallbackMorphemeId = resolvedFields.fallbackMorphemeId;
         this.requiredNumberSystem = resolvedFields.requiredNumberSystem;
         this.minNumericValue = resolvedFields.minNumericValue;
@@ -97,6 +99,7 @@ export class EngineSlot {
             allowedMorphemeIds: this.allowedMorphemeIds,
             linkedSlotId: this.linkedSlotId,
             requiresSlotId: this.requiresSlotId,
+            excludedBySlotId: this.excludedBySlotId,
             fallbackMorphemeId: this.fallbackMorphemeId,
             requiredNumberSystem: this.requiredNumberSystem,
             minNumericValue: this.minNumericValue,
@@ -246,6 +249,14 @@ export class EngineSlot {
 
     public setRequiresSlotId(requiresSlotId: string | null): void {
         this.requiresSlotId = requiresSlotId;
+    }
+
+    public getExcludedBySlotId(): string | null {
+        return this.excludedBySlotId;
+    }
+
+    public setExcludedBySlotId(excludedBySlotId: string | null): void {
+        this.excludedBySlotId = excludedBySlotId;
     }
 
     public getRole(): EngineSlotRole {

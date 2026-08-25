@@ -107,6 +107,7 @@ type SlotFormState = {
     chanceToInclude: string;
     linkedSlotId: string;
     requiresSlotId: string;
+    excludedBySlotId: string;
     fallbackMorphemeId: string;
     alterationDefinitionIds: string[];
     requiredNumberSystem: EngineNumberSystem | "";
@@ -422,6 +423,7 @@ function createSlotForm(index: number): SlotFormState {
         chanceToInclude: "1",
         linkedSlotId: "",
         requiresSlotId: "",
+        excludedBySlotId: "",
         fallbackMorphemeId: "",
         alterationDefinitionIds: [],
         requiredNumberSystem: "",
@@ -450,6 +452,7 @@ function slotFieldsToForm(fields: EngineSlotInput, formId: string): SlotFormStat
         chanceToInclude: String(fields.chanceToInclude ?? 1),
         linkedSlotId: fields.linkedSlotId ?? "",
         requiresSlotId: fields.requiresSlotId ?? "",
+        excludedBySlotId: fields.excludedBySlotId ?? "",
         fallbackMorphemeId: fields.fallbackMorphemeId ?? "",
         alterationDefinitionIds: fields.alterationDefinitionIds ?? [],
         requiredNumberSystem: fields.requiredNumberSystem ?? "",
@@ -486,6 +489,7 @@ function patternTemplateSlotFromForm(slot: SlotFormState): EngineSlotFields {
         chanceToInclude: Number(slot.chanceToInclude) || 1,
         linkedSlotId: slot.linkedSlotId.trim() || null,
         requiresSlotId: slot.requiresSlotId.trim() || null,
+        excludedBySlotId: slot.excludedBySlotId.trim() || null,
         fallbackMorphemeId: slot.fallbackMorphemeId.trim() || null,
         alterationDefinitionIds: slot.alterationDefinitionIds,
         requiredNumberSystem: slot.requiredNumberSystem || null,
@@ -2467,6 +2471,7 @@ function SlotEditorCard({
                     <Field label="Korean Text" name="literalKorean" value={slot.literalKorean} onChange={handleSlotChange} />
                     <Field label="English Text" name="literalEnglish" value={slot.literalEnglish} onChange={handleSlotChange} />
                     <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
                     <label className={styles.formField}>
                         Chance To Include
                         <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
@@ -2502,6 +2507,7 @@ function SlotEditorCard({
                 </label>
                 <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
                 {showNumericFields ? (
                     <>

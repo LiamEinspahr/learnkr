@@ -1031,6 +1031,94 @@ function runLockedDependencyDemo(): void {
     console.log("Locked dependency checks passed.");
 }
 
+function runExclusiveSlotDemo(): void {
+    printSection("Excluded By Slot");
+
+    /* The either/or shape: an optional quantity phrase, and a softener that is required but
+    stands down whenever the quantity turned up. Exactly one appears every time — 물 두 잔 주세요
+    or 물 좀 주세요, never both and never neither. */
+    const exclusivePattern = new EnginePattern(
+        "exclusiveRequest",
+        "Request",
+        "{drink} {quantity} {counter} {softener} 주세요",
+        "Please give me {quantity} {counter} {softener} {drink}",
+        [
+            new EngineSlot({ id: "drink", category: "Drink", role: "Object", allowedTags: ["cafe_related", "drink_counter"], notes: "The drink." }),
+            new EngineSlot({ id: "quantity", category: "Quantity", role: "CountedQuantity", isRequired: false, chanceToInclude: 0.5, allowedTags: ["counted_quantity"], notes: "May or may not appear." }),
+            new EngineSlot({
+                id: "counter",
+                category: "Counter",
+                role: "CounterClassifier",
+                allowedTags: ["drink_counter"],
+                linkedSlotId: "drink",
+                requiresSlotId: "quantity",
+                fallbackMorphemeId: "counter_generic",
+                notes: "Leaves with its quantity.",
+            }),
+            new EngineSlot({
+                id: "softener",
+                kind: "literal",
+                literalKorean: "좀",
+                literalEnglish: "a bit of",
+                excludedBySlotId: "quantity",
+                notes: "Stands down whenever a quantity is present.",
+            }),
+        ],
+        true,
+        [],
+        "Either a counted phrase or a softener.",
+        []
+    );
+
+    const exclusiveStructure = createFocusedStructure("exclusiveDemo", [exclusivePattern]);
+    const withQuantity = new Set<string>();
+    const withSoftener = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 300; generationIndex += 1) {
+        const output = generator.generateFromPatternId(exclusiveStructure, "exclusiveRequest");
+
+        assert(output !== null, "The exclusive pattern should generate.");
+
+        const korean = output!.getKorean();
+        const hasQuantity = output!.getResolvedSlotMorphemeIds()["quantity"] !== undefined;
+        const hasSoftener = korean.includes("좀");
+
+        assert(hasQuantity !== hasSoftener, `Exactly one of the two should appear: ${korean}`);
+        assert(output!.getIsComplete(), `Standing down is not a failure: ${korean}`);
+
+        if (hasQuantity) {
+            withQuantity.add(korean);
+        } else {
+            withSoftener.add(korean);
+        }
+    }
+
+    console.log(`With a quantity: ${[...withQuantity].sort()[0]}`);
+    console.log(`With a softener: ${[...withSoftener].sort()[0]}`);
+
+    assert(withQuantity.size > 0, "The quantity branch should occur.");
+    assert(withSoftener.size > 0, "The softener branch should occur.");
+
+    /* The reason is distinguishable from a missing dependency, which is the point of giving it
+    its own name: one is "my companion left", the other is "my rival won". */
+    const orchestrator = new EngineOrchestrator("exclusiveOrchestrator", "Reason check.");
+    let sawExcludedBySlot = false;
+
+    for (let generationIndex = 0; generationIndex < 60 && !sawExcludedBySlot; generationIndex += 1) {
+        const resolved = orchestrator.resolvePattern(
+            exclusivePattern,
+            exclusiveStructure.getMorphemes()
+        );
+
+        if (resolved.resolvedSlots["softener"].exclusionReason === "excludedBySlot") {
+            sawExcludedBySlot = true;
+        }
+    }
+
+    assert(sawExcludedBySlot, "A stood-down slot should report excludedBySlot.");
+    console.log("Excluded-by-slot checks passed.");
+}
+
 function runVariantAxisDemo(): void {
     printSection("Variant Axes");
 
@@ -1260,6 +1348,7 @@ runDependentSlotDemo();
 runLiteralSlotDemo();
 runFallbackDemo();
 runLockedDependencyDemo();
+runExclusiveSlotDemo();
 runVariantAxisDemo();
 runVariationDemo();
 console.log("\nAll feature control tests passed.");
