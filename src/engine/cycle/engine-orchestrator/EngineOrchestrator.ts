@@ -7,9 +7,12 @@ import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/Re
 import type { ResolvedEnginePattern } from "../../structure/engine-resolved-pattern/ResolvedEnginePattern";
 import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
 import type { EngineSlotExclusionReason } from "../../structure/engine-resolved-slot/EngineSlotExclusionReason";
-import type { EngineMorphemeFormality } from "../../structure/engine-morpheme/EngineMorphemeFormality";
+import type { EngineVariantSelection } from "../../structure/engine-variant/EngineVariant";
 import type { EngineGenerationProfile } from "../../structure/engine-generation-profile/EngineGenerationProfile";
-import { doesProfileAllowMorpheme } from "../../structure/engine-generation-profile/EngineGenerationProfileFilter";
+import {
+    doesProfileAllowMorpheme,
+    getSelectedSpeechLevel,
+} from "../../structure/engine-generation-profile/EngineGenerationProfileFilter";
 
 /* What one slot needs to know to resolve itself: the fixed inputs for this generation, plus
 what the slots ahead of it already produced. The two records are written by the fold as it
@@ -21,7 +24,7 @@ type SlotResolutionContext = {
     /* Settled once for the whole sentence, before any slot resolves, so the pronoun and the
     ending cannot disagree about how polite this sentence is. */
     activeProfile: EngineGenerationProfile | null;
-    activeRegister: EngineMorphemeFormality | null;
+    activeVariants: EngineVariantSelection;
     resolvedSlots: Record<string, ResolvedEngineSlot>;
     resolvedSlotMorphemeIds: Record<string, string>;
 };
@@ -44,7 +47,7 @@ export class EngineOrchestrator {
         alterationDefinitions?: EngineAlterationDefinition[],
         lockedSlotMorphemeIds: Record<string, string> = {},
         activeProfile: EngineGenerationProfile | null = null,
-        activeRegister: EngineMorphemeFormality | null = null
+        activeVariants: EngineVariantSelection = {}
     ): ResolvedEnginePattern {
 
         const slots = pattern.getSlots();
@@ -57,7 +60,7 @@ export class EngineOrchestrator {
             dependency check exists to prevent. */
             forcedSlotIds: this.getForcedSlotIds(slots, lockedSlotMorphemeIds),
             activeProfile,
-            activeRegister,
+            activeVariants,
             resolvedSlots: {},
             resolvedSlotMorphemeIds: {},
         };
@@ -83,13 +86,14 @@ export class EngineOrchestrator {
             alterationDefinitions
         );
 
-        const alteredResolvedSlots = alteration.alterResolvedSlots(context.resolvedSlots, activeRegister);
+        const alteredResolvedSlots = alteration.alterResolvedSlots(context.resolvedSlots, activeVariants);
 
         return {
             englishSlotValues: this.getSlotValues(alteredResolvedSlots, "english"),
             isComplete: this.isPatternComplete(alteredResolvedSlots),
             koreanSlotValues: this.getSlotValues(alteredResolvedSlots, "korean"),
             notes: "Resolved from engine pattern.",
+            activeVariants,
             resolvedSlotMorphemeIds: context.resolvedSlotMorphemeIds,
             resolvedSlots: alteredResolvedSlots,
         };
@@ -468,7 +472,11 @@ export class EngineOrchestrator {
             return true;
         }
 
-        return doesProfileAllowMorpheme(context.activeProfile, morpheme, context.activeRegister);
+        return doesProfileAllowMorpheme(
+            context.activeProfile,
+            morpheme,
+            getSelectedSpeechLevel(context.activeVariants)
+        );
     }
 
     /* Every random draw in this class goes through here, so seeding generation later is a

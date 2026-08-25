@@ -1,5 +1,10 @@
 import type { ResolvedEngineSlot } from "../../structure/engine-resolved-slot/ResolvedEngineSlot";
-import type { EngineMorphemeFormality } from "../../structure/engine-morpheme/EngineMorphemeFormality";
+import {
+    doesDefinitionMatchSelection,
+    getDefinitionGroups,
+    getVariantGroupOrder,
+    type EngineVariantSelection,
+} from "../../structure/engine-variant/EngineVariant";
 import { defaultEngineAlterationDefinitions } from "../../structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
 import type {
     EngineAlterationCondition,
@@ -60,7 +65,7 @@ export class EngineAlteration {
 
     public alterResolvedSlots(
         resolvedSlots: Record<string, ResolvedEngineSlot>,
-        activeRegister: EngineMorphemeFormality | null = null
+        activeVariants: EngineVariantSelection = {}
     ): Record<string, ResolvedEngineSlot> {
         const alteredResolvedSlots: Record<string, ResolvedEngineSlot> = { ...resolvedSlots };
         const orderedSlotIds = Object.keys(alteredResolvedSlots);
@@ -70,7 +75,7 @@ export class EngineAlteration {
                 currentSlotId,
                 orderedSlotIds,
                 alteredResolvedSlots,
-                activeRegister
+                activeVariants
             );
         }
 
@@ -81,7 +86,7 @@ export class EngineAlteration {
         currentSlotId: string,
         orderedSlotIds: string[],
         resolvedSlots: Record<string, ResolvedEngineSlot>,
-        activeRegister: EngineMorphemeFormality | null
+        activeVariants: EngineVariantSelection
     ): void {
         const currentSlot = resolvedSlots[currentSlotId];
 
@@ -91,7 +96,7 @@ export class EngineAlteration {
 
         const alterationDefinitions = this.selectAlterationDefinitions(
             currentSlot.slot.getAlterationDefinitionIds(),
-            activeRegister
+            activeVariants
         );
 
         for (const alterationDefinition of alterationDefinitions) {
@@ -104,36 +109,71 @@ export class EngineAlteration {
         }
     }
 
-    /* A slot may list one ending per speech level. Untagged definitions — particles,
-    attributives, anything that is not a sentence ending — always apply; among the register-tagged
-    ones exactly one does, the one matching the level rolled for this sentence. With no register
-    active the first tagged definition wins, which is how a pattern behaved before speech levels
-    existed. */
+    /* A slot lists every ending it can take — one per speech level, per tense, per whatever
+    axes exist. Exactly one from each group survives, the one matching what this sentence rolled,
+    and definitions claiming no group always apply because they are not endings at all.
+
+    Groups are applied in a fixed rank so a construction lands before the ending that closes it,
+    however the slot happened to list them. */
     private selectAlterationDefinitions(
         alterationDefinitionIds: string[],
-        activeRegister: EngineMorphemeFormality | null
+        activeVariants: EngineVariantSelection
     ): EngineAlterationDefinition[] {
         const definitions = alterationDefinitionIds
             .map((alterationDefinitionId) => this.findAlterationDefinition(alterationDefinitionId))
             .filter((definition): definition is EngineAlterationDefinition => definition !== null);
 
-        const registerDefinitions = definitions.filter(
-            (definition) => definition.register !== undefined
+        const unconditional = definitions.filter(
+            (definition) => getDefinitionGroups(definition).length === 0
         );
 
-        if (registerDefinitions.length === 0) {
-            return definitions;
+        const chosenByGroup = new Map<string, EngineAlterationDefinition>();
+
+        for (const definition of definitions) {
+            const groups = getDefinitionGroups(definition);
+
+            if (groups.length === 0) {
+                continue;
+            }
+
+            /* A definition has to satisfy every group it claims, so an ending tagged
+            { speechLevel, tense } only fires when both were rolled that way. */
+            if (!doesDefinitionMatchSelection(definition, activeVariants)) {
+                continue;
+            }
+
+            const key = groups.slice().sort().join("+");
+
+            if (!chosenByGroup.has(key)) {
+                chosenByGroup.set(key, definition);
+            }
         }
 
-        const chosenRegisterDefinition =
-            (activeRegister === null
-                ? undefined
-                : registerDefinitions.find((definition) => definition.register === activeRegister))
-            ?? registerDefinitions[0];
+        /* Nothing rolled, so nothing can be matched: fall back to the first tagged definition,
+        which is how a pattern behaved before variants existed. */
+        if (chosenByGroup.size === 0 && Object.keys(activeVariants).length === 0) {
+            const firstTagged = definitions.find(
+                (definition) => getDefinitionGroups(definition).length > 0
+            );
 
-        return definitions.filter((definition) =>
-            definition.register === undefined || definition === chosenRegisterDefinition
+            if (firstTagged !== undefined) {
+                chosenByGroup.set("fallback", firstTagged);
+            }
+        }
+
+        return [...unconditional, ...chosenByGroup.values()].sort((first, second) =>
+            this.getDefinitionRank(first) - this.getDefinitionRank(second)
         );
+    }
+
+    private getDefinitionRank(definition: EngineAlterationDefinition): number {
+        const groups = getDefinitionGroups(definition);
+
+        if (groups.length === 0) {
+            return 0;
+        }
+
+        return Math.min(...groups.map(getVariantGroupOrder));
     }
 
     private applyAlterationDefinition(

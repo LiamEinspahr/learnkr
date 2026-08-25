@@ -1,5 +1,6 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
 import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeFormality";
+import type { EngineVariantSelection } from "../engine-variant/EngineVariant";
 
 export type EngineAlterationDefinitionId = string;
 
@@ -22,11 +23,14 @@ export type EngineAlterationDefinition = {
     korean: string;
     kind: EngineAlterationKind;
     canChangeHostWord: boolean;
-    /* The speech level this definition produces, for the ones that end a sentence. A slot set
-    to conjugate to the active register looks for the definition carrying it, which keeps the
-    knowledge with the thing that has it: politePresent obviously produces the polite level, and
-    adding a fourth speech level becomes data rather than an edit to every pattern. Left unset
-    on definitions that are not sentence endings, such as particles and attributives. */
+    /* What this definition is, on whichever axes matter: { speechLevel: "polite", tense: "past" }.
+    A generation rolls one value per group, and a slot listing several endings contributes the
+    single one matching every rolled value. Left unset on anything that is not a sentence ending
+    — particles, attributives — which then always apply.
+
+    A map rather than named fields, so a new axis is data instead of a schema change. */
+    variants?: EngineVariantSelection;
+    /* Written when speech level was the only axis. Read on load, never written back. */
     register?: EngineMorphemeFormality;
     notes: string;
     rules: EngineAlterationRule[];

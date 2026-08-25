@@ -6,10 +6,9 @@ import type { EngineAlterationDefinition } from "../../structure/engine-alterati
 import { EngineOrchestrator } from "../engine-orchestrator/EngineOrchestrator";
 import { EngineRenderer } from "../engine-renderer/EngineRenderer";
 import type { EngineGenerationProfile } from "../../structure/engine-generation-profile/EngineGenerationProfile";
-import type { EngineMorphemeFormality } from "../../structure/engine-morpheme/EngineMorphemeFormality";
 import {
     doesProfileAllowPattern,
-    rollRegister,
+    rollVariants,
 } from "../../structure/engine-generation-profile/EngineGenerationProfileFilter";
 
 export class EngineGenerator {
@@ -116,10 +115,10 @@ export class EngineGenerator {
         lockedSlotMorphemeIds: Record<string, string> = {},
         activeProfile: EngineGenerationProfile | null = null
     ): EngineOutput {
-        /* Rolled once, here, before anything resolves. Every consequence of the speech level —
-        which pronoun is admitted, which ending the verb takes — reads this one value, so they
-        cannot contradict each other the way 저는 … 해 would. */
-        const activeRegister = rollRegister(activeProfile, this.pickRandomFrom);
+        /* Rolled once, here, before anything resolves. Every consequence of the roll — which
+        pronoun is admitted, which ending the verb takes, which English template is rendered —
+        reads this one selection, so they cannot contradict each other the way 저는 … 해 would. */
+        const activeVariants = rollVariants(activeProfile, this.pickRandomFrom);
 
         const resolvedPattern = this.orchestrator.resolvePattern(
             pattern,
@@ -127,12 +126,12 @@ export class EngineGenerator {
             alterationDefinitions,
             lockedSlotMorphemeIds,
             activeProfile,
-            activeRegister
+            activeVariants
         );
 
         const renderedPattern = this.renderer.renderPattern(
             pattern.getKoreanTemplate(),
-            pattern.getEnglishTemplate(),
+            pattern.getEnglishTemplateForVariants(resolvedPattern.activeVariants),
             resolvedPattern.koreanSlotValues,
             resolvedPattern.englishSlotValues
         );

@@ -1031,6 +1031,156 @@ function runLockedDependencyDemo(): void {
     console.log("Locked dependency checks passed.");
 }
 
+function runVariantAxisDemo(): void {
+    printSection("Variant Axes");
+
+    /* 고 싶다 baked into the pattern, with speech level and tense rolled inside it. The
+    construction carries no variants so it always applies; the endings each claim both axes and
+    exactly one survives. English varies on tense only, because English does not mark politeness. */
+    const remove = { target: "currentSlot", type: "removeEnding", value: "다" } as const;
+    const pastMarker = { target: "currentSlot", type: "append", value: "었" } as const;
+
+    function ending(id: string, speechLevel: string, tense: string, suffix: string) {
+        return {
+            id,
+            label: id,
+            korean: id,
+            kind: "ending" as const,
+            canChangeHostWord: true,
+            variants: { speechLevel, tense },
+            notes: `${speechLevel} ${tense}`,
+            rules: [{
+                id: "default",
+                priority: 100,
+                conditions: [{ target: "currentSlot" as const, type: "categoryIs" as const, values: ["Action"] }],
+                operations: tense === "past"
+                    ? [remove, pastMarker, { target: "currentSlot" as const, type: "append" as const, value: suffix }]
+                    : [remove, { target: "currentSlot" as const, type: "append" as const, value: suffix }],
+                notes: "",
+            }],
+        };
+    }
+
+    const variantDefinitions = [
+        {
+            id: "wantToConstruction",
+            label: "Want To",
+            korean: "고 싶다",
+            kind: "conjugation" as const,
+            canChangeHostWord: true,
+            notes: "Baked into the pattern, so it claims no axis and always applies.",
+            rules: [{
+                id: "default",
+                priority: 100,
+                conditions: [{ target: "currentSlot" as const, type: "categoryIs" as const, values: ["Action"] }],
+                operations: [remove, { target: "currentSlot" as const, type: "append" as const, value: "고 싶다" }],
+                notes: "",
+            }],
+        },
+        ending("variantCasualPresent", "casual", "present", "어"),
+        ending("variantPolitePresent", "polite", "present", "어요"),
+        ending("variantFormalPresent", "formal", "present", "습니다"),
+        ending("variantCasualPast", "casual", "past", "어"),
+        ending("variantPolitePast", "polite", "past", "어요"),
+        ending("variantFormalPast", "formal", "past", "습니다"),
+    ];
+
+    const variantPattern = new EnginePattern(
+        "wantToDrill",
+        "Preference",
+        "{subject}는 음악을 {action}",
+        "{subject} want to hear music",
+        [
+            new EngineSlot({ id: "subject", category: "Pronoun", role: "Subject", allowedTags: ["first_person"], notes: "" }),
+            new EngineSlot({
+                id: "action",
+                category: "Action",
+                role: "PredicateAction",
+                allowedTags: ["hearing_action"],
+                alterationDefinitionIds: [
+                    "wantToConstruction",
+                    "variantCasualPresent", "variantPolitePresent", "variantFormalPresent",
+                    "variantCasualPast", "variantPolitePast", "variantFormalPast",
+                ],
+                notes: "",
+            }),
+        ],
+        true,
+        [],
+        "Variant axis demo.",
+        [],
+        { "tense:past": "{subject} wanted to hear music" }
+    );
+
+    const drillProfile = new EngineGenerationProfile({
+        id: "variantDrill",
+        kind: "register",
+        variants: { speechLevel: ["casual", "polite", "formal"], tense: ["present", "past"] },
+    });
+
+    const variantStructure = new EngineStructure(
+        "variantDemo",
+        featureDemoStructure.getMorphemes(),
+        [variantPattern],
+        true,
+        "Variant axis demo.",
+        [drillProfile]
+    );
+
+    const seen = new Map<string, string>();
+
+    for (let generationIndex = 0; generationIndex < 400; generationIndex += 1) {
+        const output = generator.generateFromPatternId(
+            variantStructure, "wantToDrill", variantDefinitions, {}, "variantDrill"
+        );
+
+        assert(output !== null, "The variant drill should generate.");
+        seen.set(output!.getKorean(), output!.getEnglish());
+    }
+
+    for (const [korean, english] of [...seen].sort()) {
+        console.log(`  ${korean}  —  ${english}`);
+    }
+
+    /* Exactly one ending, never two stacked. */
+    for (const korean of seen.keys()) {
+        assert(!korean.includes("어욥"), `Two endings stacked: ${korean}`);
+        assert(!korean.includes("요습"), `Two endings stacked: ${korean}`);
+    }
+
+    /* One roll drives the pronoun and the ending, so they cannot disagree. */
+    for (const korean of seen.keys()) {
+        if (korean.startsWith("저")) {
+            assert(!korean.endsWith("싶어") && !korean.endsWith("싶었어"), `저 with a plain ending: ${korean}`);
+        }
+
+        if (korean.startsWith("나") || korean.startsWith("우리")) {
+            assert(!korean.endsWith("니다") && !korean.endsWith("어요"), `나 with a deferential ending: ${korean}`);
+        }
+    }
+
+    /* English follows tense and ignores speech level — the point of keying the template map on
+    one axis rather than the pair. The rendered strings still differ by subject, since 저희 is "we"
+    and 저 is "I", so the assertion is on the template's verb phrase rather than the whole line. */
+    const presentForms = [...seen].filter(([korean]) => !korean.includes("었"));
+    const pastForms = [...seen].filter(([korean]) => korean.includes("었"));
+
+    assert(
+        presentForms.every(([, english]) => english.includes("want to hear")),
+        "Every present form should use the base English template."
+    );
+    assert(
+        pastForms.every(([, english]) => english.includes("wanted to hear")),
+        "Every past form should use the tense:past English template."
+    );
+
+    /* Three speech levels x two tenses x two pronouns admitted per level. */
+    assert(presentForms.length === 6, `Expected 6 present forms, saw ${presentForms.length}.`);
+    assert(pastForms.length === 6, `Expected 6 past forms, saw ${pastForms.length}.`);
+
+    console.log("Variant axis checks passed.");
+}
+
 function runVariationDemo(): void {
     printSection("Variation Test");
 
@@ -1110,5 +1260,6 @@ runDependentSlotDemo();
 runLiteralSlotDemo();
 runFallbackDemo();
 runLockedDependencyDemo();
+runVariantAxisDemo();
 runVariationDemo();
 console.log("\nAll feature control tests passed.");

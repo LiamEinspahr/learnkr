@@ -1,6 +1,7 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
 import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeFormality";
 import type { EngineConstructionType } from "../engine-pattern/EngineConstructionType";
+import type { EngineVariantOptions } from "../engine-variant/EngineVariant";
 
 /* What a profile is for, used to group them in the editor. It carries no behaviour: a profile
 that fills in topic fields is a semantic one, a profile that fills in registers is a register
@@ -14,11 +15,13 @@ export type EngineGenerationProfileKind =
 export type EngineGenerationProfileFields = {
     id: string;
     kind: EngineGenerationProfileKind;
-    /* The speech levels this context permits. One is rolled per generation, and that single
-    choice drives both the morphemes admitted and the ending the final verb takes — which is what
-    keeps 저는 from ever landing on a casual ending. Empty means the profile leaves speech level
-    alone and whatever the pattern already specifies stands. */
-    registers: EngineMorphemeFormality[];
+    /* What this context permits on each axis: { speechLevel: [...], tense: [...] }. One value
+    per group is rolled for each sentence, and that single decision drives both which morphemes
+    are admitted and which ending the verb takes. A group left out is left alone.
+
+    Holding two axes fixed and varying a third is what makes one pattern several exercises:
+    same tense, three speech levels drills register; same level, three tenses drills tense. */
+    variants: EngineVariantOptions;
     /* Applied whatever the rolled register, for morphemes a context never wants. */
     blockedFormalities: EngineMorphemeFormality[];
     preferredNaturalnessTags: string[];
@@ -39,14 +42,15 @@ export type EngineGenerationProfileFields = {
 export type EngineGenerationProfileInput =
     Partial<EngineGenerationProfileFields> &
     Pick<EngineGenerationProfileFields, "id"> & {
-        /* Read from configs written when register profiles were their own class. Speech levels
-        lived here before they became something the engine rolls. */
+        /* Speech levels lived in their own field before variants became a map. */
+        registers?: EngineMorphemeFormality[];
+        /* And before that again, when a register profile was its own class. */
         preferredFormalities?: EngineMorphemeFormality[];
     };
 
 export const engineGenerationProfileFieldDefaults: Omit<EngineGenerationProfileFields, "id"> = {
     kind: "custom",
-    registers: [],
+    variants: {},
     blockedFormalities: [],
     preferredNaturalnessTags: [],
     blockedNaturalnessTags: [],

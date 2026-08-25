@@ -60,6 +60,7 @@ type EnginePatternData = {
     constructionType: string;
     koreanTemplate: string;
     englishTemplate: string;
+    englishTemplatesByVariant?: Record<string, string>;
     slots: EngineSlotData[];
     isEnabled: boolean;
     tags: string[];
@@ -204,6 +205,7 @@ function serializePattern(pattern: EnginePattern): EnginePatternData {
         constructionType: pattern.getConstructionType(),
         koreanTemplate: pattern.getKoreanTemplate(),
         englishTemplate: pattern.getEnglishTemplate(),
+        englishTemplatesByVariant: pattern.getEnglishTemplatesByVariant(),
         slots: pattern.getSlots().map(serializeSlot),
         isEnabled: pattern.getIsEnabled(),
         tags: pattern.getTags(),
@@ -222,7 +224,8 @@ function deserializePattern(pattern: EnginePatternData): EnginePattern {
         pattern.isEnabled,
         pattern.tags ?? [],
         pattern.notes ?? "",
-        pattern.naturalnessTags ?? []
+        pattern.naturalnessTags ?? [],
+        pattern.englishTemplatesByVariant ?? {}
     );
 }
 

@@ -1,6 +1,8 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
 import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeFormality";
 import type { EngineConstructionType } from "../engine-pattern/EngineConstructionType";
+import type { EngineVariantOptions } from "../engine-variant/EngineVariant";
+import { SPEECH_LEVEL_GROUP } from "../engine-variant/EngineVariant";
 import {
     engineGenerationProfileFieldDefaults,
     type EngineGenerationProfileFields,
@@ -30,24 +32,30 @@ export class EngineGenerationProfile {
     private preferredNaturalnessTags: string[];
     private preferredPatternTags: string[];
     private preferredTags: string[];
-    private registers: EngineMorphemeFormality[];
+    private variants: EngineVariantOptions;
     private weightBoost: number;
 
     constructor(fields: EngineGenerationProfileInput) {
-        const { preferredFormalities, ...providedFields } = fields;
+        const { preferredFormalities, registers, ...providedFields } = fields;
 
-        /* Speech levels used to be stored as preferredFormalities on a register profile. Reading
-        it here means a config written before the merge loads without a migration step. */
-        const registers = providedFields.registers ?? preferredFormalities;
+        /* Speech levels have lived in two earlier places: preferredFormalities on the old
+        register profile class, then a registers list. Both fold into the speechLevel group so a
+        config from either era loads without a migration step. */
+        const legacySpeechLevels = registers ?? preferredFormalities;
+        const variants = providedFields.variants ?? (
+            legacySpeechLevels === undefined
+                ? undefined
+                : { [SPEECH_LEVEL_GROUP]: legacySpeechLevels }
+        );
 
         const resolvedFields: EngineGenerationProfileFields = {
             ...engineGenerationProfileFieldDefaults,
-            ...this.withoutUndefinedValues({ ...providedFields, registers }),
+            ...this.withoutUndefinedValues({ ...providedFields, variants }),
         };
 
         this.id = resolvedFields.id;
         this.kind = resolvedFields.kind;
-        this.registers = resolvedFields.registers;
+        this.variants = resolvedFields.variants;
         this.blockedFormalities = resolvedFields.blockedFormalities;
         this.preferredNaturalnessTags = resolvedFields.preferredNaturalnessTags;
         this.blockedNaturalnessTags = resolvedFields.blockedNaturalnessTags;
@@ -68,7 +76,7 @@ export class EngineGenerationProfile {
         return {
             id: this.id,
             kind: this.kind,
-            registers: this.registers,
+            variants: this.variants,
             blockedFormalities: this.blockedFormalities,
             preferredNaturalnessTags: this.preferredNaturalnessTags,
             blockedNaturalnessTags: this.blockedNaturalnessTags,
@@ -214,12 +222,17 @@ export class EngineGenerationProfile {
         this.preferredTags = preferredTags;
     }
 
-    public getRegisters(): EngineMorphemeFormality[] {
-        return this.registers;
+    public getVariants(): EngineVariantOptions {
+        return this.variants;
     }
 
-    public setRegisters(registers: EngineMorphemeFormality[]): void {
-        this.registers = registers;
+    public setVariants(variants: EngineVariantOptions): void {
+        this.variants = variants;
+    }
+
+    /* The speech levels this profile permits, which is the group nearly every caller wants. */
+    public getSpeechLevels(): string[] {
+        return this.variants[SPEECH_LEVEL_GROUP] ?? [];
     }
 
     public getWeightBoost(): number {

@@ -2,6 +2,7 @@ import type { EngineMorpheme } from "../engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeFormality";
 import type { EnginePattern } from "../engine-pattern/EnginePattern";
 import type { EngineGenerationProfile } from "./EngineGenerationProfile";
+import { SPEECH_LEVEL_GROUP, type EngineVariantSelection } from "../engine-variant/EngineVariant";
 
 /* What a profile actually does to a generation. This logic used to live inside the feature test
 file, which meant three test sections asserted on functions defined thirty lines above them and
@@ -81,15 +82,33 @@ export function doesProfileAllowMorpheme(
     return morpheme.suitsFormality(activeRegister);
 }
 
-/* Picks the speech level for one sentence. Returning null means the profile does not constrain
-it, so whatever the pattern already specifies stands. */
-export function rollRegister(
+/* Picks one value per axis for a sentence. This is the only random step that the rest of a
+generation reads: the pronoun filter and the verb's ending both consult the same result, so they
+cannot disagree about how polite or how past the sentence is. */
+export function rollVariants(
     profile: EngineGenerationProfile | null,
     pickRandom: <ItemType>(items: ItemType[]) => ItemType | null
-): EngineMorphemeFormality | null {
+): EngineVariantSelection {
     if (profile === null) {
-        return null;
+        return {};
     }
 
-    return pickRandom(profile.getRegisters());
+    const selection: EngineVariantSelection = {};
+
+    for (const [group, values] of Object.entries(profile.getVariants())) {
+        const value = pickRandom(values);
+
+        /* A group offering nothing is a group the profile does not constrain. */
+        if (value !== null) {
+            selection[group] = value;
+        }
+    }
+
+    return selection;
+}
+
+export function getSelectedSpeechLevel(
+    selection: EngineVariantSelection
+): EngineMorphemeFormality | null {
+    return (selection[SPEECH_LEVEL_GROUP] as EngineMorphemeFormality | undefined) ?? null;
 }

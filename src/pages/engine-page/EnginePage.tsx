@@ -13,6 +13,12 @@ import type {
 import { EngineStructure } from "../../engine/structure/EngineStructure";
 import { EngineGenerationProfile } from "../../engine/structure/engine-generation-profile/EngineGenerationProfile";
 import type { EngineGenerationProfileKind } from "../../engine/structure/engine-generation-profile/EngineGenerationProfileFields";
+import {
+    SPEECH_LEVEL_GROUP,
+    TENSE_GROUP,
+    buildVariantKey,
+    type EngineVariantOptions,
+} from "../../engine/structure/engine-variant/EngineVariant";
 import { EngineMorpheme } from "../../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeFormality } from "../../engine/structure/engine-morpheme/EngineMorphemeFormality";
 import type { EngineNumberSystem } from "../../engine/structure/engine-morpheme/EngineNumberSystem";
@@ -62,6 +68,7 @@ type PatternFormState = {
     constructionType: string;
     koreanTemplate: string;
     englishTemplate: string;
+    englishTemplatesByVariant: Record<string, string>;
     tags: string[];
     notes: string;
     slots: SlotFormState[];
@@ -128,6 +135,9 @@ type AlterationFormState = {
     korean: string;
     kind: EngineAlterationKind;
     canChangeHostWord: boolean;
+    /* Both empty for anything that is not a sentence ending. */
+    speechLevel: EngineMorphemeFormality | "";
+    tense: string;
     notes: string;
     rules: EngineAlterationRule[];
 };
@@ -135,7 +145,8 @@ type AlterationFormState = {
 type GenerationProfileFormState = {
     id: string;
     kind: EngineGenerationProfileKind;
-    registers: EngineMorphemeFormality[];
+    speechLevels: EngineMorphemeFormality[];
+    tenses: string[];
     blockedFormalities: EngineMorphemeFormality[];
     preferredNaturalnessTags: string[];
     blockedNaturalnessTags: string[];
@@ -188,6 +199,35 @@ const operationTypes: AlterationOperationType[] = [
 ];
 const formalityOptions: EngineMorphemeFormality[] = ["casual", "neutral", "polite", "formal", "honorific", "slang"];
 const generationProfileKinds: EngineGenerationProfileKind[] = ["semantic", "register", "custom"];
+const tenseOptions = ["present", "past", "future"];
+
+/* Korean marks tense and politeness on the verb; English marks tense with a different word and
+politeness not at all, so only the tense axis gets its own English template. */
+const englishVariantKeys = tenseOptions.map((tense) => buildVariantKey(TENSE_GROUP, tense));
+
+/* Undefined rather than an empty map when neither axis is set, so an unconditional definition
+stays unconditional instead of claiming a group it does not constrain. */
+function buildDefinitionVariants(speechLevel: string, tense: string): Record<string, string> | undefined {
+    const variants: Record<string, string> = {};
+
+    if (speechLevel !== "") {
+        variants[SPEECH_LEVEL_GROUP] = speechLevel;
+    }
+
+    if (tense !== "") {
+        variants[TENSE_GROUP] = tense;
+    }
+
+    return Object.keys(variants).length === 0 ? undefined : variants;
+}
+
+function describeVariantOptions(variants: EngineVariantOptions): string {
+    const described = Object.entries(variants)
+        .filter(([, values]) => values.length > 0)
+        .map(([group, values]) => `${group}: ${values.join("/")}`);
+
+    return described.length === 0 ? "" : ` · ${described.join(" · ")}`;
+}
 const numberSystemOptions: EngineNumberSystem[] = ["native", "sino"];
 /* Used only when no existing morpheme or slot carries a number, so a brand new config has a
 sensible starting point. Editable afterwards like any other config list. */
@@ -578,6 +618,7 @@ function normalizeOperation(operation: EngineAlterationOperation, type: Alterati
 export default function EnginePage() {
     const [mainTab, setMainTab] = useState<MainTab>("practice");
     const [configTab, setConfigTab] = useState<ConfigTab>("patterns");
+    const [selectedProfileId, setSelectedProfileId] = useState("");
     const [selectedPatternId, setSelectedPatternId] = useState("random");
     const [outputs, setOutputs] = useState<EngineOutputView[]>([]);
     const [isRevealed, setIsRevealed] = useState(false);
@@ -788,7 +829,7 @@ export default function EnginePage() {
         return generationProfiles.filter((profile) =>
             profile.getId().toLowerCase().includes(normalizedConfigSearch) ||
             profile.getKind().toLowerCase().includes(normalizedConfigSearch) ||
-            profile.getRegisters().some((register) => register.toLowerCase().includes(normalizedConfigSearch)) ||
+            Object.values(profile.getVariants()).flat().some((value) => value.toLowerCase().includes(normalizedConfigSearch)) ||
             profile.getPreferredTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch)) ||
             profile.getPreferredPatternTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch)) ||
             profile.getPreferredNaturalnessTags().some((tag) => tag.toLowerCase().includes(normalizedConfigSearch))
@@ -814,12 +855,13 @@ export default function EnginePage() {
         const activeVariationControl = isRandomPatternSelected ? null : variationControl;
 
         const output = isRandomPatternSelected
-            ? generator.generateFromStructure(activeStructure, alterationDefinitions)
+            ? generator.generateFromStructure(activeStructure, alterationDefinitions, selectedProfileId || undefined)
             : generator.generateFromPatternId(
                 activeStructure,
                 selectedPatternId,
                 alterationDefinitions,
-                buildLockedSlotMorphemeIds(activeVariationControl?.getLockedSlotIds() ?? [])
+                buildLockedSlotMorphemeIds(activeVariationControl?.getLockedSlotIds() ?? []),
+                selectedProfileId || undefined
             );
 
         if (output === null) return;
@@ -1116,6 +1158,19 @@ export default function EnginePage() {
                         ) : (
                             <>
                                 <div className={styles.variationControlGrid}>
+                                    {/* Without a profile nothing is rolled, so speech level and
+                                    tense stay wherever the pattern left them. */}
+                                    <label className={styles.formField}>
+                                        Profile
+                                        <select value={selectedProfileId} onChange={(event) => setSelectedProfileId(event.target.value)}>
+                                            <option value="">No profile — pattern decides</option>
+                                            {generationProfiles.filter((profile) => profile.getIsEnabled()).map((profile) => (
+                                                <option key={profile.getId()} value={profile.getId()}>
+                                                    {profile.getId()}{describeVariantOptions(profile.getVariants())}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
                                     <label className={styles.formField}>
                                         Hide
                                         <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
@@ -1406,7 +1461,7 @@ export default function EnginePage() {
                                             <span className={styles.chip}>{profile.getId()}</span>
                                             <span className={styles.valueMeta}>
                                                 {profile.getKind()}
-                                                {profile.getRegisters().length > 0 ? ` · ${profile.getRegisters().join(", ")}` : ""}
+                                                {describeVariantOptions(profile.getVariants())}
                                                 {profile.getIsEnabled() ? " · enabled" : " · disabled"}
                                             </span>
                                             <div className={styles.valueActions}>
@@ -1939,7 +1994,8 @@ function GenerationProfileEditorModal({
     const [form, setForm] = useState<GenerationProfileFormState>(() => ({
         id: profile?.getId() ?? "",
         kind: profile?.getKind() ?? "custom",
-        registers: profile?.getRegisters() ?? [],
+        speechLevels: (profile?.getVariants()[SPEECH_LEVEL_GROUP] ?? []) as EngineMorphemeFormality[],
+        tenses: profile?.getVariants()[TENSE_GROUP] ?? [],
         blockedFormalities: profile?.getBlockedFormalities() ?? [],
         preferredNaturalnessTags: profile?.getPreferredNaturalnessTags() ?? [],
         blockedNaturalnessTags: profile?.getBlockedNaturalnessTags() ?? [],
@@ -1970,7 +2026,10 @@ function GenerationProfileEditorModal({
             new EngineGenerationProfile({
                 id: form.id.trim(),
                 kind: form.kind,
-                registers: form.registers,
+                variants: {
+                    ...(form.speechLevels.length > 0 ? { [SPEECH_LEVEL_GROUP]: form.speechLevels } : {}),
+                    ...(form.tenses.length > 0 ? { [TENSE_GROUP]: form.tenses } : {}),
+                },
                 blockedFormalities: form.blockedFormalities,
                 preferredNaturalnessTags: form.preferredNaturalnessTags,
                 blockedNaturalnessTags: form.blockedNaturalnessTags,
@@ -1997,11 +2056,16 @@ function GenerationProfileEditorModal({
                     <Field label="Id" name="id" value={form.id} onChange={handleChange} required />
                     <SelectField label="Kind" name="kind" value={form.kind} options={generationProfileKinds} onChange={handleChange} required />
                 </div>
-                <TagPicker label="Registers" selectedTags={form.registers} availableTags={formalityOptions} onChange={(registers) => setForm((currentForm) => ({ ...currentForm, registers: registers as EngineMorphemeFormality[] }))} />
+                <div className={styles.twoColumnForm}>
+                    <TagPicker label="Speech Levels" selectedTags={form.speechLevels} availableTags={formalityOptions} onChange={(speechLevels) => setForm((currentForm) => ({ ...currentForm, speechLevels: speechLevels as EngineMorphemeFormality[] }))} />
+                    <TagPicker label="Tenses" selectedTags={form.tenses} availableTags={tenseOptions} onChange={(tenses) => setForm((currentForm) => ({ ...currentForm, tenses }))} />
+                </div>
                 <p className={styles.slotLockHint}>
-                    One of these speech levels is picked per sentence. That single choice decides both
-                    which morphemes are admitted and which ending the final verb takes, so the pronoun
-                    and the ending always agree. Leave it empty to let the pattern decide.
+                    One value is picked from each axis per sentence, and that single decision drives
+                    which morphemes are admitted, which ending the verb takes, and which English
+                    template is rendered — so the pronoun and the ending always agree. Holding one
+                    axis fixed and varying the other turns a pattern into a focused drill. Leave an
+                    axis empty to let the pattern decide it.
                 </p>
                 <div className={styles.twoColumnForm}>
                     <label className={styles.formField}>
@@ -2078,6 +2142,7 @@ function PatternEditorModal({
         constructionType: modal.pattern?.getConstructionType() ?? "",
         koreanTemplate: modal.pattern?.getKoreanTemplate() ?? "",
         englishTemplate: modal.pattern?.getEnglishTemplate() ?? "",
+        englishTemplatesByVariant: modal.pattern?.getEnglishTemplatesByVariant() ?? {},
         tags: modal.pattern?.getTags() ?? [],
         notes: modal.pattern?.getNotes() ?? "",
         slots: modal.pattern ? modal.pattern.getSlots().map(slotToForm) : [createSlotForm(0)],
@@ -2223,7 +2288,9 @@ function PatternEditorModal({
                 form.slots.map(slotFromForm).filter((slot) => slot.getId().trim() !== ""),
                 form.isEnabled,
                 form.tags,
-                form.notes.trim()
+                form.notes.trim(),
+                [],
+                form.englishTemplatesByVariant
             ),
             originalId
         );
@@ -2271,6 +2338,31 @@ function PatternEditorModal({
                 <Field label="English Template" name="englishTemplate" value={form.englishTemplate} onChange={handleChange} required />
                 <TemplateWithSlotChips template={form.englishTemplate} className={styles.templatePreview} />
                 <TemplateReconciliation form={form} onAddMissingSlots={addMissingSlots} />
+                {/* Korean marks tense on the verb; English marks it with a different word, so a
+                pattern whose tense is rolled needs one English line per tense. Politeness needs
+                none — English does not mark it. Anything left blank uses the template above. */}
+                <div className={styles.variantTemplateBlock}>
+                    <strong>English by tense</strong>
+                    <span className={styles.slotLockHint}>
+                        Leave blank to reuse the English template above.
+                    </span>
+                    {englishVariantKeys.map((variantKey) => (
+                        <label key={variantKey} className={styles.formField}>
+                            {variantKey.replace("tense:", "")}
+                            <input
+                                value={form.englishTemplatesByVariant[variantKey] ?? ""}
+                                placeholder={form.englishTemplate}
+                                onChange={(event) => setForm((currentForm) => ({
+                                    ...currentForm,
+                                    englishTemplatesByVariant: {
+                                        ...currentForm.englishTemplatesByVariant,
+                                        [variantKey]: event.target.value,
+                                    },
+                                }))}
+                            />
+                        </label>
+                    ))}
+                </div>
                 <TagPicker label="Pattern Tags" selectedTags={form.tags} availableTags={availableTags} onChange={(tags) => setForm((currentForm) => ({ ...currentForm, tags }))} />
                 <div className={styles.slotEditorList}>
                     <div className={styles.slotEditorHeader}>
@@ -2774,6 +2866,8 @@ function AlterationEditorModal({
         korean: modal.definition?.korean ?? "",
         kind: modal.definition?.kind ?? "custom",
         canChangeHostWord: modal.definition?.canChangeHostWord ?? false,
+        speechLevel: (modal.definition?.variants?.[SPEECH_LEVEL_GROUP] ?? modal.definition?.register ?? "") as EngineMorphemeFormality | "",
+        tense: modal.definition?.variants?.[TENSE_GROUP] ?? "",
         notes: modal.definition?.notes ?? "",
         rules: modal.definition?.rules ?? [createRule(0)],
     }));
@@ -2874,6 +2968,7 @@ function AlterationEditorModal({
             korean: form.korean.trim(),
             kind: form.kind,
             canChangeHostWord: form.canChangeHostWord,
+            variants: buildDefinitionVariants(form.speechLevel, form.tense),
             notes: form.notes.trim(),
             rules: form.rules,
         }, originalId);
@@ -2930,6 +3025,16 @@ function AlterationEditorModal({
                         </select>
                     </label>
                 </div>
+                <div className={styles.twoColumnForm}>
+                    <SelectField label="Produces Speech Level" name="speechLevel" value={form.speechLevel} options={formalityOptions} onChange={handleChange} allowEmpty />
+                    <SelectField label="Produces Tense" name="tense" value={form.tense} options={tenseOptions} onChange={handleChange} allowEmpty />
+                </div>
+                <p className={styles.slotLockHint}>
+                    Only for definitions that end a sentence. A slot lists every ending it can take
+                    and exactly one applies — the one matching what the profile rolled on each axis.
+                    Leave both empty for particles, attributives, and constructions like 고 싶다,
+                    which always apply and are closed by whichever ending wins.
+                </p>
                 <label className={styles.checkboxLabel}>
                     <input type="checkbox" name="canChangeHostWord" checked={form.canChangeHostWord} onChange={handleChange} />
                     <span>Can change host word</span>

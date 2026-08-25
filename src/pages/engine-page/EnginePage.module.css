@@ -484,6 +484,16 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
   font-size: 0.9rem;
 }
 
+.variantTemplateBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+}
+
 .templateOverwriteWarning {
   color: var(--red);
   font-size: 0.8rem;

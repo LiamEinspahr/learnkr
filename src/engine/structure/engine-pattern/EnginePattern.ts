@@ -1,10 +1,16 @@
 import type { EngineConstructionType } from "./EngineConstructionType";
 import { EngineSlot } from "../engine-slot/EngineSlot";
+import { buildVariantKey, type EngineVariantSelection } from "../engine-variant/EngineVariant";
 
 
 export class EnginePattern {
     private constructionType: EngineConstructionType;
     private englishTemplate: string;
+    /* Alternative English for particular rolls, keyed "group:value" — "tense:past". Korean marks
+    tense and politeness on the verb; English marks tense with a different word and politeness not
+    at all, so this is keyed on the axes that actually change the English. Anything unlisted falls
+    back to englishTemplate. */
+    private englishTemplatesByVariant: Record<string, string>;
     private id: string;
     private isEnabled: boolean;
     private koreanTemplate: string;
@@ -23,7 +29,8 @@ export class EnginePattern {
         isEnabled: boolean,
         tags: string[],
         notes: string,
-        naturalnessTags: string[] = []
+        naturalnessTags: string[] = [],
+        englishTemplatesByVariant: Record<string, string> = {}
         ) {
             this.id = id;
             this.constructionType = constructionType;
@@ -34,6 +41,7 @@ export class EnginePattern {
             this.tags = tags;
             this.notes = notes;
             this.naturalnessTags = naturalnessTags;
+            this.englishTemplatesByVariant = englishTemplatesByVariant;
         }
 
     public getConstructionType(): EngineConstructionType {
@@ -61,6 +69,28 @@ export class EnginePattern {
     }
 
     public getEnglishTemplate(): string {
+        return this.englishTemplate;
+    }
+
+    public getEnglishTemplatesByVariant(): Record<string, string> {
+        return this.englishTemplatesByVariant;
+    }
+
+    public setEnglishTemplatesByVariant(englishTemplatesByVariant: Record<string, string>): void {
+        this.englishTemplatesByVariant = englishTemplatesByVariant;
+    }
+
+    /* The English for a particular roll. Checked group by group so a pattern can vary its
+    English on tense while ignoring speech level, which English does not mark. */
+    public getEnglishTemplateForVariants(selection: EngineVariantSelection): string {
+        for (const [group, value] of Object.entries(selection)) {
+            const template = this.englishTemplatesByVariant[buildVariantKey(group, value)];
+
+            if (template !== undefined && template.trim() !== "") {
+                return template;
+            }
+        }
+
         return this.englishTemplate;
     }
 
