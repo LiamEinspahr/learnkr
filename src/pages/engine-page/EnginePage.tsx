@@ -1767,8 +1767,20 @@ function VocabularyObjectBlock({
 
 /* Both templates are read together, since a slot may appear on only one side — a literal
 carrying English glue never shows up in the Korean. */
-function getTemplatePlaceholderIds(form: { koreanTemplate: string; englishTemplate: string }): string[] {
-    const placeholderIds = [...`${form.koreanTemplate} ${form.englishTemplate}`.matchAll(/\{([^}]+)\}/g)]
+function getTemplatePlaceholderIds(form: {
+    koreanTemplate: string;
+    englishTemplate: string;
+    englishTemplatesByVariant?: Record<string, string>;
+}): string[] {
+    /* The per-tense English counts too. Reading only the two main templates reported slots as
+    unreferenced while they were being used by the past-tense line right below. */
+    const allTemplates = [
+        form.koreanTemplate,
+        form.englishTemplate,
+        ...Object.values(form.englishTemplatesByVariant ?? {}),
+    ].join(" ");
+
+    const placeholderIds = [...allTemplates.matchAll(/\{([^}]+)\}/g)]
         .map((match) => match[1].trim())
         .filter((placeholderId) => placeholderId !== "");
 

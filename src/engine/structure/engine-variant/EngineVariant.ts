@@ -59,7 +59,14 @@ export function doesDefinitionMatchSelection(
         return true;
     }
 
-    return Object.entries(variants).every(([group, value]) => selection[group] === value);
+    /* Only the groups this generation actually rolled are tested. A profile that varies tense
+    but says nothing about speech level is not asking for a sentence with no speech level — it is
+    declining to constrain one, so a polite past ending still qualifies as a past ending. Testing
+    every group a definition claims would leave the slot with nothing to apply and hand back an
+    unconjugated 피곤하다. */
+    return Object.entries(variants).every(([group, value]) =>
+        selection[group] === undefined || selection[group] === value
+    );
 }
 
 export function getDefinitionGroups(

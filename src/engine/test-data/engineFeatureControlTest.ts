@@ -1247,6 +1247,48 @@ function runVariantAxisDemo(): void {
         }
     }
 
+    /* A profile that varies tense while saying nothing about speech level must still find its
+    endings. Testing every group a definition claims would match none of them and leave the verb
+    unconjugated, which is the trap this covers. */
+    const tenseOnlyProfile = new EngineGenerationProfile({
+        id: "tenseOnlyDrill",
+        kind: "custom",
+        variants: { tense: ["present", "past"] },
+    });
+
+    const tenseOnlyStructure = new EngineStructure(
+        "tenseOnlyDemo",
+        featureDemoStructure.getMorphemes(),
+        [variantPattern],
+        true,
+        "Tense rolled, speech level left alone.",
+        [tenseOnlyProfile]
+    );
+
+    const tenseOnlyForms = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 200; generationIndex += 1) {
+        const output = generator.generateFromPatternId(
+            tenseOnlyStructure, "wantToDrill", variantDefinitions, {}, "tenseOnlyDrill"
+        );
+
+        assert(output !== null, "The tense-only drill should generate.");
+        tenseOnlyForms.add(output!.getKorean());
+    }
+
+    for (const korean of tenseOnlyForms) {
+        /* An unconjugated dictionary form means nothing matched. */
+        assert(!korean.endsWith("싶다"), `No ending applied: ${korean}`);
+        assert(!korean.includes("어욥"), `Two endings stacked: ${korean}`);
+    }
+
+    assert(
+        [...tenseOnlyForms].some((korean) => korean.includes("었")),
+        "Rolling tense alone should still reach the past endings."
+    );
+
+    console.log(`Tense-only profile produced ${tenseOnlyForms.size} forms, all conjugated.`);
+
     /* English follows tense and ignores speech level — the point of keying the template map on
     one axis rather than the pair. The rendered strings still differ by subject, since 저희 is "we"
     and 저 is "I", so the assertion is on the template's verb phrase rather than the whole line. */
