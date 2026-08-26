@@ -12,6 +12,7 @@ import { EngineConstructionTemplate } from "../engine/structure/engine-template/
 import { EngineMorphemeTemplate } from "../engine/structure/engine-template/EngineMorphemeTemplate";
 import { EnginePatternTemplate, type EnginePatternTemplateSlot } from "../engine/structure/engine-template/EnginePatternTemplate";
 import { EngineVariationControl, type EngineHideMode } from "../engine/structure/engine-variation-control/EngineVariationControl";
+import type { EngineVariantOptions } from "../engine/structure/engine-variant/EngineVariant";
 import { createDefaultVariationControl } from "../engine/structure/EngineStructure";
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
 import type { EngineSlotInput } from "../engine/structure/engine-slot/EngineSlotFields";
@@ -26,6 +27,7 @@ export type EngineConfigPayload = {
     alterationDefinitions: EngineAlterationDefinition[];
     generationProfiles: EngineGenerationProfile[];
     naturalnessTags: string[];
+    variantGroups: EngineVariantOptions;
     variationControl: EngineVariationControl;
     morphemeTemplates: EngineMorphemeTemplate[];
     patternTemplates: EnginePatternTemplate[];
@@ -43,6 +45,9 @@ type EngineConfigDocument = {
     semanticFrames?: EngineGenerationProfileData[];
     registerProfiles?: EngineGenerationProfileData[];
     naturalnessTags?: string[];
+    /* Absent in configs written before variant groups were editable, which fall back to the
+    shipped defaults rather than to no axes at all. */
+    variantGroups?: EngineVariantOptions;
     variationControl?: EngineVariationControlData;
     /* Written when practice settings were still a named list. Read only, so an older config
     keeps its first control instead of silently resetting. */
@@ -172,6 +177,7 @@ function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDo
         alterationDefinitions: config.alterationDefinitions,
         generationProfiles: config.generationProfiles.map(serializeGenerationProfile),
         naturalnessTags: config.naturalnessTags,
+        variantGroups: config.variantGroups,
         variationControl: serializeVariationControl(config.variationControl),
         morphemeTemplates: config.morphemeTemplates.map(serializeMorphemeTemplate),
         patternTemplates: config.patternTemplates.map(serializePatternTemplate),
@@ -188,6 +194,7 @@ function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayl
         alterationDefinitions: config.alterationDefinitions ?? [],
         generationProfiles: deserializeGenerationProfiles(config),
         naturalnessTags: config.naturalnessTags ?? [],
+        variantGroups: config.variantGroups ?? {},
         variationControl: deserializeVariationControl(
             config.variationControl ?? config.variationControls?.[0]
         ),

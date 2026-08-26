@@ -1,5 +1,6 @@
 import { EngineMorpheme } from "./engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "./engine-pattern/EnginePattern";
+import type { EngineVariantOptions } from "./engine-variant/EngineVariant";
 import { EngineGenerationProfile } from "./engine-generation-profile/EngineGenerationProfile";
 import { EngineVariationControl } from "./engine-variation-control/EngineVariationControl";
 import { EngineAlterationTemplate } from "./engine-template/EngineAlterationTemplate";
@@ -34,6 +35,13 @@ export class EngineStructure {
     /* One list where there were two. A profile filtering by topic and a profile filtering by
     speech level are the same kind of thing, so they stack rather than occupying fixed slots. */
     private generationProfiles: EngineGenerationProfile[];
+    /* The axes a generation can roll, and the values each one admits. Held here rather than
+    hardcoded in the editor so a new axis is data: honorification is independent of speech level,
+    and the pair of named fields this replaced could not express a third one at all.
+
+    A value under speechLevel is cast to EngineMorphemeFormality when morphemes are filtered, so
+    that group's values must stay members of that union. No other group is cast anywhere. */
+    private variantGroups: EngineVariantOptions;
     private variationControl: EngineVariationControl;
 
     constructor(
@@ -48,7 +56,8 @@ export class EngineStructure {
         morphemeTemplates: EngineMorphemeTemplate[] = [],
         patternTemplates: EnginePatternTemplate[] = [],
         alterationTemplates: EngineAlterationTemplate[] = [],
-        constructionTemplates: EngineConstructionTemplate[] = []
+        constructionTemplates: EngineConstructionTemplate[] = [],
+        variantGroups: EngineVariantOptions = {}
     ) {
         this.id = id;
         this.morphemes = morphemes;
@@ -62,6 +71,7 @@ export class EngineStructure {
         this.patternTemplates = patternTemplates;
         this.alterationTemplates = alterationTemplates;
         this.constructionTemplates = constructionTemplates;
+        this.variantGroups = variantGroups;
     }
 
     public getAlterationTemplates(): EngineAlterationTemplate[] {
@@ -150,6 +160,14 @@ export class EngineStructure {
 
     public setGenerationProfiles(generationProfiles: EngineGenerationProfile[]): void {
         this.generationProfiles = generationProfiles;
+    }
+
+    public getVariantGroups(): EngineVariantOptions {
+        return this.variantGroups;
+    }
+
+    public setVariantGroups(variantGroups: EngineVariantOptions): void {
+        this.variantGroups = variantGroups;
     }
 
     public getVariationControl(): EngineVariationControl {

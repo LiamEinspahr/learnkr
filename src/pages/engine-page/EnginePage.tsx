@@ -14,9 +14,9 @@ import { EngineStructure } from "../../engine/structure/EngineStructure";
 import { EngineGenerationProfile } from "../../engine/structure/engine-generation-profile/EngineGenerationProfile";
 import type { EngineGenerationProfileKind } from "../../engine/structure/engine-generation-profile/EngineGenerationProfileFields";
 import {
-    SPEECH_LEVEL_GROUP,
     TENSE_GROUP,
     buildVariantKey,
+    getDefinitionVariants,
     type EngineVariantOptions,
 } from "../../engine/structure/engine-variant/EngineVariant";
 import { EngineMorpheme } from "../../engine/structure/engine-morpheme/EngineMorpheme";
@@ -136,9 +136,10 @@ type AlterationFormState = {
     korean: string;
     kind: EngineAlterationKind;
     canChangeHostWord: boolean;
-    /* Both empty for anything that is not a sentence ending. */
-    speechLevel: EngineMorphemeFormality | "";
-    tense: string;
+    /* One value per axis this definition claims, empty for anything that is not a sentence
+    ending. Groups the vocabulary no longer lists are still carried here, so a definition written
+    against an axis that was later renamed survives an edit instead of being silently stripped. */
+    variants: Record<string, string>;
     notes: string;
     rules: EngineAlterationRule[];
 };
@@ -146,8 +147,8 @@ type AlterationFormState = {
 type GenerationProfileFormState = {
     id: string;
     kind: EngineGenerationProfileKind;
-    speechLevels: EngineMorphemeFormality[];
-    tenses: string[];
+    /* Which values each axis may roll. Same preservation rule as above. */
+    variants: EngineVariantOptions;
     blockedFormalities: EngineMorphemeFormality[];
     preferredNaturalnessTags: string[];
     blockedNaturalnessTags: string[];
@@ -206,20 +207,36 @@ const tenseOptions = ["present", "past", "future"];
 politeness not at all, so only the tense axis gets its own English template. */
 const englishVariantKeys = tenseOptions.map((tense) => buildVariantKey(TENSE_GROUP, tense));
 
-/* Undefined rather than an empty map when neither axis is set, so an unconditional definition
-stays unconditional instead of claiming a group it does not constrain. */
-function buildDefinitionVariants(speechLevel: string, tense: string): Record<string, string> | undefined {
-    const variants: Record<string, string> = {};
+/* Undefined rather than an empty map when no axis is set, so an unconditional definition stays
+unconditional instead of claiming a group it does not constrain. Groups cleared in the form are
+dropped; groups the vocabulary does not list are kept, because a form that rebuilt this map from
+the axes it happened to know about is exactly what silently erased the others. */
+function pruneDefinitionVariants(variants: Record<string, string>): Record<string, string> | undefined {
+    const claimed = Object.entries(variants).filter(([, value]) => value !== "");
 
-    if (speechLevel !== "") {
-        variants[SPEECH_LEVEL_GROUP] = speechLevel;
-    }
+    return claimed.length === 0 ? undefined : Object.fromEntries(claimed);
+}
 
-    if (tense !== "") {
-        variants[TENSE_GROUP] = tense;
-    }
+/* The same rule for a profile, whose axes hold several values each. */
+function pruneProfileVariants(variants: EngineVariantOptions): EngineVariantOptions {
+    return Object.fromEntries(
+        Object.entries(variants).filter(([, values]) => values.length > 0)
+    );
+}
 
-    return Object.keys(variants).length === 0 ? undefined : variants;
+/* Every axis to show a control for: the configured vocabulary first, then any group this record
+already claims that the vocabulary has since dropped, so it stays visible and editable rather
+than invisibly riding along. */
+function getEditableVariantGroups(
+    variantGroups: EngineVariantOptions,
+    claimedGroups: string[]
+): string[] {
+    const configuredGroups = Object.keys(variantGroups);
+
+    return [
+        ...configuredGroups,
+        ...claimedGroups.filter((group) => !configuredGroups.includes(group)),
+    ];
 }
 
 function describeVariantOptions(variants: EngineVariantOptions): string {
@@ -634,6 +651,9 @@ export default function EnginePage() {
     const [alterationDefinitions, setAlterationDefinitions] = useState(() => [...defaultEngineAlterationDefinitions]);
     const [generationProfiles, setGenerationProfiles] = useState(() => [...engineStructureTestData.getGenerationProfiles()]);
     const [naturalnessTags, setNaturalnessTags] = useState(() => [...engineStructureTestData.getNaturalnessTags()]);
+    const [variantGroups, setVariantGroups] = useState<EngineVariantOptions>(() =>
+        ({ ...engineStructureTestData.getVariantGroups() })
+    );
     const [variationControl, setVariationControl] = useState(() => engineStructureTestData.getVariationControl());
     const [morphemeTemplates, setMorphemeTemplates] = useState(() => [...engineStructureTestData.getMorphemeTemplates()]);
     const [patternTemplates, setPatternTemplates] = useState(() => [...engineStructureTestData.getPatternTemplates()]);
@@ -682,6 +702,10 @@ export default function EnginePage() {
                         ? savedConfig.naturalnessTags
                         : [...engineStructureTestData.getNaturalnessTags()]
                     );
+                    setVariantGroups(Object.keys(savedConfig.variantGroups).length > 0
+                        ? savedConfig.variantGroups
+                        : { ...engineStructureTestData.getVariantGroups() }
+                    );
                     setVariationControl(savedConfig.variationControl);
                     setMorphemeTemplates(savedConfig.morphemeTemplates.length > 0
                         ? savedConfig.morphemeTemplates
@@ -718,6 +742,7 @@ export default function EnginePage() {
                         alterationDefinitions,
                         generationProfiles,
                         naturalnessTags,
+                        variantGroups,
                         variationControl,
                         morphemeTemplates,
                         patternTemplates,
@@ -763,6 +788,7 @@ export default function EnginePage() {
                 alterationDefinitions,
                 generationProfiles,
                 naturalnessTags,
+                variantGroups,
                 variationControl,
                 morphemeTemplates,
                 patternTemplates,
@@ -782,7 +808,7 @@ export default function EnginePage() {
         }, 600);
 
         return () => window.clearTimeout(saveTimeout);
-    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variationControl]);
+    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variantGroups, variationControl]);
 
     const activeStructure = useMemo(() => new EngineStructure(
         "editableEngineStructure",
@@ -796,8 +822,9 @@ export default function EnginePage() {
         morphemeTemplates,
         patternTemplates,
         alterationTemplates,
-        constructionTemplates
-    ), [alterationTemplates, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variationControl]);
+        constructionTemplates,
+        variantGroups
+    ), [alterationTemplates, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variantGroups, variationControl]);
 
     const filteredPatterns = useMemo(() => {
         if (normalizedConfigSearch === "") return patterns;
@@ -1084,6 +1111,45 @@ export default function EnginePage() {
         setConfigLists((currentLists) => ({
             ...currentLists,
             [listName]: uniqueSorted((currentLists[listName] ?? []).filter((value) => value !== valueToDelete)),
+        }));
+    }
+
+    function addVariantGroup(groupName: string) {
+        setVariantGroups((currentGroups) => currentGroups[groupName] !== undefined
+            ? currentGroups
+            : { ...currentGroups, [groupName]: [] }
+        );
+    }
+
+    /* Removing an axis from the vocabulary does not reach into the definitions and profiles that
+    claim it — they keep their values, and the editor keeps showing a control for the group so it
+    can be cleared deliberately rather than by deleting the list out from under it. */
+    function deleteVariantGroup(groupName: string) {
+        setVariantGroups((currentGroups) => Object.fromEntries(
+            Object.entries(currentGroups).filter(([group]) => group !== groupName)
+        ));
+    }
+
+    function addVariantGroupValue(groupName: string, value: string) {
+        setVariantGroups((currentGroups) => ({
+            ...currentGroups,
+            [groupName]: uniqueSorted([...(currentGroups[groupName] ?? []), value]),
+        }));
+    }
+
+    function renameVariantGroupValue(groupName: string, originalValue: string, nextValue: string) {
+        setVariantGroups((currentGroups) => ({
+            ...currentGroups,
+            [groupName]: uniqueSorted((currentGroups[groupName] ?? []).map((value) =>
+                value === originalValue ? nextValue : value
+            )),
+        }));
+    }
+
+    function deleteVariantGroupValue(groupName: string, valueToDelete: string) {
+        setVariantGroups((currentGroups) => ({
+            ...currentGroups,
+            [groupName]: (currentGroups[groupName] ?? []).filter((value) => value !== valueToDelete),
         }));
     }
 
@@ -1475,6 +1541,19 @@ export default function EnginePage() {
                                         </div>
                                     ))}
                                 </VocabularyObjectBlock>
+                                <VariantGroupsBlock
+                                    variantGroups={variantGroups}
+                                    search={normalizedConfigSearch}
+                                    isCollapsed={isCollapsed("vocabulary:variantGroups")}
+                                    onToggle={() => toggleCollapsed("vocabulary:variantGroups")}
+                                    isGroupCollapsed={(group) => isCollapsed(`vocabulary:variantGroups:${group}`)}
+                                    onToggleGroup={(group) => toggleCollapsed(`vocabulary:variantGroups:${group}`)}
+                                    onAddGroup={addVariantGroup}
+                                    onDeleteGroup={deleteVariantGroup}
+                                    onAddValue={addVariantGroupValue}
+                                    onRenameValue={renameVariantGroupValue}
+                                    onDeleteValue={deleteVariantGroupValue}
+                                />
                                 <VocabularyBlock
                                     title="naturalnessTags"
                                     values={normalizedConfigSearch === "" ? naturalnessTags : naturalnessTags.filter((tag) => tag.toLowerCase().includes(normalizedConfigSearch))}
@@ -1535,6 +1614,7 @@ export default function EnginePage() {
                     modal={editorModal}
                     configLists={configLists}
                     alterationTemplates={alterationTemplates}
+                    variantGroups={variantGroups}
                     onClose={() => setEditorModal(null)}
                     onSubmit={upsertAlterationDefinition}
                     onSaveTemplate={upsertAlterationTemplate}
@@ -1546,6 +1626,7 @@ export default function EnginePage() {
                     modal={editorModal}
                     configLists={configLists}
                     naturalnessTags={naturalnessTags}
+                    variantGroups={variantGroups}
                     onClose={() => setEditorModal(null)}
                     onSubmit={upsertGenerationProfile}
                 />
@@ -1585,6 +1666,92 @@ function CardActions({ onEdit, onDelete }: { onEdit: () => void; onDelete: () =>
             <button type="button" className={styles.secondaryButton} onClick={onEdit}>Edit</button>
             <button type="button" className={styles.dangerButton} onClick={onDelete}>Delete</button>
         </div>
+    );
+}
+
+/* The axes a generation rolls, each with the values it admits. A group is a list like any other
+vocabulary entry, so each one reuses VocabularyBlock; what this adds is creating and removing the
+groups themselves, which is the part that used to require a code change. */
+function VariantGroupsBlock({
+    variantGroups,
+    search,
+    isCollapsed,
+    onToggle,
+    isGroupCollapsed,
+    onToggleGroup,
+    onAddGroup,
+    onDeleteGroup,
+    onAddValue,
+    onRenameValue,
+    onDeleteValue,
+}: {
+    variantGroups: EngineVariantOptions;
+    search: string;
+    isCollapsed: boolean;
+    onToggle: () => void;
+    isGroupCollapsed: (group: string) => boolean;
+    onToggleGroup: (group: string) => void;
+    onAddGroup: (group: string) => void;
+    onDeleteGroup: (group: string) => void;
+    onAddValue: (group: string, value: string) => void;
+    onRenameValue: (group: string, originalValue: string, nextValue: string) => void;
+    onDeleteValue: (group: string, value: string) => void;
+}) {
+    const [newGroup, setNewGroup] = useState("");
+    const groups = Object.keys(variantGroups);
+
+    function handleAddGroup(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const trimmedGroup = newGroup.trim();
+        if (trimmedGroup === "") return;
+
+        onAddGroup(trimmedGroup);
+        setNewGroup("");
+    }
+
+    return (
+        <section className={styles.vocabularyBlock}>
+            <button type="button" className={styles.cardToggle} onClick={onToggle} aria-expanded={!isCollapsed}>
+                <span>
+                    <strong>variantGroups</strong>
+                    <small>{groups.length} axes</small>
+                </span>
+                <span>{isCollapsed ? "Show" : "Hide"}</span>
+            </button>
+            {!isCollapsed && (
+                <>
+                    <form className={styles.inlineValueForm} onSubmit={handleAddGroup}>
+                        <input value={newGroup} onChange={(event) => setNewGroup(event.target.value)} placeholder="Add axis..." />
+                        <button type="submit" className={styles.secondaryButton}>Add Axis</button>
+                    </form>
+                    <p className={styles.slotLockHint}>
+                        One value is rolled per axis per sentence. speechLevel is special only in that
+                        its values are read as morpheme formalities when vocabulary is filtered, so
+                        they must stay within casual, neutral, polite, formal, honorific and slang.
+                        Every other axis is free-form. Deleting an axis here leaves the definitions
+                        and profiles that already claim it untouched.
+                    </p>
+                    {groups.map((group) => (
+                        <div key={group} className={styles.valueItem}>
+                            <VocabularyBlock
+                                title={group}
+                                values={search === ""
+                                    ? variantGroups[group]
+                                    : variantGroups[group].filter((value) => value.toLowerCase().includes(search))}
+                                isCollapsed={isGroupCollapsed(group)}
+                                onToggle={() => onToggleGroup(group)}
+                                onAddValue={(value) => onAddValue(group, value)}
+                                onRenameValue={(originalValue, nextValue) => onRenameValue(group, originalValue, nextValue)}
+                                onDeleteValue={(value) => onDeleteValue(group, value)}
+                            />
+                            <div className={styles.valueActions}>
+                                <button type="button" className={styles.dangerButton} onClick={() => onDeleteGroup(group)}>Delete Axis</button>
+                            </div>
+                        </div>
+                    ))}
+                </>
+            )}
+        </section>
     );
 }
 
@@ -1996,12 +2163,14 @@ function GenerationProfileEditorModal({
     modal,
     configLists,
     naturalnessTags,
+    variantGroups,
     onClose,
     onSubmit,
 }: {
     modal: Extract<EditorModal, { kind: "generationProfile" }>;
     configLists: ConfigListMap;
     naturalnessTags: string[];
+    variantGroups: EngineVariantOptions;
     onClose: () => void;
     onSubmit: (generationProfile: EngineGenerationProfile, originalId?: string) => void;
 }) {
@@ -2010,8 +2179,9 @@ function GenerationProfileEditorModal({
     const [form, setForm] = useState<GenerationProfileFormState>(() => ({
         id: profile?.getId() ?? "",
         kind: profile?.getKind() ?? "custom",
-        speechLevels: (profile?.getVariants()[SPEECH_LEVEL_GROUP] ?? []) as EngineMorphemeFormality[],
-        tenses: profile?.getVariants()[TENSE_GROUP] ?? [],
+        /* Taken whole. getVariants() has already folded the legacy registers and
+        preferredFormalities fields into the speechLevel group. */
+        variants: { ...(profile?.getVariants() ?? {}) },
         blockedFormalities: profile?.getBlockedFormalities() ?? [],
         preferredNaturalnessTags: profile?.getPreferredNaturalnessTags() ?? [],
         blockedNaturalnessTags: profile?.getBlockedNaturalnessTags() ?? [],
@@ -2042,10 +2212,7 @@ function GenerationProfileEditorModal({
             new EngineGenerationProfile({
                 id: form.id.trim(),
                 kind: form.kind,
-                variants: {
-                    ...(form.speechLevels.length > 0 ? { [SPEECH_LEVEL_GROUP]: form.speechLevels } : {}),
-                    ...(form.tenses.length > 0 ? { [TENSE_GROUP]: form.tenses } : {}),
-                },
+                variants: pruneProfileVariants(form.variants),
                 blockedFormalities: form.blockedFormalities,
                 preferredNaturalnessTags: form.preferredNaturalnessTags,
                 blockedNaturalnessTags: form.blockedNaturalnessTags,
@@ -2073,15 +2240,26 @@ function GenerationProfileEditorModal({
                     <SelectField label="Kind" name="kind" value={form.kind} options={generationProfileKinds} onChange={handleChange} required />
                 </div>
                 <div className={styles.twoColumnForm}>
-                    <TagPicker label="Speech Levels" selectedTags={form.speechLevels} availableTags={formalityOptions} onChange={(speechLevels) => setForm((currentForm) => ({ ...currentForm, speechLevels: speechLevels as EngineMorphemeFormality[] }))} />
-                    <TagPicker label="Tenses" selectedTags={form.tenses} availableTags={tenseOptions} onChange={(tenses) => setForm((currentForm) => ({ ...currentForm, tenses }))} />
+                    {getEditableVariantGroups(variantGroups, Object.keys(form.variants)).map((group) => (
+                        <TagPicker
+                            key={group}
+                            label={group}
+                            selectedTags={form.variants[group] ?? []}
+                            availableTags={variantGroups[group] ?? form.variants[group] ?? []}
+                            onChange={(values) => setForm((currentForm) => ({
+                                ...currentForm,
+                                variants: { ...currentForm.variants, [group]: values },
+                            }))}
+                        />
+                    ))}
                 </div>
                 <p className={styles.slotLockHint}>
                     One value is picked from each axis per sentence, and that single decision drives
                     which morphemes are admitted, which ending the verb takes, and which English
                     template is rendered — so the pronoun and the ending always agree. Holding one
                     axis fixed and varying the other turns a pattern into a focused drill. Leave an
-                    axis empty to let the pattern decide it.
+                    axis empty to let the pattern decide it. Axes are edited under variantGroups in
+                    the vocabulary tab.
                 </p>
                 <div className={styles.twoColumnForm}>
                     <label className={styles.formField}>
@@ -2866,6 +3044,7 @@ function AlterationEditorModal({
     modal,
     configLists,
     alterationTemplates,
+    variantGroups,
     onClose,
     onSubmit,
     onSaveTemplate,
@@ -2873,6 +3052,7 @@ function AlterationEditorModal({
     modal: Extract<EditorModal, { kind: "alteration" }>;
     configLists: ConfigListMap;
     alterationTemplates: EngineAlterationTemplate[];
+    variantGroups: EngineVariantOptions;
     onClose: () => void;
     onSubmit: (definition: EngineAlterationDefinition, originalId?: string) => void;
     onSaveTemplate: (payload: AlterationTemplateSavePayload) => void;
@@ -2884,8 +3064,9 @@ function AlterationEditorModal({
         korean: modal.definition?.korean ?? "",
         kind: modal.definition?.kind ?? "custom",
         canChangeHostWord: modal.definition?.canChangeHostWord ?? false,
-        speechLevel: (modal.definition?.variants?.[SPEECH_LEVEL_GROUP] ?? modal.definition?.register ?? "") as EngineMorphemeFormality | "",
-        tense: modal.definition?.variants?.[TENSE_GROUP] ?? "",
+        /* getDefinitionVariants folds the legacy single register field into the speechLevel
+        group, so a definition from before variants existed loads with its axis intact. */
+        variants: { ...(modal.definition === null ? {} : getDefinitionVariants(modal.definition) ?? {}) },
         notes: modal.definition?.notes ?? "",
         rules: modal.definition?.rules ?? [createRule(0)],
     }));
@@ -2986,7 +3167,7 @@ function AlterationEditorModal({
             korean: form.korean.trim(),
             kind: form.kind,
             canChangeHostWord: form.canChangeHostWord,
-            variants: buildDefinitionVariants(form.speechLevel, form.tense),
+            variants: pruneDefinitionVariants(form.variants),
             notes: form.notes.trim(),
             rules: form.rules,
         }, originalId);
@@ -3044,14 +3225,38 @@ function AlterationEditorModal({
                     </label>
                 </div>
                 <div className={styles.twoColumnForm}>
-                    <SelectField label="Produces Speech Level" name="speechLevel" value={form.speechLevel} options={formalityOptions} onChange={handleChange} allowEmpty />
-                    <SelectField label="Produces Tense" name="tense" value={form.tense} options={tenseOptions} onChange={handleChange} allowEmpty />
+                    {getEditableVariantGroups(variantGroups, Object.keys(form.variants)).map((group) => (
+                        <label key={group} className={styles.formField}>
+                            {`Produces ${group}`}
+                            <select
+                                value={form.variants[group] ?? ""}
+                                onChange={(event) => setForm((currentForm) => ({
+                                    ...currentForm,
+                                    variants: { ...currentForm.variants, [group]: event.target.value },
+                                }))}
+                            >
+                                <option value=""></option>
+                                {(variantGroups[group] ?? []).map((value) => (
+                                    <option key={value} value={value}>{value}</option>
+                                ))}
+                                {/* A value this axis no longer lists still has to appear, or opening
+                                the definition would quietly reset it to blank on the next save. */}
+                                {form.variants[group] !== undefined &&
+                                    form.variants[group] !== "" &&
+                                    !(variantGroups[group] ?? []).includes(form.variants[group]) ? (
+                                    <option value={form.variants[group]}>{form.variants[group]}</option>
+                                ) : null}
+                            </select>
+                        </label>
+                    ))}
                 </div>
                 <p className={styles.slotLockHint}>
                     Only for definitions that end a sentence. A slot lists every ending it can take
-                    and exactly one applies — the one matching what the profile rolled on each axis.
-                    Leave both empty for particles, attributives, and constructions like 고 싶다,
-                    which always apply and are closed by whichever ending wins.
+                    and exactly one applies per axis — the one matching what the profile rolled.
+                    Leave every axis empty for particles, attributives, and constructions like 고 싶다,
+                    which always apply and are closed by whichever ending wins. Endings in one slot
+                    must claim the same set of axes: mixing a speechLevel-only ending with a
+                    speechLevel-plus-honorific one applies both and yields 있어요세요.
                 </p>
                 <label className={styles.checkboxLabel}>
                     <input type="checkbox" name="canChangeHostWord" checked={form.canChangeHostWord} onChange={handleChange} />
