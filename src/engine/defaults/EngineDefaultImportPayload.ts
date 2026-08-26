@@ -10,7 +10,8 @@ function aeoDefinition(
     korean: string,
     suffix: string,
     notes: string,
-    kind: EngineAlterationDefinition["kind"] = "conjugation"
+    kind: EngineAlterationDefinition["kind"] = "conjugation",
+    register?: EngineAlterationDefinition["register"]
 ): EngineAlterationDefinition {
     return {
         id,
@@ -18,6 +19,7 @@ function aeoDefinition(
         korean,
         kind,
         canChangeHostWord: true,
+        register,
         notes,
         rules: [
             {
@@ -122,6 +124,65 @@ function eulDefinition(
                     { target: "currentSlot", type: "append", value: `을${suffix}` },
                 ],
                 notes: "Batchim takes 을.",
+            },
+        ],
+    };
+}
+
+/* The 합니다 speech level, which had no definition anywhere before. Three cases, and the ㄹ one
+has to come first: 살다 loses its ㄹ before taking ㅂ니다, so testing for batchim generally would
+send it down the 습니다 branch and produce 살습니다. */
+function formalPresentDefinition(): EngineAlterationDefinition {
+    return {
+        id: "formalPresent",
+        label: "Formal Present",
+        korean: "습니다 / ㅂ니다",
+        kind: "ending",
+        canChangeHostWord: true,
+        register: "formal",
+        notes: "Deferential 합니다 speech level.",
+        rules: [
+            {
+                id: "rieul-batchim",
+                priority: 10,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "finalBatchimIs", values: ["ㄹ"] },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "removeFinalBatchim", value: "ㄹ" },
+                    { target: "currentSlot", type: "attachFinalConsonant", value: "ㅂ" },
+                    { target: "currentSlot", type: "append", value: "니다" },
+                ],
+                notes: "살다 -> 삽니다.",
+            },
+            {
+                id: "has-batchim",
+                priority: 20,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasBatchim", value: true },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "append", value: "습니다" },
+                ],
+                notes: "먹다 -> 먹습니다.",
+            },
+            {
+                id: "no-batchim",
+                priority: 30,
+                conditions: [
+                    { target: "currentSlot", type: "categoryIs", values: predicateCategories },
+                    { target: "currentSlot", type: "hasBatchim", value: false },
+                ],
+                operations: [
+                    { target: "currentSlot", type: "removeEnding", value: "다" },
+                    { target: "currentSlot", type: "attachFinalConsonant", value: "ㅂ" },
+                    { target: "currentSlot", type: "append", value: "니다" },
+                ],
+                notes: "가다 -> 갑니다, 하다 -> 합니다.",
             },
         ],
     };
@@ -253,26 +314,38 @@ export const engineDefaultImportPayload: {
     configLists: Record<string, string[]>;
 } = {
     morphemes: [
-        new EngineMorpheme("degree_maeu", "매우", "very", "DegreeAdverb", ["degree_adverb", "high_degree", "formal"], true, false, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_aju", "아주", "very", "DegreeAdverb", ["degree_adverb", "high_degree"], true, false, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_neomu", "너무", "too / very", "DegreeAdverb", ["degree_adverb", "high_degree", "conversation"], true, false, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_jogeum", "조금", "a little", "DegreeAdverb", ["degree_adverb", "low_degree", "softener"], true, true, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_yakgan", "약간", "slightly", "DegreeAdverb", ["degree_adverb", "low_degree"], true, true, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_sangdanghi", "상당히", "quite / considerably", "DegreeAdverb", ["degree_adverb", "medium_high_degree"], true, false, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_kkwae", "꽤", "quite", "DegreeAdverb", ["degree_adverb", "medium_high_degree"], true, false, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_doege", "되게", "very", "DegreeAdverb", ["degree_adverb", "high_degree", "casual", "conversation"], true, false, "casual", "Common spoken degree adverb."),
-        new EngineMorpheme("degree_jeongmal", "정말", "really", "DegreeAdverb", ["degree_adverb", "emphasis", "conversation"], true, true, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_jinjja", "진짜", "really", "DegreeAdverb", ["degree_adverb", "emphasis", "casual", "conversation"], true, false, "casual", "Common spoken degree adverb."),
-        new EngineMorpheme("degree_mucheok", "무척", "very", "DegreeAdverb", ["degree_adverb", "high_degree"], true, true, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_jinjaro", "진짜로", "really", "DegreeAdverb", ["degree_adverb", "emphasis", "casual", "conversation"], true, false, "casual", "Common spoken degree adverb."),
-        new EngineMorpheme("degree_eomcheong", "엄청", "extremely", "DegreeAdverb", ["degree_adverb", "high_degree", "casual", "conversation"], true, true, "casual", "Common spoken degree adverb."),
-        new EngineMorpheme("degree_goengjanghi", "굉장히", "extremely", "DegreeAdverb", ["degree_adverb", "high_degree"], true, false, "neutral", "Common degree adverb."),
-        new EngineMorpheme("degree_wanjeon", "완전", "totally", "DegreeAdverb", ["degree_adverb", "high_degree", "casual", "conversation"], true, true, "casual", "Common spoken degree adverb."),
-        new EngineMorpheme("degree_jom", "좀", "a bit", "DegreeAdverb", ["degree_adverb", "low_degree", "softener", "conversation"], true, true, "casual", "Very common spoken softener."),
-        new EngineMorpheme("particle_topic", "은", "topic marker", "Particle", ["topic_particle", "particle"], true, true, "neutral", "Placeholder particle resolved by topicParticle."),
-        new EngineMorpheme("particle_subject", "이", "subject marker", "Particle", ["subject_particle", "particle"], true, false, "neutral", "Placeholder particle resolved by subjectParticle."),
-        new EngineMorpheme("particle_location", "에", "at / to", "Particle", ["location_particle", "particle"], true, false, "neutral", "Location particle."),
-        new EngineMorpheme("particle_instrumental_direction", "으로", "by / toward", "Particle", ["instrumental_direction_particle", "particle"], true, false, "neutral", "Placeholder particle resolved by instrumentalDirectionParticle."),
+        new EngineMorpheme({ id: "degree_maeu", korean: "매우", english: "very", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree", "formal"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_aju", korean: "아주", english: "very", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_neomu", korean: "너무", english: "too / very", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree", "conversation"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_jogeum", korean: "조금", english: "a little", category: "DegreeAdverb", tags: ["degree_adverb", "low_degree", "softener"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_yakgan", korean: "약간", english: "slightly", category: "DegreeAdverb", tags: ["degree_adverb", "low_degree"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_sangdanghi", korean: "상당히", english: "quite / considerably", category: "DegreeAdverb", tags: ["degree_adverb", "medium_high_degree"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_kkwae", korean: "꽤", english: "quite", category: "DegreeAdverb", tags: ["degree_adverb", "medium_high_degree"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_doege", korean: "되게", english: "very", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree", "casual", "conversation"], formalities: ["casual"], isEnabled: true, notes: "Common spoken degree adverb." }),
+        new EngineMorpheme({ id: "degree_jeongmal", korean: "정말", english: "really", category: "DegreeAdverb", tags: ["degree_adverb", "emphasis", "conversation"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_jinjja", korean: "진짜", english: "really", category: "DegreeAdverb", tags: ["degree_adverb", "emphasis", "casual", "conversation"], formalities: ["casual"], isEnabled: true, notes: "Common spoken degree adverb." }),
+        new EngineMorpheme({ id: "degree_mucheok", korean: "무척", english: "very", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_jinjaro", korean: "진짜로", english: "really", category: "DegreeAdverb", tags: ["degree_adverb", "emphasis", "casual", "conversation"], formalities: ["casual"], isEnabled: true, notes: "Common spoken degree adverb." }),
+        new EngineMorpheme({ id: "degree_eomcheong", korean: "엄청", english: "extremely", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree", "casual", "conversation"], formalities: ["casual"], isEnabled: true, notes: "Common spoken degree adverb." }),
+        new EngineMorpheme({ id: "degree_goengjanghi", korean: "굉장히", english: "extremely", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree"], isEnabled: true, notes: "Common degree adverb." }),
+        new EngineMorpheme({ id: "degree_wanjeon", korean: "완전", english: "totally", category: "DegreeAdverb", tags: ["degree_adverb", "high_degree", "casual", "conversation"], formalities: ["casual"], isEnabled: true, notes: "Common spoken degree adverb." }),
+        new EngineMorpheme({ id: "degree_jom", korean: "좀", english: "a bit", category: "DegreeAdverb", tags: ["degree_adverb", "low_degree", "softener", "conversation"], formalities: ["casual"], isEnabled: true, notes: "Very common spoken softener." }),
+        /* The one place where swapping the morpheme *is* the register change, which is why the
+        category is kept this tight. Indefinites like 어디나 belong to the category matching the
+        position they fill, carrying an indefinite tag; putting them here would fill a subject
+        slot with words the register cannot tell apart. */
+        /* The topic_particle tag is what lets a linked particle slot agree with these hosts.
+        Link agreement intersects the two tag lists, so a host has to carry the tag of the
+        particle it takes — the same arrangement that makes 커피 and 잔 agree through
+        drink_counter. Without it the particle slot finds no agreeing candidate and drops. */
+        new EngineMorpheme({ id: "pronoun_jeo", korean: "저", english: "I", category: "Pronoun", tags: ["pronoun", "first_person", "singular", "topic_particle"], formalities: ["polite", "formal"], isEnabled: true, notes: "Humble first person, for polite and formal speech." }),
+        new EngineMorpheme({ id: "pronoun_na", korean: "나", english: "I", category: "Pronoun", tags: ["pronoun", "first_person", "singular", "topic_particle"], formalities: ["casual"], isEnabled: true, notes: "Plain first person, for casual speech." }),
+        new EngineMorpheme({ id: "pronoun_jeohui", korean: "저희", english: "we", category: "Pronoun", tags: ["pronoun", "first_person", "plural", "topic_particle"], formalities: ["polite", "formal"], isEnabled: true, notes: "Humble first person plural." }),
+        new EngineMorpheme({ id: "pronoun_uri", korean: "우리", english: "we", category: "Pronoun", tags: ["pronoun", "first_person", "plural", "topic_particle"], formalities: ["casual"], isEnabled: true, notes: "Plain first person plural." }),
+        new EngineMorpheme({ id: "particle_topic", korean: "은", english: "topic marker", category: "Particle", tags: ["topic_particle", "particle"], isEnabled: true, notes: "Placeholder particle resolved by topicParticle." }),
+        new EngineMorpheme({ id: "particle_subject", korean: "이", english: "subject marker", category: "Particle", tags: ["subject_particle", "particle"], isEnabled: true, notes: "Placeholder particle resolved by subjectParticle." }),
+        new EngineMorpheme({ id: "particle_location", korean: "에", english: "at / to", category: "Particle", tags: ["location_particle", "particle"], isEnabled: true, notes: "Location particle." }),
+        new EngineMorpheme({ id: "particle_instrumental_direction", korean: "으로", english: "by / toward", category: "Particle", tags: ["instrumental_direction_particle", "particle"], isEnabled: true, notes: "Placeholder particle resolved by instrumentalDirectionParticle." }),
     ],
     alterationDefinitions: [
         linkedParticleDefinition("topicParticle", "Topic Particle", "은/는", "은", "는", "Selects 은 or 는 from linked host batchim."),
@@ -329,8 +402,11 @@ export const engineDefaultImportPayload: {
                 },
             ],
         },
-        aeoDefinition("presentSimpleAEO", "Present Simple", "아/어", "", "Creates the informal 아/어 surface form."),
-        aeoDefinition("politePresent", "Polite Present", "아/어요", "요", "Creates the polite 아/어요 surface form."),
+        /* The three speech levels a sentence can end on, each tagged with the register it
+        produces so a slot can ask for "whichever one this generation rolled". */
+        aeoDefinition("presentSimpleAEO", "Present Simple", "아/어", "", "Creates the informal 아/어 surface form.", "conjugation", "casual"),
+        aeoDefinition("politePresent", "Polite Present", "아/어요", "요", "Creates the polite 아/어요 surface form.", "conjugation", "polite"),
+        formalPresentDefinition(),
         {
             id: "politePast",
             label: "Polite Past",
@@ -595,12 +671,16 @@ export const engineDefaultImportPayload: {
         },
     ],
     configLists: {
-        morphemeCategories: ["DegreeAdverb", "Particle", "FrequencyAdverb"],
-        slotRoles: ["DegreeModifier", "ParticleMarker", "Frequency"],
+        morphemeCategories: ["DegreeAdverb", "Particle", "FrequencyAdverb", "Pronoun"],
+        slotRoles: ["DegreeModifier", "ParticleMarker", "Frequency", "Subject"],
         tags: [
             "aeo",
             "alteration",
             "common",
+            "first_person",
+            "plural",
+            "pronoun",
+            "singular",
             "conversation",
             "degree_adverb",
             "emphasis",

@@ -1,7 +1,6 @@
 import { EngineMorpheme } from "./engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "./engine-pattern/EnginePattern";
-import { EngineRegisterProfile } from "./engine-register-profile/EngineRegisterProfile";
-import { EngineSemanticFrame } from "./engine-semantic-frame/EngineSemanticFrame";
+import { EngineGenerationProfile } from "./engine-generation-profile/EngineGenerationProfile";
 import { EngineVariationControl } from "./engine-variation-control/EngineVariationControl";
 import { EngineAlterationTemplate } from "./engine-template/EngineAlterationTemplate";
 import { EngineConstructionTemplate } from "./engine-template/EngineConstructionTemplate";
@@ -32,8 +31,9 @@ export class EngineStructure {
     private notes: string;
     private patterns: EnginePattern[];
     private patternTemplates: EnginePatternTemplate[];
-    private registerProfiles: EngineRegisterProfile[];
-    private semanticFrames: EngineSemanticFrame[];
+    /* One list where there were two. A profile filtering by topic and a profile filtering by
+    speech level are the same kind of thing, so they stack rather than occupying fixed slots. */
+    private generationProfiles: EngineGenerationProfile[];
     private variationControl: EngineVariationControl;
 
     constructor(
@@ -42,8 +42,7 @@ export class EngineStructure {
         patterns: EnginePattern[],
         isEnabled: boolean,
         notes: string,
-        semanticFrames: EngineSemanticFrame[] = [],
-        registerProfiles: EngineRegisterProfile[] = [],
+        generationProfiles: EngineGenerationProfile[] = [],
         naturalnessTags: string[] = [],
         variationControl: EngineVariationControl = createDefaultVariationControl(),
         morphemeTemplates: EngineMorphemeTemplate[] = [],
@@ -56,8 +55,7 @@ export class EngineStructure {
         this.patterns = patterns;
         this.isEnabled = isEnabled;
         this.notes = notes;
-        this.semanticFrames = semanticFrames;
-        this.registerProfiles = registerProfiles;
+        this.generationProfiles = generationProfiles;
         this.naturalnessTags = naturalnessTags;
         this.variationControl = variationControl;
         this.morphemeTemplates = morphemeTemplates;
@@ -146,20 +144,12 @@ export class EngineStructure {
         this.patternTemplates = patternTemplates;
     }
 
-    public getRegisterProfiles(): EngineRegisterProfile[] {
-        return this.registerProfiles;
+    public getGenerationProfiles(): EngineGenerationProfile[] {
+        return this.generationProfiles;
     }
 
-    public setRegisterProfiles(registerProfiles: EngineRegisterProfile[]): void {
-        this.registerProfiles = registerProfiles;
-    }
-
-    public getSemanticFrames(): EngineSemanticFrame[] {
-        return this.semanticFrames;
-    }
-
-    public setSemanticFrames(semanticFrames: EngineSemanticFrame[]): void {
-        this.semanticFrames = semanticFrames;
+    public setGenerationProfiles(generationProfiles: EngineGenerationProfile[]): void {
+        this.generationProfiles = generationProfiles;
     }
 
     public getVariationControl(): EngineVariationControl {

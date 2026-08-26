@@ -34,9 +34,25 @@ export const enginePatternTemplateTestData: EnginePatternTemplate[] = [
     new EnginePatternTemplate(
         "preferencePatternTemplate",
         "Preference",
-        "저는 {object} {degree} 좋아해요",
-        "I {degree} like {object}",
+        "{subject}{subjectParticle} {object} {degree} 좋아해요",
+        "{subject} {degree} like {object}",
         [
+            {
+                id: "subject",
+                category: "Pronoun",
+                role: "Subject",
+                allowedTags: ["first_person"],
+                notes: "First person pronoun, chosen by register.",
+            },
+            {
+                id: "subjectParticle",
+                category: "Particle",
+                role: "ParticleMarker",
+                allowedTags: ["topic_particle"],
+                linkedSlotId: "subject",
+                alterationDefinitionIds: ["topicParticle"],
+                notes: "Topic particle agreeing with the pronoun's batchim.",
+            },
             {
                 id: "object",
                 category: "Object",

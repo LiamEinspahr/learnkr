@@ -3,6 +3,11 @@ import type { EngineNumberSystem } from "../engine-morpheme/EngineNumberSystem";
 import type { EngineAlterationDefinitionId } from "../engine-alteration-definition/EngineAlterationDefinition";
 import type { EngineSlotRole } from "./EngineSlotRole";
 import type { EngineSlotKind } from "./EngineSlotKind";
+import {
+    engineSlotFieldDefaults,
+    type EngineSlotFields,
+    type EngineSlotInput,
+} from "./EngineSlotFields";
 
 export class EngineSlot {
 
@@ -35,49 +40,83 @@ export class EngineSlot {
     inclusion ahead of chanceToInclude and ahead of isRequired, since a slot required inside a
     phrase that was itself dropped has nothing to attach to. */
     private requiresSlotId: string | null;
+    private excludedBySlotId: string | null;
     private role: EngineSlotRole;
     private alterationDefinitionIds: EngineAlterationDefinitionId[];
 
-    constructor(
-        id: string,
-        category: EngineMorphemeCategory,
-        role: EngineSlotRole,
-        isRequired: boolean,
-        allowedTags: string[],
-        blockedTags: string[],
-        chanceToInclude: number,
-        linkedSlotId: string | null,
-        fallbackMorphemeId: string | null,
-        notes: string,
-        alterationDefinitionIds: EngineAlterationDefinitionId | EngineAlterationDefinitionId[] = [],
-        requiredNumberSystem: EngineNumberSystem | null = null,
-        minNumericValue: number | null = null,
-        maxNumericValue: number | null = null,
-        allowedMorphemeIds: string[] = [],
-        requiresSlotId: string | null = null,
-        kind: EngineSlotKind = "morpheme",
-        literalKorean: string = "",
-        literalEnglish: string = ""
-    ) {
-        this.id = id;
-        this.category = category;
-        this.role = role;
-        this.isRequired = isRequired;
-        this.allowedTags = allowedTags;
-        this.blockedTags = blockedTags;
-        this.chanceToInclude = chanceToInclude;
-        this.linkedSlotId = linkedSlotId;
-        this.fallbackMorphemeId = fallbackMorphemeId;
-        this.notes = notes;
-        this.alterationDefinitionIds = this.normalizeAlterationDefinitionIds(alterationDefinitionIds);
-        this.requiredNumberSystem = requiredNumberSystem;
-        this.minNumericValue = minNumericValue;
-        this.maxNumericValue = maxNumericValue;
-        this.allowedMorphemeIds = allowedMorphemeIds;
-        this.requiresSlotId = requiresSlotId;
-        this.kind = kind;
-        this.literalKorean = literalKorean;
-        this.literalEnglish = literalEnglish;
+    /* Takes the field bag rather than a positional list. Anything omitted falls back to
+    engineSlotFieldDefaults, which is what lets a config stored before a field existed
+    deserialize without a migration step. */
+    constructor(fields: EngineSlotInput) {
+        const { alterationDefinitionId, ...providedFields } = fields;
+
+        /* The migration lives beside the field it migrates rather than in the persistence
+        layer, so anything building a slot from stored data gets it for free. */
+        const alterationDefinitionIds =
+            providedFields.alterationDefinitionIds ??
+            (alterationDefinitionId === undefined ? undefined : [alterationDefinitionId]);
+
+        const resolvedFields: EngineSlotFields = {
+            ...engineSlotFieldDefaults,
+            ...this.withoutUndefinedValues({ ...providedFields, alterationDefinitionIds }),
+        };
+
+        this.id = resolvedFields.id;
+        this.kind = resolvedFields.kind;
+        this.category = resolvedFields.category;
+        this.role = resolvedFields.role;
+        this.isRequired = resolvedFields.isRequired;
+        this.chanceToInclude = resolvedFields.chanceToInclude;
+        this.allowedTags = resolvedFields.allowedTags;
+        this.blockedTags = resolvedFields.blockedTags;
+        this.allowedMorphemeIds = resolvedFields.allowedMorphemeIds;
+        this.linkedSlotId = resolvedFields.linkedSlotId;
+        this.requiresSlotId = resolvedFields.requiresSlotId;
+        this.excludedBySlotId = resolvedFields.excludedBySlotId;
+        this.fallbackMorphemeId = resolvedFields.fallbackMorphemeId;
+        this.requiredNumberSystem = resolvedFields.requiredNumberSystem;
+        this.minNumericValue = resolvedFields.minNumericValue;
+        this.maxNumericValue = resolvedFields.maxNumericValue;
+        this.alterationDefinitionIds =
+            this.normalizeAlterationDefinitionIds(resolvedFields.alterationDefinitionIds);
+        this.literalKorean = resolvedFields.literalKorean;
+        this.literalEnglish = resolvedFields.literalEnglish;
+        this.notes = resolvedFields.notes;
+    }
+
+    /* Hands the slot back as plain data, for persistence and for pattern templates. Keeping
+    this beside the constructor is what stops the stored shape and the class from drifting. */
+    public toFields(): EngineSlotFields {
+        return {
+            id: this.id,
+            kind: this.kind,
+            category: this.category,
+            role: this.role,
+            isRequired: this.isRequired,
+            chanceToInclude: this.chanceToInclude,
+            allowedTags: this.allowedTags,
+            blockedTags: this.blockedTags,
+            allowedMorphemeIds: this.allowedMorphemeIds,
+            linkedSlotId: this.linkedSlotId,
+            requiresSlotId: this.requiresSlotId,
+            excludedBySlotId: this.excludedBySlotId,
+            fallbackMorphemeId: this.fallbackMorphemeId,
+            requiredNumberSystem: this.requiredNumberSystem,
+            minNumericValue: this.minNumericValue,
+            maxNumericValue: this.maxNumericValue,
+            alterationDefinitionIds: this.alterationDefinitionIds,
+            literalKorean: this.literalKorean,
+            literalEnglish: this.literalEnglish,
+            notes: this.notes,
+        };
+    }
+
+    /* An explicit undefined has to read as absent, or spreading a partially filled form state
+    would overwrite a default with undefined and leave the field genuinely unset. */
+    private withoutUndefinedValues(fields: EngineSlotInput): EngineSlotInput {
+        return Object.fromEntries(
+            Object.entries(fields).filter(([, value]) => value !== undefined)
+        ) as EngineSlotInput;
     }
 
     public getKind(): EngineSlotKind {
@@ -210,6 +249,14 @@ export class EngineSlot {
 
     public setRequiresSlotId(requiresSlotId: string | null): void {
         this.requiresSlotId = requiresSlotId;
+    }
+
+    public getExcludedBySlotId(): string | null {
+        return this.excludedBySlotId;
+    }
+
+    public setExcludedBySlotId(excludedBySlotId: string | null): void {
+        this.excludedBySlotId = excludedBySlotId;
     }
 
     public getRole(): EngineSlotRole {

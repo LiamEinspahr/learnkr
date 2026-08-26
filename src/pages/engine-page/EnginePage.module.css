@@ -406,34 +406,6 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
   gap: 14px;
 }
 
-.defaultImportBar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 14px 16px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--magenta) 28%, var(--mountain));
-  border-radius: 8px;
-}
-
-.defaultImportBar div {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.defaultImportBar strong {
-  color: var(--text);
-}
-
-.defaultImportBar span {
-  color: var(--text-muted);
-  font-size: 0.86rem;
-  line-height: 1.35;
-}
-
 .configSearch {
   display: flex;
   flex-direction: column;
@@ -510,6 +482,69 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
   gap: 8px;
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+.variantTemplateBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+}
+
+.templateOverwriteWarning {
+  color: var(--red);
+  font-size: 0.8rem;
+  align-self: center;
+}
+
+/* Keeps the two descriptions of a slot — the placeholder and the slot card — reconciled, in
+both directions, so neither a missing slot nor a mistyped placeholder stays silent. */
+.templateReconciliation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.templateReconciliationRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.templateReconciliationHint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* A value the engine works out for itself, shown so it can be checked rather than entered. */
+.derivedField {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.derivedFieldLabel {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .checkboxGroup {
@@ -976,7 +1011,6 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
 
   .summaryGrid,
   .draftBar,
-  .defaultImportBar,
   .twoColumnForm,
   .practiceControls,
   .inlineValueForm,

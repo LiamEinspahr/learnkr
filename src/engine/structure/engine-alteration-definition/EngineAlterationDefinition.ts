@@ -1,4 +1,6 @@
 import type { EngineMorphemeCategory } from "../engine-morpheme/EngineMorphemeCategory";
+import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeFormality";
+import type { EngineVariantSelection } from "../engine-variant/EngineVariant";
 
 export type EngineAlterationDefinitionId = string;
 
@@ -21,6 +23,15 @@ export type EngineAlterationDefinition = {
     korean: string;
     kind: EngineAlterationKind;
     canChangeHostWord: boolean;
+    /* What this definition is, on whichever axes matter: { speechLevel: "polite", tense: "past" }.
+    A generation rolls one value per group, and a slot listing several endings contributes the
+    single one matching every rolled value. Left unset on anything that is not a sentence ending
+    — particles, attributives — which then always apply.
+
+    A map rather than named fields, so a new axis is data instead of a schema change. */
+    variants?: EngineVariantSelection;
+    /* Written when speech level was the only axis. Read on load, never written back. */
+    register?: EngineMorphemeFormality;
     notes: string;
     rules: EngineAlterationRule[];
 };

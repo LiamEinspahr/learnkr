@@ -1,9 +1,13 @@
 import { EngineGenerator } from "../cycle/engine-generator/EngineGenerator";
+import { EngineOrchestrator } from "../cycle/engine-orchestrator/EngineOrchestrator";
 import { EngineStructure } from "../structure/EngineStructure";
 import { EngineMorpheme } from "../structure/engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
-import { EngineRegisterProfile } from "../structure/engine-register-profile/EngineRegisterProfile";
-import { EngineSemanticFrame } from "../structure/engine-semantic-frame/EngineSemanticFrame";
+import { EngineGenerationProfile } from "../structure/engine-generation-profile/EngineGenerationProfile";
+import {
+    doesProfileAllowMorpheme,
+    doesProfileAllowPattern,
+} from "../structure/engine-generation-profile/EngineGenerationProfileFilter";
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
 import { EngineVariationControl, type EngineHideMode } from "../structure/engine-variation-control/EngineVariationControl";
 import { engineStructureTestData } from "./EngineStructureTestData";
@@ -15,18 +19,18 @@ const generator = new EngineGenerator(
 
 const featureDemoMorphemes: EngineMorpheme[] = [
     ...engineStructureTestData.getMorphemes(),
-    new EngineMorpheme("tea", "차", "tea", "Drink", ["drink", "cafe_related", "drink_counter"], true, false, "neutral", "Feature demo cafe drink.", ["common_spoken", "learner_friendly"]),
-    new EngineMorpheme("juice", "주스", "juice", "Drink", ["drink", "cafe_related", "drink_counter"], true, false, "neutral", "Feature demo cafe drink.", ["common_spoken", "learner_friendly"]),
-    new EngineMorpheme("latte", "라떼", "latte", "Drink", ["drink", "cafe_related", "drink_counter", "casual"], true, false, "neutral", "Feature demo cafe drink.", ["natural_casual"]),
-    new EngineMorpheme("student", "학생", "student", "Person", ["person", "person_counter", "school_related"], true, true, "neutral", "Feature demo person.", ["learner_friendly"]),
-    new EngineMorpheme("teacher", "선생님", "teacher", "Person", ["person", "person_counter", "school_related", "respectful"], true, true, "honorific", "Feature demo person.", ["common_spoken"]),
-    new EngineMorpheme("friend", "친구", "friend", "Person", ["person", "person_counter", "casual"], true, false, "casual", "Feature demo person.", ["natural_casual"]),
-    new EngineMorpheme("school", "학교", "school", "LocationDirection", ["location", "school_related"], true, false, "neutral", "Feature demo location.", ["learner_friendly"]),
-    new EngineMorpheme("park", "공원", "park", "LocationDirection", ["location", "outdoor"], true, true, "neutral", "Feature demo location.", ["common_spoken"]),
-    new EngineMorpheme("there", "거기", "there", "LocationDirection", ["location", "conversation"], true, false, "neutral", "Feature demo location.", ["common_spoken"]),
-    new EngineMorpheme("kind", "친절하다", "kind", "DescriptiveState", ["person_compatible", "personality"], true, false, "neutral", "Feature demo descriptive state.", ["common_spoken"]),
-    new EngineMorpheme("busy", "바쁘다", "busy", "DescriptiveState", ["person_compatible", "schedule"], true, false, "neutral", "Feature demo descriptive state.", ["common_spoken"]),
-    new EngineMorpheme("famous", "유명하다", "famous", "DescriptiveState", ["person_compatible", "place_compatible"], true, false, "neutral", "Feature demo descriptive state.", ["learner_friendly"]),
+    new EngineMorpheme({ id: "tea", korean: "차", english: "tea", category: "Drink", tags: ["drink", "cafe_related", "drink_counter"], isEnabled: true, naturalnessTags: ["common_spoken", "learner_friendly"], notes: "Feature demo cafe drink." }),
+    new EngineMorpheme({ id: "juice", korean: "주스", english: "juice", category: "Drink", tags: ["drink", "cafe_related", "drink_counter"], isEnabled: true, naturalnessTags: ["common_spoken", "learner_friendly"], notes: "Feature demo cafe drink." }),
+    new EngineMorpheme({ id: "latte", korean: "라떼", english: "latte", category: "Drink", tags: ["drink", "cafe_related", "drink_counter", "casual"], isEnabled: true, naturalnessTags: ["natural_casual"], notes: "Feature demo cafe drink." }),
+    new EngineMorpheme({ id: "student", korean: "학생", english: "student", category: "Person", tags: ["person", "person_counter", "school_related"], isEnabled: true, naturalnessTags: ["learner_friendly"], notes: "Feature demo person." }),
+    new EngineMorpheme({ id: "teacher", korean: "선생님", english: "teacher", category: "Person", tags: ["person", "person_counter", "school_related", "respectful"], formalities: ["honorific"], isEnabled: true, naturalnessTags: ["common_spoken"], notes: "Feature demo person." }),
+    new EngineMorpheme({ id: "friend", korean: "친구", english: "friend", category: "Person", tags: ["person", "person_counter", "casual"], formalities: ["casual"], isEnabled: true, naturalnessTags: ["natural_casual"], notes: "Feature demo person." }),
+    new EngineMorpheme({ id: "school", korean: "학교", english: "school", category: "LocationDirection", tags: ["location", "school_related"], isEnabled: true, naturalnessTags: ["learner_friendly"], notes: "Feature demo location." }),
+    new EngineMorpheme({ id: "park", korean: "공원", english: "park", category: "LocationDirection", tags: ["location", "outdoor"], isEnabled: true, naturalnessTags: ["common_spoken"], notes: "Feature demo location." }),
+    new EngineMorpheme({ id: "there", korean: "거기", english: "there", category: "LocationDirection", tags: ["location", "conversation"], isEnabled: true, naturalnessTags: ["common_spoken"], notes: "Feature demo location." }),
+    new EngineMorpheme({ id: "kind", korean: "친절하다", english: "kind", category: "DescriptiveState", tags: ["person_compatible", "personality"], isEnabled: true, naturalnessTags: ["common_spoken"], notes: "Feature demo descriptive state." }),
+    new EngineMorpheme({ id: "busy", korean: "바쁘다", english: "busy", category: "DescriptiveState", tags: ["person_compatible", "schedule"], isEnabled: true, naturalnessTags: ["common_spoken"], notes: "Feature demo descriptive state." }),
+    new EngineMorpheme({ id: "famous", korean: "유명하다", english: "famous", category: "DescriptiveState", tags: ["person_compatible", "place_compatible"], isEnabled: true, naturalnessTags: ["learner_friendly"], notes: "Feature demo descriptive state." }),
 ];
 
 const featureDemoPatterns: EnginePattern[] = [
@@ -37,9 +41,9 @@ const featureDemoPatterns: EnginePattern[] = [
         "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
         "Please give me {countedQuantity} {counterClassifier} of {countedNoun}",
         [
-            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
-            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", true, ["counted_quantity"], [], 1, null, null, "Quantity for cafe order."),
-            new EngineSlot("counterClassifier", "Counter", "CounterClassifier", true, ["drink_counter"], [], 1, "countedNoun", "counter_generic", "Drink counter."),
+            new EngineSlot({ id: "countedNoun", category: "Drink", role: "CountedNoun", allowedTags: ["cafe_related", "drink_counter"], notes: "Cafe drink to order." }),
+            new EngineSlot({ id: "countedQuantity", category: "Quantity", role: "CountedQuantity", allowedTags: ["counted_quantity"], notes: "Quantity for cafe order." }),
+            new EngineSlot({ id: "counterClassifier", category: "Counter", role: "CounterClassifier", allowedTags: ["drink_counter"], linkedSlotId: "countedNoun", fallbackMorphemeId: "counter_generic", notes: "Drink counter." }),
         ],
         true,
         ["request", "counter", "spoken", "cafe_order"],
@@ -49,12 +53,14 @@ const featureDemoPatterns: EnginePattern[] = [
     new EnginePattern(
         "cafePreferenceFeature",
         "Preference",
-        "{discourseMarker}, 저는 {likedDrink} {degree} 좋아해요",
-        "{discourseMarker}, I {degree} like {likedDrink}",
+        "{discourseMarker}, {subject}{subjectParticle} {likedDrink} {degree} 좋아해요",
+        "{discourseMarker}, {subject} {degree} like {likedDrink}",
         [
-            new EngineSlot("discourseMarker", "Interjection", "DiscourseMarker", false, ["discourse_marker"], [], 0.75, null, null, "Optional filler."),
-            new EngineSlot("likedDrink", "Drink", "Object", true, ["cafe_related"], [], 1, null, null, "Cafe drink preference."),
-            new EngineSlot("degree", "DegreeAdverb", "DegreeModifier", false, [], [], 0.75, null, null, "Optional degree modifier."),
+            new EngineSlot({ id: "subject", category: "Pronoun", role: "Subject", allowedTags: ["first_person"], notes: "First person pronoun, chosen by register." }),
+            new EngineSlot({ id: "subjectParticle", category: "Particle", role: "ParticleMarker", allowedTags: ["topic_particle"], linkedSlotId: "subject", alterationDefinitionIds: ["topicParticle"], notes: "Topic particle agreeing with the pronoun." }),
+            new EngineSlot({ id: "discourseMarker", category: "Interjection", role: "DiscourseMarker", isRequired: false, chanceToInclude: 0.75, allowedTags: ["discourse_marker"], notes: "Optional filler." }),
+            new EngineSlot({ id: "likedDrink", category: "Drink", role: "Object", allowedTags: ["cafe_related"], notes: "Cafe drink preference." }),
+            new EngineSlot({ id: "degree", category: "DegreeAdverb", role: "DegreeModifier", isRequired: false, chanceToInclude: 0.75, notes: "Optional degree modifier." }),
         ],
         true,
         ["preference", "spoken", "cafe_order", "discourse_marker"],
@@ -67,9 +73,9 @@ const featureDemoPatterns: EnginePattern[] = [
         "그 {description} {person}은 {location}에 있어요",
         "That {description} {person} is {location}",
         [
-            new EngineSlot("description", "DescriptiveState", "AttributiveModifier", true, ["person_compatible"], [], 1, null, null, "Person description.", "attributivePresent"),
-            new EngineSlot("person", "Person", "Subject", true, [], [], 1, null, null, "Person being located."),
-            new EngineSlot("location", "LocationDirection", "Location", true, ["location"], [], 1, null, null, "Where the person is."),
+            new EngineSlot({ id: "description", category: "DescriptiveState", role: "AttributiveModifier", allowedTags: ["person_compatible"], alterationDefinitionIds: ["attributivePresent"], notes: "Person description." }),
+            new EngineSlot({ id: "person", category: "Person", role: "Subject", notes: "Person being located." }),
+            new EngineSlot({ id: "location", category: "LocationDirection", role: "Location", allowedTags: ["location"], notes: "Where the person is." }),
         ],
         true,
         ["description", "location", "daily_life"],
@@ -82,8 +88,8 @@ const featureDemoPatterns: EnginePattern[] = [
         "{person}은 {location}에 있어요",
         "{person} is {location}",
         [
-            new EngineSlot("person", "Person", "Subject", true, ["school_related"], [], 1, null, null, "School-related person."),
-            new EngineSlot("location", "LocationDirection", "Location", true, ["school_related"], [], 1, null, null, "School-related location."),
+            new EngineSlot({ id: "person", category: "Person", role: "Subject", allowedTags: ["school_related"], notes: "School-related person." }),
+            new EngineSlot({ id: "location", category: "LocationDirection", role: "Location", allowedTags: ["school_related"], notes: "School-related location." }),
         ],
         true,
         ["location", "school_related", "daily_life"],
@@ -98,8 +104,7 @@ const featureDemoStructure = new EngineStructure(
     featureDemoPatterns,
     true,
     "Richer structure for feature console demos.",
-    engineStructureTestData.getSemanticFrames(),
-    engineStructureTestData.getRegisterProfiles(),
+    engineStructureTestData.getGenerationProfiles(),
     engineStructureTestData.getNaturalnessTags(),
     engineStructureTestData.getVariationControl(),
     engineStructureTestData.getMorphemeTemplates(),
@@ -159,8 +164,8 @@ function findPatternById(structure: EngineStructure, patternId: string): EngineP
     return pattern;
 }
 
-function findRegisterProfileById(structure: EngineStructure, profileId: string): EngineRegisterProfile {
-    const profile = structure.getRegisterProfiles().find((item) => item.getId() === profileId);
+function findProfileById(structure: EngineStructure, profileId: string): EngineGenerationProfile {
+    const profile = structure.getGenerationProfiles().find((item) => item.getId() === profileId);
 
     if (profile === undefined) {
         throw new Error(`Expected register profile ${profileId} to exist.`);
@@ -169,56 +174,6 @@ function findRegisterProfileById(structure: EngineStructure, profileId: string):
     return profile;
 }
 
-
-function getPatternCandidatesForSemanticFrame(
-    structure: EngineStructure,
-    frame: EngineSemanticFrame
-): EnginePattern[] {
-    return structure.getPatterns().filter((pattern) =>
-        frame.getIsEnabled() &&
-        pattern.getIsEnabled() &&
-        !frame.getBlockedConstructionTypes().includes(pattern.getConstructionType()) &&
-        !hasSharedValue(frame.getBlockedPatternTags(), pattern.getTags()) &&
-        (
-            frame.getPreferredPatternTags().length === 0 ||
-            hasSharedValue(frame.getPreferredPatternTags(), pattern.getTags()) ||
-            frame.getPreferredConstructionTypes().includes(pattern.getConstructionType())
-        )
-    );
-}
-
-function getPatternCandidatesForRegisterProfile(
-    structure: EngineStructure,
-    profile: EngineRegisterProfile
-): EnginePattern[] {
-    return structure.getPatterns().filter((pattern) =>
-        profile.getIsEnabled() &&
-        pattern.getIsEnabled() &&
-        !profile.getBlockedConstructionTypes().includes(pattern.getConstructionType()) &&
-        !hasSharedValue(profile.getBlockedPatternTags(), pattern.getTags()) &&
-        !hasSharedValue(profile.getBlockedNaturalnessTags(), pattern.getNaturalnessTags()) &&
-        (
-            profile.getPreferredPatternTags().length === 0 ||
-            hasSharedValue(profile.getPreferredPatternTags(), pattern.getTags()) ||
-            profile.getPreferredConstructionTypes().includes(pattern.getConstructionType()) ||
-            hasSharedValue(profile.getPreferredNaturalnessTags(), pattern.getNaturalnessTags())
-        )
-    );
-}
-
-function getMorphemeCandidatesForRegisterProfile(
-    structure: EngineStructure,
-    profile: EngineRegisterProfile
-): EngineMorpheme[] {
-    return structure.getMorphemes().filter((morpheme) =>
-        profile.getIsEnabled() &&
-        morpheme.getIsEnabled() &&
-        !profile.getBlockedFormalities().includes(morpheme.getFormality()) &&
-        !profile.getBlockedCategories().includes(morpheme.getCategory()) &&
-        !hasSharedValue(profile.getBlockedTags(), morpheme.getTags()) &&
-        !hasSharedValue(profile.getBlockedNaturalnessTags(), morpheme.getNaturalnessTags())
-    );
-}
 
 function createFocusedStructure(
     id: string,
@@ -231,8 +186,7 @@ function createFocusedStructure(
         patterns,
         true,
         `Focused structure for ${id}.`,
-        featureDemoStructure.getSemanticFrames(),
-        featureDemoStructure.getRegisterProfiles(),
+        featureDemoStructure.getGenerationProfiles(),
         featureDemoStructure.getNaturalnessTags(),
         featureDemoStructure.getVariationControl(),
         featureDemoStructure.getMorphemeTemplates(),
@@ -242,127 +196,121 @@ function createFocusedStructure(
     );
 }
 
-function runSemanticFrameDemo(): void {
-    printSection("Semantic Frames");
+function runGenerationProfileDemo(): void {
+    printSection("Generation Profiles");
 
-    const cafeOrderFrame = new EngineSemanticFrame(
-        "cafeOrder",
-        ["drink", "cafe_related", "drink_counter"],
-        ["instrument_host"],
-        ["Drink", "Quantity", "Counter"],
-        [],
-        ["request", "counter", "spoken"],
-        ["instrumental_direction"],
-        ["Request"],
-        [],
-        1.5,
+    /* These assertions run against the engine's own filter functions. They used to run against
+    three copies defined in this file, which meant the section printed "passed" while the shipped
+    engine ignored profiles entirely. */
+    const politeProfile = findProfileById(featureDemoStructure, "politeConversation");
+    const casualProfile = findProfileById(featureDemoStructure, "casualConversation");
+
+    const politeMorphemes = featureDemoStructure.getMorphemes().filter((morpheme) =>
+        doesProfileAllowMorpheme(politeProfile, morpheme, "polite")
+    );
+    const casualMorphemes = featureDemoStructure.getMorphemes().filter((morpheme) =>
+        doesProfileAllowMorpheme(casualProfile, morpheme, "casual")
+    );
+
+    const politeIds = politeMorphemes.map((morpheme) => morpheme.getId());
+    const casualIds = casualMorphemes.map((morpheme) => morpheme.getId());
+
+    console.log(`Polite profile admits ${politeIds.length} morphemes, casual admits ${casualIds.length}.`);
+
+    assert(politeIds.includes("pronoun_jeo"), "A polite register should admit 저.");
+    assert(!politeIds.includes("pronoun_na"), "A polite register should not admit 나.");
+    assert(casualIds.includes("pronoun_na"), "A casual register should admit 나.");
+    assert(!casualIds.includes("pronoun_jeo"), "A casual register should not admit 저.");
+
+    /* A neutral morpheme suits every speech level, which is what keeps ordinary vocabulary out
+    of the register filter's way. */
+    assert(politeIds.includes("coffee") && casualIds.includes("coffee"), "커피 is register-neutral.");
+    assert(!casualIds.includes("teacher"), "The casual profile blocks honorific morphemes.");
+
+    const politePatterns = featureDemoStructure.getPatterns().filter((pattern) =>
+        doesProfileAllowPattern(politeProfile, pattern)
+    );
+
+    assert(politePatterns.length > 0, "A profile should leave some patterns available.");
+    assert(
+        politePatterns.length < featureDemoStructure.getPatterns().length,
+        "A profile with preferences should narrow the pattern pool."
+    );
+
+    console.log(`Polite profile admits ${politePatterns.length} of ${featureDemoStructure.getPatterns().length} patterns.`);
+    console.log("Generation profile checks passed.");
+}
+
+function runSpeechLevelDemo(): void {
+    printSection("Speech Level Rolling");
+
+    /* The payoff of the merge. One profile permitting three speech levels, rolled per sentence,
+    with the pronoun and the ending both reading that single roll — so 저는 can never land on a
+    casual ending. */
+    const drillPattern = new EnginePattern(
+        "speechLevelDrillPattern",
+        "BasicStatement",
+        "{subject}{subjectParticle} 음악을 {action}",
+        "{subject} {action} to music",
+        [
+            new EngineSlot({ id: "subject", category: "Pronoun", role: "Subject", allowedTags: ["first_person"], notes: "Pronoun chosen by the rolled register." }),
+            new EngineSlot({ id: "subjectParticle", category: "Particle", role: "ParticleMarker", allowedTags: ["topic_particle"], linkedSlotId: "subject", alterationDefinitionIds: ["topicParticle"], notes: "Topic particle." }),
+            new EngineSlot({
+                id: "action",
+                category: "Action",
+                role: "PredicateAction",
+                allowedTags: ["hearing_action"],
+                /* One ending per speech level. Exactly one applies, chosen by the roll. */
+                alterationDefinitionIds: ["presentSimpleAEO", "politePresent", "formalPresent"],
+                notes: "Verb conjugated to whichever level was rolled.",
+            }),
+        ],
         true,
-        "Cafe/order context: prefer drinks, counters, and request patterns."
-    );
-    const locationDescriptionFrame = new EngineSemanticFrame(
-        "locationDescription",
-        ["person_compatible", "location"],
-        ["drink_counter"],
-        ["Person", "DescriptiveState", "LocationDirection"],
-        ["Counter"],
-        ["description", "location"],
-        ["counter"],
-        ["Location"],
-        ["Request"],
-        1.5,
-        true,
-        "Location/description context: prefer people, descriptions, and places."
+        ["speech_level"],
+        "Speech level drill.",
+        []
     );
 
-    const cafePatterns = getPatternCandidatesForSemanticFrame(featureDemoStructure, cafeOrderFrame);
-    const locationPatterns = getPatternCandidatesForSemanticFrame(featureDemoStructure, locationDescriptionFrame);
+    const drillStructure = createFocusedStructure("speechLevelDrill", [drillPattern]);
+    const observed = new Set<string>();
 
-    assert(cafePatterns.some((pattern) => pattern.getId() === "cafeDrinkRequestFeature"), "Cafe frame should include cafeDrinkRequestFeature.");
-    assert(cafePatterns.some((pattern) => pattern.getId() === "cafePreferenceFeature"), "Cafe frame should include cafePreferenceFeature.");
-    assert(locationPatterns.some((pattern) => pattern.getId() === "personLocationFeature"), "Location frame should include personLocationFeature.");
-    assert(locationPatterns.some((pattern) => pattern.getId() === "schoolLocationFeature"), "Location frame should include schoolLocationFeature.");
+    for (let generationIndex = 0; generationIndex < 300; generationIndex += 1) {
+        const output = generator.generateFromPatternId(
+            drillStructure,
+            "speechLevelDrillPattern",
+            undefined,
+            {},
+            "speechLevelDrill"
+        );
 
-    const cafeStructure = createFocusedStructure("cafeOrderFeatureDemo", cafePatterns);
-    const locationStructure = createFocusedStructure("locationDescriptionFeatureDemo", locationPatterns);
+        assert(output !== null, "The speech level drill should generate.");
 
-    console.log(`Semantic Frame 1: ${cafeOrderFrame.getId()}`);
-    console.log(`Preferred tags: ${cafeOrderFrame.getPreferredTags().join(", ")}`);
-    console.log(`Candidate patterns: ${cafePatterns.map((pattern) => pattern.getId()).join(", ")}`);
-    printGeneratedOutput("Generation 1", generator.generateFromPatternId(cafeStructure, "cafeDrinkRequestFeature"));
-    printGeneratedOutput("Generation 2", generator.generateFromPatternId(cafeStructure, "cafePreferenceFeature"));
+        const korean = output!.getKorean();
 
-    console.log(`\nSemantic Frame 2: ${locationDescriptionFrame.getId()}`);
-    console.log(`Preferred tags: ${locationDescriptionFrame.getPreferredTags().join(", ")}`);
-    console.log(`Candidate patterns: ${locationPatterns.map((pattern) => pattern.getId()).join(", ")}`);
-    printGeneratedOutput("Generation 1", generator.generateFromPatternId(locationStructure, "personLocationFeature"));
-    printGeneratedOutput("Generation 2", generator.generateFromPatternId(locationStructure, "schoolLocationFeature"));
+        observed.add(korean);
 
-    console.log("Semantic frame checks passed.");
+        /* The agreement guarantee, stated as an assertion: the humble pronoun never appears with
+        the plain ending, and the plain pronoun never appears with a deferential one. */
+        if (korean.startsWith("저")) {
+            assert(!korean.endsWith("들어"), `저 must not take the plain ending: ${korean}`);
+        }
+
+        if (korean.startsWith("나") || korean.startsWith("우리")) {
+            assert(!korean.endsWith("듣습니다"), `나 must not take the deferential ending: ${korean}`);
+            assert(!korean.endsWith("들어요"), `나 must not take the polite ending: ${korean}`);
+        }
+    }
+
+    const sorted = [...observed].sort();
+
+    console.log(`Across 300 generations: ${sorted.join(" | ")}`);
+
+    assert(sorted.some((korean) => korean.endsWith("들어")), "The casual ending should appear.");
+    assert(sorted.some((korean) => korean.endsWith("들어요")), "The polite ending should appear.");
+    assert(sorted.some((korean) => korean.endsWith("듣습니다")), "The formal ending should appear.");
+    console.log("Speech level checks passed.");
 }
 
-function runRegisterDemo(): void {
-    printSection("Registers");
-
-    const politeProfile = findRegisterProfileById(featureDemoStructure, "politeConversation");
-    const casualProfile = findRegisterProfileById(featureDemoStructure, "casualConversation");
-
-    const politePatterns = getPatternCandidatesForRegisterProfile(featureDemoStructure, politeProfile);
-    const casualMorphemes = getMorphemeCandidatesForRegisterProfile(featureDemoStructure, casualProfile);
-
-    assert(politePatterns.length > 0, "Polite profile should produce pattern candidates.");
-    assert(casualMorphemes.every((morpheme) => morpheme.getFormality() !== "formal"), "Casual profile should block formal morphemes.");
-
-    console.log(`Register Profile 1: ${politeProfile.getId()}`);
-    console.log(`Preferred formalities: ${politeProfile.getPreferredFormalities().join(", ")}`);
-    console.log(`Blocked formalities: ${politeProfile.getBlockedFormalities().join(", ")}`);
-    console.log(`Candidate patterns: ${politePatterns.map((pattern) => pattern.getId()).join(", ")}`);
-    printGeneratedOutput(
-        "Generation 1",
-        generator.generateFromPatternId(createFocusedStructure("politeRegisterFeatureDemo", politePatterns), politePatterns[0].getId())
-    );
-
-    console.log(`\nRegister Profile 2: ${casualProfile.getId()}`);
-    console.log(`Preferred formalities: ${casualProfile.getPreferredFormalities().join(", ")}`);
-    console.log(`Blocked formalities: ${casualProfile.getBlockedFormalities().join(", ")}`);
-    console.log(`Allowed morpheme sample: ${casualMorphemes.slice(0, 8).map((morpheme) => morpheme.getId()).join(", ")}`);
-
-    console.log("Register profile checks passed.");
-}
-
-function runNaturalnessDemo(): void {
-    printSection("Naturalness");
-
-    const profile = findRegisterProfileById(featureDemoStructure, "politeConversation");
-    const coffee = findMorphemeById(featureDemoStructure, "coffee");
-    const bread = findMorphemeById(featureDemoStructure, "bread");
-    const preferencePattern = findPatternById(featureDemoStructure, "cafePreferenceFeature");
-    const requestPattern = findPatternById(featureDemoStructure, "requestCountedDrink");
-
-    coffee.setNaturalnessTags(["common_spoken", "learner_friendly"]);
-    bread.setNaturalnessTags(["awkward_combo"]);
-    preferencePattern.setNaturalnessTags(["learner_friendly"]);
-    requestPattern.setNaturalnessTags(["awkward_combo"]);
-
-    const allowedMorphemes = getMorphemeCandidatesForRegisterProfile(featureDemoStructure, profile);
-    const allowedPatterns = getPatternCandidatesForRegisterProfile(featureDemoStructure, profile);
-
-    assert(allowedMorphemes.includes(coffee), "Common spoken coffee should be allowed.");
-    assert(!allowedMorphemes.includes(bread), "Awkward bread should be blocked by polite profile.");
-    assert(allowedPatterns.includes(preferencePattern), "Learner-friendly preference pattern should be allowed.");
-    assert(!allowedPatterns.includes(requestPattern), "Awkward request pattern should be blocked by polite profile.");
-
-    console.log(`Editable naturalness list: ${featureDemoStructure.getNaturalnessTags().join(", ")}`);
-    console.log(`Morpheme kept: ${coffee.getId()} -> ${coffee.getNaturalnessTags().join(", ")}`);
-    console.log(`Morpheme blocked: ${bread.getId()} -> ${bread.getNaturalnessTags().join(", ")}`);
-    console.log(`Pattern kept: ${preferencePattern.getId()} -> ${preferencePattern.getNaturalnessTags().join(", ")}`);
-    console.log(`Pattern blocked: ${requestPattern.getId()} -> ${requestPattern.getNaturalnessTags().join(", ")}`);
-    printGeneratedOutput(
-        "Naturalness-filtered generation",
-        generator.generateFromPatternId(createFocusedStructure("naturalnessFeatureDemo", allowedPatterns), preferencePattern.getId())
-    );
-
-    console.log("Naturalness checks passed.");
-}
 
 function runExplicitMorphemeDemo(): void {
     printSection("Explicit Slot Morphemes");
@@ -378,23 +326,15 @@ function runExplicitMorphemeDemo(): void {
         "저는 {likedDrink} 좋아해요",
         "I like {likedDrink}",
         [
-            new EngineSlot(
-                "likedDrink",
-                "Drink",
-                "Object",
-                true,
-                ["cafe_related"],
-                ["drink_counter"],
-                1,
-                null,
-                null,
-                "Drink named outright rather than described by tags.",
-                [],
-                null,
-                null,
-                null,
-                [...explicitDrinkIds, "teacher"]
-            ),
+            new EngineSlot({
+                id: "likedDrink",
+                category: "Drink",
+                role: "Object",
+                allowedTags: ["cafe_related"],
+                blockedTags: ["drink_counter"],
+                allowedMorphemeIds: [...explicitDrinkIds, "teacher"],
+                notes: "Drink named outright rather than described by tags.",
+            }),
         ],
         true,
         ["preference"],
@@ -439,23 +379,14 @@ function runExplicitMorphemeDemo(): void {
         "저는 {likedDrink} 좋아해요",
         "I like {likedDrink}",
         [
-            new EngineSlot(
-                "likedDrink",
-                "Drink",
-                "Object",
-                true,
-                ["cafe_related"],
-                [],
-                1,
-                null,
-                null,
-                "Every cafe drink, plus water by name.",
-                [],
-                null,
-                null,
-                null,
-                ["water"]
-            ),
+            new EngineSlot({
+                id: "likedDrink",
+                category: "Drink",
+                role: "Object",
+                allowedTags: ["cafe_related"],
+                allowedMorphemeIds: ["water"],
+                notes: "Every cafe drink, plus water by name.",
+            }),
         ],
         true,
         ["preference"],
@@ -507,26 +438,18 @@ function runDependentSlotDemo(): void {
         "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
         "Please give me {countedQuantity} {counterClassifier} of {countedNoun}",
         [
-            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
-            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", false, ["counted_quantity"], [], 0.5, null, null, "Quantity that may be dropped."),
-            new EngineSlot(
-                "counterClassifier",
-                "Counter",
-                "CounterClassifier",
-                true,
-                ["drink_counter"],
-                [],
-                1,
-                "countedNoun",
-                "counter_generic",
-                "Counter that cannot stand without its quantity.",
-                [],
-                null,
-                null,
-                null,
-                [],
-                "countedQuantity"
-            ),
+            new EngineSlot({ id: "countedNoun", category: "Drink", role: "CountedNoun", allowedTags: ["cafe_related", "drink_counter"], notes: "Cafe drink to order." }),
+            new EngineSlot({ id: "countedQuantity", category: "Quantity", role: "CountedQuantity", isRequired: false, chanceToInclude: 0.5, allowedTags: ["counted_quantity"], notes: "Quantity that may be dropped." }),
+            new EngineSlot({
+                id: "counterClassifier",
+                category: "Counter",
+                role: "CounterClassifier",
+                allowedTags: ["drink_counter"],
+                linkedSlotId: "countedNoun",
+                requiresSlotId: "countedQuantity",
+                fallbackMorphemeId: "counter_generic",
+                notes: "Counter that cannot stand without its quantity.",
+            }),
         ],
         true,
         ["request", "counter", "spoken", "cafe_order"],
@@ -632,23 +555,34 @@ function runLiteralSlotDemo(): void {
         "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
         "Please give me {countedQuantity} {counterClassifier}{pluralS} {ofWord} {countedNoun}",
         [
-            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
-            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", false, ["counted_quantity"], [], 0.5, null, null, "Quantity that may be dropped."),
-            new EngineSlot(
-                "counterClassifier", "Counter", "CounterClassifier", true, ["drink_counter"], [], 1,
-                "countedNoun", "counter_generic", "Counter tied to the quantity.",
-                [], null, null, null, [], "countedQuantity"
-            ),
-            new EngineSlot(
-                "pluralS", "", "", false, [], [], 1, null, null,
-                "English plural ending carried by the pattern.",
-                [], null, null, null, [], "countedQuantity", "literal", "", "s"
-            ),
-            new EngineSlot(
-                "ofWord", "", "", false, [], [], 1, null, null,
-                "English preposition with no Korean counterpart.",
-                [], null, null, null, [], "countedQuantity", "literal", "", "of"
-            ),
+            new EngineSlot({ id: "countedNoun", category: "Drink", role: "CountedNoun", allowedTags: ["cafe_related", "drink_counter"], notes: "Cafe drink to order." }),
+            new EngineSlot({ id: "countedQuantity", category: "Quantity", role: "CountedQuantity", isRequired: false, chanceToInclude: 0.5, allowedTags: ["counted_quantity"], notes: "Quantity that may be dropped." }),
+            new EngineSlot({
+                id: "counterClassifier",
+                category: "Counter",
+                role: "CounterClassifier",
+                allowedTags: ["drink_counter"],
+                linkedSlotId: "countedNoun",
+                requiresSlotId: "countedQuantity",
+                fallbackMorphemeId: "counter_generic",
+                notes: "Counter tied to the quantity.",
+            }),
+            new EngineSlot({
+                id: "pluralS",
+                kind: "literal",
+                isRequired: false,
+                requiresSlotId: "countedQuantity",
+                literalEnglish: "s",
+                notes: "English plural ending carried by the pattern.",
+            }),
+            new EngineSlot({
+                id: "ofWord",
+                kind: "literal",
+                isRequired: false,
+                requiresSlotId: "countedQuantity",
+                literalEnglish: "of",
+                notes: "English preposition with no Korean counterpart.",
+            }),
         ],
         true,
         ["request", "counter", "spoken"],
@@ -705,6 +639,274 @@ function runLiteralSlotDemo(): void {
     console.log("Literal slot checks passed.");
 }
 
+function runExclusionReasonDemo(): void {
+    printSection("Exclusion Reasons");
+
+    /* Driven through the orchestrator rather than the generator, because the reason lives on
+    the resolved slot and never reaches the rendered sentence — which is the point of it. */
+    const orchestrator = new EngineOrchestrator("reasonOrchestrator", "Exclusion reason demo.");
+
+    const reasonMorphemes: EngineMorpheme[] = [
+        new EngineMorpheme({ id: "reasonDrink", korean: "커피", english: "coffee", category: "Drink", tags: ["reason_drink"], isEnabled: true, notes: "The only fillable morpheme here." }),
+    ];
+
+    function buildReasonPattern(slots: EngineSlot[]): EnginePattern {
+        return new EnginePattern(
+            "exclusionReasons",
+            "Preference",
+            slots.map((slot) => `{${slot.getId()}}`).join(" "),
+            slots.map((slot) => `{${slot.getId()}}`).join(" "),
+            slots,
+            true,
+            [],
+            "Exclusion reason demo.",
+            []
+        );
+    }
+
+    const presentSlot = new EngineSlot({ id: "present", category: "Drink", role: "Object", allowedTags: ["reason_drink"], notes: "Always resolves." });
+    const droppedSlot = new EngineSlot({ id: "dropped", category: "Drink", role: "Object", isRequired: false, chanceToInclude: 0, allowedTags: ["reason_drink"], notes: "Never rolled in." });
+    const dependentSlot = new EngineSlot({ id: "dependent", category: "Drink", role: "Object", allowedTags: ["reason_drink"], requiresSlotId: "dropped", notes: "Its companion never arrives." });
+    const unfillableSlot = new EngineSlot({ id: "unfillable", category: "Drink", role: "Object", allowedTags: ["impossible_tag"], notes: "Nothing matches and no fallback is named." });
+
+    const allReasons = orchestrator.resolvePattern(
+        buildReasonPattern([presentSlot, droppedSlot, dependentSlot, unfillableSlot]),
+        reasonMorphemes
+    );
+
+    for (const [slotId, expectedReason] of [
+        ["present", null],
+        ["dropped", "notSelected"],
+        ["dependent", "dependencyUnmet"],
+        ["unfillable", "noMorphemeFound"],
+    ] as const) {
+        const resolvedSlot = allReasons.resolvedSlots[slotId];
+
+        assert(
+            resolvedSlot.exclusionReason === expectedReason,
+            `${slotId} should report ${expectedReason}, got ${resolvedSlot.exclusionReason}.`
+        );
+
+        console.log(`${slotId}: ${resolvedSlot.exclusionReason ?? "included"}`);
+    }
+
+    assert(allReasons.resolvedSlots["present"].isIncluded, "An included slot carries no reason.");
+    assert(
+        !allReasons.isComplete,
+        "A required slot that found no morpheme should make the pattern incomplete."
+    );
+
+    /* The same pattern without the unfillable slot. A required slot is still excluded, but for
+    a reason that is not a failure, so the pattern reports itself complete. */
+    const dependencyOnly = orchestrator.resolvePattern(
+        buildReasonPattern([presentSlot, droppedSlot, dependentSlot]),
+        reasonMorphemes
+    );
+
+    assert(
+        dependencyOnly.resolvedSlots["dependent"].exclusionReason === "dependencyUnmet",
+        "The dependent slot should still be excluded."
+    );
+    assert(
+        dependencyOnly.isComplete,
+        "A required slot dropped with its companion is not an incomplete pattern."
+    );
+
+    console.log("A required slot dropped by dependency keeps the pattern complete.");
+    console.log("Exclusion reason checks passed.");
+}
+
+function runSlotFieldsDemo(): void {
+    printSection("Slot Fields");
+
+    /* EngineSlot is built from the same field bag it serializes back to, so this covers the
+    persistence contract as well as the constructor: whatever survives here survives Firestore. */
+    const minimal = new EngineSlot({ id: "minimal" }).toFields();
+
+    assert(minimal.kind === "morpheme", "kind should default to morpheme.");
+    assert(minimal.isRequired, "isRequired should default to true.");
+    assert(minimal.chanceToInclude === 1, "chanceToInclude should default to 1.");
+    assert(minimal.linkedSlotId === null, "linkedSlotId should default to null.");
+    assert(minimal.requiresSlotId === null, "requiresSlotId should default to null.");
+    assert(minimal.allowedTags.length === 0, "allowedTags should default to empty.");
+
+    console.log("A slot given only an id picks up every default.");
+
+    const fullFields = new EngineSlot({
+        id: "full",
+        category: "Counter",
+        role: "CounterClassifier",
+        isRequired: false,
+        chanceToInclude: 0.4,
+        allowedTags: ["drink_counter"],
+        blockedTags: ["blocked"],
+        allowedMorphemeIds: ["counter_cup"],
+        linkedSlotId: "noun",
+        requiresSlotId: "quantity",
+        fallbackMorphemeId: "counter_generic",
+        requiredNumberSystem: "native",
+        minNumericValue: 1,
+        maxNumericValue: 99,
+        alterationDefinitionIds: ["politePresent"],
+        notes: "Round trip.",
+    }).toFields();
+
+    assert(
+        JSON.stringify(new EngineSlot(fullFields).toFields()) === JSON.stringify(fullFields),
+        "A fully specified slot should survive a serialize and reload unchanged."
+    );
+
+    console.log("A fully specified slot round-trips unchanged.");
+
+    const literal = new EngineSlot({ id: "s", kind: "literal", literalEnglish: "s" }).toFields();
+
+    assert(
+        literal.kind === "literal" && literal.literalEnglish === "s" && literal.literalKorean === "",
+        "A literal should keep its text and leave the other side blank."
+    );
+
+    /* A document saved before requiresSlotId, kind, and the literal fields existed, holding the
+    singular alteration id that shape used. */
+    const legacy = new EngineSlot({
+        id: "legacy",
+        category: "Drink",
+        role: "Object",
+        isRequired: true,
+        allowedTags: ["cafe_related"],
+        blockedTags: [],
+        chanceToInclude: 1,
+        linkedSlotId: null,
+        fallbackMorphemeId: null,
+        notes: "Saved before the newer fields existed.",
+        alterationDefinitionId: "politePresent",
+    }).toFields();
+
+    assert(legacy.kind === "morpheme", "A legacy slot should load as a morpheme slot.");
+    assert(legacy.requiresSlotId === null, "A legacy slot should carry no dependency.");
+    assert(
+        legacy.literalKorean === "" && legacy.literalEnglish === "",
+        "A legacy slot should carry no literal text."
+    );
+    assert(
+        legacy.alterationDefinitionIds.length === 1 &&
+        legacy.alterationDefinitionIds[0] === "politePresent",
+        "A singular alteration id should migrate into the list."
+    );
+
+    const noneSentinel = new EngineSlot({
+        id: "noneSentinel",
+        alterationDefinitionId: "none",
+    }).toFields();
+
+    assert(
+        noneSentinel.alterationDefinitionIds.length === 0,
+        "The none sentinel an older config wrote should be dropped."
+    );
+
+    console.log("A config saved before these fields existed still loads, none sentinel included.");
+
+    /* Form state hands back undefined for a field it has not filled, which must read as absent
+    rather than as an instruction to blank the default. */
+    const explicitUndefined = new EngineSlot({
+        id: "explicitUndefined",
+        chanceToInclude: undefined,
+        linkedSlotId: undefined,
+    }).toFields();
+
+    assert(explicitUndefined.chanceToInclude === 1, "An explicit undefined should keep the default.");
+    assert(explicitUndefined.linkedSlotId === null, "An explicit undefined should keep the default.");
+
+    console.log("An explicit undefined leaves defaults intact.");
+    console.log("Slot field checks passed.");
+}
+
+function runFallbackDemo(): void {
+    printSection("Fallback Morphemes");
+
+    /* book carries book_counter and no Counter morpheme does, so the linked pool is always
+    empty here and the fallback is the only thing that can fill the slot. Before selection and
+    the fallback were separated, a linked slot returned early and never reached its fallback. */
+    const fallbackMorphemes: EngineMorpheme[] = [
+        new EngineMorpheme({ id: "fallbackBook", korean: "책", english: "book", category: "Object", tags: ["book_counter"], isEnabled: true, notes: "Host noun." }),
+        new EngineMorpheme({ id: "fallbackCup", korean: "잔", english: "cup", category: "Counter", tags: ["drink_counter"], isEnabled: true, notes: "Drink counter." }),
+        new EngineMorpheme({ id: "fallbackGeneric", korean: "개", english: "unit", category: "Counter", tags: ["generic_counter"], isEnabled: true, notes: "Generic counter." }),
+        new EngineMorpheme({ id: "fallbackPerson", korean: "사람", english: "person", category: "Person", isEnabled: true, notes: "Wrong category for a counter slot." }),
+    ];
+
+    function runFallbackCase(label: string, counterSlot: EngineSlot) {
+        const pattern = new EnginePattern(
+            "fallbackCase",
+            "Request",
+            "{noun} {counter} 주세요",
+            "Please give me a {counter} of {noun}",
+            [
+                new EngineSlot({ id: "noun", category: "Object", role: "CountedNoun", notes: "Host noun." }),
+                counterSlot,
+            ],
+            true,
+            [],
+            "Fallback case pattern.",
+            []
+        );
+
+        const output = generator.generateFromPatternId(
+            createFocusedStructure("fallbackDemo", [pattern], fallbackMorphemes),
+            "fallbackCase"
+        );
+
+        assert(output !== null, `${label} should generate.`);
+
+        const firedFallback = output!.getResolvedSlotMorphemeIds()["counter"] === "fallbackGeneric";
+
+        console.log(`${label}: ${output!.getKorean()} (fallback fired: ${firedFallback})`);
+
+        return { firedFallback, output: output! };
+    }
+
+    const linkedWithFallback = runFallbackCase(
+        "Linked, nothing agrees",
+        new EngineSlot({ id: "counter", category: "Counter", role: "CounterClassifier", linkedSlotId: "noun", fallbackMorphemeId: "fallbackGeneric", notes: "Linked with a fallback." })
+    );
+
+    assert(linkedWithFallback.firedFallback, "A linked slot must still reach its fallback.");
+    assert(linkedWithFallback.output.getIsComplete(), "A filled fallback should complete the pattern.");
+
+    const unlinkedWithFallback = runFallbackCase(
+        "Unlinked, no tag match",
+        new EngineSlot({ id: "counter", category: "Counter", role: "CounterClassifier", allowedTags: ["impossible_tag"], fallbackMorphemeId: "fallbackGeneric", notes: "Unlinked with a fallback." })
+    );
+
+    assert(unlinkedWithFallback.firedFallback, "An unlinked slot should still reach its fallback.");
+
+    /* Naming a morpheme as the fallback is the same affirmative statement allowedMorphemeIds
+    makes, so the slot's own tag rules do not apply to it. */
+    const blockedTagFallback = runFallbackCase(
+        "Linked, fallback carries a blocked tag",
+        new EngineSlot({ id: "counter", category: "Counter", role: "CounterClassifier", blockedTags: ["generic_counter"], linkedSlotId: "noun", fallbackMorphemeId: "fallbackGeneric", notes: "Blocked-tag fallback." })
+    );
+
+    assert(blockedTagFallback.firedFallback, "Naming a fallback should override the slot's tag rules.");
+
+    /* Structure is the half nothing overrides. */
+    const wrongCategoryFallback = runFallbackCase(
+        "Linked, fallback is the wrong category",
+        new EngineSlot({ id: "counter", category: "Counter", role: "CounterClassifier", linkedSlotId: "noun", fallbackMorphemeId: "fallbackPerson", notes: "Wrong-category fallback." })
+    );
+
+    assert(!wrongCategoryFallback.firedFallback, "A fallback must still satisfy the slot's category.");
+    assert(!wrongCategoryFallback.output.getIsComplete(), "An unusable fallback leaves a required slot incomplete.");
+
+    const noFallback = runFallbackCase(
+        "Linked, no fallback named",
+        new EngineSlot({ id: "counter", category: "Counter", role: "CounterClassifier", linkedSlotId: "noun", notes: "No fallback." })
+    );
+
+    assert(!noFallback.firedFallback, "A slot with no fallback should stay empty.");
+    assert(!noFallback.output.getIsComplete(), "A required slot with nothing to fill it is incomplete.");
+
+    console.log("Fallback checks passed.");
+}
+
 /* Mirrors buildLockedSlotMorphemeIds in the practice UI: a slot that resolved to no morpheme
 last time contributes no lock, so it stays free rather than blocking generation. */
 function buildLockedSlotMorphemeIds(
@@ -727,21 +929,34 @@ function runLockedDependencyDemo(): void {
         "{countedNoun} {countedQuantity} {counterClassifier} 주세요",
         "Please give me {countedQuantity} {counterClassifier}{pluralLiteral} {ofLiteral} {countedNoun}",
         [
-            new EngineSlot("countedNoun", "Drink", "CountedNoun", true, ["cafe_related", "drink_counter"], [], 1, null, null, "Cafe drink to order."),
-            new EngineSlot("countedQuantity", "Quantity", "CountedQuantity", false, ["counted_quantity"], [], 0.5, null, null, "Quantity that may be dropped."),
-            new EngineSlot(
-                "counterClassifier", "Counter", "CounterClassifier", true, ["drink_counter"], [], 1,
-                "countedNoun", "counter_generic", "Counter tied to noun and quantity.",
-                [], null, null, null, [], "countedQuantity"
-            ),
-            new EngineSlot(
-                "pluralLiteral", "", "", false, [], [], 1, null, null, "English plural ending.",
-                [], null, null, null, [], "countedQuantity", "literal", "", "s"
-            ),
-            new EngineSlot(
-                "ofLiteral", "", "", false, [], [], 1, null, null, "English preposition.",
-                [], null, null, null, [], "countedQuantity", "literal", "", "of"
-            ),
+            new EngineSlot({ id: "countedNoun", category: "Drink", role: "CountedNoun", allowedTags: ["cafe_related", "drink_counter"], notes: "Cafe drink to order." }),
+            new EngineSlot({ id: "countedQuantity", category: "Quantity", role: "CountedQuantity", isRequired: false, chanceToInclude: 0.5, allowedTags: ["counted_quantity"], notes: "Quantity that may be dropped." }),
+            new EngineSlot({
+                id: "counterClassifier",
+                category: "Counter",
+                role: "CounterClassifier",
+                allowedTags: ["drink_counter"],
+                linkedSlotId: "countedNoun",
+                requiresSlotId: "countedQuantity",
+                fallbackMorphemeId: "counter_generic",
+                notes: "Counter tied to noun and quantity.",
+            }),
+            new EngineSlot({
+                id: "pluralLiteral",
+                kind: "literal",
+                isRequired: false,
+                requiresSlotId: "countedQuantity",
+                literalEnglish: "s",
+                notes: "English plural ending.",
+            }),
+            new EngineSlot({
+                id: "ofLiteral",
+                kind: "literal",
+                isRequired: false,
+                requiresSlotId: "countedQuantity",
+                literalEnglish: "of",
+                notes: "English preposition.",
+            }),
         ],
         true,
         ["request", "counter", "spoken"],
@@ -816,6 +1031,286 @@ function runLockedDependencyDemo(): void {
     console.log("Locked dependency checks passed.");
 }
 
+function runExclusiveSlotDemo(): void {
+    printSection("Excluded By Slot");
+
+    /* The either/or shape: an optional quantity phrase, and a softener that is required but
+    stands down whenever the quantity turned up. Exactly one appears every time — 물 두 잔 주세요
+    or 물 좀 주세요, never both and never neither. */
+    const exclusivePattern = new EnginePattern(
+        "exclusiveRequest",
+        "Request",
+        "{drink} {quantity} {counter} {softener} 주세요",
+        "Please give me {quantity} {counter} {softener} {drink}",
+        [
+            new EngineSlot({ id: "drink", category: "Drink", role: "Object", allowedTags: ["cafe_related", "drink_counter"], notes: "The drink." }),
+            new EngineSlot({ id: "quantity", category: "Quantity", role: "CountedQuantity", isRequired: false, chanceToInclude: 0.5, allowedTags: ["counted_quantity"], notes: "May or may not appear." }),
+            new EngineSlot({
+                id: "counter",
+                category: "Counter",
+                role: "CounterClassifier",
+                allowedTags: ["drink_counter"],
+                linkedSlotId: "drink",
+                requiresSlotId: "quantity",
+                fallbackMorphemeId: "counter_generic",
+                notes: "Leaves with its quantity.",
+            }),
+            new EngineSlot({
+                id: "softener",
+                kind: "literal",
+                literalKorean: "좀",
+                literalEnglish: "a bit of",
+                excludedBySlotId: "quantity",
+                notes: "Stands down whenever a quantity is present.",
+            }),
+        ],
+        true,
+        [],
+        "Either a counted phrase or a softener.",
+        []
+    );
+
+    const exclusiveStructure = createFocusedStructure("exclusiveDemo", [exclusivePattern]);
+    const withQuantity = new Set<string>();
+    const withSoftener = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 300; generationIndex += 1) {
+        const output = generator.generateFromPatternId(exclusiveStructure, "exclusiveRequest");
+
+        assert(output !== null, "The exclusive pattern should generate.");
+
+        const korean = output!.getKorean();
+        const hasQuantity = output!.getResolvedSlotMorphemeIds()["quantity"] !== undefined;
+        const hasSoftener = korean.includes("좀");
+
+        assert(hasQuantity !== hasSoftener, `Exactly one of the two should appear: ${korean}`);
+        assert(output!.getIsComplete(), `Standing down is not a failure: ${korean}`);
+
+        if (hasQuantity) {
+            withQuantity.add(korean);
+        } else {
+            withSoftener.add(korean);
+        }
+    }
+
+    console.log(`With a quantity: ${[...withQuantity].sort()[0]}`);
+    console.log(`With a softener: ${[...withSoftener].sort()[0]}`);
+
+    assert(withQuantity.size > 0, "The quantity branch should occur.");
+    assert(withSoftener.size > 0, "The softener branch should occur.");
+
+    /* The reason is distinguishable from a missing dependency, which is the point of giving it
+    its own name: one is "my companion left", the other is "my rival won". */
+    const orchestrator = new EngineOrchestrator("exclusiveOrchestrator", "Reason check.");
+    let sawExcludedBySlot = false;
+
+    for (let generationIndex = 0; generationIndex < 60 && !sawExcludedBySlot; generationIndex += 1) {
+        const resolved = orchestrator.resolvePattern(
+            exclusivePattern,
+            exclusiveStructure.getMorphemes()
+        );
+
+        if (resolved.resolvedSlots["softener"].exclusionReason === "excludedBySlot") {
+            sawExcludedBySlot = true;
+        }
+    }
+
+    assert(sawExcludedBySlot, "A stood-down slot should report excludedBySlot.");
+    console.log("Excluded-by-slot checks passed.");
+}
+
+function runVariantAxisDemo(): void {
+    printSection("Variant Axes");
+
+    /* 고 싶다 baked into the pattern, with speech level and tense rolled inside it. The
+    construction carries no variants so it always applies; the endings each claim both axes and
+    exactly one survives. English varies on tense only, because English does not mark politeness. */
+    const remove = { target: "currentSlot", type: "removeEnding", value: "다" } as const;
+    const pastMarker = { target: "currentSlot", type: "append", value: "었" } as const;
+
+    function ending(id: string, speechLevel: string, tense: string, suffix: string) {
+        return {
+            id,
+            label: id,
+            korean: id,
+            kind: "ending" as const,
+            canChangeHostWord: true,
+            variants: { speechLevel, tense },
+            notes: `${speechLevel} ${tense}`,
+            rules: [{
+                id: "default",
+                priority: 100,
+                conditions: [{ target: "currentSlot" as const, type: "categoryIs" as const, values: ["Action"] }],
+                operations: tense === "past"
+                    ? [remove, pastMarker, { target: "currentSlot" as const, type: "append" as const, value: suffix }]
+                    : [remove, { target: "currentSlot" as const, type: "append" as const, value: suffix }],
+                notes: "",
+            }],
+        };
+    }
+
+    const variantDefinitions = [
+        {
+            id: "wantToConstruction",
+            label: "Want To",
+            korean: "고 싶다",
+            kind: "conjugation" as const,
+            canChangeHostWord: true,
+            notes: "Baked into the pattern, so it claims no axis and always applies.",
+            rules: [{
+                id: "default",
+                priority: 100,
+                conditions: [{ target: "currentSlot" as const, type: "categoryIs" as const, values: ["Action"] }],
+                operations: [remove, { target: "currentSlot" as const, type: "append" as const, value: "고 싶다" }],
+                notes: "",
+            }],
+        },
+        ending("variantCasualPresent", "casual", "present", "어"),
+        ending("variantPolitePresent", "polite", "present", "어요"),
+        ending("variantFormalPresent", "formal", "present", "습니다"),
+        ending("variantCasualPast", "casual", "past", "어"),
+        ending("variantPolitePast", "polite", "past", "어요"),
+        ending("variantFormalPast", "formal", "past", "습니다"),
+    ];
+
+    const variantPattern = new EnginePattern(
+        "wantToDrill",
+        "Preference",
+        "{subject}는 음악을 {action}",
+        "{subject} want to hear music",
+        [
+            new EngineSlot({ id: "subject", category: "Pronoun", role: "Subject", allowedTags: ["first_person"], notes: "" }),
+            new EngineSlot({
+                id: "action",
+                category: "Action",
+                role: "PredicateAction",
+                allowedTags: ["hearing_action"],
+                alterationDefinitionIds: [
+                    "wantToConstruction",
+                    "variantCasualPresent", "variantPolitePresent", "variantFormalPresent",
+                    "variantCasualPast", "variantPolitePast", "variantFormalPast",
+                ],
+                notes: "",
+            }),
+        ],
+        true,
+        [],
+        "Variant axis demo.",
+        [],
+        { "tense:past": "{subject} wanted to hear music" }
+    );
+
+    const drillProfile = new EngineGenerationProfile({
+        id: "variantDrill",
+        kind: "register",
+        variants: { speechLevel: ["casual", "polite", "formal"], tense: ["present", "past"] },
+    });
+
+    const variantStructure = new EngineStructure(
+        "variantDemo",
+        featureDemoStructure.getMorphemes(),
+        [variantPattern],
+        true,
+        "Variant axis demo.",
+        [drillProfile]
+    );
+
+    const seen = new Map<string, string>();
+
+    for (let generationIndex = 0; generationIndex < 400; generationIndex += 1) {
+        const output = generator.generateFromPatternId(
+            variantStructure, "wantToDrill", variantDefinitions, {}, "variantDrill"
+        );
+
+        assert(output !== null, "The variant drill should generate.");
+        seen.set(output!.getKorean(), output!.getEnglish());
+    }
+
+    for (const [korean, english] of [...seen].sort()) {
+        console.log(`  ${korean}  —  ${english}`);
+    }
+
+    /* Exactly one ending, never two stacked. */
+    for (const korean of seen.keys()) {
+        assert(!korean.includes("어욥"), `Two endings stacked: ${korean}`);
+        assert(!korean.includes("요습"), `Two endings stacked: ${korean}`);
+    }
+
+    /* One roll drives the pronoun and the ending, so they cannot disagree. */
+    for (const korean of seen.keys()) {
+        if (korean.startsWith("저")) {
+            assert(!korean.endsWith("싶어") && !korean.endsWith("싶었어"), `저 with a plain ending: ${korean}`);
+        }
+
+        if (korean.startsWith("나") || korean.startsWith("우리")) {
+            assert(!korean.endsWith("니다") && !korean.endsWith("어요"), `나 with a deferential ending: ${korean}`);
+        }
+    }
+
+    /* A profile that varies tense while saying nothing about speech level must still find its
+    endings. Testing every group a definition claims would match none of them and leave the verb
+    unconjugated, which is the trap this covers. */
+    const tenseOnlyProfile = new EngineGenerationProfile({
+        id: "tenseOnlyDrill",
+        kind: "custom",
+        variants: { tense: ["present", "past"] },
+    });
+
+    const tenseOnlyStructure = new EngineStructure(
+        "tenseOnlyDemo",
+        featureDemoStructure.getMorphemes(),
+        [variantPattern],
+        true,
+        "Tense rolled, speech level left alone.",
+        [tenseOnlyProfile]
+    );
+
+    const tenseOnlyForms = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 200; generationIndex += 1) {
+        const output = generator.generateFromPatternId(
+            tenseOnlyStructure, "wantToDrill", variantDefinitions, {}, "tenseOnlyDrill"
+        );
+
+        assert(output !== null, "The tense-only drill should generate.");
+        tenseOnlyForms.add(output!.getKorean());
+    }
+
+    for (const korean of tenseOnlyForms) {
+        /* An unconjugated dictionary form means nothing matched. */
+        assert(!korean.endsWith("싶다"), `No ending applied: ${korean}`);
+        assert(!korean.includes("어욥"), `Two endings stacked: ${korean}`);
+    }
+
+    assert(
+        [...tenseOnlyForms].some((korean) => korean.includes("었")),
+        "Rolling tense alone should still reach the past endings."
+    );
+
+    console.log(`Tense-only profile produced ${tenseOnlyForms.size} forms, all conjugated.`);
+
+    /* English follows tense and ignores speech level — the point of keying the template map on
+    one axis rather than the pair. The rendered strings still differ by subject, since 저희 is "we"
+    and 저 is "I", so the assertion is on the template's verb phrase rather than the whole line. */
+    const presentForms = [...seen].filter(([korean]) => !korean.includes("었"));
+    const pastForms = [...seen].filter(([korean]) => korean.includes("었"));
+
+    assert(
+        presentForms.every(([, english]) => english.includes("want to hear")),
+        "Every present form should use the base English template."
+    );
+    assert(
+        pastForms.every(([, english]) => english.includes("wanted to hear")),
+        "Every past form should use the tense:past English template."
+    );
+
+    /* Three speech levels x two tenses x two pronouns admitted per level. */
+    assert(presentForms.length === 6, `Expected 6 present forms, saw ${presentForms.length}.`);
+    assert(pastForms.length === 6, `Expected 6 past forms, saw ${pastForms.length}.`);
+
+    console.log("Variant axis checks passed.");
+}
+
 function runVariationDemo(): void {
     printSection("Variation Test");
 
@@ -886,12 +1381,16 @@ function runVariationDemo(): void {
 }
 
 printHeader("FEATURES TEST");
-runSemanticFrameDemo();
-runRegisterDemo();
-runNaturalnessDemo();
+runSlotFieldsDemo();
+runExclusionReasonDemo();
+runGenerationProfileDemo();
+runSpeechLevelDemo();
 runExplicitMorphemeDemo();
 runDependentSlotDemo();
 runLiteralSlotDemo();
+runFallbackDemo();
 runLockedDependencyDemo();
+runExclusiveSlotDemo();
+runVariantAxisDemo();
 runVariationDemo();
 console.log("\nAll feature control tests passed.");
