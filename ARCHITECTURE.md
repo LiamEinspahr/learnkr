@@ -1,0 +1,551 @@
+# LearnKR — Architecture Overview
+
+A private, single-user Korean-language study app. It combines ordinary study tooling
+(vocabulary table, grammar notes, categories, resources, Hangul character reference) with
+a **sentence generation engine** that composes grammatically correct Korean sentences from
+configurable patterns, a morpheme lexicon, and rule-driven morphology.
+
+The engine is roughly 40% of the code and essentially all of the interesting design. The rest
+of the app is a conventional React + Firestore CRUD shell.
+
+---
+
+## 1. Stack and tooling
+
+| Concern | Choice |
+|---|---|
+| Framework | React 19, function components + hooks only |
+| Build | Vite 8, TypeScript ~6.0 (`tsc -b && vite build`) |
+| Routing | react-router-dom 7, `BrowserRouter`, flat route table in `App.tsx` |
+| Backend | Firebase — Auth (Google popup) + Firestore. No custom server. |
+| Hosting | Firebase Hosting, SPA rewrite `**` → `/index.html`, serves `dist/` |
+| Styling | CSS Modules per component (`X.module.css`) + two globals |
+| Rich text | TipTap 3 (Daily Notes editor only) |
+| Admin scripts | Node ESM `.mjs` under `scripts/`, `firebase-admin` |
+| Tests | No test framework. Hand-rolled assertion scripts run through Vite SSR + Node. |
+
+**Module style:** ESM, `verbatimModuleSyntax` on — so `import type { … }` is mandatory for
+type-only imports. Default exports were deliberately removed from the engine (commit
+`f9b9281`); engine modules use named exports, while React page/component modules keep
+`export default`.
+
+### Commands
+
+```bash
+npm run dev            # Vite dev server
+npm run build          # tsc -b && vite build
+npm run lint           # eslint
+npm run engine:test:all # hangul + resolvePattern + feature-control suites
+```
+
+The `engine:test*` scripts bundle a TS entry point via Vite SSR into `.engine-test/` and run
+it with plain Node. That is the only reason `scripts/engine-test.vite.config.mjs` exists.
+
+### Local vs production Firebase
+
+`src/lib/firebase.ts` picks emulators automatically: **any hostname that is not
+`learnkr-3f4f5.web.app` / `.firebaseapp.com` connects to local emulators** (Auth `:9099`,
+Firestore `:8080`, UI `:4000`). So `localhost` dev always runs against emulator data, and the
+"already connected" error on hot reload is swallowed by `ignoreAlreadyConnectedError`.
+
+---
+
+## 2. Repository layout
+
+```
+src/
+  main.tsx                  # ReactDOM root → StrictMode → BrowserRouter → App
+  App.tsx                   # auth gate + route table
+  global.css, index.css     # CSS custom properties (dark theme), shared .page/.card
+
+  components/               # shared, page-agnostic UI
+    modal/                  # generic Modal (Escape, backdrop, header/body/footer slots)
+    primary-header/         # top nav
+    secondary-header/       # per-page toolbar
+    search-bar/
+
+  config/authConfig.ts      # ALLOWED_EMAIL — the whole authorization model
+
+  lib/firebase.ts           # app/auth/db singletons + emulator wiring
+
+  services/                 # one module per Firestore collection; no React inside
+    authService.ts vocabularyService.ts notesService.ts categoriesService.ts
+    dailyNotesService.ts resourcesService.ts engineService.ts firestoreUtils.ts
+
+  types/                    # app-level domain types (NOT engine types)
+    VocabWord.ts Column.ts HonorificLevel.ts ProficiencyLevel.tsx ResourceCategory.ts
+    notes/                  # discriminated union of 7 note kinds
+
+  pages/<name>-page/        # one folder per route (see §6 for the convention)
+
+  engine/                   # the sentence engine — see §4
+    structure/              # data model (nouns)
+    cycle/                  # the pipeline (verbs)
+    hangul/                 # pure Hangul syllable math
+    defaults/               # shipped Korean rule + lexicon payload
+    test-data/              # fixtures AND the executable test suites
+
+scripts/                    # one-off firebase-admin maintenance scripts
+```
+
+**Naming convention that carries meaning:** inside `src/engine/`, `structure/` holds inert
+data classes and types; `cycle/` holds the things that *do* something. A file's directory tells
+you whether it has behaviour.
+
+---
+
+## 3. Auth, authorization, and the data model
+
+### Auth
+Single-user by construction. `App.tsx` subscribes to `listenToAuthChanges`, and:
+- no user → `<LoginPage />` (Google popup sign-in)
+- user whose `email !== ALLOWED_EMAIL` → hardcoded "Access denied" screen
+- otherwise → the app
+
+This is client-side only. Real enforcement would be Firestore security rules; the app assumes
+one owner.
+
+### Firestore shape
+
+Everything is namespaced under the user document. Document ids are stringified numeric ids
+(the app generates ids as `Date.now()`-ish numbers), except the engine which uses one fixed doc.
+
+```
+users/{uid}/vocabularyWords/{wordId}
+users/{uid}/notes/{noteId}
+users/{uid}/dailyNotes/{noteId}
+users/{uid}/categories/{categoryId}
+users/{uid}/resourceCategories/{categoryId}
+users/{uid}/engineConfig/current      ← the entire engine config as ONE document
+```
+
+`engineConfig/current` is a deliberate choice: patterns, morphemes, alteration rules, profiles,
+templates and config lists are edited together and must stay consistent, so they are written as
+a single atomic document rather than a collection.
+
+### Service layer contract
+
+Every service module is a thin, React-free wrapper: build a `doc`/`collection` ref from
+`userId`, `getDocs`/`setDoc`/`deleteDoc`, and pipe reads through
+`normalizeFirestoreDates()` (`firestoreUtils.ts`), which recursively converts Firestore
+`Timestamp` → JS `Date` so the rest of the app never sees a Timestamp.
+
+`engineService.ts` is the exception in size: it owns explicit `serializeX` / `deserializeX`
+functions per engine type, plus **all backwards-compatibility migration for stored configs**
+(see §4.8).
+
+---
+
+## 4. The Engine
+
+### 4.1 The mental model
+
+A sentence is produced by filling **slots** in a **pattern** with **morphemes** from a lexicon,
+then running **alteration** rules that conjugate verbs and attach particles, then rendering
+Korean and English **templates**.
+
+```
+EnginePattern
+  koreanTemplate:  "{person}{topicParticle} {drink}{objectParticle} {verb}"
+  englishTemplate: "{person} {verb} {drink}"
+  slots: [ EngineSlot, … ]        ← declarative constraints, one per {placeholder}
+
+EngineMorpheme[]  (the lexicon: 커피 / 먹다 / 저 / 잔 …)
+EngineAlterationDefinition[]  (conjugations, particles, endings — data, not code)
+EngineGenerationProfile[]     (context filters: "café, polite, past tense")
+```
+
+Templates use `{slotId}` placeholders. `EngineRenderer` substitutes them; an excluded slot
+renders as `""` and spacing is normalized afterwards.
+
+### 4.2 The pipeline — `src/engine/cycle/`
+
+Four classes, called in a strict order:
+
+```
+EngineGenerator          ← entry point; picks pattern, rolls variants
+   └─ EngineOrchestrator ← resolves slots → morphemes (the fold)
+        └─ EngineAlteration ← mutates the resolved Korean (conjugation/particles)
+   └─ EngineRenderer     ← substitutes into templates, normalizes spacing
+   → EngineOutput
+```
+
+**`EngineGenerator`** (`generateFromStructure` / `generateFromPatternId`)
+1. Bail if the structure is disabled.
+2. Resolve the active `EngineGenerationProfile` by id, if one was passed.
+3. Pick a pattern — random enabled, narrowed by the profile. *If the profile narrows to zero
+   patterns it falls back to the unfiltered set*: an over-tight profile should yield a less apt
+   sentence, never no sentence.
+4. **`rollVariants(profile)` — the single random decision that matters.** One value per variant
+   group (e.g. `{ speechLevel: "polite", tense: "past" }`), rolled once, before anything
+   resolves. Everything downstream *reads* this rather than rolling for itself, which is what
+   makes 저는 … 먹어 (humble pronoun + casual ending) structurally unrepresentable.
+5. Delegate to orchestrator → alteration → renderer, wrap in `EngineOutput`.
+
+**`EngineOrchestrator.resolvePattern`** — a **fold, not a map**. Each slot is handed a
+`SlotResolutionContext` carrying what earlier slots already resolved to, because linked
+agreement and dependency checks need to read backwards. Per slot, `resolveSlot` runs these
+gates in order:
+
+1. `areSlotDependenciesMet` — `requiresSlotId` present? `linkedSlotId` present? Fails closed.
+   This overrides `isRequired`, because a slot required *within a phrase* that itself dropped
+   is only required relative to that phrase.
+2. `excludedBySlotId` — the inverse: stand down if the named rival made it in.
+3. Suppression — if a *lock* pinned this slot's rival, the rival is forced out.
+4. Inclusion — locked, or forced by a lock's requires-chain, or `isRequired`, or
+   `Math.random() < chanceToInclude`.
+5. Literal short-circuit — a `kind: "literal"` slot carries its own text and cannot fail.
+6. Morpheme selection → `findMorphemeForSlot`.
+
+Every path returns a `ResolvedEngineSlot`; nothing is re-derived by the caller.
+
+**Morpheme selection** (`findMorphemeForSlot`) is deliberately two steps —
+`selectMorphemeForSlot`, then `findFallbackMorphemeForSlot` — so that *however* selection came
+up empty (exhausted pool, or a link that found no agreeing partner), the fallback still gets
+its turn. Collapsing them once left every linked slot's fallback unreachable.
+
+Eligibility splits into two functions with different override semantics:
+
+- `doesMorphemeMatchSlotStructure` — enabled, category match, number system, numeric range.
+  **Never overridable.**
+- `doesMorphemeMatchSlotTagRules` — `allowedTags` (must match *all*), `blockedTags`.
+
+> **Core rule:** naming a morpheme — via `allowedMorphemeIds` or `fallbackMorphemeId` —
+> overrides tag rules but never structure. A fallback with a blocked tag fires; a fallback of
+> the wrong category does not.
+
+Link agreement intersects the two morphemes' **full tag lists** (`getSharedTags(...) > 0`).
+That is only safe because counters carry nothing but their `*_counter` tags — linking two
+content words would need namespace-scoped agreement.
+
+**`EngineAlteration.alterResolvedSlots`** runs over the resolved slots after resolution:
+
+- Only slots with `needsAlteration && isIncluded && morpheme !== null` are touched.
+- `selectAlterationDefinitions` filters the slot's listed definition ids against
+  `activeVariants`: definitions claiming **no** variant group always apply (particles,
+  attributives); definitions claiming groups contribute **exactly one per group**, the one
+  matching the roll. Then they are sorted by `getVariantGroupOrder` so a *construction*
+  (rank 10) lands before the *ending* that closes it (rank 20).
+- Within a definition, rules are sorted by `priority` and **the first matching rule wins**
+  (irregulars get low priority numbers, `default` gets 100).
+- Each rule's operations are applied to the target's `korean` string.
+
+Targets are `currentSlot` | `linkedSlot` | `previousSlot`. `previousSlot` is not the literal
+neighbour: it walks backwards to the nearest slot that is *included and holds a morpheme*,
+skipping dropped slots and literals — because reading a batchim off an empty string is wrong,
+and a literal has no morpheme for a rule to inspect. Writing to a non-`currentSlot` target
+requires `canChangeHostWord: true` on the definition.
+
+**`EngineRenderer`** — regex-substitutes `{slotId}`, then `normalizeSpacing` (collapse
+whitespace, pull punctuation tight, drop a leading punctuation mark, trim).
+
+### 4.3 The data model — `src/engine/structure/`
+
+`EngineStructure` is the root aggregate: morphemes, patterns, generation profiles,
+naturalness tags, exactly one `EngineVariationControl`, and four template lists.
+
+| Type | Purpose |
+|---|---|
+| `EngineMorpheme` | One lexicon entry. `korean`, `english`, `category`, `tags[]`, `formalities[]`, `numberSystem`, `numericValue`. |
+| `EnginePattern` | Korean + English template, ordered `EngineSlot[]`, `constructionType`, tags, and `englishTemplatesByVariant`. |
+| `EngineSlot` | The declarative constraint set for one placeholder. ~19 fields. |
+| `EngineAlterationDefinition` | A named morphological transform, as *data*: `rules[] → { conditions[], operations[] }`. |
+| `EngineGenerationProfile` | A context filter + the variant axes it permits. |
+| `EngineVariationControl` | Practice-time only: `hideMode` + `lockedSlotIds`. |
+| `ResolvedEngineSlot` / `ResolvedEnginePattern` | Intermediate results (plain types, not classes). |
+| `EngineOutput` | Final: korean, english, patternId, resolvedSlotMorphemeIds, isComplete. |
+
+**Open vocabularies.** `EngineMorphemeCategory`, `EngineSlotRole` and `EngineConstructionType`
+are all `= string`. Their allowed values live in the `configLists` map persisted with the
+config and edited in the UI's "Config Lists" tab — so adding a category is data entry, not a
+code change. Only `EngineMorphemeFormality` (`casual|formal|honorific|neutral|polite|slang`),
+`EngineNumberSystem` (`native|sino`) and `EngineSlotKind` (`morpheme|literal`) are closed unions.
+
+**Field-bag construction.** `EngineSlot`, `EngineMorpheme` and `EngineGenerationProfile` are
+built from an input object, not positional args:
+
+```ts
+type EngineSlotInput = Partial<EngineSlotFields> & Pick<EngineSlotFields, "id"> & { …legacy }
+```
+
+`XFields.ts` is the *single* declaration of what the thing is; the class consumes it and
+`toFields()` serializes back to it, and pattern templates store the same shape. Adding a slot
+field is one edit. Legacy-field migration lives in the **constructor**, beside the field it
+migrates, so it is testable and so persistence doesn't need to know about it.
+
+### 4.4 Slot vocabulary (the important half of the engine)
+
+```ts
+kind: "morpheme" | "literal"      // literal carries literalKorean/literalEnglish directly
+category, role                    // structural identity
+isRequired, chanceToInclude       // inclusion
+allowedTags[], blockedTags[]      // tag gate: allowedTags must ALL match
+allowedMorphemeIds[]              // name morphemes outright; overrides tag rules
+fallbackMorphemeId                // escape hatch when the pool is empty
+linkedSlotId                      // must agree (shared tag) with that slot's morpheme
+requiresSlotId                    // cannot appear without that slot
+excludedBySlotId                  // cannot appear WITH that slot
+requiredNumberSystem, min/maxNumericValue
+alterationDefinitionIds[]         // the transforms this slot can take
+```
+
+Three of these encode most of the grammar:
+
+- **`requiresSlotId`** fixed a latent bug, not a feature: independent `chanceToInclude` rolls
+  could drop an optional quantity while its counter stayed (책 권). It establishes the invariant
+  **`isIncluded: true` ⟹ `morpheme !== null`** (for morpheme slots) — the included-but-empty
+  phantom is gone.
+- **`excludedBySlotId`** makes either/or phrasings: pair an optional slot with a required one
+  excluded by it and you get exactly one of the two, every time — 물 두 잔 주세요 *or* 물 좀 주세요.
+- **Literal slots** are how English glue works without polluting the lexicon.
+  `Please give me {q} {counter}{pluralS} {ofWord} {noun}` renders "three cups of coffee" or
+  "coffee", never "of coffee" — because `{ofWord}` is a literal that `requiresSlotId`s the
+  quantity. **Boundary:** literals can conditionally *add* text; they cannot *transform* it.
+  Irregular plurals, a/an, and English word order still need a real English alteration pass.
+
+### 4.5 Variants — how one pattern becomes many exercises
+
+```ts
+type EngineVariantSelection = Record<string, string>   // rolled: { speechLevel: "polite" }
+type EngineVariantOptions   = Record<string, string[]> // offered: { tense: ["past","present"] }
+```
+
+Groups are **open strings**, not fixed fields. Two hardcoded axes was exactly the shape that
+made the old `EngineSemanticFrame` / `EngineRegisterProfile` split impossible to extend — a
+third axis meant a third class. Here a third axis is data.
+
+The flow: profile declares `variants` → `rollVariants` picks one value per group → the
+selection drives (a) which morphemes are admitted via `doesProfileAllowMorpheme`, (b) which
+alteration definition fires per group, (c) which English template is used.
+
+Two findings baked into this design:
+
+- **Tense does not compose with speech level.** 갔 + AEO gives 갔아요 — 았/었 is itself an AEO
+  product and re-harmonises. So endings must *enumerate* tense × level (9 definitions); only
+  *constructions* chain.
+- **English marks tense, not politeness.** So 9 Korean forms need only 3 English templates.
+  `EnginePattern.englishTemplatesByVariant` is keyed `"group:value"` (`"tense:past"`), checked
+  group by group, falling back to `englishTemplate`.
+
+A design decision worth knowing: **one construction per pattern, baked in — not a construction
+pool.** It kills the English-literal combinatorics, makes invalid combinations unwritable, and
+cuts verification cost. Tense and speech level roll *inside* the pattern.
+
+### 4.6 Generation profiles
+
+One class, `kind: "semantic" | "register" | "custom"` — the kind is only a grouping label in
+the editor and carries no behaviour. A profile holds `variants` plus preferred/blocked lists
+for tags, categories, naturalness tags, pattern tags and construction types.
+
+The filtering logic lives in `EngineGenerationProfileFilter.ts` as pure functions
+(`doesProfileAllowPattern`, `doesProfileAllowMorpheme`, `rollVariants`,
+`getSelectedSpeechLevel`) — deliberately extracted, because it used to live *inside the test
+file*, meaning the tests asserted on functions defined thirty lines above them.
+
+Two asymmetries to remember: **an empty preference list is not a rejection** (it means "I don't
+narrow this"), and blocks always win over preferences.
+
+Speech level is a filter on vocabulary as well as a choice of ending. `EngineMorpheme` carries
+`formalities: EngineMorphemeFormality[]` — 저 declares `["polite","formal"]`, 나 declares
+`["casual"]`, and the vast neutral majority (커피 is 커피 however politely you ask) declares
+**nothing**, which means "suits all".
+
+### 4.7 Hangul — `src/engine/hangul/Hangul.ts`
+
+Pure exported functions, no engine types. A Hangul syllable is one code point composed from
+three indices (initial / medial / final), so everything here is arithmetic, not string matching.
+
+`decomposeSyllable` `composeSyllable` `getLastSyllableIndex` `replaceLastSyllable`
+`getFinalBatchim` `hasFinalBatchim` `getPredicateStem` `getStemBatchim`
+`attachFinalConsonant` `removeFinalBatchim` `replaceFinalBatchim` `removeEnding`
+`getLastVowel` `getAEOConnector` `applyAEO`
+
+**The key domain function is `getStemBatchim`**: it strips a trailing 다 *first*, so 먹다 has
+batchim ㄱ even though the word ends in a vowel. Every rule that asks about batchim means the
+stem. The morpheme editor and the rule engine both read a word through this function, so they
+can never reach different conclusions about the same Korean.
+
+`applyAEO` implements the 아/어 contraction table — vowel harmony (ㅏ/ㅗ → 아, else 어), the
+하 → 해 special case, the ㅡ contraction that looks at the *preceding* vowel (아프 → 아파,
+쓰 → 써), and the ㅗ+아→ㅘ / ㅜ+어→ㅝ / ㅣ+어→ㅕ / ㅚ+어→ㅙ / ㅏ+아→ㅏ merges.
+
+This module was extracted out of `EngineAlteration` (which went 778 → ~280 lines) precisely
+because these are the fiddliest rules in the project and needed to be directly testable.
+
+### 4.8 Persistence and migration — `engineService.ts`
+
+`fetchEngineConfig(uid)` / `saveEngineConfig(uid, payload)` read and write the single
+`engineConfig/current` document, with explicit serialize/deserialize per type and a final
+`removeUndefinedValues` pass (Firestore rejects `undefined`).
+
+Slots and morphemes serialize via `toFields()` — **their stored shape is their own field bag**,
+so adding a field needs no edit in the service.
+
+Migrations are handled in three tiers, all read-only-on-load and never written back:
+
+| Old shape | New shape | Handled in |
+|---|---|---|
+| `semanticFrames[]` + `registerProfiles[]` | one `generationProfiles[]` | `deserializeGenerationProfiles` |
+| `variationControls[]` (a list) | one `variationControl` | `deserializeVariationControl` |
+| slot `alterationDefinitionId` (singular) | `alterationDefinitionIds[]` | `EngineSlot` constructor |
+| morpheme `formality` (single), `hasBatchim` | `formalities[]`, derived batchim | `EngineMorpheme` constructor |
+| definition `register` | `variants: { speechLevel }` | `getDefinitionVariants` |
+| profile `registers` / `preferredFormalities` | `variants` | `EngineGenerationProfile` ctor |
+
+Once a migrated document is saved again, only the new keys are written.
+
+### 4.9 Tests
+
+There is no test runner. `src/engine/test-data/` holds both fixtures and three executable
+suites, each bundled by Vite SSR and run by Node, throwing on failure:
+
+- `hangulTest.ts` — ~61 table-driven checks over the 아/어 table, batchim surgery, irregulars.
+- `resolvePatternTest.ts` — generates every fixture pattern, plus alteration-chaining smoke tests.
+- `engineFeatureControlTest.ts` (~1400 lines) — the real regression suite. One `run*Demo()`
+  per feature: generation profiles, speech level, explicit morphemes, dependent slots, literal
+  slots, exclusion reasons, slot fields, fallbacks, locked dependencies, exclusive slots,
+  variant axes, variation control.
+
+Because `Math.random()` has no injection seam yet, several of these assert over 200–300
+iteration loops rather than deterministically.
+
+---
+
+## 5. The Engine page — `src/pages/engine-page/EnginePage.tsx`
+
+~3400 lines in one file, and the single largest thing in the repo. It is a full CRUD editor
+for the entire engine config plus a practice drill, split into two main tabs:
+
+**Practice tab** — pick a generation profile and either a specific pattern or "random",
+generate, and inspect. Backed by `EngineVariationControl`:
+- `hideMode` (`off | hideKorean | hideEnglish | hideRandom`) masks one side for recall drilling;
+  the side is decided once per generation and stored on the output so revealing doesn't reshuffle.
+- `lockedSlotIds` pins slots to whatever they resolved to on the **previous** output
+  (`buildLockedSlotMorphemeIds`), so regenerating varies only the rest. A slot not present in
+  the last output can't be locked — but an *existing* lock stays clickable, or a slot that
+  dropped out could never be unchecked again.
+- Both only apply when a specific pattern is selected, never to a random one.
+
+**Config tab** — four sub-tabs (Patterns / Morphemes / Alteration Rules / Config Lists) with
+modal editors: `PatternEditorModal` (+ `SlotEditorCard`, `AlterationChainPicker`),
+`MorphemeEditorModal`, `AlterationEditorModal` (+ `RuleEditorCard`, `ConditionEditor`,
+`OperationEditor`), `GenerationProfileEditorModal`.
+
+Notable page mechanics:
+
+- **State is a pile of `useState` lists**, seeded from `engineStructureTestData`, then replaced
+  by the Firestore config on mount. An `EngineStructure` is rebuilt with `useMemo` from those
+  lists on every change and handed to the generator.
+- **Debounced autosave**: a 600 ms `setTimeout` on every config dependency, guarded by a
+  `hasLoadedEngineConfig` ref so the initial load doesn't immediately write back. Status is
+  surfaced as `loading | ready | saving | saved | error`.
+- **First-run bootstrap**: if no saved config exists, the in-memory defaults are written up.
+- **Template reconciliation strip** — the pattern editor diffs `{placeholders}` in both
+  templates against declared slot ids in both directions: placeholders with no slot (one click
+  adds them all), and slots referenced by no template. That second direction is how a mistyped
+  `{countedNounn}` becomes visible instead of silently rendering empty.
+- **Derived batchim display** — `describeBatchim()` reads a morpheme through the same
+  `getStemBatchim` the rules use, so the editor shows the engine's conclusion rather than a
+  hand-entered boolean.
+- **Four template kinds** (`morpheme`, `pattern`, `alteration`, `construction`) let you save a
+  configured item as a reusable starting point; `TemplateListBlock` lists and deletes them, and
+  "Save Current As" warns explicitly when it would overwrite an existing id.
+
+---
+
+## 6. The rest of the app — page conventions
+
+Every route follows the same folder shape:
+
+```
+pages/<name>-page/
+  <Name>Page.tsx            # container: data loading, orchestration
+  <Name>Page.module.css
+  reducer/
+    <Name>PageState.ts      # State type + Action discriminated union
+    <Name>PageReducer.ts    # pure reducer + initial state
+  ui/<child-component>/     # presentational children, each with its own .module.css
+  data/                     # static seed/reference data
+```
+
+Pages use `useReducer` for domain state and plain `useState` for modal open/close flags. Data
+flow is uniformly: `useEffect` on mount → `auth.currentUser` → `fetchX(user.uid)` →
+`dispatch({ type: "SET_X" })`, and mutations write to Firestore *and* dispatch locally.
+
+| Route | What it is |
+|---|---|
+| `/` | Home |
+| `/vocabulary` | Configurable-column table of `VocabWord` with add/modify/delete + column settings. `VocabWord` is heavily annotated (part of speech, sentence role, verb type, usage profile, English placement, semantic/object tags) — the metadata the engine's lexicon grew out of. |
+| `/notes` | Grammar notes. `Note` is a 7-way discriminated union on `type` (abbreviation, conjugation, hanja, idiom, particle, vernacular, syntax), each extending `BaseNote`. |
+| `/dailynotes` | Freeform journal entries with a TipTap rich-text editor. |
+| `/categories` | Category → Subcategory → Word tree. |
+| `/characters` | Hangul reference: stroke-order and tongue-position diagrams plus audio, resolved by convention in `data/characterAssets.ts` (`/character-assets/{folder}/…`) from `public/`. |
+| `/resources` | Curated link directory with sidebar + search. |
+| `/engine` | §5. |
+
+---
+
+## 7. Code conventions
+
+Consistent enough across the engine that they read as house style:
+
+- **Full-word names, no abbreviations.** `alterationDefinitionIds`, not `altDefIds`.
+- **Explicit getters/setters on every field.** Java-flavoured, ~289 accessors across
+  `structure/`. Private fields, alphabetically ordered.
+- **Guard-clause style** — early returns over nested conditionals; the engine has almost no
+  `else`.
+- **Comments explain *why*, in prose.** Block comments above a function state the decision and
+  what went wrong without it, often with a Korean example (`먹다 -> 먹어요`). They are the design
+  record; read them before changing engine behaviour.
+- **Predicate naming**: `doesX`, `isX`, `shouldX`, `hasX`, `getX`, `findX` (nullable), `buildX`,
+  `pickX`.
+- **`null` for absent domain values, `undefined` only for optional params.**
+- **Data over code**: morphology is JSON-shaped `EngineAlterationDefinition`s, not TypeScript
+  branches. Adding a conjugation is authoring data in the UI.
+- **All randomness funnels through one `pickRandomFrom`** per class, so seeding later is a
+  single-method change.
+
+---
+
+## 8. Known open items
+
+Carried forward from the architecture review; useful context when proposing changes.
+
+- **English alteration pass is missing.** Literal slots conditionally add English text but
+  cannot transform it. A real pass needs three things the Korean one lacks: `field:
+  "korean" | "english"` on operations, new conditions (`numericValueAtLeast`,
+  `startsWithVowel`), and **`namedSlot` targeting** — `previousSlot` is positional in *Korean*
+  order and English word order differs.
+- **Condition builder** is planned as a recursive tree (`{ type: "all"|"any"|"not",
+  conditions }`), shipping DNF first — explicitly *not* a formula string.
+- **Nesting** (clause + 는 것(은/이/을) + clause) is deliberately last: it needs a depth cap,
+  cross-boundary alteration, upward `isComplete` propagation, and English *restructuring*
+  (먹는 것을 좋아해요 → "like eating"). Nesting with a naive English renderer is worse than none.
+- **Morpheme senses** — 쓰다 "write" vs "bitter" share only `korean` and irregular class. Cheap
+  interim is an optional `lexemeId`; do the full lexeme/sense split when homographs actually hurt.
+- `Math.random()` is uncontrolled in `EngineGenerator`, so tests stay probabilistic.
+- Morpheme lookup is O(slots × morphemes) per generation; a `Map` built once per
+  `resolvePattern` fixes it.
+- `EngineAlteration` defaults to the full Korean payload, so `undefined` means "all built-in
+  rules", not "none" — and the orchestrator constructs it internally while the generator uses
+  injection, which blocks adding a second (English) pass cleanly.
+- `normalizeSpacing` strips only one leading punctuation mark (`^[,.!?]\s*`, no `+`).
+- `EnginePatternTemplate` / `EngineConstructionTemplate` still carry
+  `preferredSemanticFrameIds` / `preferredRegisterProfileIds` from before the profile merge;
+  they are stored but unused by the engine.
+
+---
+
+## 9. Korean glossary (for reading the code)
+
+| Term | Meaning |
+|---|---|
+| **batchim** (받침) | The final consonant of a syllable. Drives almost every particle and ending choice. |
+| **stem** | A predicate minus its dictionary-form 다. `먹다` → `먹`. |
+| **AEO** (아/어) | The connective vowel attached to a stem, chosen by vowel harmony, with a table of contractions. |
+| **particle** | A postposition marking grammatical role: 은/는 topic, 이/가 subject, 을/를 object, 으로/로 instrument. Form depends on the host's batchim. |
+| **speech level / register** | 반말 casual, 해요 polite, 합니다 formal. Marked on the verb ending *and* on pronoun choice (나 vs 저). |
+| **counter / classifier** | A measure word required with a number: 잔 for cups, 권 for books. Must agree with the counted noun — this is what `linkedSlotId` exists for. |
+| **native vs sino numbers** | Two number systems; each counter demands one. `requiredNumberSystem`. |
+| **irregular classes** | ㄷ (듣다 → 들어요), ㅂ (춥다 → 추워요), ㅡ (아프다 → 아파요). Tagged on morphemes (`digeut_irregular`, `bieup_irregular`) and matched by low-priority rules. |
+| **attributive** | A verb/adjective form that modifies a noun: 먹는, 예쁜, 좋은. |

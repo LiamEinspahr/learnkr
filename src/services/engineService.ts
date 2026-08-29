@@ -36,10 +36,13 @@ export type EngineConfigPayload = {
     configLists: EngineConfigListMap;
 };
 
-type EngineConfigDocument = {
-    patterns: EnginePatternData[];
-    morphemes: EngineMorphemeData[];
-    alterationDefinitions: EngineAlterationDefinition[];
+/* Every list is optional because this same type describes two things: a document read back from
+Firestore, and an Import/Export file that may carry only the sections the user picked. Every
+read below already guards with ?? for the first reason, so the second costs nothing. */
+export type EngineConfigDocument = {
+    patterns?: EnginePatternData[];
+    morphemes?: EngineMorphemeData[];
+    alterationDefinitions?: EngineAlterationDefinition[];
     generationProfiles?: EngineGenerationProfileData[];
     /* Written before the two profile kinds were merged. Read on load, never written back. */
     semanticFrames?: EngineGenerationProfileData[];
@@ -56,9 +59,12 @@ type EngineConfigDocument = {
     patternTemplates?: EnginePatternTemplateData[];
     alterationTemplates?: EngineAlterationTemplateData[];
     constructionTemplates?: EngineConstructionTemplateData[];
-    configLists: EngineConfigListMap;
-    updatedAt: Date;
+    configLists?: EngineConfigListMap;
+    updatedAt?: Date;
 };
+
+/* The stored document minus its timestamp: exactly what an export file holds. */
+export type EngineConfigSections = Omit<EngineConfigDocument, "updatedAt">;
 
 type EnginePatternData = {
     id: string;
@@ -78,7 +84,10 @@ type EngineMorphemeTemplateData = {
     category: string;
     defaultTags: string[];
     defaultNaturalnessTags: string[];
-    defaultFormality: EngineMorphemeFormality;
+    defaultFormalities?: EngineMorphemeFormality[];
+    /* Written when a template carried exactly one formality, which could not express 저 being
+    both polite and formal. Read on load, never written back. */
+    defaultFormality?: EngineMorphemeFormality;
     defaultIsEnabled: boolean;
     suggestedSlotRoles: string[];
     requiredFields: string[];
@@ -99,6 +108,7 @@ type EnginePatternTemplateData = {
     constructionType: string;
     defaultKoreanTemplate: string;
     defaultEnglishTemplate: string;
+    defaultEnglishTemplatesByVariant?: Record<string, string>;
     templateSlots: EnginePatternTemplateSlot[];
     suggestedAlterationDefinitionIds: string[];
     defaultTags: string[];
@@ -136,6 +146,8 @@ type EngineAlterationTemplateData = {
     isEnabled: boolean;
     notes: string;
     templateRules?: EngineAlterationDefinition["rules"];
+    defaultKorean?: string;
+    defaultVariants?: Record<string, string>;
 };
 
 /* The stored shape is the slot's own field bag, so a new slot field needs no edit here. The
@@ -170,7 +182,9 @@ export async function saveEngineConfig(userId: string, config: EngineConfigPaylo
     }));
 }
 
-function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDocument, "updatedAt"> {
+/* Exported so Import/Export reads and writes the exact shape Firestore holds, rather than a
+second format that would have to be kept in step with this one. */
+export function serializeEngineConfig(config: EngineConfigPayload): EngineConfigSections {
     return {
         patterns: config.patterns.map(serializePattern),
         morphemes: config.morphemes.map(serializeMorpheme),
@@ -187,7 +201,9 @@ function serializeEngineConfig(config: EngineConfigPayload): Omit<EngineConfigDo
     };
 }
 
-function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayload {
+/* Exported alongside the serializer, which is what makes an imported file inherit every
+migration tier below for free: a backup written before the profile merge still loads. */
+export function deserializeEngineConfig(config: EngineConfigDocument): EngineConfigPayload {
     return {
         patterns: (config.patterns ?? []).map(deserializePattern),
         morphemes: (config.morphemes ?? []).map(deserializeMorpheme),
@@ -242,7 +258,7 @@ function serializeMorphemeTemplate(template: EngineMorphemeTemplate): EngineMorp
         category: template.getCategory(),
         defaultTags: template.getDefaultTags(),
         defaultNaturalnessTags: template.getDefaultNaturalnessTags(),
-        defaultFormality: template.getDefaultFormality(),
+        defaultFormalities: template.getDefaultFormalities(),
         defaultIsEnabled: template.getDefaultIsEnabled(),
         suggestedSlotRoles: template.getSuggestedSlotRoles(),
         requiredFields: template.getRequiredFields(),
@@ -257,13 +273,28 @@ function deserializeMorphemeTemplate(template: EngineMorphemeTemplateData): Engi
         template.category,
         template.defaultTags ?? [],
         template.defaultNaturalnessTags ?? [],
-        template.defaultFormality ?? "neutral",
+        deserializeTemplateFormalities(template),
         template.defaultIsEnabled ?? true,
         template.suggestedSlotRoles ?? [],
         template.requiredFields ?? [],
         template.isEnabled ?? true,
         template.notes ?? ""
     );
+}
+
+/* An empty list means the template does not narrow speech level, which is what most of the
+lexicon wants. The older single value only becomes a one-item list when it was actually set, so
+a template written before this never gains a filter it did not have. */
+function deserializeTemplateFormalities(template: EngineMorphemeTemplateData): EngineMorphemeFormality[] {
+    if (template.defaultFormalities !== undefined) {
+        return template.defaultFormalities;
+    }
+
+    if (template.defaultFormality === undefined || template.defaultFormality === "neutral") {
+        return [];
+    }
+
+    return [template.defaultFormality];
 }
 
 type EngineGenerationProfileData = EngineGenerationProfileInput;
@@ -323,6 +354,7 @@ function serializePatternTemplate(template: EnginePatternTemplate): EnginePatter
         constructionType: template.getConstructionType(),
         defaultKoreanTemplate: template.getDefaultKoreanTemplate(),
         defaultEnglishTemplate: template.getDefaultEnglishTemplate(),
+        defaultEnglishTemplatesByVariant: template.getDefaultEnglishTemplatesByVariant(),
         templateSlots: template.getTemplateSlots(),
         suggestedAlterationDefinitionIds: template.getSuggestedAlterationDefinitionIds(),
         defaultTags: template.getDefaultTags(),
@@ -347,7 +379,8 @@ function deserializePatternTemplate(template: EnginePatternTemplateData): Engine
         template.preferredSemanticFrameIds ?? [],
         template.blockedSemanticFrameIds ?? [],
         template.isEnabled,
-        template.notes ?? ""
+        template.notes ?? "",
+        template.defaultEnglishTemplatesByVariant ?? {}
     );
 }
 
@@ -364,6 +397,8 @@ function serializeAlterationTemplate(template: EngineAlterationTemplate): Engine
         isEnabled: template.getIsEnabled(),
         notes: template.getNotes(),
         templateRules: template.getTemplateRules(),
+        defaultKorean: template.getDefaultKorean(),
+        defaultVariants: template.getDefaultVariants(),
     };
 }
 
@@ -379,7 +414,9 @@ function deserializeAlterationTemplate(template: EngineAlterationTemplateData): 
         template.defaultOperationTypes ?? [],
         template.isEnabled ?? true,
         template.notes ?? "",
-        template.templateRules ?? []
+        template.templateRules ?? [],
+        template.defaultKorean ?? "",
+        template.defaultVariants ?? {}
     );
 }
 

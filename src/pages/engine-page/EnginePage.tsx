@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Modal from "../../components/modal/Modal";
+import ConfirmDialogProvider from "../../components/confirm-dialog/ConfirmDialogProvider";
+import { useConfirm } from "../../components/confirm-dialog/useConfirm";
 import { EngineGenerator } from "../../engine/cycle/engine-generator/EngineGenerator";
 import { defaultEngineAlterationDefinitions } from "../../engine/structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
 import type {
@@ -34,11 +36,12 @@ import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/e
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { auth } from "../../lib/firebase";
-import { fetchEngineConfig, saveEngineConfig } from "../../services/engineService";
+import { fetchEngineConfig, saveEngineConfig, type EngineConfigPayload } from "../../services/engineService";
+import EngineTransferPanel from "./ui/engine-transfer-panel/EngineTransferPanel";
 import styles from "./EnginePage.module.css";
 
 type MainTab = "practice" | "config";
-type ConfigTab = "patterns" | "morphemes" | "alterations" | "vocabularies";
+type ConfigTab = "patterns" | "morphemes" | "alterations" | "vocabularies" | "transfer";
 type PersistenceStatus = "loading" | "ready" | "saving" | "saved" | "error";
 type ConfigListMap = Record<string, string[]>;
 
@@ -546,6 +549,17 @@ function cloneAlterationRules(rules: EngineAlterationRule[]) {
     return structuredClone(rules);
 }
 
+/* Templates hand their arrays and objects out by reference, and so do the engine classes. A
+template loaded into a form therefore used to share structure with the stored template, so
+editing the form could reach back and rewrite the template it came from — and saving two
+templates from one form left both pointing at the same arrays.
+
+Every crossing of the template boundary goes through here, in both directions. Only plain data
+is ever passed: field bags, rule objects and string lists, never a class instance. */
+function deepCopy<T>(value: T): T {
+    return structuredClone(value);
+}
+
 function createRule(index: number): EngineAlterationRule {
     return {
         id: `rule-${index + 1}`,
@@ -636,7 +650,18 @@ function normalizeOperation(operation: EngineAlterationOperation, type: Alterati
     }
 }
 
+/* The provider sits above the workspace rather than in App, because confirmation is wanted on
+this page's destructive controls and nowhere else yet. Every delete below — including the ones
+inside the editor modals — resolves through this one dialog. */
 export default function EnginePage() {
+    return (
+        <ConfirmDialogProvider>
+            <EngineWorkspace />
+        </ConfirmDialogProvider>
+    );
+}
+
+function EngineWorkspace() {
     const [mainTab, setMainTab] = useState<MainTab>("practice");
     const [configTab, setConfigTab] = useState<ConfigTab>("patterns");
     const [selectedProfileId, setSelectedProfileId] = useState("");
@@ -773,6 +798,23 @@ export default function EnginePage() {
         };
     }, []);
 
+    /* The editor's state gathered back into the one shape persistence and Import/Export both
+    speak, so autosave and the transfer panel cannot drift apart on which lists count as config. */
+    const enginePayload = useMemo<EngineConfigPayload>(() => ({
+        patterns,
+        morphemes,
+        alterationDefinitions,
+        generationProfiles,
+        naturalnessTags,
+        variantGroups,
+        variationControl,
+        morphemeTemplates,
+        patternTemplates,
+        alterationTemplates,
+        constructionTemplates,
+        configLists,
+    }), [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variantGroups, variationControl]);
+
     useEffect(() => {
         if (!hasLoadedEngineConfig.current) return;
 
@@ -782,20 +824,7 @@ export default function EnginePage() {
         setPersistenceStatus("saving");
 
         const saveTimeout = window.setTimeout(() => {
-            saveEngineConfig(user.uid, {
-                patterns,
-                morphemes,
-                alterationDefinitions,
-                generationProfiles,
-                naturalnessTags,
-                variantGroups,
-                variationControl,
-                morphemeTemplates,
-                patternTemplates,
-                alterationTemplates,
-                constructionTemplates,
-                configLists,
-            })
+            saveEngineConfig(user.uid, enginePayload)
                 .then(() => {
                     setPersistenceStatus("saved");
                     setPersistenceError("");
@@ -808,7 +837,23 @@ export default function EnginePage() {
         }, 600);
 
         return () => window.clearTimeout(saveTimeout);
-    }, [alterationDefinitions, alterationTemplates, configLists, constructionTemplates, morphemeTemplates, morphemes, naturalnessTags, patternTemplates, patterns, generationProfiles, variantGroups, variationControl]);
+    }, [enginePayload]);
+
+    /* An import hands back a whole payload rather than a diff, so it lands through the same
+    setters any editor uses and the debounced autosave persists it like any other edit. */
+    function applyImportedConfig(next: EngineConfigPayload) {
+        setPatterns(next.patterns);
+        setMorphemes(next.morphemes);
+        setAlterationDefinitions(next.alterationDefinitions);
+        setGenerationProfiles(next.generationProfiles);
+        setNaturalnessTags(next.naturalnessTags);
+        setVariantGroups(next.variantGroups);
+        setMorphemeTemplates(next.morphemeTemplates);
+        setPatternTemplates(next.patternTemplates);
+        setAlterationTemplates(next.alterationTemplates);
+        setConstructionTemplates(next.constructionTemplates);
+        setConfigLists(next.configLists);
+    }
 
     const activeStructure = useMemo(() => new EngineStructure(
         "editableEngineStructure",
@@ -1365,6 +1410,7 @@ export default function EnginePage() {
                             ["morphemes", "Morphemes"],
                             ["alterations", "Alteration Rules"],
                             ["vocabularies", "Config Lists"],
+                            ["transfer", "Import / Export"],
                         ] as const).map(([id, label]) => (
                             <button key={id} type="button" className={configTab === id ? styles.activeConfigTab : styles.configTab} onClick={() => setConfigTab(id)}>
                                 {label}
@@ -1372,10 +1418,12 @@ export default function EnginePage() {
                         ))}
                     </nav>
 
-                    <div className={styles.configSearch}>
-                        <label htmlFor="engine-config-search">Search {configTab === "vocabularies" ? "Config Lists" : configTab}</label>
-                        <input id="engine-config-search" type="text" value={configSearch} placeholder="Filter this config view..." onChange={(event) => setConfigSearch(event.target.value)} />
-                    </div>
+                    {configTab !== "transfer" && (
+                        <div className={styles.configSearch}>
+                            <label htmlFor="engine-config-search">Search {configTab === "vocabularies" ? "Config Lists" : configTab}</label>
+                            <input id="engine-config-search" type="text" value={configSearch} placeholder="Filter this config view..." onChange={(event) => setConfigSearch(event.target.value)} />
+                        </div>
+                    )}
 
                     {configTab === "patterns" && (
                         <section className={styles.configPanel}>
@@ -1400,6 +1448,7 @@ export default function EnginePage() {
                                             ))}
                                         </div>
                                         <CardActions
+                                            itemLabel={`pattern ${pattern.getId()}`}
                                             onEdit={() => setEditorModal({ kind: "pattern", mode: "edit", pattern })}
                                             onDelete={() => setPatterns((currentPatterns) => currentPatterns.filter((item) => item.getId() !== pattern.getId()))}
                                         />
@@ -1436,6 +1485,7 @@ export default function EnginePage() {
                                             </>
                                         )}
                                         <CardActions
+                                            itemLabel={`${morpheme.getKorean()} (${morpheme.getId()})`}
                                             onEdit={() => setEditorModal({ kind: "morpheme", mode: "edit", morpheme })}
                                             onDelete={() => setMorphemes((currentMorphemes) => currentMorphemes.filter((item) => item.getId() !== morpheme.getId()))}
                                         />
@@ -1478,6 +1528,7 @@ export default function EnginePage() {
                                             </>
                                         )}
                                         <CardActions
+                                            itemLabel={`alteration rule ${definition.id}`}
                                             onEdit={() => setEditorModal({ kind: "alteration", mode: "edit", definition })}
                                             onDelete={() => setAlterationDefinitions((currentDefinitions) => currentDefinitions.filter((item) => item.id !== definition.id))}
                                         />
@@ -1536,7 +1587,12 @@ export default function EnginePage() {
                                             </span>
                                             <div className={styles.valueActions}>
                                                 <button type="button" className={styles.secondaryButton} onClick={() => setEditorModal({ kind: "generationProfile", mode: "edit", generationProfile: profile })}>Edit</button>
-                                                <button type="button" className={styles.dangerButton} onClick={() => setGenerationProfiles((currentProfiles) => currentProfiles.filter((item) => item.getId() !== profile.getId()))}>Delete</button>
+                                                <DangerButton
+                                                    label="Delete"
+                                                    title={`Delete profile "${profile.getId()}"?`}
+                                                    message={<>Removes the generation profile. Practice sessions using it fall back to no profile.</>}
+                                                    onConfirmed={() => setGenerationProfiles((currentProfiles) => currentProfiles.filter((item) => item.getId() !== profile.getId()))}
+                                                />
                                             </div>
                                         </div>
                                     ))}
@@ -1579,6 +1635,10 @@ export default function EnginePage() {
                                 ))}
                             </div>
                         </section>
+                    )}
+
+                    {configTab === "transfer" && (
+                        <EngineTransferPanel payload={enginePayload} onImport={applyImportedConfig} />
                     )}
                 </section>
             )}
@@ -1660,12 +1720,59 @@ function getPersistenceLabel(status: PersistenceStatus) {
     }
 }
 
-function CardActions({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
+/* Confirmation lives here rather than at each call site so that every card in the config views
+is covered by construction: a new list cannot forget to ask. */
+function CardActions({ onEdit, onDelete, itemLabel }: { onEdit: () => void; onDelete: () => void; itemLabel: string }) {
+    const confirm = useConfirm();
+
+    async function requestDelete() {
+        const confirmed = await confirm({
+            title: `Delete ${itemLabel}?`,
+            message: <>This removes <code>{itemLabel}</code> from the config. It cannot be undone.</>,
+        });
+
+        if (!confirmed) return;
+
+        onDelete();
+    }
+
     return (
         <div className={styles.cardActions}>
             <button type="button" className={styles.secondaryButton} onClick={onEdit}>Edit</button>
-            <button type="button" className={styles.dangerButton} onClick={onDelete}>Delete</button>
+            <button type="button" className={styles.dangerButton} onClick={() => void requestDelete()}>Delete</button>
         </div>
+    );
+}
+
+/* Every destructive control on this page routes through here, so the guarantee is structural
+rather than a rule someone has to remember: there is no plain onClick delete left to copy. */
+function DangerButton({
+    label,
+    title,
+    message,
+    confirmLabel,
+    onConfirmed,
+}: {
+    label: string;
+    title: string;
+    message: ReactNode;
+    confirmLabel?: string;
+    onConfirmed: () => void;
+}) {
+    const confirm = useConfirm();
+
+    async function requestDelete() {
+        const confirmed = await confirm({ title, message, confirmLabel });
+
+        if (!confirmed) return;
+
+        onConfirmed();
+    }
+
+    return (
+        <button type="button" className={styles.dangerButton} onClick={() => void requestDelete()}>
+            {label}
+        </button>
     );
 }
 
@@ -1745,7 +1852,12 @@ function VariantGroupsBlock({
                                 onDeleteValue={(value) => onDeleteValue(group, value)}
                             />
                             <div className={styles.valueActions}>
-                                <button type="button" className={styles.dangerButton} onClick={() => onDeleteGroup(group)}>Delete Axis</button>
+                                <DangerButton
+                                    label="Delete Axis"
+                                    title={`Delete the ${group} axis?`}
+                                    message={<>Removes the axis and its {variantGroups[group].length} value(s). Definitions and profiles that already claim <code>{group}</code> are left untouched.</>}
+                                    onConfirmed={() => onDeleteGroup(group)}
+                                />
                             </div>
                         </div>
                     ))}
@@ -1830,7 +1942,12 @@ function VocabularyBlock({
                                         <span className={styles.chip}>{value}</span>
                                         <div className={styles.valueActions}>
                                             <button type="button" className={styles.secondaryButton} onClick={() => startEditing(value)}>Edit</button>
-                                            <button type="button" className={styles.dangerButton} onClick={() => onDeleteValue(value)}>Delete</button>
+                                            <DangerButton
+                                                label="Delete"
+                                                title={`Delete "${value}"?`}
+                                                message={<>Removes <code>{value}</code> from <code>{title}</code>. Records already using it keep the value; it just stops being offered.</>}
+                                                onConfirmed={() => onDeleteValue(value)}
+                                            />
                                         </div>
                                     </>
                                 )}
@@ -1877,13 +1994,12 @@ function TemplateListBlock({
                             <div key={templateId} className={styles.valueItem}>
                                 <span className={styles.chip}>{templateId}</span>
                                 <div className={styles.valueActions}>
-                                    <button
-                                        type="button"
-                                        className={styles.dangerButton}
-                                        onClick={() => onDelete(templateId)}
-                                    >
-                                        Delete
-                                    </button>
+                                    <DangerButton
+                                        label="Delete"
+                                        title={`Delete template "${templateId}"?`}
+                                        message={<>Removes the saved <code>{title}</code> entry. Anything already created from it is unaffected.</>}
+                                        onConfirmed={() => onDelete(templateId)}
+                                    />
                                 </div>
                             </div>
                         ))
@@ -2412,9 +2528,10 @@ function PatternEditorModal({
             constructionType: patternTemplate.getConstructionType(),
             koreanTemplate: patternTemplate.getDefaultKoreanTemplate(),
             englishTemplate: patternTemplate.getDefaultEnglishTemplate(),
-            tags: patternTemplate.getDefaultTags(),
+            englishTemplatesByVariant: deepCopy(patternTemplate.getDefaultEnglishTemplatesByVariant()),
+            tags: deepCopy(patternTemplate.getDefaultTags()),
             notes: patternTemplate.getNotes(),
-            slots: patternTemplate.getTemplateSlots().map(patternTemplateSlotToForm),
+            slots: deepCopy(patternTemplate.getTemplateSlots()).map(patternTemplateSlotToForm),
         }));
     }
 
@@ -2440,14 +2557,15 @@ function PatternEditorModal({
                 form.constructionType.trim(),
                 form.koreanTemplate.trim(),
                 form.englishTemplate.trim(),
-                form.slots.map(patternTemplateSlotFromForm).filter((slot) => slot.id !== ""),
+                deepCopy(form.slots.map(patternTemplateSlotFromForm).filter((slot) => slot.id !== "")),
                 uniqueSorted(form.slots.flatMap((slot) => slot.alterationDefinitionIds)),
-                form.tags,
+                deepCopy(form.tags),
                 [],
                 [],
                 [],
                 true,
-                form.notes.trim()
+                form.notes.trim(),
+                deepCopy(form.englishTemplatesByVariant)
             ),
             constructionTemplate: new EngineConstructionTemplate(
                 constructionTemplateId,
@@ -2456,7 +2574,7 @@ function PatternEditorModal({
                 [],
                 [],
                 uniqueSorted(form.slots.map((slot) => slot.role.trim()).filter(Boolean)),
-                form.tags,
+                deepCopy(form.tags),
                 [],
                 [],
                 [],
@@ -2653,7 +2771,13 @@ function SlotEditorCard({
             <section className={styles.slotEditorCard}>
                 <div className={styles.slotCardHeader}>
                     <strong>{slot.id || `Slot ${index + 1}`}</strong>
-                    <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
+                    <DangerButton
+                        label="Remove"
+                        confirmLabel="Remove"
+                        title={`Remove ${slot.id || `slot ${index + 1}`}?`}
+                        message={<>Drops this literal slot from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
+                        onConfirmed={onRemove}
+                    />
                 </div>
                 <div className={styles.slotGrid}>
                     <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
@@ -2684,7 +2808,13 @@ function SlotEditorCard({
         <section className={styles.slotEditorCard}>
             <div className={styles.slotCardHeader}>
                 <strong>{slot.id || `Slot ${index + 1}`}</strong>
-                <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
+                <DangerButton
+                    label="Remove"
+                    confirmLabel="Remove"
+                    title={`Remove ${slot.id || `slot ${index + 1}`}?`}
+                    message={<>Drops this slot and everything configured on it from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
+                    onConfirmed={onRemove}
+                />
             </div>
             <div className={styles.slotGrid}>
                 <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
@@ -2827,7 +2957,13 @@ function AlterationChainPicker({
                                 <div className={styles.valueActions}>
                                     <button type="button" className={styles.secondaryButton} disabled={index === 0} onClick={() => moveAlteration(index, -1)}>Up</button>
                                     <button type="button" className={styles.secondaryButton} disabled={index === alterationDefinitionIds.length - 1} onClick={() => moveAlteration(index, 1)}>Down</button>
-                                    <button type="button" className={styles.dangerButton} onClick={() => removeAlteration(index)}>Remove</button>
+                                    <DangerButton
+                                        label="Remove"
+                                        confirmLabel="Remove"
+                                        title={`Remove ${alterationDefinitionId} from the chain?`}
+                                        message={<>Takes it out of this slot's alteration order. You can add it back from the picker.</>}
+                                        onConfirmed={() => removeAlteration(index)}
+                                    />
                                 </div>
                             </div>
                         );
@@ -2894,12 +3030,14 @@ function MorphemeEditorModal({
 
         if (morphemeTemplate === undefined) return;
 
+        /* formalities, not formality: the key written here used to be one the form does not
+        have, so a template's speech levels were silently dropped on every load. */
         setForm((currentForm) => ({
             ...currentForm,
             category: morphemeTemplate.getCategory(),
-            tags: morphemeTemplate.getDefaultTags(),
-            naturalnessTags: morphemeTemplate.getDefaultNaturalnessTags(),
-            formality: morphemeTemplate.getDefaultFormality(),
+            tags: deepCopy(morphemeTemplate.getDefaultTags()),
+            naturalnessTags: deepCopy(morphemeTemplate.getDefaultNaturalnessTags()),
+            formalities: deepCopy(morphemeTemplate.getDefaultFormalities()),
             isEnabled: morphemeTemplate.getDefaultIsEnabled(),
             notes: currentForm.notes || morphemeTemplate.getNotes(),
         }));
@@ -2918,9 +3056,9 @@ function MorphemeEditorModal({
             morphemeTemplate: new EngineMorphemeTemplate(
                 morphemeTemplateId,
                 form.category.trim(),
-                form.tags,
-                form.naturalnessTags,
-                form.formalities[0] ?? "neutral",
+                deepCopy(form.tags),
+                deepCopy(form.naturalnessTags),
+                deepCopy(form.formalities),
                 form.isEnabled,
                 [],
                 ["id", "korean", "english"],
@@ -3092,11 +3230,15 @@ function AlterationEditorModal({
 
         if (alterationTemplate === undefined) return;
 
+        /* korean and variants used to be dropped here because the template did not carry them,
+        which produced a rule set with no ending attached and no axis to fire on. */
         setForm((currentForm) => ({
             ...currentForm,
             label: currentForm.label || alterationTemplate.getLabel(),
+            korean: currentForm.korean || alterationTemplate.getDefaultKorean(),
             kind: alterationTemplate.getDefaultKind(),
             canChangeHostWord: alterationTemplate.getCanChangeHostWord(),
+            variants: deepCopy(alterationTemplate.getDefaultVariants()),
             notes: currentForm.notes || alterationTemplate.getNotes(),
             rules: alterationTemplate.getTemplateRules().length > 0
                 ? cloneAlterationRules(alterationTemplate.getTemplateRules())
@@ -3126,7 +3268,9 @@ function AlterationEditorModal({
                 operationTypesForTemplate,
                 true,
                 form.notes.trim(),
-                cloneAlterationRules(form.rules)
+                cloneAlterationRules(form.rules),
+                form.korean.trim(),
+                deepCopy(form.variants)
             ),
             originalAlterationTemplateId: existingAlterationTemplate?.getId(),
         });
@@ -3323,7 +3467,13 @@ function RuleEditorCard({
                     <strong>{rule.id || `Rule ${index + 1}`}</strong>
                     <span>Priority {rule.priority} · {rule.conditions.length} conditions · {rule.operations.length} operations</span>
                 </div>
-                <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
+                <DangerButton
+                    label="Remove"
+                    confirmLabel="Remove"
+                    title={`Remove ${rule.id || `rule ${index + 1}`}?`}
+                    message={<>Drops the rule along with its {rule.conditions.length} condition(s) and {rule.operations.length} operation(s).</>}
+                    onConfirmed={onRemove}
+                />
             </div>
             <div className={styles.ruleMetaGrid}>
                 <label className={styles.formField}>
@@ -3424,7 +3574,13 @@ function ConditionEditor({
                     </select>
                 </label>
                 <span className={styles.ruleHint}>{conditionDescriptions[condition.type]}</span>
-                <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
+                <DangerButton
+                    label="Remove"
+                    confirmLabel="Remove"
+                    title="Remove this condition?"
+                    message={<>Drops the <code>{condition.type}</code> condition on <code>{condition.target}</code>. Removing a condition makes the rule match more broadly, not less.</>}
+                    onConfirmed={onRemove}
+                />
             </div>
             <div className={styles.ruleValueArea}>
                 <ConditionValueEditor condition={condition} configLists={configLists} onChange={onChange} />
@@ -3515,7 +3671,13 @@ function OperationEditor({
                     </select>
                 </label>
                 <span className={styles.ruleHint}>{operationDescriptions[operation.type]}</span>
-                <button type="button" className={styles.dangerButton} onClick={onRemove}>Remove</button>
+                <DangerButton
+                    label="Remove"
+                    confirmLabel="Remove"
+                    title="Remove this operation?"
+                    message={<>Drops the <code>{operation.type}</code> operation on <code>{operation.target}</code>. Operations apply in order, so removing one changes what the rest receive.</>}
+                    onConfirmed={onRemove}
+                />
             </div>
             <div className={styles.ruleValueArea}>
                 <OperationValueEditor operation={operation} onChange={onChange} />

@@ -4,7 +4,7 @@ import type { EngineMorphemeFormality } from "../engine-morpheme/EngineMorphemeF
 export class EngineMorphemeTemplate {
 
     private category: EngineMorphemeCategory;
-    private defaultFormality: EngineMorphemeFormality;
+    private defaultFormalities: EngineMorphemeFormality[];
     private defaultIsEnabled: boolean;
     private defaultNaturalnessTags: string[];
     private defaultTags: string[];
@@ -19,7 +19,7 @@ export class EngineMorphemeTemplate {
         category: EngineMorphemeCategory,
         defaultTags: string[],
         defaultNaturalnessTags: string[],
-        defaultFormality: EngineMorphemeFormality,
+        defaultFormalities: EngineMorphemeFormality[],
         defaultIsEnabled: boolean,
         suggestedSlotRoles: string[],
         requiredFields: string[],
@@ -30,7 +30,7 @@ export class EngineMorphemeTemplate {
         this.category = category;
         this.defaultTags = defaultTags;
         this.defaultNaturalnessTags = defaultNaturalnessTags;
-        this.defaultFormality = defaultFormality;
+        this.defaultFormalities = defaultFormalities;
         this.defaultIsEnabled = defaultIsEnabled;
         this.suggestedSlotRoles = suggestedSlotRoles;
         this.requiredFields = requiredFields;
@@ -46,12 +46,12 @@ export class EngineMorphemeTemplate {
         this.category = category;
     }
 
-    public getDefaultFormality(): EngineMorphemeFormality {
-        return this.defaultFormality;
+    public getDefaultFormalities(): EngineMorphemeFormality[] {
+        return this.defaultFormalities;
     }
 
-    public setDefaultFormality(defaultFormality: EngineMorphemeFormality): void {
-        this.defaultFormality = defaultFormality;
+    public setDefaultFormalities(defaultFormalities: EngineMorphemeFormality[]): void {
+        this.defaultFormalities = defaultFormalities;
     }
 
     public getDefaultIsEnabled(): boolean {

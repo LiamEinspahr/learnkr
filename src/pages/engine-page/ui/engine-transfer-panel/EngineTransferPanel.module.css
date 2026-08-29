@@ -1,0 +1,228 @@
+.transferPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.block {
+  background: var(--surface);
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.blockHeader h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.blockHeader p {
+  margin: 0;
+}
+
+.mutedLine,
+.emptyText {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.errorText {
+  margin: 0;
+  color: var(--red-hover);
+  font-size: 0.85rem;
+}
+
+.successText {
+  margin: 0;
+  color: var(--okay);
+  font-size: 0.85rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 38px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border-color: var(--magenta);
+  background: var(--magenta);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.secondaryButton {
+  border-color: var(--blue);
+  color: var(--text);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sectionActions,
+.blockActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sectionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.sectionCheckbox {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sectionCheckbox span {
+  color: var(--text);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.sectionCheckbox small {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dropZone,
+.dropZoneActive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 28px 16px;
+  border: 1px dashed var(--mountain);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropZoneActive {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.importReport {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mountain);
+}
+
+.reportHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.reportHeader strong {
+  overflow-wrap: anywhere;
+}
+
+.reportRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.reportRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-top: 1px solid var(--mountain);
+}
+
+.reportRow strong {
+  min-width: 180px;
+}
+
+.addedCount {
+  color: var(--okay);
+  font-size: 0.85rem;
+}
+
+.skippedCount {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.danglingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+}
+
+.danglingBlock p {
+  margin: 0;
+}
+
+.danglingList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.danglingList code {
+  color: var(--text);
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.jsonPreview {
+  width: 100%;
+  min-height: 55vh;
+  resize: vertical;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre;
+}

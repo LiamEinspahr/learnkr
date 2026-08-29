@@ -10,6 +10,7 @@ export class EnginePatternTemplate {
     private blockedSemanticFrameIds: string[];
     private constructionType: EngineConstructionType;
     private defaultEnglishTemplate: string;
+    private defaultEnglishTemplatesByVariant: Record<string, string>;
     private defaultKoreanTemplate: string;
     private defaultNaturalnessTags: string[];
     private defaultTags: string[];
@@ -32,12 +33,16 @@ export class EnginePatternTemplate {
         preferredSemanticFrameIds: string[],
         blockedSemanticFrameIds: string[],
         isEnabled: boolean,
-        notes: string
+        notes: string,
+        /* Per-variant English kept with the template, because a pattern that reads differently
+        in past and present loses exactly that when it is saved and loaded back otherwise. */
+        defaultEnglishTemplatesByVariant: Record<string, string> = {}
     ) {
         this.id = id;
         this.constructionType = constructionType;
         this.defaultKoreanTemplate = defaultKoreanTemplate;
         this.defaultEnglishTemplate = defaultEnglishTemplate;
+        this.defaultEnglishTemplatesByVariant = defaultEnglishTemplatesByVariant;
         this.templateSlots = templateSlots;
         this.suggestedAlterationDefinitionIds = suggestedAlterationDefinitionIds;
         this.defaultTags = defaultTags;
@@ -70,6 +75,14 @@ export class EnginePatternTemplate {
 
     public setDefaultEnglishTemplate(defaultEnglishTemplate: string): void {
         this.defaultEnglishTemplate = defaultEnglishTemplate;
+    }
+
+    public getDefaultEnglishTemplatesByVariant(): Record<string, string> {
+        return this.defaultEnglishTemplatesByVariant;
+    }
+
+    public setDefaultEnglishTemplatesByVariant(defaultEnglishTemplatesByVariant: Record<string, string>): void {
+        this.defaultEnglishTemplatesByVariant = defaultEnglishTemplatesByVariant;
     }
 
     public getDefaultKoreanTemplate(): string {
