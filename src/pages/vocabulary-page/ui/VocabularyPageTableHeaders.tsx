@@ -1,5 +1,5 @@
 import type { Column } from "../../../types/Column";
-import type { VocabWord } from "../../../types/VocabWord";
+import type { VocabWordRow } from "../../../types/VocabWord";
 import type {
   SortDirection,
   SortableVocabularyKey,
@@ -7,18 +7,17 @@ import type {
 import styles from "./VocabularyPageTableHeaders.module.css";
 
 type VocabularyPageTableHeadersProps = {
-  visibleColumns: Column<VocabWord>[];
+  visibleColumns: Column<VocabWordRow>[];
   sortKey: SortableVocabularyKey | null;
   sortDirection: SortDirection;
   onSort: (key: SortableVocabularyKey) => void;
 };
 
-function isSortableKey(key: keyof VocabWord): key is SortableVocabularyKey {
+function isSortableKey(key: keyof VocabWordRow): key is SortableVocabularyKey {
   return [
     "id",
     "korean",
     "english",
-    "level",
     "needsReview",
     "lastReviewed",
     "lastModified",

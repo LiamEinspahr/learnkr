@@ -12,6 +12,7 @@ import type {
     EngineAlterationRule,
     EngineAlterationTarget,
 } from "../../engine/structure/engine-alteration-definition/EngineAlterationDefinition";
+import type { EngineOutputSlotDetail } from "../../engine/structure/engine-output/EngineOutputSlotDetail";
 import { EngineStructure } from "../../engine/structure/EngineStructure";
 import { EngineGenerationProfile } from "../../engine/structure/engine-generation-profile/EngineGenerationProfile";
 import type { EngineGenerationProfileKind } from "../../engine/structure/engine-generation-profile/EngineGenerationProfileFields";
@@ -31,6 +32,7 @@ import { EngineMorphemeTemplate } from "../../engine/structure/engine-template/E
 import { EnginePatternTemplate } from "../../engine/structure/engine-template/EnginePatternTemplate";
 import { EngineVariationControl, type EngineHideMode } from "../../engine/structure/engine-variation-control/EngineVariationControl";
 import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
+import type { EngineSlotExclusionReason } from "../../engine/structure/engine-resolved-slot/EngineSlotExclusionReason";
 import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSlotKind";
 import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
@@ -38,6 +40,11 @@ import { engineStructureTestData } from "../../engine/test-data/EngineStructureT
 import { auth } from "../../lib/firebase";
 import { fetchEngineConfig, saveEngineConfig, type EngineConfigPayload } from "../../services/engineService";
 import EngineTransferPanel from "./ui/engine-transfer-panel/EngineTransferPanel";
+import {
+    buildOutputLogFile,
+    stringifyOutputLogFile,
+    type EngineOutputLogEntry,
+} from "./engineOutputLog";
 import styles from "./EnginePage.module.css";
 
 type MainTab = "practice" | "config";
@@ -56,12 +63,10 @@ type EditorModal =
     | { kind: "generationProfile"; mode: "edit"; generationProfile: EngineGenerationProfile }
     | null;
 
-type EngineOutputView = {
-    id: string;
-    korean: string;
-    english: string;
-    patternId: string;
-    isComplete: boolean;
+/* Everything the export writes, plus the two fields that are only ever the practice panel's
+business. Defining it this way is what lets the export take the list straight off screen without
+a parallel copy that could fall behind it. */
+type EngineOutputView = EngineOutputLogEntry & {
     resolvedSlotMorphemeIds: Record<string, string>;
     hiddenSide: HiddenSide;
 };
@@ -270,6 +275,15 @@ const hideModeLabels: Record<EngineHideMode, string> = {
     hideKorean: "Hide Korean sentence",
     hideEnglish: "Hide English sentence",
     hideRandom: "Hide random side",
+};
+
+/* A dropped slot renders as nothing, so the detail view has to say which of the four ways it
+went missing — the difference between a deliberate variation and an empty lexicon. */
+const exclusionReasonLabels: Record<EngineSlotExclusionReason, string> = {
+    dependencyUnmet: "Left out — a slot it depends on is not in this sentence",
+    excludedBySlot: "Left out — a slot it cannot appear alongside is here",
+    notSelected: "Left out — the chance roll skipped it this time",
+    noMorphemeFound: "Left out — nothing in the lexicon fits this slot",
 };
 
 const operationDescriptions: Record<AlterationOperationType, string> = {
@@ -667,6 +681,9 @@ function EngineWorkspace() {
     const [selectedProfileId, setSelectedProfileId] = useState("");
     const [selectedPatternId, setSelectedPatternId] = useState("random");
     const [outputs, setOutputs] = useState<EngineOutputView[]>([]);
+    const [inspectedOutputId, setInspectedOutputId] = useState<string | null>(null);
+    const [outputsJson, setOutputsJson] = useState<string | null>(null);
+    const [hasCopiedOutputsJson, setHasCopiedOutputsJson] = useState(false);
     const [isRevealed, setIsRevealed] = useState(false);
     const [configSearch, setConfigSearch] = useState("");
     const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>({});
@@ -942,19 +959,56 @@ function EngineWorkspace() {
 
         if (output === null) return;
 
+        /* A random generation only says which pattern it landed on afterwards, so the
+        construction type is read back by id. Recorded now rather than looked up when the row is
+        opened, because the pattern can be edited or deleted while its outputs are still listed. */
+        const generatedPatternId = output.getPatternId();
+        const generatedPattern = patterns.find((pattern) => pattern.getId() === generatedPatternId) ?? null;
+
         setIsRevealed(false);
         setOutputs((currentOutputs) => [
             {
                 id: output.getId(),
                 korean: output.getKorean(),
                 english: output.getEnglish(),
-                patternId: output.getPatternId(),
+                patternId: generatedPatternId,
+                constructionType: generatedPattern?.getConstructionType() ?? "",
                 isComplete: output.getIsComplete(),
+                activeVariants: output.getActiveVariants(),
+                slotDetails: output.getSlotDetails(),
                 resolvedSlotMorphemeIds: output.getResolvedSlotMorphemeIds(),
                 hiddenSide: resolveHiddenSide(activeVariationControl?.getHideMode() ?? "off"),
             },
             ...currentOutputs,
         ].slice(0, 12));
+    }
+
+    /* Opening a row reveals it. The newest output is masked while it is being drilled, and a
+    detail view that showed the answer while the panel above it still said • • • would defeat the
+    drill silently; clicking the row is a deliberate ask to see the sentence, so it counts as one. */
+    function inspectOutput(outputId: string) {
+        if (outputId === latestOutput?.id) {
+            setIsRevealed(true);
+        }
+
+        setInspectedOutputId(outputId);
+    }
+
+    function showOutputsJson() {
+        setOutputsJson(stringifyOutputLogFile(buildOutputLogFile(outputs)));
+        setHasCopiedOutputsJson(false);
+    }
+
+    async function copyOutputsJson() {
+        if (outputsJson === null) return;
+
+        try {
+            await navigator.clipboard.writeText(outputsJson);
+            setHasCopiedOutputsJson(true);
+        } catch {
+            /* Clipboard access can be refused; the textarea is selectable either way. */
+            setHasCopiedOutputsJson(false);
+        }
     }
 
     /* Locks pin a slot to whatever it resolved to on the previous output, so a slot that has
@@ -1199,6 +1253,9 @@ function EngineWorkspace() {
     }
 
     const latestOutput = outputs[0] ?? null;
+    /* Looked up by id rather than held as an object, so the row and the open dialog can never
+    disagree about what they are showing. */
+    const inspectedOutput = outputs.find((output) => output.id === inspectedOutputId) ?? null;
     const isRandomPatternSelected = selectedPatternId === "random";
     const selectedPattern = patterns.find((pattern) => pattern.getId() === selectedPatternId) ?? null;
     const selectedPatternSlots = selectedPattern?.getSlots() ?? [];
@@ -1384,12 +1441,27 @@ function EngineWorkspace() {
                     </section>
 
                     <section className={styles.historyList}>
-                        <h2>Recent Outputs</h2>
+                        <div className={styles.historyHeader}>
+                            <h2>Recent Outputs</h2>
+                            <button
+                                type="button"
+                                className={styles.secondaryButton}
+                                disabled={outputs.length === 0}
+                                onClick={showOutputsJson}
+                            >
+                                Export JSON
+                            </button>
+                        </div>
                         {outputs.length === 0 ? (
                             <p className={styles.emptyText}>No outputs yet.</p>
                         ) : (
                             outputs.map((output) => (
-                                <article key={output.id} className={styles.outputRow}>
+                                <button
+                                    key={output.id}
+                                    type="button"
+                                    className={styles.outputRow}
+                                    onClick={() => inspectOutput(output.id)}
+                                >
                                     {/* The newest row is the sentence being drilled, so it stays masked until revealed. */}
                                     <span>
                                         {output.id === latestOutput?.id && isSentenceHidden && output.hiddenSide === "korean"
@@ -1397,7 +1469,7 @@ function EngineWorkspace() {
                                             : output.korean}
                                     </span>
                                     <small>{output.patternId}</small>
-                                </article>
+                                </button>
                             ))
                         )}
                     </section>
@@ -1692,6 +1764,37 @@ function EngineWorkspace() {
                 />
             )}
 
+            {inspectedOutput !== null && (
+                <OutputDetailModal
+                    output={inspectedOutput}
+                    onClose={() => setInspectedOutputId(null)}
+                />
+            )}
+
+            <Modal
+                isOpen={outputsJson !== null}
+                onClose={() => setOutputsJson(null)}
+                title={`Recent Outputs JSON — ${outputs.length} output${outputs.length === 1 ? "" : "s"}`}
+                footer={
+                    <>
+                        <button type="button" className={styles.secondaryButton} onClick={() => setOutputsJson(null)}>
+                            Close
+                        </button>
+                        <button type="button" className={styles.primaryButton} onClick={copyOutputsJson}>
+                            {hasCopiedOutputsJson ? "Copied" : "Copy to clipboard"}
+                        </button>
+                    </>
+                }
+            >
+                <textarea
+                    className={styles.jsonPreview}
+                    readOnly
+                    value={outputsJson ?? ""}
+                    onFocus={(event) => event.target.select()}
+                    spellCheck={false}
+                />
+            </Modal>
+
         </main>
     );
 }
@@ -1703,6 +1806,117 @@ function Metric({ label, value }: { label: string; value: number }) {
             <span>{label}</span>
         </div>
     );
+}
+
+/* One generation, opened up. The sentence is the visible half of the roll; this is the other
+half — which pattern produced it, what each slot was filled with, and what the empty spaces in it
+used to be. */
+function OutputDetailModal({ output, onClose }: { output: EngineOutputView; onClose: () => void }) {
+    const rolledVariants = Object.entries(output.activeVariants);
+
+    return (
+        <Modal
+            isOpen
+            onClose={onClose}
+            title="Output Detail"
+            footer={
+                <button type="button" className={styles.secondaryButton} onClick={onClose}>
+                    Close
+                </button>
+            }
+        >
+            <div className={styles.outputDetail}>
+                <div className={styles.outputMeta}>
+                    <span>
+                        {output.patternId}
+                        {output.constructionType === "" ? "" : ` · ${output.constructionType}`}
+                    </span>
+                    <span className={output.isComplete ? styles.completeBadge : styles.incompleteBadge}>
+                        {output.isComplete ? "Complete" : "Incomplete"}
+                    </span>
+                </div>
+
+                <p className={styles.detailKorean}>{output.korean}</p>
+                <p className={styles.detailEnglish}>{output.english}</p>
+
+                <div className={styles.detailBlock}>
+                    <h3 className={styles.detailHeading}>Variants rolled</h3>
+                    {rolledVariants.length === 0 ? (
+                        <p className={styles.emptyText}>
+                            None — no profile was active, so the pattern decided everything.
+                        </p>
+                    ) : (
+                        <div className={styles.resolvedGrid}>
+                            {rolledVariants.map(([group, value]) => (
+                                <span key={group}>{group}: {value}</span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className={styles.detailBlock}>
+                    <h3 className={styles.detailHeading}>Slots</h3>
+                    {output.slotDetails.length === 0 ? (
+                        <p className={styles.emptyText}>This pattern declares no slots.</p>
+                    ) : (
+                        <div className={styles.slotDetailList}>
+                            {output.slotDetails.map((detail) => (
+                                <div
+                                    key={detail.slotId}
+                                    className={detail.isIncluded ? styles.slotDetailRow : styles.slotDetailRowExcluded}
+                                >
+                                    <div className={styles.slotDetailHeader}>
+                                        <strong>{detail.slotId}</strong>
+                                        <small>
+                                            {[
+                                                detail.role,
+                                                detail.category,
+                                                detail.kind,
+                                                detail.isRequired ? "required" : "optional",
+                                            ].filter((part) => part !== "").join(" · ")}
+                                        </small>
+                                    </div>
+
+                                    {detail.isIncluded ? (
+                                        <div className={styles.slotDetailValues}>
+                                            <span className={styles.slotDetailKorean}>
+                                                {detail.korean === "" ? "(no text)" : detail.korean}
+                                            </span>
+                                            <span className={styles.slotDetailEnglish}>
+                                                {detail.english === "" ? "(no text)" : detail.english}
+                                            </span>
+                                            <small className={styles.mutedLine}>{describeSlotSource(detail)}</small>
+                                        </div>
+                                    ) : (
+                                        <span className={styles.slotDetailExclusion}>
+                                            {detail.exclusionReason === null
+                                                ? "Left out"
+                                                : exclusionReasonLabels[detail.exclusionReason]}
+                                        </span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </Modal>
+    );
+}
+
+/* Where an included slot's text came from. A literal wrote its own; a morpheme slot names the
+word it drew, and shows the dictionary form beside the final one whenever an alteration rewrote
+it, which is the only place that rewrite is visible. */
+function describeSlotSource(detail: EngineOutputSlotDetail): string {
+    if (detail.morphemeId === null) {
+        return "literal text from the pattern";
+    }
+
+    if (detail.baseKorean !== null && detail.baseKorean !== detail.korean) {
+        return `${detail.morphemeId} · ${detail.baseKorean} → ${detail.korean}`;
+    }
+
+    return detail.morphemeId;
 }
 
 function getPersistenceLabel(status: PersistenceStatus) {

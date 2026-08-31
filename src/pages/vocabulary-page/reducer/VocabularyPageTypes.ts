@@ -1,4 +1,4 @@
-import type { VocabWord } from "../../../types/VocabWord";
+import type { VocabWordRow } from "../../../types/VocabWord";
 import type { Column } from "../../../types/Column";
 
 export type SortDirection = "asc" | "desc";
@@ -7,16 +7,14 @@ export type SortableVocabularyKey =
   | "id"
   | "korean"
   | "english"
-  | "level"
   | "needsReview"
   | "lastReviewed"
   | "lastModified";
 
 export type VocabularyPageState = {
-  vocabulary: VocabWord[];
-  columns: Column<VocabWord>[];
+  vocabulary: VocabWordRow[];
+  columns: Column<VocabWordRow>[];
   search: string;
-  selectedLevel: string;
   loading: boolean;
   error: string | null;
   selectedRowIds: number[];
@@ -25,13 +23,12 @@ export type VocabularyPageState = {
 };
 
 export type VocabularyAction =
-  | { type: "SET_VOCABULARY"; payload: VocabWord[] }
-  | { type: "SET_COLUMNS"; payload: Column<VocabWord>[] }
-  | { type: "TOGGLE_COLUMN_VISIBILITY"; payload: keyof VocabWord }
+  | { type: "SET_VOCABULARY"; payload: VocabWordRow[] }
+  | { type: "SET_COLUMNS"; payload: Column<VocabWordRow>[] }
+  | { type: "TOGGLE_COLUMN_VISIBILITY"; payload: keyof VocabWordRow }
   | { type: "RESET_COLUMNS" }
-  | { type: "REFRESH_VOCABULARY"; payload: VocabWord[] }
+  | { type: "REFRESH_VOCABULARY"; payload: VocabWordRow[] }
   | { type: "SET_SEARCH"; payload: string }
-  | { type: "SET_SELECTED_LEVEL"; payload: string }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "SET_ERROR"; payload: string | null }
   | { type: "TOGGLE_ROW_SELECTION"; payload: number }

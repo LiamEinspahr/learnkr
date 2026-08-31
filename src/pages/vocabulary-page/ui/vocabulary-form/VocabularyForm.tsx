@@ -1,15 +1,14 @@
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
-import type { HonorificLevel } from "../../../../types/HonorificLevel";
-import type { ProficiencyLevel } from "../../../../types/ProficiencyLevel";
 import styles from "./VocabularyForm.module.css";
 
+/* isReviewed rather than needsReview: the stored field is the review date, and the checkbox
+sets or clears it. A "needs review" checkbox would be asking for the derived value, which the
+date would then contradict two months later. */
 export type VocabularyFormValues = {
   korean: string;
   english: string;
-  honorificLevels: HonorificLevel[];
-  level: ProficiencyLevel;
-  needsReview: boolean;
+  isReviewed: boolean;
   nuanceText: string;
   extraNotesText: string;
 };
@@ -19,23 +18,6 @@ type VocabularyFormProps = {
   initialValues: VocabularyFormValues;
   onSubmit: (values: VocabularyFormValues) => void;
 };
-
-const honorificOptions: HonorificLevel[] = ["casual", "polite", "formal"];
-
-const levelOptions: ProficiencyLevel[] = [
-  "beginner 1",
-  "beginner 2",
-  "intermediate 1",
-  "intermediate 2",
-  "advanced 1",
-  "advanced 2",
-];
-
-function toggleArrayValue<T extends string>(values: T[], value: T): T[] {
-  return values.includes(value)
-    ? values.filter((item) => item !== value)
-    : [...values, value];
-}
 
 export default function VocabularyForm({
   formId,
@@ -57,13 +39,6 @@ export default function VocabularyForm({
         type === "checkbox" && "checked" in event.target
           ? event.target.checked
           : value,
-    }));
-  }
-
-  function handleHonorificToggle(level: HonorificLevel) {
-    setForm((prev) => ({
-      ...prev,
-      honorificLevels: toggleArrayValue(prev.honorificLevels, level),
     }));
   }
 
@@ -112,53 +87,16 @@ export default function VocabularyForm({
           />
         </div>
 
-        <div className={styles.field}>
-          <span className={styles.label}>Honorific Levels</span>
-          <div className={styles.checkboxGroup}>
-            {honorificOptions.map((level) => (
-              <label key={level} className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  checked={form.honorificLevels.includes(level)}
-                  onChange={() => handleHonorificToggle(level)}
-                />
-                <span>{level}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.twoColumn}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor={`${formId}-level`}>
-              Level
-            </label>
-            <select
-              id={`${formId}-level`}
-              name="level"
-              value={form.level}
+        <div className={styles.fieldCheckbox}>
+          <label className={styles.checkboxLabel}>
+            <input
+              type="checkbox"
+              name="isReviewed"
+              checked={form.isReviewed}
               onChange={handleChange}
-              className={styles.input}
-            >
-              {levelOptions.map((level) => (
-                <option key={level} value={level}>
-                  {level}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.fieldCheckbox}>
-            <label className={styles.checkboxLabel}>
-              <input
-                type="checkbox"
-                name="needsReview"
-                checked={form.needsReview}
-                onChange={handleChange}
-              />
-              <span>Needs Review</span>
-            </label>
-          </div>
+            />
+            <span>Reviewed — due again in 2 months</span>
+          </label>
         </div>
       </fieldset>
 

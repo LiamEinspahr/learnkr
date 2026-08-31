@@ -5,7 +5,6 @@ export const initialVocabularyState: VocabularyPageState = {
   vocabulary: [],
   columns: HeaderColumns.map((column) => ({ ...column })),
   search: "",
-  selectedLevel: "all",
   loading: false,
   error: null,
   selectedRowIds: [],
@@ -61,12 +60,6 @@ export function vocabularyReducer(
       return {
         ...state,
         search: action.payload,
-      };
-
-    case "SET_SELECTED_LEVEL":
-      return {
-        ...state,
-        selectedLevel: action.payload,
       };
 
     case "SET_LOADING":

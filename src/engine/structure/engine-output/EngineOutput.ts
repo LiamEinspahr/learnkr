@@ -1,5 +1,11 @@
+import type { EngineVariantSelection } from "../engine-variant/EngineVariant";
+import type { EngineOutputSlotDetail } from "./EngineOutputSlotDetail";
+
 export class EngineOutput {
 
+    /* What this generation rolled. resolvedSlotMorphemeIds says which words were chosen;
+    this says under which reading, and it is the only record of why one ending fired. */
+    private activeVariants: EngineVariantSelection;
     private english: string;
     private id: string;
     private isComplete: boolean;
@@ -7,6 +13,9 @@ export class EngineOutput {
     private notes: string;
     private patternId: string;
     private resolvedSlotMorphemeIds: Record<string, string>;
+    /* Every slot the pattern declared, included or dropped. The id map above only covers the
+    slots that landed a morpheme, so it cannot say what a missing slot was or why it left. */
+    private slotDetails: EngineOutputSlotDetail[];
 
     constructor(
         id: string,
@@ -14,6 +23,8 @@ export class EngineOutput {
         english: string,
         patternId: string,
         resolvedSlotMorphemeIds: Record<string, string>,
+        slotDetails: EngineOutputSlotDetail[],
+        activeVariants: EngineVariantSelection,
         isComplete: boolean,
         notes: string
     ) {
@@ -22,8 +33,18 @@ export class EngineOutput {
         this.english = english;
         this.patternId = patternId;
         this.resolvedSlotMorphemeIds = resolvedSlotMorphemeIds;
+        this.slotDetails = slotDetails;
+        this.activeVariants = activeVariants;
         this.isComplete = isComplete;
         this.notes = notes;
+    }
+
+    public getActiveVariants(): EngineVariantSelection {
+        return this.activeVariants;
+    }
+
+    public setActiveVariants(activeVariants: EngineVariantSelection): void {
+        this.activeVariants = activeVariants;
     }
 
     public getEnglish(): string {
@@ -80,5 +101,13 @@ export class EngineOutput {
 
     public setResolvedSlotMorphemeIds(resolvedSlotMorphemeIds: Record<string, string>): void {
         this.resolvedSlotMorphemeIds = resolvedSlotMorphemeIds;
+    }
+
+    public getSlotDetails(): EngineOutputSlotDetail[] {
+        return this.slotDetails;
+    }
+
+    public setSlotDetails(slotDetails: EngineOutputSlotDetail[]): void {
+        this.slotDetails = slotDetails;
     }
 }

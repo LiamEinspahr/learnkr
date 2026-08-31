@@ -1,5 +1,6 @@
 import { EngineStructure } from "../../structure/EngineStructure";
 import { EngineOutput } from "../../structure/engine-output/EngineOutput";
+import { buildOutputSlotDetails } from "../../structure/engine-output/EngineOutputSlotDetail";
 import { EngineMorpheme } from "../../structure/engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "../../structure/engine-pattern/EnginePattern";
 import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
@@ -142,6 +143,10 @@ export class EngineGenerator {
             renderedPattern.english,
             pattern.getId(),
             resolvedPattern.resolvedSlotMorphemeIds,
+            /* Read off the altered slots, so a slot's recorded text is the text that reached the
+            sentence rather than the morpheme it started as. */
+            buildOutputSlotDetails(resolvedPattern.resolvedSlots),
+            resolvedPattern.activeVariants,
             resolvedPattern.isComplete,
             "Generated from engine pattern."
         );

@@ -1,13 +1,13 @@
 import type { Column } from "../../../../types/Column";
-import type { VocabWord } from "../../../../types/VocabWord";
+import type { VocabWordRow } from "../../../../types/VocabWord";
 import Modal from "../../../../components/modal/Modal";
 import styles from "./ColumnSettingsModal.module.css";
 
 type ColumnSettingsModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  columns: Column<VocabWord>[];
-  onToggleColumn: (key: keyof VocabWord) => void;
+  columns: Column<VocabWordRow>[];
+  onToggleColumn: (key: keyof VocabWordRow) => void;
   onResetColumns: () => void;
 };
 

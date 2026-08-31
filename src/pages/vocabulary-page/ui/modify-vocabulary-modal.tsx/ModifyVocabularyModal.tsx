@@ -2,6 +2,7 @@ import Modal from "../../../../components/modal/Modal";
 import type { VocabWord } from "../../../../types/VocabWord";
 import type { VocabularyFormValues } from "../vocabulary-form/VocabularyForm";
 import VocabularyForm from "../vocabulary-form/VocabularyForm";
+import { isReviewExpired, withReviewCheckbox } from "../../vocabularyReview";
 import styles from "./ModifyVocabularyModal.module.css";
 
 type ModifyVocabularyModalProps = {
@@ -15,9 +16,7 @@ function buildInitialValues(word: VocabWord): VocabularyFormValues {
   return {
     korean: word.korean,
     english: word.english,
-    honorificLevels: word.honorificLevels,
-    level: word.level,
-    needsReview: word.needsReview,
+    isReviewed: !isReviewExpired(word.lastReviewed),
     nuanceText: word.nuance,
     extraNotesText: word.extraNotes,
   };
@@ -34,13 +33,12 @@ export default function ModifyVocabularyModal({
   }
 
   function handleSubmit(values: VocabularyFormValues) {
+    const reviewedWord = withReviewCheckbox(wordToEdit!, values.isReviewed);
+
     const updatedWord: VocabWord = {
-        ...wordToEdit!,
+        ...reviewedWord,
         korean: values.korean,
         english: values.english,
-        honorificLevels: values.honorificLevels,
-        level: values.level,
-        needsReview: values.needsReview,
         nuance: values.nuanceText,
         extraNotes: values.extraNotesText,
         lastModified: new Date(),

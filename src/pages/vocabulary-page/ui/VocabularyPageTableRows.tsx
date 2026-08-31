@@ -1,10 +1,11 @@
-import type { VocabWord } from "../../../types/VocabWord";
+import type { VocabWordRow } from "../../../types/VocabWord";
 import type { Column } from "../../../types/Column";
 import styles from "../VocabularyPage.module.css";
 
-function renderCell(word: VocabWord, key: keyof VocabWord) {
+function renderCell(word: VocabWordRow, key: keyof VocabWordRow) {
   const value = word[key];
 
+  /* A null lastReviewed is the expired-or-never state, and reads as an empty cell. */
   if (value === undefined || value === null || value === "") {
     return "";
   }
@@ -21,23 +22,8 @@ function renderCell(word: VocabWord, key: keyof VocabWord) {
     );
   }
 
-  if (Array.isArray(value)) {
-    return value.join(", ");
-  }
-
-  if (typeof value === "object" && !(value instanceof Date)) {
-    return Object.entries(value)
-      .filter(([, entryValue]) => entryValue)
-      .map(([entryKey]) => entryKey)
-      .join(", ");
-  }
-
   if (value instanceof Date) {
     return value.toLocaleDateString();
-  }
-
-  if (typeof value === "boolean") {
-    return value ? "✓" : "✗";
   }
 
   return String(value);
@@ -49,8 +35,8 @@ export default function VocabularyPageTableRows({
   selectedRowIds,
   onToggleRowSelection,
 }: {
-  words: VocabWord[];
-  visibleColumns: Column<VocabWord>[];
+  words: VocabWordRow[];
+  visibleColumns: Column<VocabWordRow>[];
   selectedRowIds: number[];
   onToggleRowSelection: (rowId: number) => void;
 }) {

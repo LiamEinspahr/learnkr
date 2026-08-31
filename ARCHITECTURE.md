@@ -253,7 +253,8 @@ naturalness tags, exactly one `EngineVariationControl`, and four template lists.
 | `EngineGenerationProfile` | A context filter + the variant axes it permits. |
 | `EngineVariationControl` | Practice-time only: `hideMode` + `lockedSlotIds`. |
 | `ResolvedEngineSlot` / `ResolvedEnginePattern` | Intermediate results (plain types, not classes). |
-| `EngineOutput` | Final: korean, english, patternId, resolvedSlotMorphemeIds, isComplete. |
+| `EngineOutput` | Final: korean, english, patternId, resolvedSlotMorphemeIds, `slotDetails[]`, `activeVariants`, isComplete. |
+| `EngineOutputSlotDetail` | Plain-data snapshot of what one slot did: its text after alteration, the morpheme behind it, or the reason it was left out. Every declared slot appears, included or not. |
 
 **Open vocabularies.** `EngineMorphemeCategory`, `EngineSlotRole` and `EngineConstructionType`
 are all `= string`. Their allowed values live in the `configLists` map persisted with the

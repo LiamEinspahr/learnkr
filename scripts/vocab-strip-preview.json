@@ -1,0 +1,905 @@
+{
+  "mode": "dry-run",
+  "projectId": "learnkr-3f4f5",
+  "userId": "Ti8YmHPI2CVHiUs8o6pzWVG5Lfs1",
+  "generatedAt": "2026-08-31T18:25:17.029Z",
+  "wordCount": 849,
+  "keptFields": [
+    "id",
+    "korean",
+    "english",
+    "lastReviewed",
+    "lastModified",
+    "nuance",
+    "extraNotes"
+  ],
+  "removedFieldCounts": {
+    "needsReview": 849,
+    "level": 849,
+    "honorificLevels": 849
+  },
+  "reviewDatesCleared": 849,
+  "dueAfterMigration": 849,
+  "preview": [
+    {
+      "docId": "1",
+      "korean": "안녕하세요",
+      "english": "Hello (Polite) / How are you? (Polite)",
+      "removedFields": [
+        "needsReview",
+        "level",
+        "honorificLevels"
+      ],
+      "storedNeedsReview": false,
+      "lastReviewedBefore": "2026-04-25T05:48:37.120Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 1,
+        "korean": "안녕하세요",
+        "english": "Hello (Polite) / How are you? (Polite)",
+        "lastReviewed": null,
+        "lastModified": "2026-08-31T18:06:41.759Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "10",
+      "korean": "따뜻하다",
+      "english": "To be warm",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.121Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 10,
+        "korean": "따뜻하다",
+        "english": "To be warm",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.121Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "100",
+      "korean": "주말",
+      "english": "Weekend",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 100,
+        "korean": "주말",
+        "english": "Weekend",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "101",
+      "korean": "저녁",
+      "english": "Dinner / Evening",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 101,
+        "korean": "저녁",
+        "english": "Dinner / Evening",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "102",
+      "korean": "점심",
+      "english": "Lunch / Afternoon",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 102,
+        "korean": "점심",
+        "english": "Lunch / Afternoon",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "103",
+      "korean": "어제",
+      "english": "Yesterday",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 103,
+        "korean": "어제",
+        "english": "Yesterday",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "104",
+      "korean": "일",
+      "english": "Day",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 104,
+        "korean": "일",
+        "english": "Day",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "105",
+      "korean": "달",
+      "english": "Month",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 105,
+        "korean": "달",
+        "english": "Month",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "106",
+      "korean": "년",
+      "english": "Year",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 106,
+        "korean": "년",
+        "english": "Year",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "107",
+      "korean": "오늘",
+      "english": "Today",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 107,
+        "korean": "오늘",
+        "english": "Today",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "108",
+      "korean": "내일",
+      "english": "Tomorrow",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 108,
+        "korean": "내일",
+        "english": "Tomorrow",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "109",
+      "korean": "시",
+      "english": "Hour / Time",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 109,
+        "korean": "시",
+        "english": "Hour / Time",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "11",
+      "korean": "떼다",
+      "english": "To remove / take off",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.121Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 11,
+        "korean": "떼다",
+        "english": "To remove / take off",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.121Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "110",
+      "korean": "분",
+      "english": "Minute",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 110,
+        "korean": "분",
+        "english": "Minute",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "111",
+      "korean": "장래",
+      "english": "Future / Promise",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 111,
+        "korean": "장래",
+        "english": "Future / Promise",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "112",
+      "korean": "자주",
+      "english": "Often / Frequently",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 112,
+        "korean": "자주",
+        "english": "Often / Frequently",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "113",
+      "korean": "지난",
+      "english": "Past",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 113,
+        "korean": "지난",
+        "english": "Past",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "114",
+      "korean": "지금",
+      "english": "Now",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 114,
+        "korean": "지금",
+        "english": "Now",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "115",
+      "korean": "항상",
+      "english": "Always",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 115,
+        "korean": "항상",
+        "english": "Always",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "116",
+      "korean": "가끔",
+      "english": "Sometimes",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 116,
+        "korean": "가끔",
+        "english": "Sometimes",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "117",
+      "korean": "매",
+      "english": "Every",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 117,
+        "korean": "매",
+        "english": "Every",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "118",
+      "korean": "보통",
+      "english": "Usually",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 118,
+        "korean": "보통",
+        "english": "Usually",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "119",
+      "korean": "요즘",
+      "english": "Recently",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 119,
+        "korean": "요즘",
+        "english": "Recently",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "12",
+      "korean": "없다",
+      "english": "Not have / Does not exist / There isn't",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.121Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 12,
+        "korean": "없다",
+        "english": "Not have / Does not exist / There isn't",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.121Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "120",
+      "korean": "취직",
+      "english": "To get a job",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 120,
+        "korean": "취직",
+        "english": "To get a job",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "121",
+      "korean": "아르바이트",
+      "english": "Part-time job",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 121,
+        "korean": "아르바이트",
+        "english": "Part-time job",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "122",
+      "korean": "생일",
+      "english": "Birthday (Polite)",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.123Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 122,
+        "korean": "생일",
+        "english": "Birthday (Polite)",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.123Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "123",
+      "korean": "약속",
+      "english": "Appointment / Plans",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 123,
+        "korean": "약속",
+        "english": "Appointment / Plans",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "124",
+      "korean": "눈",
+      "english": "Eye / Snow",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 124,
+        "korean": "눈",
+        "english": "Eye / Snow",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "125",
+      "korean": "코",
+      "english": "Nose",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 125,
+        "korean": "코",
+        "english": "Nose",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "126",
+      "korean": "구두",
+      "english": "Shoes",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 126,
+        "korean": "구두",
+        "english": "Shoes",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "127",
+      "korean": "바지",
+      "english": "Pants",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 127,
+        "korean": "바지",
+        "english": "Pants",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "128",
+      "korean": "모자",
+      "english": "Cap",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 128,
+        "korean": "모자",
+        "english": "Cap",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "129",
+      "korean": "옷",
+      "english": "Clothes",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 129,
+        "korean": "옷",
+        "english": "Clothes",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "13",
+      "korean": "깨다",
+      "english": "To wake up / To break",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.122Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 13,
+        "korean": "깨다",
+        "english": "To wake up / To break",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.122Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "130",
+      "korean": "주스",
+      "english": "Juice",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 130,
+        "korean": "주스",
+        "english": "Juice",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "131",
+      "korean": "물",
+      "english": "Water",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 131,
+        "korean": "물",
+        "english": "Water",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "132",
+      "korean": "빵",
+      "english": "Bread",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 132,
+        "korean": "빵",
+        "english": "Bread",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "133",
+      "korean": "오렌지",
+      "english": "Orange",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 133,
+        "korean": "오렌지",
+        "english": "Orange",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    },
+    {
+      "docId": "134",
+      "korean": "포도",
+      "english": "Grapes",
+      "removedFields": [
+        "level",
+        "honorificLevels",
+        "needsReview"
+      ],
+      "storedNeedsReview": true,
+      "lastReviewedBefore": "2026-04-25T05:48:37.124Z",
+      "lastReviewedAfter": null,
+      "coreWord": {
+        "id": 134,
+        "korean": "포도",
+        "english": "Grapes",
+        "lastReviewed": null,
+        "lastModified": "2026-04-25T05:48:37.124Z",
+        "nuance": "",
+        "extraNotes": ""
+      }
+    }
+  ]
+}

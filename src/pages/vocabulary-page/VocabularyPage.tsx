@@ -6,9 +6,16 @@ import {
   saveVocabularyWord,
   updateVocabularyWord,
 } from "../../services/vocabularyService";
-import type { VocabWord } from "../../types/VocabWord";
+import type { VocabWord, VocabWordRow } from "../../types/VocabWord";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import SearchBar from "../../components/search-bar/SearchBar";
+import {
+  findExpiredReviewWords,
+  toVocabWord,
+  toVocabWordRow,
+  withReviewCleared,
+  withReviewMarked,
+} from "./vocabularyReview";
 import styles from "./VocabularyPage.module.css";
 import {
   initialVocabularyState,
@@ -40,7 +47,22 @@ export default function VocabularyPage() {
 
     try {
       const words = await fetchVocabularyWords(user.uid);
-      dispatch({ type: "SET_VOCABULARY", payload: words });
+
+      /* A word whose two months ran out has its stamp dropped for good, so the stored row and
+      the row on screen say the same thing. Only ever writes once per word: after the clear,
+      lastReviewed is null and there is nothing left to expire. */
+      const expiredWords = findExpiredReviewWords(words);
+
+      await Promise.all(
+        expiredWords.map((word) =>
+          updateVocabularyWord(user.uid, withReviewCleared(word))
+        )
+      );
+
+      dispatch({
+        type: "SET_VOCABULARY",
+        payload: words.map((word) => toVocabWordRow(word)),
+      });
     } catch (error) {
       console.error("Failed to load vocabulary:", error);
       dispatch({
@@ -78,17 +100,12 @@ export default function VocabularyPage() {
   const filteredWords = useMemo(() => {
     const normalizedSearch = state.search.trim().toLowerCase();
 
-    const filtered = state.vocabulary.filter((word) => {
-      const matchesSearch =
+    const filtered = state.vocabulary.filter(
+      (word) =>
         normalizedSearch === "" ||
         word.korean.toLowerCase().includes(normalizedSearch) ||
-        word.english.toLowerCase().includes(normalizedSearch);
-
-      const matchesLevel =
-        state.selectedLevel === "all" || word.level === state.selectedLevel;
-
-      return matchesSearch && matchesLevel;
-    });
+        word.english.toLowerCase().includes(normalizedSearch)
+    );
 
     if (!state.sortKey) {
       return filtered;
@@ -97,6 +114,13 @@ export default function VocabularyPage() {
     const sorted = [...filtered].sort((a, b) => {
       const aValue = a[state.sortKey!];
       const bValue = b[state.sortKey!];
+
+      /* A null review date is a word that has never been reviewed or has lapsed, which makes it
+      the most overdue thing in the table rather than the least — so it sorts before every real
+      date instead of landing wherever "null" happens to fall alphabetically. */
+      if (aValue === null || bValue === null) {
+        return Number(aValue !== null) - Number(bValue !== null);
+      }
 
       if (aValue instanceof Date && bValue instanceof Date) {
         return aValue.getTime() - bValue.getTime();
@@ -117,7 +141,6 @@ export default function VocabularyPage() {
   }, [
     state.vocabulary,
     state.search,
-    state.selectedLevel,
     state.sortKey,
     state.sortDirection,
   ]);
@@ -130,10 +153,39 @@ export default function VocabularyPage() {
 
     dispatch({
       type: "SET_VOCABULARY",
-      payload: [...state.vocabulary, newWord],
+      payload: [...state.vocabulary, toVocabWordRow(newWord)],
     });
 
     setIsAddModalOpen(false);
+  }
+
+  /* The point of the review cycle: read a word, tick it off, sort by Needs Review and carry on.
+  Without this the only way to stamp a word is to open the edit dialog for it one at a time. */
+  async function handleMarkReviewed() {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const now = new Date();
+    const reviewedWords = selectedWords.map((row) =>
+      withReviewMarked(toVocabWord(row), now)
+    );
+
+    await Promise.all(
+      reviewedWords.map((word) => updateVocabularyWord(user.uid, word))
+    );
+
+    const reviewedRowsById = new Map(
+      reviewedWords.map((word) => [word.id, toVocabWordRow(word, now)])
+    );
+
+    dispatch({
+      type: "SET_VOCABULARY",
+      payload: state.vocabulary.map(
+        (word) => reviewedRowsById.get(word.id) ?? word
+      ),
+    });
+
+    dispatch({ type: "CLEAR_ROW_SELECTION" });
   }
 
   async function handleDeleteWords(wordsToDelete: VocabWord[]) {
@@ -166,7 +218,7 @@ export default function VocabularyPage() {
     dispatch({
       type: "SET_VOCABULARY",
       payload: state.vocabulary.map((word) =>
-        word.id === updatedWord.id ? updatedWord : word
+        word.id === updatedWord.id ? toVocabWordRow(updatedWord) : word
       ),
     });
 
@@ -183,7 +235,7 @@ export default function VocabularyPage() {
     });
   }
 
-  function handleToggleColumn(key: keyof VocabWord) {
+  function handleToggleColumn(key: keyof VocabWordRow) {
     dispatch({ type: "TOGGLE_COLUMN_VISIBILITY", payload: key });
   }
 
@@ -226,6 +278,15 @@ export default function VocabularyPage() {
                 label: "Modify Vocabulary",
                 onClick: () => setIsModifyModalOpen(true),
                 disabled: state.selectedRowIds.length !== 1,
+              },
+              {
+                label: "Mark Reviewed",
+                onClick: () => {
+                  handleMarkReviewed().catch((error) =>
+                    console.error("Failed to mark words reviewed:", error)
+                  );
+                },
+                disabled: state.selectedRowIds.length === 0,
               },
               {
                 label: "Column Settings",

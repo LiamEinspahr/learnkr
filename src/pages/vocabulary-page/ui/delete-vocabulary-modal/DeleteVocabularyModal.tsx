@@ -1,12 +1,12 @@
-import type { VocabWord } from "../../../../types/VocabWord";
+import type { VocabWordRow } from "../../../../types/VocabWord";
 import Modal from "../../../../components/modal/Modal";
 import styles from "./DeleteVocabularyModal.module.css";
 
 type DeleteVocabularyModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (wordsToDelete: VocabWord[]) => void;
-  wordsToDelete: VocabWord[];
+  onSubmit: (wordsToDelete: VocabWordRow[]) => void;
+  wordsToDelete: VocabWordRow[];
 };
 
 export default function DeleteVocabularyModal({

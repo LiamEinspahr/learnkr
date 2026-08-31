@@ -1,30 +1,16 @@
-import type { VocabWord } from "../../../types/VocabWord";
+import type { VocabWordRow } from "../../../types/VocabWord";
 import type { Column } from "../../../types/Column";
 
-export const HeaderColumns: Column<VocabWord>[] = [
+/* Every column the table has. The list is short enough now that all of them are on by default —
+the hidden-by-default entries existed because most of these columns were engine metadata nobody
+wanted to look at. */
+export const HeaderColumns: Column<VocabWordRow>[] = [
   { key: "id", label: "ID", isVisible: true },
   { key: "korean", label: "Korean", isVisible: true },
   { key: "english", label: "English", isVisible: true },
-  { key: "honorificLevels", label: "Honorific Levels", isVisible: true },
   { key: "needsReview", label: "Needs Review?", isVisible: true },
   { key: "lastReviewed", label: "Last Reviewed", isVisible: true },
-  { key: "lastModified", label: "Last Modified", isVisible: false },
-  { key: "level", label: "Level", isVisible: true },
-  { key: "nuance", label: "Nuance", isVisible: false },
-  { key: "extraNotes", label: "Extra Notes", isVisible: false },
-  { key: "partOfSpeech", label: "Part of Speech", isVisible: false },
-  { key: "sentenceRole", label: "Sentence Role", isVisible: false },
-  { key: "tags", label: "Tags", isVisible: false },
-  { key: "semanticTags", label: "Semantic Tags", isVisible: false },
-  { key: "objectTags", label: "Object Tags", isVisible: false },
-  { key: "verbType", label: "Verb Type", isVisible: false },
-  { key: "naturalWith", label: "Natural With", isVisible: false },
-  { key: "allowedWith", label: "Allowed With", isVisible: false },
-  { key: "blockedPatterns", label: "Blocked Patterns", isVisible: false },
-  { key: "naturalPatterns", label: "Natural Patterns", isVisible: false },
-  { key: "englishPlacement", label: "English Placement", isVisible: false },
-  { key: "usageProfile", label: "Usage Profile", isVisible: false },
-  { key: "source", label: "Source", isVisible: false },
-  { key: "isPatternPiece", label: "Pattern Piece?", isVisible: false },
-  { key: "modifierKind", label: "Modifier Kind", isVisible: false },
+  { key: "lastModified", label: "Last Modified", isVisible: true },
+  { key: "nuance", label: "Nuance", isVisible: true },
+  { key: "extraNotes", label: "Extra Notes", isVisible: true },
 ];
