@@ -376,18 +376,39 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
   font-size: 0.78rem;
 }
 
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .historyList h2 {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 1rem;
 }
 
+/* A row is a button because opening it is the only thing it does. */
 .outputRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 10px 0;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
   border-top: 1px solid var(--mountain);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.outputRow:hover,
+.outputRow:focus-visible {
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
 }
 
 .outputRow span {
@@ -398,6 +419,111 @@ unavailable rather than offering a checkbox that would quietly do nothing. */
 .mutedLine,
 .emptyText {
   color: var(--text-muted);
+}
+
+.outputDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.detailKorean {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.detailEnglish {
+  margin: -12px 0 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.detailBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detailHeading {
+  margin: 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.slotDetailList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slotDetailRow,
+.slotDetailRowExcluded {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* A slot that contributed nothing is dimmed rather than hidden: which slots were on offer and
+did not appear is half of what this view is for. */
+.slotDetailRowExcluded {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.slotDetailHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.slotDetailHeader small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.slotDetailValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.slotDetailKorean {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.slotDetailEnglish {
+  color: var(--text-muted);
+}
+
+.slotDetailExclusion {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.jsonPreview {
+  width: 100%;
+  min-height: 55vh;
+  resize: vertical;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre;
 }
 
 .configLayout {

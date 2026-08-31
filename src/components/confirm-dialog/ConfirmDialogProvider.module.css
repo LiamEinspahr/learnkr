@@ -1,0 +1,47 @@
+.message {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.message code {
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.cancelButton,
+.confirmButton {
+  min-height: 38px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border-color: var(--blue);
+}
+
+.confirmButton {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.confirmButton:hover {
+  background: var(--red-hover);
+  border-color: var(--red-hover);
+}

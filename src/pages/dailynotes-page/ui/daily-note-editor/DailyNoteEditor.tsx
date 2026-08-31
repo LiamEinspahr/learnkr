@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import type { Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
@@ -56,6 +57,45 @@ type Props = {
   onSave: (note: DailyNote) => void;
 };
 
+/* Only the pickers are nested. A menu is for a set of options you choose between now and then;
+everything you reach for while actually writing sits in the bar itself. */
+type OpenMenu = "size" | "align" | "color" | null;
+
+type ToolbarState = {
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strike: boolean;
+  bulletList: boolean;
+  orderedList: boolean;
+  codeBlock: boolean;
+  link: boolean;
+  align: string;
+  fontSize: string;
+  color: string;
+  highlight: string;
+};
+
+/* ---------------- CONSTANTS ---------------- */
+
+const fontSizes: ReadonlyArray<readonly [string, string]> = [
+  ["Small", "0.85rem"],
+  ["Normal", "1rem"],
+  ["Medium", "1.25rem"],
+  ["Large", "1.5rem"],
+  ["Extra large", "2rem"],
+];
+
+const alignments: ReadonlyArray<readonly [string, string]> = [
+  ["Left", "left"],
+  ["Center", "center"],
+  ["Right", "right"],
+  ["Justify", "justify"],
+];
+
+const defaultTextColor = "#f5f5f5";
+const defaultHighlightColor = "#0047a0";
+
 /* ---------------- HELPERS ---------------- */
 
 function getPlainText(html: string) {
@@ -71,6 +111,14 @@ function splitTags(value: string) {
     .filter(Boolean);
 }
 
+/* Which alignment the cursor sits in. TextAlign only writes the attribute once it has been set,
+so nothing matching means the paragraph is still on the default. */
+function getActiveAlignment(instance: Editor) {
+  return (
+    alignments.find(([, value]) => instance.isActive({ textAlign: value }))?.[1] ?? "left"
+  );
+}
+
 /* ---------------- COMPONENT ---------------- */
 
 export default function DailyNoteEditor({
@@ -80,6 +128,8 @@ export default function DailyNoteEditor({
 }: Props) {
   const [title, setTitle] = useState(noteToEdit?.title ?? "");
   const [tagsText, setTagsText] = useState(noteToEdit?.tags.join(", ") ?? "");
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
   const editor = useEditor({
     extensions: [
@@ -101,6 +151,33 @@ export default function DailyNoteEditor({
     content: noteToEdit?.contentHtml ?? "<p></p>",
   });
 
+  /* The editor does not re-render React on every transaction, so what is bold at the cursor has
+  to be subscribed to explicitly. Without this the buttons are unlit switches: you cannot tell
+  from the toolbar whether you are already typing in bold. */
+  const toolbarState = useEditorState({
+    editor,
+    selector: ({ editor: instance }): ToolbarState | null => {
+      if (!instance) return null;
+
+      const textStyle = instance.getAttributes("textStyle");
+
+      return {
+        bold: instance.isActive("bold"),
+        italic: instance.isActive("italic"),
+        underline: instance.isActive("underline"),
+        strike: instance.isActive("strike"),
+        bulletList: instance.isActive("bulletList"),
+        orderedList: instance.isActive("orderedList"),
+        codeBlock: instance.isActive("codeBlock"),
+        link: instance.isActive("link"),
+        align: getActiveAlignment(instance),
+        fontSize: typeof textStyle.fontSize === "string" ? textStyle.fontSize : "",
+        color: typeof textStyle.color === "string" ? textStyle.color : "",
+        highlight: instance.getAttributes("highlight").color ?? "",
+      };
+    },
+  });
+
   useEffect(() => {
     if (!editor) return;
 
@@ -110,12 +187,48 @@ export default function DailyNoteEditor({
     editor.commands.setContent(noteToEdit?.contentHtml ?? "<p></p>");
   }, [noteToEdit, editor]);
 
+  /* An open menu closes on the next click outside it or on Escape. The old panels could only be
+  closed by clicking their own summary again, so they stacked up and stayed open over the page. */
+  useEffect(() => {
+    if (openMenu === null) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (toolbarRef.current?.contains(event.target as Node)) return;
+
+      setOpenMenu(null);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+
+      setOpenMenu(null);
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openMenu]);
+
   if (!editor) return null;
 
   /* ---------------- ACTIONS ---------------- */
 
-  function setFontSize(size: string) {
+  function toggleMenu(menu: OpenMenu) {
+    setOpenMenu((currentMenu) => (currentMenu === menu ? null : menu));
+  }
+
+  function setFontSize(size: string | null) {
     editor.chain().focus().setMark("textStyle", { fontSize: size }).run();
+    setOpenMenu(null);
+  }
+
+  function setAlignment(alignment: string) {
+    editor.chain().focus().setTextAlign(alignment).run();
+    setOpenMenu(null);
   }
 
   function handleSetLink() {
@@ -179,107 +292,141 @@ export default function DailyNoteEditor({
 
       {/* ---------------- TOOLBAR ---------------- */}
 
-      <div className={styles.toolbar}>
-        {/* TEXT SIZE */}
-        <details className={styles.toolbarGroup}>
-          <summary>Text Size</summary>
-          <div className={styles.toolbarMenu}>
-            <button onClick={() => setFontSize("0.85rem")}>Small</button>
-            <button onClick={() => setFontSize("1rem")}>Normal</button>
-            <button onClick={() => setFontSize("1.25rem")}>Medium</button>
-            <button onClick={() => setFontSize("1.5rem")}>Large</button>
-            <button onClick={() => setFontSize("2rem")}>XL</button>
-            <button
-              onClick={() =>
-                editor.chain().focus().setMark("textStyle", { fontSize: null }).run()
-              }
-            >
-              Reset
-            </button>
-          </div>
-        </details>
+      <div className={styles.toolbar} ref={toolbarRef}>
+        <div className={styles.toolbarGroup}>
+          <ToolButton
+            label="B"
+            title="Bold"
+            glyphClass={styles.glyphBold}
+            isActive={toolbarState?.bold === true}
+            onClick={() => editor.chain().focus().toggleBold().run()}
+          />
+          <ToolButton
+            label="I"
+            title="Italic"
+            glyphClass={styles.glyphItalic}
+            isActive={toolbarState?.italic === true}
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+          />
+          <ToolButton
+            label="U"
+            title="Underline"
+            glyphClass={styles.glyphUnderline}
+            isActive={toolbarState?.underline === true}
+            onClick={() => editor.chain().focus().toggleUnderline().run()}
+          />
+          <ToolButton
+            label="S"
+            title="Strikethrough"
+            glyphClass={styles.glyphStrike}
+            isActive={toolbarState?.strike === true}
+            onClick={() => editor.chain().focus().toggleStrike().run()}
+          />
+        </div>
 
-        {/* FORMATTING */}
-        <details className={styles.toolbarGroup}>
-          <summary>Formatting</summary>
-          <div className={styles.toolbarMenu}>
-            <button onClick={() => editor.chain().focus().toggleBold().run()}>
-              Bold
-            </button>
-            <button onClick={() => editor.chain().focus().toggleItalic().run()}>
-              Italic
-            </button>
-            <button onClick={() => editor.chain().focus().toggleUnderline().run()}>
-              Underline
-            </button>
-            <button onClick={() => editor.chain().focus().toggleStrike().run()}>
-              Strike
-            </button>
-          </div>
-        </details>
+        <span className={styles.divider} />
 
-        {/* ALIGNMENT */}
-        <details className={styles.toolbarGroup}>
-          <summary>Alignment</summary>
-          <div className={styles.toolbarMenu}>
-            <button onClick={() => editor.chain().focus().setTextAlign("left").run()}>
-              Left
-            </button>
-            <button onClick={() => editor.chain().focus().setTextAlign("center").run()}>
-              Center
-            </button>
-            <button onClick={() => editor.chain().focus().setTextAlign("right").run()}>
-              Right
-            </button>
-            <button onClick={() => editor.chain().focus().setTextAlign("justify").run()}>
-              Justify
-            </button>
-          </div>
-        </details>
+        <div className={styles.toolbarGroup}>
+          <ToolButton
+            label="Bullets"
+            title="Bullet list"
+            isActive={toolbarState?.bulletList === true}
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+          />
+          <ToolButton
+            label="Numbers"
+            title="Numbered list"
+            isActive={toolbarState?.orderedList === true}
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          />
+          <ToolButton
+            label="Code"
+            title="Code block"
+            isActive={toolbarState?.codeBlock === true}
+            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          />
+          <ToolButton
+            label="Link"
+            title="Add or edit a link"
+            isActive={toolbarState?.link === true}
+            onClick={handleSetLink}
+          />
+        </div>
 
-        {/* BLOCKS */}
-        <details className={styles.toolbarGroup}>
-          <summary>Blocks</summary>
-          <div className={styles.toolbarMenu}>
-            <button onClick={() => editor.chain().focus().toggleBulletList().run()}>
-              Bullet
-            </button>
-            <button onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-              Numbered
-            </button>
-            <button onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
-              Code
-            </button>
-          </div>
-        </details>
+        <span className={styles.divider} />
 
-        {/* COLOR */}
-        <details className={styles.toolbarGroup}>
-          <summary>Color</summary>
-          <div className={styles.toolbarMenu}>
-            <input
-              type="color"
-              onChange={(e) =>
-                editor.chain().focus().setColor(e.target.value).run()
-              }
+        <div className={styles.toolbarGroup}>
+          <ToolMenu
+            label="Text size"
+            isOpen={openMenu === "size"}
+            onToggle={() => toggleMenu("size")}
+          >
+            {fontSizes.map(([label, size]) => (
+              <MenuItem
+                key={size}
+                label={label}
+                isActive={toolbarState?.fontSize === size}
+                onClick={() => setFontSize(size)}
+              />
+            ))}
+            <MenuItem label="Reset to default" onClick={() => setFontSize(null)} />
+          </ToolMenu>
+
+          <ToolMenu
+            label="Align"
+            isOpen={openMenu === "align"}
+            onToggle={() => toggleMenu("align")}
+          >
+            {alignments.map(([label, alignment]) => (
+              <MenuItem
+                key={alignment}
+                label={label}
+                isActive={toolbarState?.align === alignment}
+                onClick={() => setAlignment(alignment)}
+              />
+            ))}
+          </ToolMenu>
+
+          {/* The only menu that stays open on use: picking a shade is a few tries, not one click. */}
+          <ToolMenu
+            label="Color"
+            isOpen={openMenu === "color"}
+            onToggle={() => toggleMenu("color")}
+            alignRight
+          >
+            <label className={styles.colorRow}>
+              <span>Text</span>
+              <input
+                type="color"
+                value={toolbarState?.color || defaultTextColor}
+                onChange={(e) =>
+                  editor.chain().focus().setColor(e.target.value).run()
+                }
+              />
+            </label>
+            <MenuItem
+              label="Reset text color"
+              onClick={() => editor.chain().focus().unsetColor().run()}
             />
 
-            <input
-              type="color"
-              onChange={(e) =>
-                editor.chain().focus().toggleHighlight({ color: e.target.value }).run()
-              }
-            />
-          </div>
-        </details>
+            <span className={styles.menuDivider} />
 
-        {/* LINK */}
-        <details className={styles.toolbarGroup}>
-          <summary>Insert</summary>
-          <div className={styles.toolbarMenu}>
-            <button onClick={handleSetLink}>Link</button>
-          </div>
-        </details>
+            <label className={styles.colorRow}>
+              <span>Highlight</span>
+              <input
+                type="color"
+                value={toolbarState?.highlight || defaultHighlightColor}
+                onChange={(e) =>
+                  editor.chain().focus().setHighlight({ color: e.target.value }).run()
+                }
+              />
+            </label>
+            <MenuItem
+              label="Remove highlight"
+              onClick={() => editor.chain().focus().unsetHighlight().run()}
+            />
+          </ToolMenu>
+        </div>
       </div>
 
       {/* EDITOR */}
@@ -287,5 +434,90 @@ export default function DailyNoteEditor({
         <EditorContent editor={editor} />
       </div>
     </section>
+  );
+}
+
+/* ---------------- TOOLBAR PIECES ---------------- */
+
+function ToolButton({
+  label,
+  title,
+  isActive = false,
+  glyphClass,
+  onClick,
+}: {
+  label: string;
+  title: string;
+  isActive?: boolean;
+  glyphClass?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={isActive}
+      className={[styles.toolButton, glyphClass ?? "", isActive ? styles.toolButtonActive : ""]
+        .filter((name) => name !== "")
+        .join(" ")}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ToolMenu({
+  label,
+  isOpen,
+  onToggle,
+  alignRight = false,
+  children,
+}: {
+  label: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  alignRight?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.menu}>
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        className={`${styles.toolButton} ${isOpen ? styles.toolButtonActive : ""}`}
+        onClick={onToggle}
+      >
+        {label} <span aria-hidden="true">▾</span>
+      </button>
+
+      {/* Absolutely positioned, so opening a menu floats over the page instead of shoving the
+      writing area down the screen the way the old inline panels did. */}
+      {isOpen && (
+        <div className={alignRight ? styles.menuPanelRight : styles.menuPanel}>{children}</div>
+      )}
+    </div>
+  );
+}
+
+function MenuItem({
+  label,
+  isActive = false,
+  onClick,
+}: {
+  label: string;
+  isActive?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={isActive ? styles.menuItemActive : styles.menuItem}
+      onClick={onClick}
+    >
+      {label}
+    </button>
   );
 }

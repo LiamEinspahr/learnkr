@@ -10,12 +10,11 @@ type AddVocabularyModalProps = {
   onSubmit: (newWord: VocabWord) => void;
 };
 
+/* A brand new word has not been reviewed, so it starts due. */
 const initialValues: VocabularyFormValues = {
   korean: "",
   english: "",
-  honorificLevels: [],
-  level: "beginner 1",
-  needsReview: true,
+  isReviewed: false,
   nuanceText: "",
   extraNotesText: "",
 };
@@ -30,10 +29,7 @@ export default function AddVocabularyModal({
       id: Date.now(),
       korean: values.korean,
       english: values.english,
-      honorificLevels: values.honorificLevels,
-      level: values.level,
-      needsReview: values.needsReview,
-      lastReviewed: new Date(),
+      lastReviewed: values.isReviewed ? new Date() : null,
       lastModified: new Date(),
       nuance: values.nuanceText,
       extraNotes: values.extraNotesText,

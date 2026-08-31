@@ -4,6 +4,8 @@ export class EngineAlterationTemplate {
 
     private canChangeHostWord: boolean;
     private defaultKind: EngineAlterationKind;
+    private defaultKorean: string;
+    private defaultVariants: Record<string, string>;
     private defaultOperationTypes: string[];
     private defaultTarget: string;
     private id: string;
@@ -25,7 +27,11 @@ export class EngineAlterationTemplate {
         defaultOperationTypes: string[],
         isEnabled: boolean,
         notes: string,
-        templateRules: EngineAlterationRule[] = []
+        templateRules: EngineAlterationRule[] = [],
+        /* The Korean surface form and the axes the definition claims. Without these a loaded
+        template produced a rule set with no ending attached to it and no axis to fire on. */
+        defaultKorean: string = "",
+        defaultVariants: Record<string, string> = {}
     ) {
         this.id = id;
         this.label = label;
@@ -38,6 +44,8 @@ export class EngineAlterationTemplate {
         this.isEnabled = isEnabled;
         this.notes = notes;
         this.templateRules = templateRules;
+        this.defaultKorean = defaultKorean;
+        this.defaultVariants = defaultVariants;
     }
 
     public getCanChangeHostWord(): boolean {
@@ -54,6 +62,22 @@ export class EngineAlterationTemplate {
 
     public setDefaultKind(defaultKind: EngineAlterationKind): void {
         this.defaultKind = defaultKind;
+    }
+
+    public getDefaultKorean(): string {
+        return this.defaultKorean;
+    }
+
+    public setDefaultKorean(defaultKorean: string): void {
+        this.defaultKorean = defaultKorean;
+    }
+
+    public getDefaultVariants(): Record<string, string> {
+        return this.defaultVariants;
+    }
+
+    public setDefaultVariants(defaultVariants: Record<string, string>): void {
+        this.defaultVariants = defaultVariants;
     }
 
     public getDefaultOperationTypes(): string[] {
