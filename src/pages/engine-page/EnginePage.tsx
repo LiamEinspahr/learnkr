@@ -2367,6 +2367,88 @@ function getUnreferencedSlotIds(form: PatternFormState): string[] {
         .filter((slotId) => slotId !== "" && !placeholderIds.includes(slotId));
 }
 
+type SlotOrderProblem = {
+    slotId: string;
+    field: string;
+    referencedSlotId: string;
+    reason: "later" | "missing";
+};
+
+/* Every slot dependency has to point upward, because the fold hands a slot only what the slots
+above it resolved to. A reference pointing down reads nothing, fails closed, and takes its slot
+out of every sentence — with no error anywhere, which is the same silent emptiness a mistyped
+placeholder used to cause.
+
+Reordering is what makes this worth checking: the three dropdowns only ever offer legal targets,
+so before slots could move, a bad reference was unreachable. Linked Slot is included even though
+its dropdown was always unrestricted — it reads resolvedSlotMorphemeIds, so it has the same
+upward-only requirement and has been able to point down all along. */
+function getSlotOrderProblems(slots: SlotFormState[]): SlotOrderProblem[] {
+    const positionBySlotId = new Map<string, number>();
+
+    slots.forEach((slot, index) => {
+        const slotId = slot.id.trim();
+
+        if (slotId !== "" && !positionBySlotId.has(slotId)) {
+            positionBySlotId.set(slotId, index);
+        }
+    });
+
+    return slots.flatMap((slot, index) => {
+        const slotId = slot.id.trim() || `Slot ${index + 1}`;
+
+        return [
+            { field: "Requires Slot", referencedSlotId: slot.requiresSlotId.trim() },
+            { field: "Excluded By Slot", referencedSlotId: slot.excludedBySlotId.trim() },
+            { field: "Linked Slot", referencedSlotId: slot.linkedSlotId.trim() },
+        ]
+            .filter((reference) => reference.referencedSlotId !== "")
+            .flatMap((reference): SlotOrderProblem[] => {
+                const referencedPosition = positionBySlotId.get(reference.referencedSlotId);
+
+                if (referencedPosition === undefined) {
+                    return [{ slotId, ...reference, reason: "missing" }];
+                }
+
+                if (referencedPosition >= index) {
+                    return [{ slotId, ...reference, reason: "later" }];
+                }
+
+                return [];
+            });
+    });
+}
+
+function SlotOrderWarnings({ slots }: { slots: SlotFormState[] }) {
+    const problems = getSlotOrderProblems(slots);
+
+    if (problems.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={styles.templateReconciliation}>
+            <div className={styles.templateReconciliationRow}>
+                <span>
+                    {problems.length === 1
+                        ? "1 dependency cannot be read:"
+                        : `${problems.length} dependencies cannot be read:`}
+                </span>
+                {problems.map((problem) => (
+                    <span key={`${problem.slotId}-${problem.field}`} className={styles.chip}>
+                        {problem.slotId} · {problem.field} → {problem.referencedSlotId}
+                        {problem.reason === "missing" ? " (no such slot)" : " (below it)"}
+                    </span>
+                ))}
+                <span className={styles.templateReconciliationHint}>
+                    These slots will never appear. Move them below what they depend on, or repoint
+                    the field.
+                </span>
+            </div>
+        </div>
+    );
+}
+
 function TemplateReconciliation({
     form,
     onAddMissingSlots,
@@ -2787,6 +2869,28 @@ function PatternEditorModal({
         }));
     }
 
+    /* Slot order is resolution order, so this is not cosmetic: it decides which slots a
+    dependency can see and which morpheme a link agrees with. Moving a slot above something it
+    depends on is allowed rather than blocked — the reference is still what the author meant, and
+    SlotOrderWarnings says so — because a move refused with no explanation is worse than a move
+    that reports what it broke. */
+    function moveSlot(formId: string, direction: -1 | 1) {
+        setForm((currentForm) => {
+            const indexToMove = currentForm.slots.findIndex((slot) => slot.formId === formId);
+            const nextIndex = indexToMove + direction;
+
+            if (indexToMove === -1 || nextIndex < 0 || nextIndex >= currentForm.slots.length) {
+                return currentForm;
+            }
+
+            const nextSlots = [...currentForm.slots];
+            const [movedSlot] = nextSlots.splice(indexToMove, 1);
+            nextSlots.splice(nextIndex, 0, movedSlot);
+
+            return { ...currentForm, slots: nextSlots };
+        });
+    }
+
     function loadSelectedTemplate() {
         const constructionTemplate = constructionTemplates.find((template) =>
             template.getId() === selectedConstructionTemplateId
@@ -2959,6 +3063,10 @@ function PatternEditorModal({
                         <strong>Slots</strong>
                         <button type="button" className={styles.secondaryButton} onClick={addSlot}>Add Slot</button>
                     </div>
+                    <p className={styles.slotLockHint}>
+                        Listed in resolution order: each slot can only depend on one above it.
+                    </p>
+                    <SlotOrderWarnings slots={form.slots} />
                     {form.slots.map((slot, index) => (
                         <SlotEditorCard
                             key={slot.formId}
@@ -2970,6 +3078,7 @@ function PatternEditorModal({
                             alterationDefinitions={alterationDefinitions}
                             onChange={(updates) => updateSlot(slot.formId, updates)}
                             onRemove={() => removeSlot(slot.formId)}
+                            onMove={(direction) => moveSlot(slot.formId, direction)}
                         />
                     ))}
                 </div>
@@ -2986,6 +3095,14 @@ function PatternEditorModal({
     );
 }
 
+function withCurrentValue(options: string[], currentValue: string): string[] {
+    const trimmedValue = currentValue.trim();
+
+    return trimmedValue === "" || options.includes(trimmedValue)
+        ? options
+        : [...options, trimmedValue];
+}
+
 function SlotEditorCard({
     slot,
     index,
@@ -2995,6 +3112,7 @@ function SlotEditorCard({
     alterationDefinitions,
     onChange,
     onRemove,
+    onMove,
 }: {
     slot: SlotFormState;
     index: number;
@@ -3004,6 +3122,7 @@ function SlotEditorCard({
     alterationDefinitions: EngineAlterationDefinition[];
     onChange: (updates: Partial<SlotFormState>) => void;
     onRemove: () => void;
+    onMove: (direction: -1 | 1) => void;
 }) {
     const categoryOptions = configValues(configLists, "morphemeCategories", slot.category);
     const roleOptions = configValues(configLists, "slotRoles", slot.role);
@@ -3021,6 +3140,13 @@ function SlotEditorCard({
         ...morphemes.map((morpheme) => morpheme.getId()),
         ...(slot.fallbackMorphemeId ? [slot.fallbackMorphemeId] : []),
     ]);
+    /* Reordering can leave a reference pointing at a slot that is now below this one, which the
+    lists above deliberately stop offering. The stale value is added back so the select keeps
+    displaying it: dropped from the options it renders blank, hiding the very setting
+    SlotOrderWarnings is complaining about and leaving no way to see what to change. */
+    const requiresOptions = withCurrentValue(requiresSlotOptions, slot.requiresSlotId);
+    const excludedByOptions = withCurrentValue(requiresSlotOptions, slot.excludedBySlotId);
+    const linkedOptions = withCurrentValue(linkedSlotOptions, slot.linkedSlotId);
     const alterationOptions = uniqueSorted([
         ...alterationDefinitions.map((definition) => definition.id),
         ...slot.alterationDefinitionIds,
@@ -3047,23 +3173,21 @@ function SlotEditorCard({
     if (slot.kind === "literal") {
         return (
             <section className={styles.slotEditorCard}>
-                <div className={styles.slotCardHeader}>
-                    <strong>{slot.id || `Slot ${index + 1}`}</strong>
-                    <DangerButton
-                        label="Remove"
-                        confirmLabel="Remove"
-                        title={`Remove ${slot.id || `slot ${index + 1}`}?`}
-                        message={<>Drops this literal slot from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
-                        onConfirmed={onRemove}
-                    />
-                </div>
+                <SlotCardHeader
+                    slot={slot}
+                    index={index}
+                    slotCount={slots.length}
+                    removeMessage={<>Drops this literal slot from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
+                    onRemove={onRemove}
+                    onMove={onMove}
+                />
                 <div className={styles.slotGrid}>
                     <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
                     <SelectField label="Kind" name="kind" value={slot.kind} options={slotKindOptions} onChange={handleSlotChange} required />
                     <Field label="Korean Text" name="literalKorean" value={slot.literalKorean} onChange={handleSlotChange} />
                     <Field label="English Text" name="literalEnglish" value={slot.literalEnglish} onChange={handleSlotChange} />
-                    <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                    <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={excludedByOptions} onChange={handleSlotChange} allowEmpty />
                     <label className={styles.formField}>
                         Chance To Include
                         <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
@@ -3090,16 +3214,14 @@ function SlotEditorCard({
 
     return (
         <section className={styles.slotEditorCard}>
-            <div className={styles.slotCardHeader}>
-                <strong>{slot.id || `Slot ${index + 1}`}</strong>
-                <DangerButton
-                    label="Remove"
-                    confirmLabel="Remove"
-                    title={`Remove ${slot.id || `slot ${index + 1}`}?`}
-                    message={<>Drops this slot and everything configured on it from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
-                    onConfirmed={onRemove}
-                />
-            </div>
+            <SlotCardHeader
+                slot={slot}
+                index={index}
+                slotCount={slots.length}
+                removeMessage={<>Drops this slot and everything configured on it from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
+                onRemove={onRemove}
+                onMove={onMove}
+            />
             <div className={styles.slotGrid}>
                 <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
                 <SelectField label="Kind" name="kind" value={slot.kind} options={slotKindOptions} onChange={handleSlotChange} required />
@@ -3109,9 +3231,9 @@ function SlotEditorCard({
                     Chance To Include
                     <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
                 </label>
-                <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={excludedByOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
                 {showNumericFields ? (
                     <>
@@ -3328,6 +3450,58 @@ function SlotLearnerNotesSection({
                     ) : null}
                 </>
             ) : null}
+        </div>
+    );
+}
+
+/* Shared by both slot kinds, which differ in everything below the header and in nothing above
+it. The position is shown because it is the slot's resolution order, not a list index: it decides
+what this slot's dependencies are allowed to name. */
+function SlotCardHeader({
+    slot,
+    index,
+    slotCount,
+    removeMessage,
+    onRemove,
+    onMove,
+}: {
+    slot: SlotFormState;
+    index: number;
+    slotCount: number;
+    removeMessage: ReactNode;
+    onRemove: () => void;
+    onMove: (direction: -1 | 1) => void;
+}) {
+    const slotLabel = slot.id || `Slot ${index + 1}`;
+
+    return (
+        <div className={styles.slotCardHeader}>
+            <strong>{index + 1}. {slotLabel}</strong>
+            <div className={styles.valueActions}>
+                <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    disabled={index === 0}
+                    onClick={() => onMove(-1)}
+                >
+                    Up
+                </button>
+                <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    disabled={index === slotCount - 1}
+                    onClick={() => onMove(1)}
+                >
+                    Down
+                </button>
+                <DangerButton
+                    label="Remove"
+                    confirmLabel="Remove"
+                    title={`Remove ${slotLabel}?`}
+                    message={removeMessage}
+                    onConfirmed={onRemove}
+                />
+            </div>
         </div>
     );
 }
