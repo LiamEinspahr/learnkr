@@ -32,6 +32,15 @@ export type EngineSlotFields = {
     literalKorean: string;
     literalEnglish: string;
     notes: string;
+    /* Shown to the learner under the generated sentence, unlike notes above, which is a comment
+    to whoever is editing the pattern. Fires whenever the slot is included, whatever it resolved
+    to, so it is for facts about the slot's job rather than about any one word. */
+    learnerNote: string;
+    /* The same, narrowed to one word in this one slot. A caveat like "있다 can sound
+    disingenuous here" is true of 관심이 있다 and nonsense in 시간이 있다, so it cannot live on the
+    morpheme; and a slot offering 있다/없다/많다 needs three different notes, so it cannot live on
+    the slot either. Keyed by morpheme id, empty entries dropped on construction. */
+    learnerNotesByMorphemeId: Record<string, string>;
 };
 
 /* What callers hand to EngineSlot. Only the id has no sensible default, and stored configs
@@ -65,4 +74,6 @@ export const engineSlotFieldDefaults: Omit<EngineSlotFields, "id"> = {
     literalKorean: "",
     literalEnglish: "",
     notes: "",
+    learnerNote: "",
+    learnerNotesByMorphemeId: {},
 };

@@ -1,6 +1,7 @@
 import { EngineGenerator } from "../cycle/engine-generator/EngineGenerator";
 import { EngineOrchestrator } from "../cycle/engine-orchestrator/EngineOrchestrator";
 import { EngineStructure } from "../structure/EngineStructure";
+import { getEligibleMorphemesForSlot } from "../structure/engine-slot/EngineSlotEligibility";
 import { EngineMorpheme } from "../structure/engine-morpheme/EngineMorpheme";
 import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
 import { EngineGenerationProfile } from "../structure/engine-generation-profile/EngineGenerationProfile";
@@ -907,6 +908,152 @@ function runFallbackDemo(): void {
     console.log("Fallback checks passed.");
 }
 
+function runLearnerNoteDemo(): void {
+    printSection("Learner Notes");
+
+    /* The case the feature exists for: one slot offering three predicates where the caveat is
+    about which one was picked, not about the slot and not about the word in general. */
+    const noteMorphemes: EngineMorpheme[] = [
+        new EngineMorpheme({ id: "noteInterest", korean: "관심", english: "interest", category: "Object", tags: ["abstract"], isEnabled: true, notes: "Host noun." }),
+        new EngineMorpheme({ id: "noteExist", korean: "있다", english: "to have", category: "DescriptiveState", tags: ["existence"], isEnabled: true, notes: "Existence predicate." }),
+        new EngineMorpheme({ id: "noteMany", korean: "많다", english: "to have a lot of", category: "DescriptiveState", tags: ["existence"], isEnabled: true, notes: "Abundance predicate." }),
+        new EngineMorpheme({
+            id: "noteHonorific",
+            korean: "께서",
+            english: "",
+            category: "Particle",
+            tags: ["honorific_subject"],
+            isEnabled: true,
+            notes: "Honorific subject marker.",
+            learnerNote: "께서 is the honorific subject marker; it replaces 이/가, never joins it.",
+        }),
+    ];
+
+    function runNoteCase(label: string, allowedMorphemeId: string) {
+        const pattern = new EnginePattern(
+            "learnerNoteCase",
+            "Statement",
+            "{noun}{particle} {state}",
+            "{noun} {state}",
+            [
+                new EngineSlot({ id: "noun", category: "Object", role: "Subject", notes: "Host noun." }),
+                new EngineSlot({
+                    id: "particle",
+                    category: "Particle",
+                    role: "Particle",
+                    allowedMorphemeIds: ["noteHonorific"],
+                    notes: "Carries a word-level note.",
+                }),
+                /* Named morphemes and no allowed tags, so the pool is exactly this one word and
+                the case stays deterministic. Adding allowedTags here would readmit the other
+                existence predicate and the assertions below would pass at random. */
+                new EngineSlot({
+                    id: "state",
+                    category: "DescriptiveState",
+                    role: "PredicateState",
+                    allowedMorphemeIds: [allowedMorphemeId],
+                    learnerNote: "This frame states how much of something someone has.",
+                    learnerNotesByMorphemeId: {
+                        noteExist: "있다 — can sound disingenuous depending on tone.",
+                        noteMany: "많다 — reads as more enthusiastic than 있다.",
+                        /* Never eligible here, so it must never reach an output. */
+                        noteAbsent: "Should never appear.",
+                    },
+                    notes: "Carries slot and per-word notes.",
+                }),
+            ],
+            true,
+            [],
+            "Learner note case pattern.",
+            []
+        );
+
+        const output = generator.generateFromPatternId(
+            createFocusedStructure("learnerNoteDemo", [pattern], noteMorphemes),
+            "learnerNoteCase"
+        );
+
+        assert(output !== null, `${label} should generate.`);
+
+        const notesBySlotId = Object.fromEntries(
+            output!.getSlotDetails().map((detail) => [detail.slotId, detail.learnerNotes])
+        );
+
+        console.log(`${label}: ${output!.getKorean()}`);
+
+        for (const [slotId, notes] of Object.entries(notesBySlotId)) {
+            for (const note of notes) {
+                console.log(`  ${slotId} -> ${note}`);
+            }
+        }
+
+        return notesBySlotId;
+    }
+
+    const existCase = runNoteCase("있다 picked", "noteExist");
+
+    assert(
+        existCase.state[0] === "있다 — can sound disingenuous depending on tone.",
+        "The per-word note for the resolved morpheme comes first."
+    );
+    assert(
+        existCase.state[1] === "This frame states how much of something someone has.",
+        "The slot's own note follows the per-word one."
+    );
+    assert(
+        existCase.state.length === 2,
+        "A slot must not emit notes written for morphemes it did not resolve to."
+    );
+    assert(
+        existCase.particle.length === 1 &&
+        existCase.particle[0].startsWith("께서"),
+        "A word-level note fires wherever that word appears."
+    );
+    assert(
+        existCase.noun.length === 0,
+        "A slot with nothing written about it emits no notes."
+    );
+
+    const manyCase = runNoteCase("많다 picked", "noteMany");
+
+    assert(
+        manyCase.state[0] === "많다 — reads as more enthusiastic than 있다.",
+        "Changing the resolved morpheme changes which per-word note fires."
+    );
+
+    /* The pool the slot editor lists, read from the same function generation uses. A named
+    morpheme is admitted past the tag rules; a fallback is admitted on structure alone; neither
+    can escape the slot's category. */
+    const eligibilitySlot = new EngineSlot({
+        id: "eligibility",
+        category: "DescriptiveState",
+        allowedMorphemeIds: ["noteExist"],
+        allowedTags: ["existence"],
+        blockedTags: ["existence"],
+        fallbackMorphemeId: "noteMany",
+    });
+
+    const eligibleIds = getEligibleMorphemesForSlot(eligibilitySlot, noteMorphemes)
+        .map((morpheme) => morpheme.getId());
+
+    console.log(`Eligible pool: ${eligibleIds.join(", ")}`);
+
+    assert(
+        eligibleIds.includes("noteExist"),
+        "A named morpheme is eligible despite carrying a blocked tag."
+    );
+    assert(
+        eligibleIds.includes("noteMany"),
+        "A fallback belongs in the pool even when the tag rules exclude it."
+    );
+    assert(
+        !eligibleIds.includes("noteHonorific"),
+        "Nothing escapes the slot's category."
+    );
+
+    console.log("Learner note checks passed.");
+}
+
 /* Mirrors buildLockedSlotMorphemeIds in the practice UI: a slot that resolved to no morpheme
 last time contributes no lock, so it stays free rather than blocking generation. */
 function buildLockedSlotMorphemeIds(
@@ -1389,6 +1536,7 @@ runExplicitMorphemeDemo();
 runDependentSlotDemo();
 runLiteralSlotDemo();
 runFallbackDemo();
+runLearnerNoteDemo();
 runLockedDependencyDemo();
 runExclusiveSlotDemo();
 runVariantAxisDemo();

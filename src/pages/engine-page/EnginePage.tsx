@@ -35,6 +35,7 @@ import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import type { EngineSlotExclusionReason } from "../../engine/structure/engine-resolved-slot/EngineSlotExclusionReason";
 import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSlotKind";
 import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
+import { getEligibleMorphemesForSlot } from "../../engine/structure/engine-slot/EngineSlotEligibility";
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { auth } from "../../lib/firebase";
@@ -122,6 +123,8 @@ type SlotFormState = {
     minNumericValue: string;
     maxNumericValue: string;
     notes: string;
+    learnerNote: string;
+    learnerNotesByMorphemeId: Record<string, string>;
 };
 
 type MorphemeFormState = {
@@ -136,6 +139,7 @@ type MorphemeFormState = {
     numberSystem: EngineNumberSystem | "";
     numericValue: string;
     notes: string;
+    learnerNote: string;
 };
 
 type AlterationFormState = {
@@ -464,6 +468,8 @@ function createSlotForm(index: number): SlotFormState {
         minNumericValue: "",
         maxNumericValue: "",
         notes: "",
+        learnerNote: "",
+        learnerNotesByMorphemeId: {},
     };
 }
 
@@ -493,6 +499,8 @@ function slotFieldsToForm(fields: EngineSlotInput, formId: string): SlotFormStat
         minNumericValue: fields.minNumericValue == null ? "" : String(fields.minNumericValue),
         maxNumericValue: fields.maxNumericValue == null ? "" : String(fields.maxNumericValue),
         notes: fields.notes ?? "",
+        learnerNote: fields.learnerNote ?? "",
+        learnerNotesByMorphemeId: { ...(fields.learnerNotesByMorphemeId ?? {}) },
     };
 }
 
@@ -530,6 +538,8 @@ function patternTemplateSlotFromForm(slot: SlotFormState): EngineSlotFields {
         minNumericValue: parseOptionalNumber(slot.minNumericValue),
         maxNumericValue: parseOptionalNumber(slot.maxNumericValue),
         notes: slot.notes.trim(),
+        learnerNote: slot.learnerNote.trim(),
+        learnerNotesByMorphemeId: slot.learnerNotesByMorphemeId,
     };
 }
 
@@ -1426,13 +1436,17 @@ function EngineWorkspace() {
                                         {isRevealed ? "Revealed" : "Reveal"}
                                     </button>
                                 ) : null}
-                                {/* Resolved morpheme ids would give away a hidden sentence. */}
+                                {/* Resolved morpheme ids would give away a hidden sentence, and so
+                                would a note naming the word it is about. */}
                                 {isSentenceHidden ? null : (
-                                    <div className={styles.resolvedGrid}>
-                                        {Object.entries(latestOutput.resolvedSlotMorphemeIds).map(([slotId, morphemeId]) => (
-                                            <span key={slotId}>{slotId}: {morphemeId}</span>
-                                        ))}
-                                    </div>
+                                    <>
+                                        <div className={styles.resolvedGrid}>
+                                            {Object.entries(latestOutput.resolvedSlotMorphemeIds).map(([slotId, morphemeId]) => (
+                                                <span key={slotId}>{slotId}: {morphemeId}</span>
+                                            ))}
+                                        </div>
+                                        <OutputLearnerNotes slotDetails={latestOutput.slotDetails} />
+                                    </>
                                 )}
                             </>
                         ) : (
@@ -1799,6 +1813,53 @@ function EngineWorkspace() {
     );
 }
 
+/* What the sentence has to teach, beside the words that earned it. Renders nothing at all when
+no slot in this generation carries a note, which is the common case — an empty heading under
+every sentence would train the reader to stop looking. */
+function OutputLearnerNotes({ slotDetails }: { slotDetails: EngineOutputSlotDetail[] }) {
+    const noteRows = slotDetails.flatMap((detail) =>
+        detail.learnerNotes.map((note, index) => ({
+            key: `${detail.slotId}-${index}`,
+            value: describeSlotNoteValue(detail),
+            note,
+        }))
+    );
+
+    if (noteRows.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={styles.outputNotes}>
+            {noteRows.map((row) => (
+                <p key={row.key} className={styles.outputNoteRow}>
+                    <span className={styles.outputNoteValue}>{row.value}</span>
+                    <span className={styles.outputNoteText}>{row.note}</span>
+                </p>
+            ))}
+        </div>
+    );
+}
+
+/* The note is written about a dictionary word, but the sentence shows an altered one, so 있다's
+note appears beside 있어요. Leading with the surface form is what lets the reader find it by eye;
+the dictionary form follows in brackets when alteration changed it, which is also the only place
+the two are shown together. */
+function describeSlotNoteValue(detail: EngineOutputSlotDetail): string {
+    const surfaceKorean = detail.korean.trim();
+    const dictionaryKorean = detail.baseKorean?.trim() ?? "";
+
+    if (surfaceKorean === "") {
+        return dictionaryKorean === "" ? detail.slotId : dictionaryKorean;
+    }
+
+    if (dictionaryKorean === "" || dictionaryKorean === surfaceKorean) {
+        return surfaceKorean;
+    }
+
+    return `${surfaceKorean} (${dictionaryKorean})`;
+}
+
 function Metric({ label, value }: { label: string; value: number }) {
     return (
         <div className={styles.metric}>
@@ -1886,6 +1947,9 @@ function OutputDetailModal({ output, onClose }: { output: EngineOutputView; onCl
                                                 {detail.english === "" ? "(no text)" : detail.english}
                                             </span>
                                             <small className={styles.mutedLine}>{describeSlotSource(detail)}</small>
+                                            {detail.learnerNotes.map((note, index) => (
+                                                <small key={index} className={styles.slotDetailNote}>{note}</small>
+                                            ))}
                                         </div>
                                     ) : (
                                         <span className={styles.slotDetailExclusion}>
@@ -3010,6 +3074,12 @@ function SlotEditorCard({
                     side blank to contribute nothing to that template. Set Requires Slot so the text
                     leaves with the word it belongs to.
                 </p>
+                {/* A literal draws from no pool, so it takes the slot-level note and nothing
+                keyed by morpheme. */}
+                <label className={styles.formField}>
+                    Learner Note
+                    <textarea name="learnerNote" value={slot.learnerNote} onChange={handleSlotChange} rows={2} />
+                </label>
                 <label className={styles.formField}>
                     Slot Notes
                     <textarea name="notes" value={slot.notes} onChange={handleSlotChange} rows={2} />
@@ -3089,10 +3159,176 @@ function SlotEditorCard({
                 <TagPicker label="Blocked Tags" selectedTags={slot.blockedTags} availableTags={configLists.tags ?? []} onChange={(blockedTags) => onChange({ blockedTags })} />
             </div>
             <label className={styles.formField}>
+                Learner Note
+                <textarea name="learnerNote" value={slot.learnerNote} onChange={handleSlotChange} rows={2} />
+            </label>
+            <SlotLearnerNotesSection
+                slot={slot}
+                morphemes={morphemes}
+                onChange={onChange}
+            />
+            <label className={styles.formField}>
                 Slot Notes
                 <textarea name="notes" value={slot.notes} onChange={handleSlotChange} rows={2} />
             </label>
         </section>
+    );
+}
+
+/* One note per word, over the pool this slot actually resolves to.
+
+The list is derived rather than typed, which makes it two things at once: the editor for
+per-word notes, and the only view anywhere of what a slot's filters add up to. An empty pool or
+one two hundred words wide is visible here instead of being inferred from generating repeatedly.
+
+Eligibility comes from the engine's own function. Rebuilding it here would drift in exactly the
+places the rules are least obvious — named morphemes bypassing tag rules, allowed tags matching
+on all rather than any, the fallback admitted on structure alone. */
+function SlotLearnerNotesSection({
+    slot,
+    morphemes,
+    onChange,
+}: {
+    slot: SlotFormState;
+    morphemes: EngineMorpheme[];
+    onChange: (updates: Partial<SlotFormState>) => void;
+}) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [search, setSearch] = useState("");
+
+    /* Read off the form rather than the saved slot, so narrowing a tag re-derives the pool
+    before the pattern is saved. One pass over the lexicon per render is cheaper than keeping a
+    memo honest about which of the nine filtering fields it depends on. */
+    const eligibleMorphemes = getEligibleMorphemesForSlot(slotFromForm(slot), morphemes);
+
+    const notes = slot.learnerNotesByMorphemeId;
+    const eligibleMorphemeIds = new Set(eligibleMorphemes.map((morpheme) => morpheme.getId()));
+
+    /* A note whose word has left the pool is kept rather than dropped — narrowing the tags to
+    try something is not a decision to throw the writing away — but it is listed apart, because
+    it can no longer fire. */
+    const orphanedMorphemeIds = Object.keys(notes)
+        .filter((morphemeId) => !eligibleMorphemeIds.has(morphemeId))
+        .sort();
+
+    const activeNoteCount = eligibleMorphemes.filter((morpheme) =>
+        (notes[morpheme.getId()] ?? "") !== ""
+    ).length;
+
+    const normalizedSearch = search.trim().toLowerCase();
+    const visibleMorphemes = eligibleMorphemes
+        .filter((morpheme) =>
+            normalizedSearch === "" ||
+            morpheme.getId().toLowerCase().includes(normalizedSearch) ||
+            morpheme.getKorean().toLowerCase().includes(normalizedSearch) ||
+            morpheme.getEnglish().toLowerCase().includes(normalizedSearch)
+        )
+        /* Words already carrying a note come first, so returning to a slot shows what was
+        written rather than wherever it fell in the lexicon. */
+        .sort((firstMorpheme, secondMorpheme) => {
+            const firstHasNote = (notes[firstMorpheme.getId()] ?? "") !== "";
+            const secondHasNote = (notes[secondMorpheme.getId()] ?? "") !== "";
+
+            if (firstHasNote === secondHasNote) {
+                return 0;
+            }
+
+            return firstHasNote ? -1 : 1;
+        });
+
+    function setNoteForMorpheme(morphemeId: string, note: string) {
+        const nextNotes = { ...notes };
+
+        if (note.trim() === "") {
+            delete nextNotes[morphemeId];
+        } else {
+            nextNotes[morphemeId] = note;
+        }
+
+        onChange({ learnerNotesByMorphemeId: nextNotes });
+    }
+
+    return (
+        <div className={styles.learnerNotesSection}>
+            <button
+                type="button"
+                className={styles.learnerNotesToggle}
+                onClick={() => setIsOpen((currentIsOpen) => !currentIsOpen)}
+            >
+                <span>Learner Notes</span>
+                <small>
+                    {activeNoteCount === 0
+                        ? `${eligibleMorphemes.length} word${eligibleMorphemes.length === 1 ? "" : "s"} in pool`
+                        : `${activeNoteCount} note${activeNoteCount === 1 ? "" : "s"} · ${eligibleMorphemes.length} in pool`}
+                    {orphanedMorphemeIds.length === 0 ? "" : ` · ${orphanedMorphemeIds.length} inactive`}
+                </small>
+            </button>
+
+            {isOpen ? (
+                <>
+                    {eligibleMorphemes.length === 0 ? (
+                        <p className={styles.slotLockHint}>
+                            No morpheme matches this slot, so it can only ever produce its fallback
+                            or nothing at all. Widen the category or the tags above.
+                        </p>
+                    ) : null}
+
+                    {eligibleMorphemes.length > 30 ? (
+                        <input
+                            className={styles.learnerNotesSearch}
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Filter pool..."
+                        />
+                    ) : null}
+
+                    <div className={styles.learnerNoteRows}>
+                        {visibleMorphemes.map((morpheme) => (
+                            <label key={morpheme.getId()} className={styles.learnerNoteRow}>
+                                <span className={styles.learnerNoteRowLabel}>
+                                    <strong>{morpheme.getKorean() || morpheme.getId()}</strong>
+                                    <small>{morpheme.getId()}</small>
+                                    {/* The word's own note, so the same caveat does not get typed
+                                    into the twentieth slot that could pick it. */}
+                                    {morpheme.getLearnerNote() === "" ? null : (
+                                        <em className={styles.learnerNoteInherited}>
+                                            word note: {morpheme.getLearnerNote()}
+                                        </em>
+                                    )}
+                                </span>
+                                <input
+                                    value={notes[morpheme.getId()] ?? ""}
+                                    onChange={(event) => setNoteForMorpheme(morpheme.getId(), event.target.value)}
+                                    placeholder="Note shown when this slot picks this word"
+                                />
+                            </label>
+                        ))}
+                    </div>
+
+                    {orphanedMorphemeIds.length > 0 ? (
+                        <>
+                            <p className={styles.slotLockHint}>
+                                Inactive — these words no longer match this slot, so their notes
+                                cannot fire. Kept in case the filters widen again.
+                            </p>
+                            <div className={styles.learnerNoteRows}>
+                                {orphanedMorphemeIds.map((morphemeId) => (
+                                    <label key={morphemeId} className={styles.learnerNoteRowInactive}>
+                                        <span className={styles.learnerNoteRowLabel}>
+                                            <strong>{morphemeId}</strong>
+                                        </span>
+                                        <input
+                                            value={notes[morphemeId] ?? ""}
+                                            onChange={(event) => setNoteForMorpheme(morphemeId, event.target.value)}
+                                        />
+                                    </label>
+                                ))}
+                            </div>
+                        </>
+                    ) : null}
+                </>
+            ) : null}
+        </div>
     );
 }
 
@@ -3220,6 +3456,7 @@ function MorphemeEditorModal({
             ? ""
             : String(modal.morpheme.getNumericValue()),
         notes: modal.morpheme?.getNotes() ?? "",
+        learnerNote: modal.morpheme?.getLearnerNote() ?? "",
     }));
     const [selectedMorphemeTemplateId, setSelectedMorphemeTemplateId] = useState("");
     const [templateSaveId, setTemplateSaveId] = useState("");
@@ -3301,6 +3538,7 @@ function MorphemeEditorModal({
                 numberSystem: form.numberSystem || null,
                 numericValue: parseOptionalNumber(form.numericValue),
                 notes: form.notes.trim(),
+                learnerNote: form.learnerNote.trim(),
             }),
             originalId
         );
@@ -3382,6 +3620,15 @@ function MorphemeEditorModal({
                 <p className={styles.derivedField}>
                     <span className={styles.derivedFieldLabel}>Batchim</span>
                     <span>{describeBatchim(form.korean)}</span>
+                </p>
+                <label className={styles.formField}>
+                    Learner Note
+                    <textarea name="learnerNote" value={form.learnerNote} onChange={handleChange} rows={2} />
+                </label>
+                <p className={styles.slotLockHint}>
+                    Shown under any sentence this word appears in. Keep it to what is true of the
+                    word everywhere — a caveat that only holds in one construction belongs on that
+                    pattern's slot, or it will fire where it is wrong.
                 </p>
                 <label className={styles.formField}>
                     Notes
