@@ -1333,35 +1333,42 @@ function EngineWorkspace() {
                                 <span>Generation-time knobs for shaping the next output.</span>
                             </div>
                         </div>
+                        <div className={styles.variationControlGrid}>
+                            {/* Without a profile nothing is rolled, so speech level and tense stay
+                            wherever the pattern left them. The profile reaches random generation
+                            too, so it sits outside the pattern-specific branch below — hiding the
+                            control while it still fed the generator made a chosen profile look
+                            inert and a random run look stuck on one pattern. */}
+                            <label className={styles.formField}>
+                                Profile
+                                <select value={selectedProfileId} onChange={(event) => setSelectedProfileId(event.target.value)}>
+                                    <option value="">No profile — pattern decides</option>
+                                    {generationProfiles.filter((profile) => profile.getIsEnabled()).map((profile) => (
+                                        <option key={profile.getId()} value={profile.getId()}>
+                                            {profile.getId()}{describeVariantOptions(profile.getVariants())}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            {/* Hiding a side needs a known pattern, so it only shares the row once
+                            one is picked. */}
+                            {isRandomPatternSelected ? null : (
+                                <label className={styles.formField}>
+                                    Hide
+                                    <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
+                                        {hideModes.map((hideMode) => (
+                                            <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
+                        </div>
                         {isRandomPatternSelected ? (
                             <p className={styles.emptyText}>
                                 Choose a specific pattern to hide a sentence or keep slots between generations.
                             </p>
                         ) : (
                             <>
-                                <div className={styles.variationControlGrid}>
-                                    {/* Without a profile nothing is rolled, so speech level and
-                                    tense stay wherever the pattern left them. */}
-                                    <label className={styles.formField}>
-                                        Profile
-                                        <select value={selectedProfileId} onChange={(event) => setSelectedProfileId(event.target.value)}>
-                                            <option value="">No profile — pattern decides</option>
-                                            {generationProfiles.filter((profile) => profile.getIsEnabled()).map((profile) => (
-                                                <option key={profile.getId()} value={profile.getId()}>
-                                                    {profile.getId()}{describeVariantOptions(profile.getVariants())}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                    <label className={styles.formField}>
-                                        Hide
-                                        <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
-                                            {hideModes.map((hideMode) => (
-                                                <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                </div>
                                 {lockableSlots.length > 0 ? (
                                     <div className={styles.slotLockPanel}>
                                         <div className={styles.slotLockHeader}>
