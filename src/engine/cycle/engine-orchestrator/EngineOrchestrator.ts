@@ -13,6 +13,11 @@ import {
     doesProfileAllowMorpheme,
     getSelectedSpeechLevel,
 } from "../../structure/engine-generation-profile/EngineGenerationProfileFilter";
+import {
+    doesMorphemeMatchSlotStructure,
+    getSharedTags,
+    isMorphemeEligibleForSlot,
+} from "../../structure/engine-slot/EngineSlotEligibility";
 
 /* What one slot needs to know to resolve itself: the fixed inputs for this generation, plus
 what the slots ahead of it already produced. The two records are written by the fold as it
@@ -376,7 +381,7 @@ export class EngineOrchestrator {
         const resolvedSlotMorphemeIds = context.resolvedSlotMorphemeIds;
 
         const candidates = morphemes.filter((morpheme) =>
-            this.isMorphemeEligibleForSlot(morpheme, slot) &&
+            isMorphemeEligibleForSlot(morpheme, slot) &&
             this.isMorphemeAllowedByProfile(morpheme, context)
         );
 
@@ -403,77 +408,9 @@ export class EngineOrchestrator {
         which carry semantic tags, would need agreement scoped to a specific tag namespace. */
         return this.pickRandomFrom(
             candidates.filter((candidate) =>
-                this.getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
+                getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
             )
         );
-    }
-
-    /* The single answer to "may this morpheme stand in this slot". Pool selection and the
-    fallback both come through here for the structural half, so the two cannot drift into
-    disagreeing about what the slot accepts. */
-    private isMorphemeEligibleForSlot(
-        morpheme: EngineMorpheme,
-        slot: EngineSlot
-    ): boolean {
-        if (!this.doesMorphemeMatchSlotStructure(morpheme, slot)) {
-            return false;
-        }
-
-        /* Naming a morpheme is an affirmative statement about that one morpheme, so it is
-        admitted whatever the tag rules say. Everything else still goes through them, which
-        lets a slot mix the two: all drinks tagged cafe_related, plus water. */
-        if (slot.getAllowedMorphemeIds().includes(morpheme.getId())) {
-            return true;
-        }
-
-        return this.doesMorphemeMatchSlotTagRules(morpheme, slot);
-    }
-
-    /* What the slot demands of a morpheme's shape rather than its meaning. Nothing overrides
-    these: a Drink slot cannot hold a Person however emphatically the morpheme was named. */
-    private doesMorphemeMatchSlotStructure(
-        morpheme: EngineMorpheme,
-        slot: EngineSlot
-    ): boolean {
-        if (!morpheme.getIsEnabled()) {
-            return false;
-        }
-
-        if (morpheme.getCategory() !== slot.getCategory()) {
-            return false;
-        }
-
-        const requiredNumberSystem = slot.getRequiredNumberSystem();
-
-        if (
-            requiredNumberSystem !== null &&
-            morpheme.getNumberSystem() !== requiredNumberSystem
-        ) {
-            return false;
-        }
-
-        return this.doesMorphemeMatchNumericRange(morpheme, slot);
-    }
-
-    private doesMorphemeMatchSlotTagRules(
-        morpheme: EngineMorpheme,
-        slot: EngineSlot
-    ): boolean {
-        const allowedTags = slot.getAllowedTags();
-        const morphemeTags = morpheme.getTags();
-
-        /* A slot that names morphemes and sets no allowed tags is asking for exactly those
-        morphemes, so an absent tag rule admits nothing rather than everything. */
-        if (slot.getAllowedMorphemeIds().length > 0 && allowedTags.length === 0) {
-            return false;
-        }
-
-        if (this.getSharedTags(slot.getBlockedTags(), morphemeTags).length > 0) {
-            return false;
-        }
-
-        return allowedTags.length === 0 ||
-            this.getSharedTags(allowedTags, morphemeTags).length === allowedTags.length;
     }
 
     /* The escape hatch for a slot whose pool came up empty. Naming a morpheme here is the same
@@ -494,7 +431,7 @@ export class EngineOrchestrator {
 
         if (
             fallbackMorpheme === null ||
-            !this.doesMorphemeMatchSlotStructure(fallbackMorpheme, slot) ||
+            !doesMorphemeMatchSlotStructure(fallbackMorpheme, slot) ||
             !this.isMorphemeAllowedByProfile(fallbackMorpheme, context)
         ) {
             return null;
@@ -553,44 +490,6 @@ export class EngineOrchestrator {
         return morphemes.find((morpheme) =>
             morpheme.getId() === morphemeId
         ) ?? null;
-    }
-
-    private doesMorphemeMatchNumericRange(
-        morpheme: EngineMorpheme,
-        slot: EngineSlot
-    ): boolean {
-        const minNumericValue = slot.getMinNumericValue();
-        const maxNumericValue = slot.getMaxNumericValue();
-
-        if (minNumericValue === null && maxNumericValue === null) {
-            return true;
-        }
-
-        const numericValue = morpheme.getNumericValue();
-
-        if (numericValue === null) {
-            return false;
-        }
-
-        if (minNumericValue !== null && numericValue < minNumericValue) {
-            return false;
-        }
-
-        if (maxNumericValue !== null && numericValue > maxNumericValue) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /* Compares two tag lists and returns the tags they have in common. 
-    Useful for compatibility checks, especially things like countedNoun 
-    and counterClassifier. */
-    private getSharedTags(
-        firstTags: string[],
-        secondTags: string[]
-    ): string[] {
-        return firstTags.filter((tag) => secondTags.includes(tag));
     }
 
 }

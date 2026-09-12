@@ -35,6 +35,7 @@ import { EngineSlot } from "../../engine/structure/engine-slot/EngineSlot";
 import type { EngineSlotExclusionReason } from "../../engine/structure/engine-resolved-slot/EngineSlotExclusionReason";
 import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSlotKind";
 import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
+import { getEligibleMorphemesForSlot } from "../../engine/structure/engine-slot/EngineSlotEligibility";
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { auth } from "../../lib/firebase";
@@ -122,6 +123,8 @@ type SlotFormState = {
     minNumericValue: string;
     maxNumericValue: string;
     notes: string;
+    learnerNote: string;
+    learnerNotesByMorphemeId: Record<string, string>;
 };
 
 type MorphemeFormState = {
@@ -136,6 +139,7 @@ type MorphemeFormState = {
     numberSystem: EngineNumberSystem | "";
     numericValue: string;
     notes: string;
+    learnerNote: string;
 };
 
 type AlterationFormState = {
@@ -464,6 +468,8 @@ function createSlotForm(index: number): SlotFormState {
         minNumericValue: "",
         maxNumericValue: "",
         notes: "",
+        learnerNote: "",
+        learnerNotesByMorphemeId: {},
     };
 }
 
@@ -493,6 +499,8 @@ function slotFieldsToForm(fields: EngineSlotInput, formId: string): SlotFormStat
         minNumericValue: fields.minNumericValue == null ? "" : String(fields.minNumericValue),
         maxNumericValue: fields.maxNumericValue == null ? "" : String(fields.maxNumericValue),
         notes: fields.notes ?? "",
+        learnerNote: fields.learnerNote ?? "",
+        learnerNotesByMorphemeId: { ...(fields.learnerNotesByMorphemeId ?? {}) },
     };
 }
 
@@ -530,6 +538,8 @@ function patternTemplateSlotFromForm(slot: SlotFormState): EngineSlotFields {
         minNumericValue: parseOptionalNumber(slot.minNumericValue),
         maxNumericValue: parseOptionalNumber(slot.maxNumericValue),
         notes: slot.notes.trim(),
+        learnerNote: slot.learnerNote.trim(),
+        learnerNotesByMorphemeId: slot.learnerNotesByMorphemeId,
     };
 }
 
@@ -942,10 +952,11 @@ function EngineWorkspace() {
         });
     }, [configLists, normalizedConfigSearch]);
 
-    /* Hide mode and slot locks both key off a known pattern, so neither applies while the
-    practice tab is set to a random pattern. */
+    /* Slot locks key off a known pattern — a lock names a slot id, which holds nothing across
+    patterns that do not share it — so they only apply once one is picked. Hide is presentational
+    and masks whatever came out, so it reads the control either way. */
     function handleGenerate() {
-        const activeVariationControl = isRandomPatternSelected ? null : variationControl;
+        const activeLockedSlotIds = isRandomPatternSelected ? [] : variationControl.getLockedSlotIds();
 
         const output = isRandomPatternSelected
             ? generator.generateFromStructure(activeStructure, alterationDefinitions, selectedProfileId || undefined)
@@ -953,7 +964,7 @@ function EngineWorkspace() {
                 activeStructure,
                 selectedPatternId,
                 alterationDefinitions,
-                buildLockedSlotMorphemeIds(activeVariationControl?.getLockedSlotIds() ?? []),
+                buildLockedSlotMorphemeIds(activeLockedSlotIds),
                 selectedProfileId || undefined
             );
 
@@ -977,7 +988,7 @@ function EngineWorkspace() {
                 activeVariants: output.getActiveVariants(),
                 slotDetails: output.getSlotDetails(),
                 resolvedSlotMorphemeIds: output.getResolvedSlotMorphemeIds(),
-                hiddenSide: resolveHiddenSide(activeVariationControl?.getHideMode() ?? "off"),
+                hiddenSide: resolveHiddenSide(variationControl.getHideMode()),
             },
             ...currentOutputs,
         ].slice(0, 12));
@@ -1323,35 +1334,41 @@ function EngineWorkspace() {
                                 <span>Generation-time knobs for shaping the next output.</span>
                             </div>
                         </div>
+                        <div className={styles.variationControlGrid}>
+                            {/* Without a profile nothing is rolled, so speech level and tense stay
+                            wherever the pattern left them. The profile reaches random generation
+                            too, so it sits outside the pattern-specific branch below — hiding the
+                            control while it still fed the generator made a chosen profile look
+                            inert and a random run look stuck on one pattern. */}
+                            <label className={styles.formField}>
+                                Profile
+                                <select value={selectedProfileId} onChange={(event) => setSelectedProfileId(event.target.value)}>
+                                    <option value="">No profile — pattern decides</option>
+                                    {generationProfiles.filter((profile) => profile.getIsEnabled()).map((profile) => (
+                                        <option key={profile.getId()} value={profile.getId()}>
+                                            {profile.getId()}{describeVariantOptions(profile.getVariants())}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            {/* Masking a side is presentational, so it works on a random pattern
+                            just as well as a chosen one — arguably better, since not knowing the
+                            sentence is the point of the drill. */}
+                            <label className={styles.formField}>
+                                Hide
+                                <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
+                                    {hideModes.map((hideMode) => (
+                                        <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
                         {isRandomPatternSelected ? (
                             <p className={styles.emptyText}>
-                                Choose a specific pattern to hide a sentence or keep slots between generations.
+                                Choose a specific pattern to keep slots between generations.
                             </p>
                         ) : (
                             <>
-                                <div className={styles.variationControlGrid}>
-                                    {/* Without a profile nothing is rolled, so speech level and
-                                    tense stay wherever the pattern left them. */}
-                                    <label className={styles.formField}>
-                                        Profile
-                                        <select value={selectedProfileId} onChange={(event) => setSelectedProfileId(event.target.value)}>
-                                            <option value="">No profile — pattern decides</option>
-                                            {generationProfiles.filter((profile) => profile.getIsEnabled()).map((profile) => (
-                                                <option key={profile.getId()} value={profile.getId()}>
-                                                    {profile.getId()}{describeVariantOptions(profile.getVariants())}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                    <label className={styles.formField}>
-                                        Hide
-                                        <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
-                                            {hideModes.map((hideMode) => (
-                                                <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                </div>
                                 {lockableSlots.length > 0 ? (
                                     <div className={styles.slotLockPanel}>
                                         <div className={styles.slotLockHeader}>
@@ -1426,13 +1443,17 @@ function EngineWorkspace() {
                                         {isRevealed ? "Revealed" : "Reveal"}
                                     </button>
                                 ) : null}
-                                {/* Resolved morpheme ids would give away a hidden sentence. */}
+                                {/* Resolved morpheme ids would give away a hidden sentence, and so
+                                would a note naming the word it is about. */}
                                 {isSentenceHidden ? null : (
-                                    <div className={styles.resolvedGrid}>
-                                        {Object.entries(latestOutput.resolvedSlotMorphemeIds).map(([slotId, morphemeId]) => (
-                                            <span key={slotId}>{slotId}: {morphemeId}</span>
-                                        ))}
-                                    </div>
+                                    <>
+                                        <div className={styles.resolvedGrid}>
+                                            {Object.entries(latestOutput.resolvedSlotMorphemeIds).map(([slotId, morphemeId]) => (
+                                                <span key={slotId}>{slotId}: {morphemeId}</span>
+                                            ))}
+                                        </div>
+                                        <OutputLearnerNotes slotDetails={latestOutput.slotDetails} />
+                                    </>
                                 )}
                             </>
                         ) : (
@@ -1799,6 +1820,53 @@ function EngineWorkspace() {
     );
 }
 
+/* What the sentence has to teach, beside the words that earned it. Renders nothing at all when
+no slot in this generation carries a note, which is the common case — an empty heading under
+every sentence would train the reader to stop looking. */
+function OutputLearnerNotes({ slotDetails }: { slotDetails: EngineOutputSlotDetail[] }) {
+    const noteRows = slotDetails.flatMap((detail) =>
+        detail.learnerNotes.map((note, index) => ({
+            key: `${detail.slotId}-${index}`,
+            value: describeSlotNoteValue(detail),
+            note,
+        }))
+    );
+
+    if (noteRows.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={styles.outputNotes}>
+            {noteRows.map((row) => (
+                <p key={row.key} className={styles.outputNoteRow}>
+                    <span className={styles.outputNoteValue}>{row.value}</span>
+                    <span className={styles.outputNoteText}>{row.note}</span>
+                </p>
+            ))}
+        </div>
+    );
+}
+
+/* The note is written about a dictionary word, but the sentence shows an altered one, so 있다's
+note appears beside 있어요. Leading with the surface form is what lets the reader find it by eye;
+the dictionary form follows in brackets when alteration changed it, which is also the only place
+the two are shown together. */
+function describeSlotNoteValue(detail: EngineOutputSlotDetail): string {
+    const surfaceKorean = detail.korean.trim();
+    const dictionaryKorean = detail.baseKorean?.trim() ?? "";
+
+    if (surfaceKorean === "") {
+        return dictionaryKorean === "" ? detail.slotId : dictionaryKorean;
+    }
+
+    if (dictionaryKorean === "" || dictionaryKorean === surfaceKorean) {
+        return surfaceKorean;
+    }
+
+    return `${surfaceKorean} (${dictionaryKorean})`;
+}
+
 function Metric({ label, value }: { label: string; value: number }) {
     return (
         <div className={styles.metric}>
@@ -1886,6 +1954,9 @@ function OutputDetailModal({ output, onClose }: { output: EngineOutputView; onCl
                                                 {detail.english === "" ? "(no text)" : detail.english}
                                             </span>
                                             <small className={styles.mutedLine}>{describeSlotSource(detail)}</small>
+                                            {detail.learnerNotes.map((note, index) => (
+                                                <small key={index} className={styles.slotDetailNote}>{note}</small>
+                                            ))}
                                         </div>
                                     ) : (
                                         <span className={styles.slotDetailExclusion}>
@@ -2301,6 +2372,88 @@ function getUnreferencedSlotIds(form: PatternFormState): string[] {
     return form.slots
         .map((slot) => slot.id.trim())
         .filter((slotId) => slotId !== "" && !placeholderIds.includes(slotId));
+}
+
+type SlotOrderProblem = {
+    slotId: string;
+    field: string;
+    referencedSlotId: string;
+    reason: "later" | "missing";
+};
+
+/* Every slot dependency has to point upward, because the fold hands a slot only what the slots
+above it resolved to. A reference pointing down reads nothing, fails closed, and takes its slot
+out of every sentence — with no error anywhere, which is the same silent emptiness a mistyped
+placeholder used to cause.
+
+Reordering is what makes this worth checking: the three dropdowns only ever offer legal targets,
+so before slots could move, a bad reference was unreachable. Linked Slot is included even though
+its dropdown was always unrestricted — it reads resolvedSlotMorphemeIds, so it has the same
+upward-only requirement and has been able to point down all along. */
+function getSlotOrderProblems(slots: SlotFormState[]): SlotOrderProblem[] {
+    const positionBySlotId = new Map<string, number>();
+
+    slots.forEach((slot, index) => {
+        const slotId = slot.id.trim();
+
+        if (slotId !== "" && !positionBySlotId.has(slotId)) {
+            positionBySlotId.set(slotId, index);
+        }
+    });
+
+    return slots.flatMap((slot, index) => {
+        const slotId = slot.id.trim() || `Slot ${index + 1}`;
+
+        return [
+            { field: "Requires Slot", referencedSlotId: slot.requiresSlotId.trim() },
+            { field: "Excluded By Slot", referencedSlotId: slot.excludedBySlotId.trim() },
+            { field: "Linked Slot", referencedSlotId: slot.linkedSlotId.trim() },
+        ]
+            .filter((reference) => reference.referencedSlotId !== "")
+            .flatMap((reference): SlotOrderProblem[] => {
+                const referencedPosition = positionBySlotId.get(reference.referencedSlotId);
+
+                if (referencedPosition === undefined) {
+                    return [{ slotId, ...reference, reason: "missing" }];
+                }
+
+                if (referencedPosition >= index) {
+                    return [{ slotId, ...reference, reason: "later" }];
+                }
+
+                return [];
+            });
+    });
+}
+
+function SlotOrderWarnings({ slots }: { slots: SlotFormState[] }) {
+    const problems = getSlotOrderProblems(slots);
+
+    if (problems.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={styles.templateReconciliation}>
+            <div className={styles.templateReconciliationRow}>
+                <span>
+                    {problems.length === 1
+                        ? "1 dependency cannot be read:"
+                        : `${problems.length} dependencies cannot be read:`}
+                </span>
+                {problems.map((problem) => (
+                    <span key={`${problem.slotId}-${problem.field}`} className={styles.chip}>
+                        {problem.slotId} · {problem.field} → {problem.referencedSlotId}
+                        {problem.reason === "missing" ? " (no such slot)" : " (below it)"}
+                    </span>
+                ))}
+                <span className={styles.templateReconciliationHint}>
+                    These slots will never appear. Move them below what they depend on, or repoint
+                    the field.
+                </span>
+            </div>
+        </div>
+    );
 }
 
 function TemplateReconciliation({
@@ -2723,6 +2876,28 @@ function PatternEditorModal({
         }));
     }
 
+    /* Slot order is resolution order, so this is not cosmetic: it decides which slots a
+    dependency can see and which morpheme a link agrees with. Moving a slot above something it
+    depends on is allowed rather than blocked — the reference is still what the author meant, and
+    SlotOrderWarnings says so — because a move refused with no explanation is worse than a move
+    that reports what it broke. */
+    function moveSlot(formId: string, direction: -1 | 1) {
+        setForm((currentForm) => {
+            const indexToMove = currentForm.slots.findIndex((slot) => slot.formId === formId);
+            const nextIndex = indexToMove + direction;
+
+            if (indexToMove === -1 || nextIndex < 0 || nextIndex >= currentForm.slots.length) {
+                return currentForm;
+            }
+
+            const nextSlots = [...currentForm.slots];
+            const [movedSlot] = nextSlots.splice(indexToMove, 1);
+            nextSlots.splice(nextIndex, 0, movedSlot);
+
+            return { ...currentForm, slots: nextSlots };
+        });
+    }
+
     function loadSelectedTemplate() {
         const constructionTemplate = constructionTemplates.find((template) =>
             template.getId() === selectedConstructionTemplateId
@@ -2895,6 +3070,10 @@ function PatternEditorModal({
                         <strong>Slots</strong>
                         <button type="button" className={styles.secondaryButton} onClick={addSlot}>Add Slot</button>
                     </div>
+                    <p className={styles.slotLockHint}>
+                        Listed in resolution order: each slot can only depend on one above it.
+                    </p>
+                    <SlotOrderWarnings slots={form.slots} />
                     {form.slots.map((slot, index) => (
                         <SlotEditorCard
                             key={slot.formId}
@@ -2906,6 +3085,7 @@ function PatternEditorModal({
                             alterationDefinitions={alterationDefinitions}
                             onChange={(updates) => updateSlot(slot.formId, updates)}
                             onRemove={() => removeSlot(slot.formId)}
+                            onMove={(direction) => moveSlot(slot.formId, direction)}
                         />
                     ))}
                 </div>
@@ -2922,6 +3102,14 @@ function PatternEditorModal({
     );
 }
 
+function withCurrentValue(options: string[], currentValue: string): string[] {
+    const trimmedValue = currentValue.trim();
+
+    return trimmedValue === "" || options.includes(trimmedValue)
+        ? options
+        : [...options, trimmedValue];
+}
+
 function SlotEditorCard({
     slot,
     index,
@@ -2931,6 +3119,7 @@ function SlotEditorCard({
     alterationDefinitions,
     onChange,
     onRemove,
+    onMove,
 }: {
     slot: SlotFormState;
     index: number;
@@ -2940,6 +3129,7 @@ function SlotEditorCard({
     alterationDefinitions: EngineAlterationDefinition[];
     onChange: (updates: Partial<SlotFormState>) => void;
     onRemove: () => void;
+    onMove: (direction: -1 | 1) => void;
 }) {
     const categoryOptions = configValues(configLists, "morphemeCategories", slot.category);
     const roleOptions = configValues(configLists, "slotRoles", slot.role);
@@ -2957,6 +3147,13 @@ function SlotEditorCard({
         ...morphemes.map((morpheme) => morpheme.getId()),
         ...(slot.fallbackMorphemeId ? [slot.fallbackMorphemeId] : []),
     ]);
+    /* Reordering can leave a reference pointing at a slot that is now below this one, which the
+    lists above deliberately stop offering. The stale value is added back so the select keeps
+    displaying it: dropped from the options it renders blank, hiding the very setting
+    SlotOrderWarnings is complaining about and leaving no way to see what to change. */
+    const requiresOptions = withCurrentValue(requiresSlotOptions, slot.requiresSlotId);
+    const excludedByOptions = withCurrentValue(requiresSlotOptions, slot.excludedBySlotId);
+    const linkedOptions = withCurrentValue(linkedSlotOptions, slot.linkedSlotId);
     const alterationOptions = uniqueSorted([
         ...alterationDefinitions.map((definition) => definition.id),
         ...slot.alterationDefinitionIds,
@@ -2983,23 +3180,21 @@ function SlotEditorCard({
     if (slot.kind === "literal") {
         return (
             <section className={styles.slotEditorCard}>
-                <div className={styles.slotCardHeader}>
-                    <strong>{slot.id || `Slot ${index + 1}`}</strong>
-                    <DangerButton
-                        label="Remove"
-                        confirmLabel="Remove"
-                        title={`Remove ${slot.id || `slot ${index + 1}`}?`}
-                        message={<>Drops this literal slot from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
-                        onConfirmed={onRemove}
-                    />
-                </div>
+                <SlotCardHeader
+                    slot={slot}
+                    index={index}
+                    slotCount={slots.length}
+                    removeMessage={<>Drops this literal slot from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
+                    onRemove={onRemove}
+                    onMove={onMove}
+                />
                 <div className={styles.slotGrid}>
                     <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
                     <SelectField label="Kind" name="kind" value={slot.kind} options={slotKindOptions} onChange={handleSlotChange} required />
                     <Field label="Korean Text" name="literalKorean" value={slot.literalKorean} onChange={handleSlotChange} />
                     <Field label="English Text" name="literalEnglish" value={slot.literalEnglish} onChange={handleSlotChange} />
-                    <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                    <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={excludedByOptions} onChange={handleSlotChange} allowEmpty />
                     <label className={styles.formField}>
                         Chance To Include
                         <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
@@ -3010,6 +3205,12 @@ function SlotEditorCard({
                     side blank to contribute nothing to that template. Set Requires Slot so the text
                     leaves with the word it belongs to.
                 </p>
+                {/* A literal draws from no pool, so it takes the slot-level note and nothing
+                keyed by morpheme. */}
+                <label className={styles.formField}>
+                    Learner Note
+                    <textarea name="learnerNote" value={slot.learnerNote} onChange={handleSlotChange} rows={2} />
+                </label>
                 <label className={styles.formField}>
                     Slot Notes
                     <textarea name="notes" value={slot.notes} onChange={handleSlotChange} rows={2} />
@@ -3020,16 +3221,14 @@ function SlotEditorCard({
 
     return (
         <section className={styles.slotEditorCard}>
-            <div className={styles.slotCardHeader}>
-                <strong>{slot.id || `Slot ${index + 1}`}</strong>
-                <DangerButton
-                    label="Remove"
-                    confirmLabel="Remove"
-                    title={`Remove ${slot.id || `slot ${index + 1}`}?`}
-                    message={<>Drops this slot and everything configured on it from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
-                    onConfirmed={onRemove}
-                />
-            </div>
+            <SlotCardHeader
+                slot={slot}
+                index={index}
+                slotCount={slots.length}
+                removeMessage={<>Drops this slot and everything configured on it from the pattern draft. Cancelling the editor afterwards would discard your other edits too.</>}
+                onRemove={onRemove}
+                onMove={onMove}
+            />
             <div className={styles.slotGrid}>
                 <Field label="Slot Id" name="id" value={slot.id} onChange={handleSlotChange} required />
                 <SelectField label="Kind" name="kind" value={slot.kind} options={slotKindOptions} onChange={handleSlotChange} required />
@@ -3039,9 +3238,9 @@ function SlotEditorCard({
                     Chance To Include
                     <input name="chanceToInclude" type="number" min="0" max="1" step="0.01" value={slot.chanceToInclude} onChange={handleSlotChange} />
                 </label>
-                <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedSlotOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
-                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={requiresSlotOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={excludedByOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
                 {showNumericFields ? (
                     <>
@@ -3089,10 +3288,228 @@ function SlotEditorCard({
                 <TagPicker label="Blocked Tags" selectedTags={slot.blockedTags} availableTags={configLists.tags ?? []} onChange={(blockedTags) => onChange({ blockedTags })} />
             </div>
             <label className={styles.formField}>
+                Learner Note
+                <textarea name="learnerNote" value={slot.learnerNote} onChange={handleSlotChange} rows={2} />
+            </label>
+            <SlotLearnerNotesSection
+                slot={slot}
+                morphemes={morphemes}
+                onChange={onChange}
+            />
+            <label className={styles.formField}>
                 Slot Notes
                 <textarea name="notes" value={slot.notes} onChange={handleSlotChange} rows={2} />
             </label>
         </section>
+    );
+}
+
+/* One note per word, over the pool this slot actually resolves to.
+
+The list is derived rather than typed, which makes it two things at once: the editor for
+per-word notes, and the only view anywhere of what a slot's filters add up to. An empty pool or
+one two hundred words wide is visible here instead of being inferred from generating repeatedly.
+
+Eligibility comes from the engine's own function. Rebuilding it here would drift in exactly the
+places the rules are least obvious — named morphemes bypassing tag rules, allowed tags matching
+on all rather than any, the fallback admitted on structure alone. */
+function SlotLearnerNotesSection({
+    slot,
+    morphemes,
+    onChange,
+}: {
+    slot: SlotFormState;
+    morphemes: EngineMorpheme[];
+    onChange: (updates: Partial<SlotFormState>) => void;
+}) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [search, setSearch] = useState("");
+
+    /* Read off the form rather than the saved slot, so narrowing a tag re-derives the pool
+    before the pattern is saved. One pass over the lexicon per render is cheaper than keeping a
+    memo honest about which of the nine filtering fields it depends on. */
+    const eligibleMorphemes = getEligibleMorphemesForSlot(slotFromForm(slot), morphemes);
+
+    const notes = slot.learnerNotesByMorphemeId;
+    const eligibleMorphemeIds = new Set(eligibleMorphemes.map((morpheme) => morpheme.getId()));
+
+    /* A note whose word has left the pool is kept rather than dropped — narrowing the tags to
+    try something is not a decision to throw the writing away — but it is listed apart, because
+    it can no longer fire. */
+    const orphanedMorphemeIds = Object.keys(notes)
+        .filter((morphemeId) => !eligibleMorphemeIds.has(morphemeId))
+        .sort();
+
+    const activeNoteCount = eligibleMorphemes.filter((morpheme) =>
+        (notes[morpheme.getId()] ?? "") !== ""
+    ).length;
+
+    const normalizedSearch = search.trim().toLowerCase();
+    const visibleMorphemes = eligibleMorphemes
+        .filter((morpheme) =>
+            normalizedSearch === "" ||
+            morpheme.getId().toLowerCase().includes(normalizedSearch) ||
+            morpheme.getKorean().toLowerCase().includes(normalizedSearch) ||
+            morpheme.getEnglish().toLowerCase().includes(normalizedSearch)
+        )
+        /* Words already carrying a note come first, so returning to a slot shows what was
+        written rather than wherever it fell in the lexicon. */
+        .sort((firstMorpheme, secondMorpheme) => {
+            const firstHasNote = (notes[firstMorpheme.getId()] ?? "") !== "";
+            const secondHasNote = (notes[secondMorpheme.getId()] ?? "") !== "";
+
+            if (firstHasNote === secondHasNote) {
+                return 0;
+            }
+
+            return firstHasNote ? -1 : 1;
+        });
+
+    function setNoteForMorpheme(morphemeId: string, note: string) {
+        const nextNotes = { ...notes };
+
+        if (note.trim() === "") {
+            delete nextNotes[morphemeId];
+        } else {
+            nextNotes[morphemeId] = note;
+        }
+
+        onChange({ learnerNotesByMorphemeId: nextNotes });
+    }
+
+    return (
+        <div className={styles.learnerNotesSection}>
+            <button
+                type="button"
+                className={styles.learnerNotesToggle}
+                onClick={() => setIsOpen((currentIsOpen) => !currentIsOpen)}
+            >
+                <span>Learner Notes</span>
+                <small>
+                    {activeNoteCount === 0
+                        ? `${eligibleMorphemes.length} word${eligibleMorphemes.length === 1 ? "" : "s"} in pool`
+                        : `${activeNoteCount} note${activeNoteCount === 1 ? "" : "s"} · ${eligibleMorphemes.length} in pool`}
+                    {orphanedMorphemeIds.length === 0 ? "" : ` · ${orphanedMorphemeIds.length} inactive`}
+                </small>
+            </button>
+
+            {isOpen ? (
+                <>
+                    {eligibleMorphemes.length === 0 ? (
+                        <p className={styles.slotLockHint}>
+                            No morpheme matches this slot, so it can only ever produce its fallback
+                            or nothing at all. Widen the category or the tags above.
+                        </p>
+                    ) : null}
+
+                    {eligibleMorphemes.length > 30 ? (
+                        <input
+                            className={styles.learnerNotesSearch}
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Filter pool..."
+                        />
+                    ) : null}
+
+                    <div className={styles.learnerNoteRows}>
+                        {visibleMorphemes.map((morpheme) => (
+                            <label key={morpheme.getId()} className={styles.learnerNoteRow}>
+                                <span className={styles.learnerNoteRowLabel}>
+                                    <strong>{morpheme.getKorean() || morpheme.getId()}</strong>
+                                    <small>{morpheme.getId()}</small>
+                                    {/* The word's own note, so the same caveat does not get typed
+                                    into the twentieth slot that could pick it. */}
+                                    {morpheme.getLearnerNote() === "" ? null : (
+                                        <em className={styles.learnerNoteInherited}>
+                                            word note: {morpheme.getLearnerNote()}
+                                        </em>
+                                    )}
+                                </span>
+                                <input
+                                    value={notes[morpheme.getId()] ?? ""}
+                                    onChange={(event) => setNoteForMorpheme(morpheme.getId(), event.target.value)}
+                                    placeholder="Note shown when this slot picks this word"
+                                />
+                            </label>
+                        ))}
+                    </div>
+
+                    {orphanedMorphemeIds.length > 0 ? (
+                        <>
+                            <p className={styles.slotLockHint}>
+                                Inactive — these words no longer match this slot, so their notes
+                                cannot fire. Kept in case the filters widen again.
+                            </p>
+                            <div className={styles.learnerNoteRows}>
+                                {orphanedMorphemeIds.map((morphemeId) => (
+                                    <label key={morphemeId} className={styles.learnerNoteRowInactive}>
+                                        <span className={styles.learnerNoteRowLabel}>
+                                            <strong>{morphemeId}</strong>
+                                        </span>
+                                        <input
+                                            value={notes[morphemeId] ?? ""}
+                                            onChange={(event) => setNoteForMorpheme(morphemeId, event.target.value)}
+                                        />
+                                    </label>
+                                ))}
+                            </div>
+                        </>
+                    ) : null}
+                </>
+            ) : null}
+        </div>
+    );
+}
+
+/* Shared by both slot kinds, which differ in everything below the header and in nothing above
+it. The position is shown because it is the slot's resolution order, not a list index: it decides
+what this slot's dependencies are allowed to name. */
+function SlotCardHeader({
+    slot,
+    index,
+    slotCount,
+    removeMessage,
+    onRemove,
+    onMove,
+}: {
+    slot: SlotFormState;
+    index: number;
+    slotCount: number;
+    removeMessage: ReactNode;
+    onRemove: () => void;
+    onMove: (direction: -1 | 1) => void;
+}) {
+    const slotLabel = slot.id || `Slot ${index + 1}`;
+
+    return (
+        <div className={styles.slotCardHeader}>
+            <strong>{index + 1}. {slotLabel}</strong>
+            <div className={styles.valueActions}>
+                <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    disabled={index === 0}
+                    onClick={() => onMove(-1)}
+                >
+                    Up
+                </button>
+                <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    disabled={index === slotCount - 1}
+                    onClick={() => onMove(1)}
+                >
+                    Down
+                </button>
+                <DangerButton
+                    label="Remove"
+                    confirmLabel="Remove"
+                    title={`Remove ${slotLabel}?`}
+                    message={removeMessage}
+                    onConfirmed={onRemove}
+                />
+            </div>
+        </div>
     );
 }
 
@@ -3220,6 +3637,7 @@ function MorphemeEditorModal({
             ? ""
             : String(modal.morpheme.getNumericValue()),
         notes: modal.morpheme?.getNotes() ?? "",
+        learnerNote: modal.morpheme?.getLearnerNote() ?? "",
     }));
     const [selectedMorphemeTemplateId, setSelectedMorphemeTemplateId] = useState("");
     const [templateSaveId, setTemplateSaveId] = useState("");
@@ -3301,6 +3719,7 @@ function MorphemeEditorModal({
                 numberSystem: form.numberSystem || null,
                 numericValue: parseOptionalNumber(form.numericValue),
                 notes: form.notes.trim(),
+                learnerNote: form.learnerNote.trim(),
             }),
             originalId
         );
@@ -3382,6 +3801,15 @@ function MorphemeEditorModal({
                 <p className={styles.derivedField}>
                     <span className={styles.derivedFieldLabel}>Batchim</span>
                     <span>{describeBatchim(form.korean)}</span>
+                </p>
+                <label className={styles.formField}>
+                    Learner Note
+                    <textarea name="learnerNote" value={form.learnerNote} onChange={handleChange} rows={2} />
+                </label>
+                <p className={styles.slotLockHint}>
+                    Shown under any sentence this word appears in. Keep it to what is true of the
+                    word everywhere — a caveat that only holds in one construction belongs on that
+                    pattern's slot, or it will fire where it is wrong.
                 </p>
                 <label className={styles.formField}>
                     Notes

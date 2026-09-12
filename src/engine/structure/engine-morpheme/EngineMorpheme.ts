@@ -16,6 +16,7 @@ export class EngineMorpheme {
     private id: string;
     private isEnabled: boolean;
     private korean: string;
+    private learnerNote: string;
     private naturalnessTags: string[];
     private notes: string;
     private numericValue: number | null;
@@ -46,6 +47,7 @@ export class EngineMorpheme {
         this.numberSystem = resolvedFields.numberSystem ?? this.inferNumberSystemFromTags(resolvedFields.tags);
         this.numericValue = resolvedFields.numericValue;
         this.notes = resolvedFields.notes;
+        this.learnerNote = resolvedFields.learnerNote;
     }
 
     public toFields(): EngineMorphemeFields {
@@ -61,6 +63,7 @@ export class EngineMorpheme {
             numberSystem: this.numberSystem,
             numericValue: this.numericValue,
             notes: this.notes,
+            learnerNote: this.learnerNote,
         };
     }
 
@@ -148,6 +151,14 @@ export class EngineMorpheme {
 
     public setNotes(notes: string): void {
         this.notes = notes;
+    }
+
+    public getLearnerNote(): string {
+        return this.learnerNote;
+    }
+
+    public setLearnerNote(learnerNote: string): void {
+        this.learnerNote = learnerNote;
     }
 
     public getNumericValue(): number | null {

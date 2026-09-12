@@ -104,6 +104,26 @@ function getPlainText(html: string) {
   return el.textContent ?? "";
 }
 
+/* A study guide written elsewhere arrives on the clipboard as markup with no text/html flavour --
+copying out of a code block only ever yields plain text. ProseMirror inserts that verbatim, so the
+note ends up displaying the tags instead of the formatting they describe. This recognises the case
+so the paste handler can parse it instead. */
+function looksLikeHtml(text: string) {
+  const trimmed = text.trim();
+
+  if (!trimmed.startsWith("<") || !trimmed.endsWith(">")) return false;
+
+  /* A lone opening tag is far more likely to be a snippet someone is writing a note about than a
+  document to render, so a closing or self-closing tag is the price of admission. */
+  if (!/<\/[a-z][\w-]*\s*>|<[a-z][\w-]*\b[^>]*\/>/i.test(trimmed)) return false;
+
+  const parsed = new DOMParser().parseFromString(trimmed, "text/html").body;
+
+  /* Markup has to have actually been consumed. Prose that merely happens to sit between angle
+  brackets parses back to itself and stays literal. */
+  return parsed.children.length > 0 && parsed.textContent !== trimmed;
+}
+
 function splitTags(value: string) {
   return value
     .split(",")
@@ -130,6 +150,8 @@ export default function DailyNoteEditor({
   const [tagsText, setTagsText] = useState(noteToEdit?.tags.join(", ") ?? "");
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  /* handlePaste is bound once, when the editor is created, so it cannot close over `editor`. */
+  const editorRef = useRef<Editor | null>(null);
 
   const editor = useEditor({
     extensions: [
@@ -149,7 +171,34 @@ export default function DailyNoteEditor({
       }),
     ],
     content: noteToEdit?.contentHtml ?? "<p></p>",
+    editorProps: {
+      handlePaste(view, event) {
+        const instance = editorRef.current;
+        const clipboard = event.clipboardData;
+
+        if (!instance || !clipboard) return false;
+
+        /* A genuine rich-text copy carries its own markup; ProseMirror reads that better than we
+        would, so only the plain-text-only case is ours to handle. */
+        if (clipboard.getData("text/html").trim()) return false;
+
+        /* Inside a code block the markup is the subject of the note, not its formatting. This is
+        also the way to paste markup literally when that is what you want. */
+        if (view.state.selection.$from.parent.type.spec.code) return false;
+
+        const text = clipboard.getData("text/plain");
+
+        if (!looksLikeHtml(text)) return false;
+
+        instance.commands.insertContent(text);
+        return true;
+      },
+    },
   });
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   /* The editor does not re-render React on every transaction, so what is bold at the cursor has
   to be subscribed to explicitly. Without this the buttons are unlit switches: you cannot tell

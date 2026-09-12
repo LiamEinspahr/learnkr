@@ -19,6 +19,11 @@ export type EngineMorphemeFields = {
     numberSystem: EngineNumberSystem | null;
     numericValue: number | null;
     notes: string;
+    /* Shown to the learner wherever this word appears, unlike notes above, which is a comment to
+    whoever is editing the lexicon. For what is true of the word everywhere — 님 attaches to a
+    title, 께서 is the honorific subject marker. Anything only true in one frame belongs on the
+    slot instead, or it will fire in the frames that make it false. */
+    learnerNote: string;
 };
 
 export type EngineMorphemeInput =
@@ -41,4 +46,5 @@ export const engineMorphemeFieldDefaults: Omit<EngineMorphemeFields, "id"> = {
     numberSystem: null,
     numericValue: null,
     notes: "",
+    learnerNote: "",
 };

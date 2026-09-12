@@ -511,6 +511,121 @@ did not appear is half of what this view is for. */
   font-size: 0.85rem;
 }
 
+.slotDetailNote {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* Notes sit under the resolved slot chips, reading as commentary on the sentence above rather
+than as another row of engine data. */
+.outputNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mountain);
+}
+
+.outputNoteRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.outputNoteValue {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.outputNoteValue::after {
+  content: "—";
+  margin-left: 10px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.outputNoteText {
+  flex: 1 1 240px;
+  color: var(--text-muted);
+}
+
+.learnerNotesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Collapsed by default: most slots carry no notes at all, and a wide pool would otherwise bury
+every field under it. */
+.learnerNotesToggle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--mountain);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learnerNotesToggle small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.learnerNotesSearch {
+  width: 100%;
+}
+
+.learnerNoteRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.learnerNoteRow,
+.learnerNoteRowInactive {
+  display: grid;
+  grid-template-columns: minmax(140px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.learnerNoteRowInactive {
+  opacity: 0.7;
+}
+
+.learnerNoteRowLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.learnerNoteRowLabel small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.learnerNoteInherited {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+
 .jsonPreview {
   width: 100%;
   min-height: 55vh;

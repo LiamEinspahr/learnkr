@@ -34,6 +34,8 @@ export class EngineSlot {
     private maxNumericValue: number | null;
     private minNumericValue: number | null;
     private notes: string;
+    private learnerNote: string;
+    private learnerNotesByMorphemeId: Record<string, string>;
     private requiredNumberSystem: EngineNumberSystem | null;
     /* Names a slot this one cannot appear without, for pairs that are only grammatical
     together: a counter needs its quantity, a particle needs its host. The dependency gates
@@ -82,6 +84,9 @@ export class EngineSlot {
         this.literalKorean = resolvedFields.literalKorean;
         this.literalEnglish = resolvedFields.literalEnglish;
         this.notes = resolvedFields.notes;
+        this.learnerNote = resolvedFields.learnerNote;
+        this.learnerNotesByMorphemeId =
+            this.normalizeLearnerNotes(resolvedFields.learnerNotesByMorphemeId);
     }
 
     /* Hands the slot back as plain data, for persistence and for pattern templates. Keeping
@@ -108,7 +113,22 @@ export class EngineSlot {
             literalKorean: this.literalKorean,
             literalEnglish: this.literalEnglish,
             notes: this.notes,
+            learnerNote: this.learnerNote,
+            learnerNotesByMorphemeId: this.learnerNotesByMorphemeId,
         };
+    }
+
+    /* Typing a note and then clearing it would otherwise leave the morpheme's id behind with an
+    empty string, so a slot would accumulate a key per word ever considered. Normalizing on
+    construction rather than in the editor means an imported config is cleaned too. */
+    private normalizeLearnerNotes(
+        learnerNotesByMorphemeId: Record<string, string>
+    ): Record<string, string> {
+        return Object.fromEntries(
+            Object.entries(learnerNotesByMorphemeId)
+                .map(([morphemeId, note]) => [morphemeId, note.trim()] as const)
+                .filter(([, note]) => note !== "")
+        );
     }
 
     /* An explicit undefined has to read as absent, or spreading a partially filled form state
@@ -241,6 +261,29 @@ export class EngineSlot {
 
     public setNotes(notes: string): void {
         this.notes = notes;
+    }
+
+    public getLearnerNote(): string {
+        return this.learnerNote;
+    }
+
+    public setLearnerNote(learnerNote: string): void {
+        this.learnerNote = learnerNote;
+    }
+
+    public getLearnerNotesByMorphemeId(): Record<string, string> {
+        return this.learnerNotesByMorphemeId;
+    }
+
+    public setLearnerNotesByMorphemeId(
+        learnerNotesByMorphemeId: Record<string, string>
+    ): void {
+        this.learnerNotesByMorphemeId = this.normalizeLearnerNotes(learnerNotesByMorphemeId);
+    }
+
+    /* Empty when this slot says nothing about that particular word, which is the usual case. */
+    public getLearnerNoteForMorphemeId(morphemeId: string): string {
+        return this.learnerNotesByMorphemeId[morphemeId] ?? "";
     }
 
     public getRequiresSlotId(): string | null {
