@@ -952,10 +952,11 @@ function EngineWorkspace() {
         });
     }, [configLists, normalizedConfigSearch]);
 
-    /* Hide mode and slot locks both key off a known pattern, so neither applies while the
-    practice tab is set to a random pattern. */
+    /* Slot locks key off a known pattern — a lock names a slot id, which holds nothing across
+    patterns that do not share it — so they only apply once one is picked. Hide is presentational
+    and masks whatever came out, so it reads the control either way. */
     function handleGenerate() {
-        const activeVariationControl = isRandomPatternSelected ? null : variationControl;
+        const activeLockedSlotIds = isRandomPatternSelected ? [] : variationControl.getLockedSlotIds();
 
         const output = isRandomPatternSelected
             ? generator.generateFromStructure(activeStructure, alterationDefinitions, selectedProfileId || undefined)
@@ -963,7 +964,7 @@ function EngineWorkspace() {
                 activeStructure,
                 selectedPatternId,
                 alterationDefinitions,
-                buildLockedSlotMorphemeIds(activeVariationControl?.getLockedSlotIds() ?? []),
+                buildLockedSlotMorphemeIds(activeLockedSlotIds),
                 selectedProfileId || undefined
             );
 
@@ -987,7 +988,7 @@ function EngineWorkspace() {
                 activeVariants: output.getActiveVariants(),
                 slotDetails: output.getSlotDetails(),
                 resolvedSlotMorphemeIds: output.getResolvedSlotMorphemeIds(),
-                hiddenSide: resolveHiddenSide(activeVariationControl?.getHideMode() ?? "off"),
+                hiddenSide: resolveHiddenSide(variationControl.getHideMode()),
             },
             ...currentOutputs,
         ].slice(0, 12));
@@ -1350,22 +1351,21 @@ function EngineWorkspace() {
                                     ))}
                                 </select>
                             </label>
-                            {/* Hiding a side needs a known pattern, so it only shares the row once
-                            one is picked. */}
-                            {isRandomPatternSelected ? null : (
-                                <label className={styles.formField}>
-                                    Hide
-                                    <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
-                                        {hideModes.map((hideMode) => (
-                                            <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                            )}
+                            {/* Masking a side is presentational, so it works on a random pattern
+                            just as well as a chosen one — arguably better, since not knowing the
+                            sentence is the point of the drill. */}
+                            <label className={styles.formField}>
+                                Hide
+                                <select value={variationControl.getHideMode()} onChange={(event) => updatePracticeVariationControl({ hideMode: event.target.value as EngineHideMode })}>
+                                    {hideModes.map((hideMode) => (
+                                        <option key={hideMode} value={hideMode}>{hideModeLabels[hideMode]}</option>
+                                    ))}
+                                </select>
+                            </label>
                         </div>
                         {isRandomPatternSelected ? (
                             <p className={styles.emptyText}>
-                                Choose a specific pattern to hide a sentence or keep slots between generations.
+                                Choose a specific pattern to keep slots between generations.
                             </p>
                         ) : (
                             <>
