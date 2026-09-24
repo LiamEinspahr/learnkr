@@ -9,9 +9,16 @@
     "engine:test": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/resolvePatternTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/resolvePatternTest.js",
     "engine:test:features": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/engineFeatureControlTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineFeatureControlTest.js",
     "engine:test:hangul": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/hangulTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/hangulTest.js",
-    "engine:test:all": "npm run engine:test:hangul && npm run engine:test && npm run engine:test:features",
+    "engine:test:alterations": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/newAlterationRulesTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/newAlterationRulesTest.js",
+    "engine:test:patterns": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/fixedPatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/fixedPatternsTest.js",
+    "engine:test:coverage": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/coveragePatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/coveragePatternsTest.js",
+    "engine:test:profiles": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/generationProfilesTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/generationProfilesTest.js",
+    "engine:test:all": "npm run engine:test:hangul && npm run engine:test && npm run engine:test:features && npm run engine:test:alterations && npm run engine:test:patterns && npm run engine:test:coverage && npm run engine:test:profiles && npm run engine:test:nuance",
+    "engine:audit:irregulars": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/irregularAudit.ts --outDir .engine-test --emptyOutDir && node .engine-test/irregularAudit.js",
+    "engine:audit:register": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/patternRegisterAudit.ts --outDir .engine-test --emptyOutDir && node .engine-test/patternRegisterAudit.js",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "engine:test:nuance": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/nuancePatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/nuancePatternsTest.js"
   },
   "dependencies": {
     "@tiptap/extension-color": "^3.22.4",

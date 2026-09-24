@@ -489,6 +489,7 @@ function findDanglingReferences(
             check(slotSource, "linkedSlotId", siblingSlotIds, [slot.getLinkedSlotId()]);
             check(slotSource, "requiresSlotId", siblingSlotIds, [slot.getRequiresSlotId()]);
             check(slotSource, "excludedBySlotId", siblingSlotIds, [slot.getExcludedBySlotId()]);
+            check(slotSource, "differentFromSlotId", siblingSlotIds, [slot.getDifferentFromSlotId()]);
         }
     }
 

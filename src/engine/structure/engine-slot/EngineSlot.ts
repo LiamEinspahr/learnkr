@@ -43,6 +43,7 @@ export class EngineSlot {
     phrase that was itself dropped has nothing to attach to. */
     private requiresSlotId: string | null;
     private excludedBySlotId: string | null;
+    private differentFromSlotId: string | null;
     private role: EngineSlotRole;
     private alterationDefinitionIds: EngineAlterationDefinitionId[];
 
@@ -75,6 +76,7 @@ export class EngineSlot {
         this.linkedSlotId = resolvedFields.linkedSlotId;
         this.requiresSlotId = resolvedFields.requiresSlotId;
         this.excludedBySlotId = resolvedFields.excludedBySlotId;
+        this.differentFromSlotId = resolvedFields.differentFromSlotId;
         this.fallbackMorphemeId = resolvedFields.fallbackMorphemeId;
         this.requiredNumberSystem = resolvedFields.requiredNumberSystem;
         this.minNumericValue = resolvedFields.minNumericValue;
@@ -105,6 +107,7 @@ export class EngineSlot {
             linkedSlotId: this.linkedSlotId,
             requiresSlotId: this.requiresSlotId,
             excludedBySlotId: this.excludedBySlotId,
+            differentFromSlotId: this.differentFromSlotId,
             fallbackMorphemeId: this.fallbackMorphemeId,
             requiredNumberSystem: this.requiredNumberSystem,
             minNumericValue: this.minNumericValue,
@@ -300,6 +303,14 @@ export class EngineSlot {
 
     public setExcludedBySlotId(excludedBySlotId: string | null): void {
         this.excludedBySlotId = excludedBySlotId;
+    }
+
+    public getDifferentFromSlotId(): string | null {
+        return this.differentFromSlotId;
+    }
+
+    public setDifferentFromSlotId(differentFromSlotId: string | null): void {
+        this.differentFromSlotId = differentFromSlotId;
     }
 
     public getRole(): EngineSlotRole {

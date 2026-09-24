@@ -1,0 +1,3709 @@
+{
+  "learnkrEngineTransfer": 1,
+  "exportedAt": "2026-09-22T00:26:48.116Z",
+  "sections": [
+    "alterationDefinitions",
+    "morphemes",
+    "configLists.tags"
+  ],
+  "alterationDefinitions": [
+    {
+      "id": "conditionalMyeon",
+      "label": "If / When",
+      "korean": "(으)면",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "The conditional, which the engine had no form of at all. Untagged, so it ranks 0 and lands before the ending that closes the second clause - the placement conjunctionBut and conjunctionTemporalAndThen already use. Carries all four irregulars because 면 is consonant-initial after ㄹ but vowel-initial everywhere else: 살면 keeps its ㄹ, 먹으면 takes 으, 추우면 and 들으면 rebuild the stem first.",
+      "rules": [
+        {
+          "id": "hieut-irregular",
+          "priority": 4,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "hieut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅎ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅎ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면"
+            }
+          ],
+          "notes": "그저 그렇다 -> 그저 그러면"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "우면"
+            }
+          ],
+          "notes": "춥다 -> 추우면"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으면"
+            }
+          ],
+          "notes": "듣다 -> 들으면"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면"
+            }
+          ],
+          "notes": "살다 -> 살면. ㄹ takes the bare suffix, it does not drop."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면"
+            }
+          ],
+          "notes": "가다 -> 가면"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으면"
+            }
+          ],
+          "notes": "먹다 -> 먹으면"
+        }
+      ]
+    },
+    {
+      "id": "prohibitionMyeonAn",
+      "label": "Must Not",
+      "korean": "(으)면 안 되다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "먹으면 안 되다 -> 먹으면 안 돼요. Ends in 되다, so the rolled ending conjugates that and the tense lands where it belongs. Do NOT list beside prohibitionBase (지 말다): both are untagged, so both would fire. 지 마세요 tells one person to stop; this states a rule that holds generally.",
+      "rules": [
+        {
+          "id": "hieut-irregular",
+          "priority": 4,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "hieut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅎ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅎ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면 안 되다"
+            }
+          ],
+          "notes": "그저 그렇다 -> 그저 그러면 안 되다"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "우면 안 되다"
+            }
+          ],
+          "notes": "춥다 -> 추우면 안 되다"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으면 안 되다"
+            }
+          ],
+          "notes": "듣다 -> 들으면 안 되다"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면 안 되다"
+            }
+          ],
+          "notes": "살다 -> 살면 안 되다. ㄹ takes the bare suffix, it does not drop."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면 안 되다"
+            }
+          ],
+          "notes": "가다 -> 가면 안 되다"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으면 안 되다"
+            }
+          ],
+          "notes": "먹다 -> 먹으면 안 되다"
+        }
+      ]
+    },
+    {
+      "id": "intentConditional",
+      "label": "If You Want To",
+      "korean": "(으)려면",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "한국어를 배우려면 -> 배우려면 매일 연습해야 돼요. Volitional, so Action only: 추우려면 is not Korean. Same ㄹ-or-vowel vs consonant split as tentativePlanBase, written the readable way round instead of with that definition's long finalBatchimIsNot list.",
+      "rules": [
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으려면"
+            }
+          ],
+          "notes": "듣다 -> 들으려면"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "려면"
+            }
+          ],
+          "notes": "만들다 -> 만들려면"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "려면"
+            }
+          ],
+          "notes": "가다 -> 가려면, 운동하다 -> 운동하려면"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으려면"
+            }
+          ],
+          "notes": "먹다 -> 먹으려면"
+        }
+      ]
+    },
+    {
+      "id": "concessiveEodo",
+      "label": "Even If",
+      "korean": "아/어도",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "피곤해도 운동해요. The same 아/어 machinery as conjunctionTemporalAndThen with 도 in place of 서 - including the ㅂ rule, which matters here because the feeling pool these clauses draw on is full of ㅂ irregulars.",
+      "rules": [
+        {
+          "id": "hieut-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "hieut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅎ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅎ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceEnding",
+              "from": "러",
+              "to": "래"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "도"
+            }
+          ],
+          "notes": "그저 그렇다 -> 그저 그래도"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "applyAEO",
+              "suffix": "도"
+            }
+          ],
+          "notes": "듣다 -> 들어도"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "워도"
+            }
+          ],
+          "notes": "춥다 -> 추워도"
+        },
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "applyAEO",
+              "suffix": "도"
+            }
+          ],
+          "notes": "먹다 -> 먹어도, 가다 -> 가도, 하다 -> 해도"
+        }
+      ]
+    },
+    {
+      "id": "reasonGiTtaemune",
+      "label": "Because",
+      "korean": "기 때문에",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "피곤하기 때문에 자요. 기 is consonant-initial, so no irregular fires and ㄹ never drops: one rule covers every word. Present clause one only - past is 았/었기 때문에 and wants its own definition.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "기 때문에"
+            }
+          ],
+          "notes": "먹다 -> 먹기 때문에, 춥다 -> 춥기 때문에, 살다 -> 살기 때문에"
+        }
+      ]
+    },
+    {
+      "id": "beforeGiJeone",
+      "label": "Before Doing",
+      "korean": "기 전에",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "자기 전에 책을 읽어요. Action only - 춥기 전에 is not how Korean says it. Consonant-initial, so one rule.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "기 전에"
+            }
+          ],
+          "notes": "먹다 -> 먹기 전에, 놀다 -> 놀기 전에"
+        }
+      ]
+    },
+    {
+      "id": "startGiSijakhada",
+      "label": "Started Doing",
+      "korean": "기 시작하다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "운동하기 시작했어요. Ends in 하다, so the rolled ending conjugates that: 시작하 -> applyAEO -> 시작해 -> 시작했어요. Untagged, rank 0, lands before the ending.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "기 시작하다"
+            }
+          ],
+          "notes": "먹다 -> 먹기 시작하다, 놀다 -> 놀기 시작하다"
+        }
+      ]
+    },
+    {
+      "id": "whenEulTtae",
+      "label": "When",
+      "korean": "(으)ㄹ 때",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "밥을 먹을 때 전화가 왔어요. The (으)ㄹ shape you already carry on canDoBase, suggestionEulkkayo, suppositionTendeyo and politeFutureSelf, with the same four irregulars.",
+      "rules": [
+        {
+          "id": "hieut-irregular",
+          "priority": 4,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "hieut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅎ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅎ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 때"
+            }
+          ],
+          "notes": "그저 그렇다 -> 그저 그럴 때"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "울 때"
+            }
+          ],
+          "notes": "춥다 -> 추울 때"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "을 때"
+            }
+          ],
+          "notes": "듣다 -> 들을 때"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 때"
+            }
+          ],
+          "notes": "살다 -> 살 때. The stem already ends in ㄹ."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 때"
+            }
+          ],
+          "notes": "가다 -> 갈 때"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "을 때"
+            }
+          ],
+          "notes": "먹다 -> 먹을 때"
+        }
+      ]
+    },
+    {
+      "id": "knowHowEulJul",
+      "label": "Know How To",
+      "korean": "(으)ㄹ 줄 알다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "요리할 줄 알아요. Ends in 알다, which the rolled ending then conjugates - and 알다 is ㄹ-final, so formalPresent correctly gives 요리할 줄 압니다. Action only. The negative is 줄 모르다, which is reu_irregular and needs its own past rule rather than a straight clone.",
+      "rules": [
+        {
+          "id": "bieup-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "울 줄 알다"
+            }
+          ],
+          "notes": "춥다 -> 추울 줄 알다"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "을 줄 알다"
+            }
+          ],
+          "notes": "듣다 -> 들을 줄 알다"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 줄 알다"
+            }
+          ],
+          "notes": "살다 -> 살 줄 알다. The stem already ends in ㄹ."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 줄 알다"
+            }
+          ],
+          "notes": "가다 -> 갈 줄 알다"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "을 줄 알다"
+            }
+          ],
+          "notes": "먹다 -> 먹을 줄 알다"
+        }
+      ]
+    },
+    {
+      "id": "almostEulPponhada",
+      "label": "Almost Did",
+      "korean": "(으)ㄹ 뻔하다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "넘어질 뻔했어요. Ends in 하다 so the ending conjugates it. This form is past in practice - pair it with past-only endings or the English will read wrong. Action only.",
+      "rules": [
+        {
+          "id": "bieup-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "울 뻔하다"
+            }
+          ],
+          "notes": "춥다 -> 추울 뻔하다"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "을 뻔하다"
+            }
+          ],
+          "notes": "듣다 -> 들을 뻔하다"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 뻔하다"
+            }
+          ],
+          "notes": "살다 -> 살 뻔하다. The stem already ends in ㄹ."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 뻔하다"
+            }
+          ],
+          "notes": "가다 -> 갈 뻔하다"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "을 뻔하다"
+            }
+          ],
+          "notes": "먹다 -> 먹을 뻔하다"
+        }
+      ]
+    },
+    {
+      "id": "afterGoNaseo",
+      "label": "After Doing",
+      "korean": "고 나서",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "밥을 먹고 나서 자요. Stronger than plain -고: it insists clause one finished before clause two started. Action only, consonant-initial, one rule.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "고 나서"
+            }
+          ],
+          "notes": "먹다 -> 먹고 나서, 놀다 -> 놀고 나서"
+        }
+      ]
+    },
+    {
+      "id": "assoonasJamaja",
+      "label": "As Soon As",
+      "korean": "자마자",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "집에 오자마자 잤어요. Tenseless - the second clause carries the tense. Action only, consonant-initial, one rule.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "자마자"
+            }
+          ],
+          "notes": "먹다 -> 먹자마자, 오다 -> 오자마자"
+        }
+      ]
+    },
+    {
+      "id": "interruptedDaga",
+      "label": "Was Doing, Then",
+      "korean": "다가",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "공부하다가 잤어요. Marks clause one being broken off rather than completed - the opposite of 고 나서, which is what makes the two worth drilling against each other. Action only.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "다가"
+            }
+          ],
+          "notes": "먹다 -> 먹다가, 가다 -> 가다가"
+        }
+      ]
+    },
+    {
+      "id": "simultaneousMyeonseo",
+      "label": "While Doing",
+      "korean": "(으)면서",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "음악을 들으면서 요리해요. Same split as conditionalMyeon. Action only: on a descriptive it means 'both X and Y', a different English sentence that would mislead the learner.",
+      "rules": [
+        {
+          "id": "bieup-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "우면서"
+            }
+          ],
+          "notes": "춥다 -> 추우면서"
+        },
+        {
+          "id": "digeut-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으면서"
+            }
+          ],
+          "notes": "듣다 -> 들으면서"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면서"
+            }
+          ],
+          "notes": "살다 -> 살면서. ㄹ takes the bare suffix, it does not drop."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "면서"
+            }
+          ],
+          "notes": "가다 -> 가면서"
+        },
+        {
+          "id": "has-batchim-not-rieul",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIsNot",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "으면서"
+            }
+          ],
+          "notes": "먹다 -> 먹으면서"
+        }
+      ]
+    },
+    {
+      "id": "duringNeunDongan",
+      "label": "While / During",
+      "korean": "는 동안",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "제가 요리하는 동안 친구는 놀았어요. Present attributive 는 plus 동안, so ㄹ drops: 놀다 -> 노는 동안. Action only.",
+      "rules": [
+        {
+          "id": "action-rieul",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "는 동안"
+            }
+          ],
+          "notes": "놀다 -> 노는 동안, 만들다 -> 만드는 동안"
+        },
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "는 동안"
+            }
+          ],
+          "notes": "먹다 -> 먹는 동안, 운동하다 -> 운동하는 동안"
+        }
+      ]
+    },
+    {
+      "id": "attributivePast",
+      "label": "Attributive Past",
+      "korean": "(으)ㄴ",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "The past counterpart of attributivePresent, and the piece two list items were blocked on. ACTION ONLY on purpose: on a descriptive, (으)ㄴ is the PRESENT attributive - 좋은 사람 is a good person now, not a formerly good one. Descriptive past modification is 던/았던 and belongs in its own definition. Untagged, ranks 0, and a modifier is not the sentence predicate so no ending ever follows it.",
+      "rules": [
+        {
+          "id": "digeut-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "은"
+            }
+          ],
+          "notes": "듣다 -> 들은"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "운"
+            }
+          ],
+          "notes": "굽다 -> 구운"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄴ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": ""
+            }
+          ],
+          "notes": "만들다 -> 만든, 놀다 -> 논. ㄹ drops before ㄴ."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄴ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": ""
+            }
+          ],
+          "notes": "가다 -> 간"
+        },
+        {
+          "id": "has-batchim",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "은"
+            }
+          ],
+          "notes": "먹다 -> 먹은"
+        }
+      ]
+    },
+    {
+      "id": "experienceJeokItda",
+      "label": "Have Done Before",
+      "korean": "(으)ㄴ 적이 있다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "한국에 간 적이 있어요. Past attributive plus 적이 있다, which the rolled ending then conjugates. Action only. The negative is this definition with 적이 없다 in place of 적이 있다 - a straight clone, no rule changes.",
+      "rules": [
+        {
+          "id": "digeut-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "은 적이 있다"
+            }
+          ],
+          "notes": "듣다 -> 들은 적이 있다"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "운 적이 있다"
+            }
+          ],
+          "notes": "굽다 -> 구운 적이 있다"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄴ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 적이 있다"
+            }
+          ],
+          "notes": "만들다 -> 만든 적이 있다, 놀다 -> 논 적이 있다. ㄹ drops before ㄴ."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄴ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 적이 있다"
+            }
+          ],
+          "notes": "가다 -> 간 적이 있다"
+        },
+        {
+          "id": "has-batchim",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "은 적이 있다"
+            }
+          ],
+          "notes": "먹다 -> 먹은 적이 있다"
+        }
+      ]
+    },
+    {
+      "id": "sinceEunJi",
+      "label": "Since Doing",
+      "korean": "(으)ㄴ 지",
+      "kind": "connector",
+      "canChangeHostWord": true,
+      "notes": "한국어를 배운 지 삼 년 됐어요. Produces 배운 지 and stops there - the elapsed time and 되다 are the pattern's job, so put a Quantity slot and a 되다 slot after this one. Action only.",
+      "rules": [
+        {
+          "id": "digeut-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "digeut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄷ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceFinalBatchim",
+              "from": "ㄷ",
+              "to": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "은 지"
+            }
+          ],
+          "notes": "듣다 -> 들은 지"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 6,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "운 지"
+            }
+          ],
+          "notes": "굽다 -> 구운 지"
+        },
+        {
+          "id": "rieul-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄴ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 지"
+            }
+          ],
+          "notes": "만들다 -> 만든 지, 놀다 -> 논 지. ㄹ drops before ㄴ."
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "attachFinalConsonant",
+              "value": "ㄴ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 지"
+            }
+          ],
+          "notes": "가다 -> 간 지"
+        },
+        {
+          "id": "has-batchim",
+          "priority": 30,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "은 지"
+            }
+          ],
+          "notes": "먹다 -> 먹은 지"
+        }
+      ]
+    },
+    {
+      "id": "advisoryNeunGe",
+      "label": "You Had Better",
+      "korean": "는 게 좋겠어요",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "지금 가는 게 좋겠어요. Complete polite ender - 요 is already in it, so list it ALONE on the slot or a tense ending will stack a second one. Present attributive, so ㄹ drops. Action only.",
+      "rules": [
+        {
+          "id": "action-rieul",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㄹ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㄹ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "는 게 좋겠어요"
+            }
+          ],
+          "notes": "놀다 -> 노는 게 좋겠어요, 만들다 -> 만드는 게 좋겠어요"
+        },
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "는 게 좋겠어요"
+            }
+          ],
+          "notes": "먹다 -> 먹는 게 좋겠어요, 운동하다 -> 운동하는 게 좋겠어요"
+        }
+      ]
+    },
+    {
+      "id": "intentionGetda",
+      "label": "Intention / Must Be",
+      "korean": "겠",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "맛있겠어요 / 제가 하겠습니다. Chainable base: appends 겠다 and the rolled ending conjugates that (겠 -> applyAEO -> 겠어 -> 겠어요; formal -> 겠습니다). Untagged, rank 0, the same placement as negationJiAnta. PRESENT ENDINGS ONLY - a past roll gives 하겠었어요, which is not Korean.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "겠다"
+            }
+          ],
+          "notes": "가다 -> 가겠다, 맛있다 -> 맛있겠다, 좋다 -> 좋겠다"
+        }
+      ]
+    },
+    {
+      "id": "explanatoryGeodeunyo",
+      "label": "Because, You See",
+      "korean": "거든요",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "일이 있거든요. Supplies a reason the listener did not already know. 거 is consonant-initial and ㄹ does not drop before it, so one rule covers actions, descriptives and every irregular. Complete polite ender: list it ALONE.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "거든요"
+            }
+          ],
+          "notes": "먹다 -> 먹거든요, 춥다 -> 춥거든요, 놀다 -> 놀거든요"
+        }
+      ]
+    },
+    {
+      "id": "sharedKnowledgeJanayo",
+      "label": "You Know",
+      "korean": "잖아요",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "재미있잖아요. The mirror of 거든요: it appeals to what the listener ALREADY knows, often with a note of reproach, so it belongs with people you are comfortable with. 잖 is consonant-initial and ㄹ does not drop. Complete polite ender: list it ALONE.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Action",
+                "DescriptiveState"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "잖아요"
+            }
+          ],
+          "notes": "먹다 -> 먹잖아요, 재미있다 -> 재미있잖아요, 놀다 -> 놀잖아요"
+        }
+      ]
+    },
+    {
+      "id": "looksLikeBoida",
+      "label": "Looks / Appears",
+      "korean": "아/어 보이다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "피곤해 보여요 / 추워 보여요. DescriptiveState only - this is how something appears, not what it does. Ends in 보이다, which applyAEO contracts correctly on the way out: 보이 + 어 -> 보여. Distinct from looksLikeBase (나 보다), which is a guess from evidence rather than a visual impression.",
+      "rules": [
+        {
+          "id": "hieut-irregular",
+          "priority": 5,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "hieut_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅎ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅎ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "replaceEnding",
+              "from": "러",
+              "to": "래"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": " 보이다"
+            }
+          ],
+          "notes": "그저 그렇다 -> 그저 그래 보이다"
+        },
+        {
+          "id": "bieup-irregular",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "DescriptiveState"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasTag",
+              "value": "bieup_irregular"
+            },
+            {
+              "target": "currentSlot",
+              "type": "finalBatchimIs",
+              "values": [
+                "ㅂ"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "removeFinalBatchim",
+              "value": "ㅂ"
+            },
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "워 보이다"
+            }
+          ],
+          "notes": "춥다 -> 추워 보이다"
+        },
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "DescriptiveState"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "removeEnding",
+              "value": "다"
+            },
+            {
+              "target": "currentSlot",
+              "type": "applyAEO",
+              "suffix": " 보이다"
+            }
+          ],
+          "notes": "먹다 -> 먹어 보이다, 가다 -> 가 보이다, 하다 -> 해 보이다"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativeCasualPresent",
+      "label": "Negative Copula Casual Present",
+      "korean": "이 아니야 / 가 아니야",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아니야 / 가 아니야. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "casual",
+        "tense": "present"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아니야"
+            }
+          ],
+          "notes": "학생 -> 학생이 아니야"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아니야"
+            }
+          ],
+          "notes": "의사 -> 의사가 아니야"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativePolitePresent",
+      "label": "Negative Copula Polite Present",
+      "korean": "이 아니에요 / 가 아니에요",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아니에요 / 가 아니에요. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "polite",
+        "tense": "present"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아니에요"
+            }
+          ],
+          "notes": "학생 -> 학생이 아니에요"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아니에요"
+            }
+          ],
+          "notes": "의사 -> 의사가 아니에요"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativeFormalPresent",
+      "label": "Negative Copula Formal Present",
+      "korean": "이 아닙니다 / 가 아닙니다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아닙니다 / 가 아닙니다. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "formal",
+        "tense": "present"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아닙니다"
+            }
+          ],
+          "notes": "학생 -> 학생이 아닙니다"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아닙니다"
+            }
+          ],
+          "notes": "의사 -> 의사가 아닙니다"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativeCasualPast",
+      "label": "Negative Copula Casual Past",
+      "korean": "이 아니었어 / 가 아니었어",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아니었어 / 가 아니었어. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "casual",
+        "tense": "past"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아니었어"
+            }
+          ],
+          "notes": "학생 -> 학생이 아니었어"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아니었어"
+            }
+          ],
+          "notes": "의사 -> 의사가 아니었어"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativePolitePast",
+      "label": "Negative Copula Polite Past",
+      "korean": "이 아니었어요 / 가 아니었어요",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아니었어요 / 가 아니었어요. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "polite",
+        "tense": "past"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아니었어요"
+            }
+          ],
+          "notes": "학생 -> 학생이 아니었어요"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아니었어요"
+            }
+          ],
+          "notes": "의사 -> 의사가 아니었어요"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativeFormalPast",
+      "label": "Negative Copula Formal Past",
+      "korean": "이 아니었습니다 / 가 아니었습니다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아니었습니다 / 가 아니었습니다. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "formal",
+        "tense": "past"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아니었습니다"
+            }
+          ],
+          "notes": "학생 -> 학생이 아니었습니다"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아니었습니다"
+            }
+          ],
+          "notes": "의사 -> 의사가 아니었습니다"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativeCasualFuture",
+      "label": "Negative Copula Casual Future",
+      "korean": "이 아닐 거야 / 가 아닐 거야",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아닐 거야 / 가 아닐 거야. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "casual",
+        "tense": "future"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아닐 거야"
+            }
+          ],
+          "notes": "학생 -> 학생이 아닐 거야"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아닐 거야"
+            }
+          ],
+          "notes": "의사 -> 의사가 아닐 거야"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativePoliteFuture",
+      "label": "Negative Copula Polite Future",
+      "korean": "이 아닐 거예요 / 가 아닐 거예요",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아닐 거예요 / 가 아닐 거예요. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "polite",
+        "tense": "future"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아닐 거예요"
+            }
+          ],
+          "notes": "학생 -> 학생이 아닐 거예요"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아닐 거예요"
+            }
+          ],
+          "notes": "의사 -> 의사가 아닐 거예요"
+        }
+      ]
+    },
+    {
+      "id": "copulaNegativeFormalFuture",
+      "label": "Negative Copula Formal Future",
+      "korean": "이 아닐 겁니다 / 가 아닐 겁니다",
+      "kind": "conjugation",
+      "canChangeHostWord": true,
+      "notes": "Noun + 이 아닐 겁니다 / 가 아닐 겁니다. 아니다 takes 이/가 on the noun rather than 은/는, and the particle is baked in here exactly as copulaFormalFuture bakes in 이/가 될 겁니다 - so the noun slot needs no separate particle slot in front of it. Spelled out rather than built from applyAEO, which would contract 아니 + 어요 to 아녀요. All nine exist so every speechLevel x tense roll lands one, the lesson jobIntroduction already learned the hard way.",
+      "variants": {
+        "speechLevel": "formal",
+        "tense": "future"
+      },
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이 아닐 겁니다"
+            }
+          ],
+          "notes": "학생 -> 학생이 아닐 겁니다"
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "가 아닐 겁니다"
+            }
+          ],
+          "notes": "의사 -> 의사가 아닐 겁니다"
+        }
+      ]
+    },
+    {
+      "id": "comparisonLikeParticle",
+      "label": "Like / As",
+      "korean": "처럼",
+      "kind": "particle",
+      "canChangeHostWord": false,
+      "notes": "가수처럼 노래해요. Attaches to any noun with no batchim agreement, so one unconditional rule - the locationParticle shape. Needs the particle_like morpheme on the slot.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "set",
+              "value": "처럼"
+            }
+          ],
+          "notes": "Always 처럼."
+        }
+      ]
+    },
+    {
+      "id": "comparisonThanParticle",
+      "label": "More Than",
+      "korean": "보다",
+      "kind": "particle",
+      "canChangeHostWord": false,
+      "notes": "커피보다 차가 좋아요. Invariant. Keep 더 in the template as a literal rather than in this definition - 보다 without 더 is still grammatical and you will want both. Needs the particle_comparison morpheme.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "set",
+              "value": "보다"
+            }
+          ],
+          "notes": "Always 보다."
+        }
+      ]
+    },
+    {
+      "id": "exclusiveOnlyParticle",
+      "label": "Only",
+      "korean": "밖에",
+      "kind": "particle",
+      "canChangeHostWord": false,
+      "notes": "물밖에 없어요. Invariant, but it only works with a NEGATIVE predicate - pair the slot with 없다 or a 지 않다 chain, never with 있다. Needs the particle_only morpheme.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "set",
+              "value": "밖에"
+            }
+          ],
+          "notes": "Always 밖에."
+        }
+      ]
+    },
+    {
+      "id": "shortNegationAn",
+      "label": "Short Negation",
+      "korean": "안",
+      "kind": "particle",
+      "canChangeHostWord": false,
+      "notes": "안 먹어요. The engine has no prepend operation, so short negation is a slot placed IN FRONT of the verb rather than something done to the verb. Block hada_verb on that slot: 운동하다 splits as 운동 안 해요, and 안 운동해요 is wrong. Needs the negation_an morpheme.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "set",
+              "value": "안"
+            }
+          ],
+          "notes": "Always 안."
+        }
+      ]
+    },
+    {
+      "id": "shortNegationMot",
+      "label": "Short Inability",
+      "korean": "못",
+      "kind": "particle",
+      "canChangeHostWord": false,
+      "notes": "못 먹어요. Same front-slot arrangement as shortNegationAn, with the same hada_verb caveat: 운동 못 해요, not 못 운동해요. The short twin of negationJiMothada, which cannotActivity already drills. Needs the negation_mot morpheme.",
+      "rules": [
+        {
+          "id": "default",
+          "priority": 100,
+          "conditions": [],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "set",
+              "value": "못"
+            }
+          ],
+          "notes": "Always 못."
+        }
+      ]
+    }
+  ],
+  "morphemes": [
+    {
+      "id": "particle_like",
+      "korean": "처럼",
+      "english": "like / as",
+      "category": "Particle",
+      "tags": [
+        "particle"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Placeholder resolved by comparisonLikeParticle.",
+      "learnerNote": ""
+    },
+    {
+      "id": "particle_comparison",
+      "korean": "보다",
+      "english": "than",
+      "category": "Particle",
+      "tags": [
+        "particle"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Placeholder resolved by comparisonThanParticle.",
+      "learnerNote": ""
+    },
+    {
+      "id": "particle_only",
+      "korean": "밖에",
+      "english": "only",
+      "category": "Particle",
+      "tags": [
+        "particle"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Placeholder resolved by exclusiveOnlyParticle. Requires a negative predicate.",
+      "learnerNote": ""
+    },
+    {
+      "id": "negation_an",
+      "korean": "안",
+      "english": "not",
+      "category": "Particle",
+      "tags": [
+        "particle",
+        "negation"
+      ],
+      "naturalnessTags": [
+        "common_spoken"
+      ],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Sits in a slot before the verb. Placeholder resolved by shortNegationAn.",
+      "learnerNote": "안 is the everyday negation. 지 않다 is the longer, slightly more written twin."
+    },
+    {
+      "id": "negation_mot",
+      "korean": "못",
+      "english": "cannot",
+      "category": "Particle",
+      "tags": [
+        "particle",
+        "negation"
+      ],
+      "naturalnessTags": [
+        "common_spoken"
+      ],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Sits in a slot before the verb. Placeholder resolved by shortNegationMot.",
+      "learnerNote": "못 is inability - something outside you stops it. 안 is choice."
+    },
+    {
+      "id": "verb_toGive",
+      "korean": "주다",
+      "english": "give",
+      "category": "Action",
+      "tags": [
+        "verb_transitive",
+        "verb_transfer",
+        "verb_takes_recipient"
+      ],
+      "naturalnessTags": [
+        "common_spoken",
+        "learner_friendly"
+      ],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "The missing piece for 물 주세요. honorificPolitePresent already turns 주다 into 주세요 with no new rule.",
+      "learnerNote": ""
+    },
+    {
+      "id": "verb_toBecome",
+      "korean": "되다",
+      "english": "become / has been",
+      "category": "Action",
+      "tags": [
+        "verb_becoming"
+      ],
+      "naturalnessTags": [
+        "common_spoken"
+      ],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Deliberately NOT tagged verb_intransitive. Thirteen patterns pull that tag, and 되다 in those pools produces 저는 돼요. Reach it through allowedMorphemeIds instead. Conjugates through the ㅚ + 어 contraction: 되 -> 돼 -> 됐어요.",
+      "learnerNote": ""
+    },
+    {
+      "id": "counter_years",
+      "korean": "년",
+      "english": "years",
+      "category": "Counter",
+      "tags": [
+        "time_counter"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Sino numbers. Tagged time_counter only, so counter/noun agreement in counterCount can never reach it.",
+      "learnerNote": ""
+    },
+    {
+      "id": "counter_months",
+      "korean": "개월",
+      "english": "months",
+      "category": "Counter",
+      "tags": [
+        "time_counter"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Sino numbers. The native counterpart is 달, which takes native numbers.",
+      "learnerNote": ""
+    },
+    {
+      "id": "counter_weeks",
+      "korean": "주일",
+      "english": "weeks",
+      "category": "Counter",
+      "tags": [
+        "time_counter"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Sino numbers.",
+      "learnerNote": ""
+    },
+    {
+      "id": "counter_days",
+      "korean": "일",
+      "english": "days",
+      "category": "Counter",
+      "tags": [
+        "time_counter"
+      ],
+      "naturalnessTags": [],
+      "isEnabled": true,
+      "formalities": [],
+      "numberSystem": null,
+      "numericValue": null,
+      "notes": "Sino numbers. Homograph of the Quantity morpheme one_sino (일 = one); different category, so they never compete for a slot.",
+      "learnerNote": ""
+    }
+  ],
+  "configLists": {
+    "tags": [
+      "time_counter",
+      "verb_becoming"
+    ]
+  }
+}

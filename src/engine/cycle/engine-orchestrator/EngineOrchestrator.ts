@@ -28,6 +28,10 @@ type SlotResolutionContext = {
     forcedSlotIds: Set<string>;
     /* Rivals of the slots a lock pinned, which have to lose so the lock can win. */
     suppressedSlotIds: Set<string>;
+    /* Words a slot must not draw because a later slot that has to differ from it was pinned to
+    them. differentFromSlotId only looks backwards, so without this a lock on the second clause
+    could be matched by the first. */
+    reservedMorphemeIdsBySlotId: Record<string, Set<string>>;
     /* Settled once for the whole sentence, before any slot resolves, so the pronoun and the
     ending cannot disagree about how polite this sentence is. */
     activeProfile: EngineGenerationProfile | null;
@@ -67,6 +71,7 @@ export class EngineOrchestrator {
             dependency check exists to prevent. */
             forcedSlotIds: this.getForcedSlotIds(slots, lockedSlotMorphemeIds),
             suppressedSlotIds: this.getSuppressedSlotIds(slots, lockedSlotMorphemeIds),
+            reservedMorphemeIdsBySlotId: this.getReservedMorphemeIds(slots, lockedSlotMorphemeIds),
             activeProfile,
             activeVariants,
             resolvedSlots: {},
@@ -322,6 +327,49 @@ export class EngineOrchestrator {
         return suppressedSlotIds;
     }
 
+    /* The lock-side half of differentFromSlotId. A pinned slot that must differ from an earlier
+    one reserves its word, and the earlier slot steers around it when its turn comes. */
+    private getReservedMorphemeIds(
+        slots: EngineSlot[],
+        lockedSlotMorphemeIds: Record<string, string>
+    ): Record<string, Set<string>> {
+        const reserved: Record<string, Set<string>> = {};
+
+        for (const slot of slots) {
+            const differentFromSlotId = slot.getDifferentFromSlotId();
+            const lockedMorphemeId = lockedSlotMorphemeIds[slot.getId()];
+
+            if (differentFromSlotId === null || lockedMorphemeId === undefined) {
+                continue;
+            }
+
+            (reserved[differentFromSlotId] ??= new Set()).add(lockedMorphemeId);
+        }
+
+        return reserved;
+    }
+
+    /* Everything this slot has to steer around: whatever its differentFrom partner resolved to,
+    plus anything a locked later slot reserved. A partner that was dropped leaves nothing to
+    differ from, so the constraint simply lapses. */
+    private getAvoidedMorphemeIds(
+        slot: EngineSlot,
+        context: SlotResolutionContext
+    ): Set<string> {
+        const avoided = new Set(context.reservedMorphemeIdsBySlotId[slot.getId()] ?? []);
+        const differentFromSlotId = slot.getDifferentFromSlotId();
+
+        if (differentFromSlotId !== null) {
+            const partnerMorphemeId = context.resolvedSlotMorphemeIds[differentFromSlotId];
+
+            if (partnerMorphemeId !== undefined) {
+                avoided.add(partnerMorphemeId);
+            }
+        }
+
+        return avoided;
+    }
+
     /* Decides whether a slot should appear in this generation.
     Required slots always get included. Optional slots use chanceToInclude */
     private shouldIncludeSlot(
@@ -379,10 +427,12 @@ export class EngineOrchestrator {
         context: SlotResolutionContext
     ): EngineMorpheme | null {
         const resolvedSlotMorphemeIds = context.resolvedSlotMorphemeIds;
+        const avoidedMorphemeIds = this.getAvoidedMorphemeIds(slot, context);
 
         const candidates = morphemes.filter((morpheme) =>
             isMorphemeEligibleForSlot(morpheme, slot) &&
-            this.isMorphemeAllowedByProfile(morpheme, context)
+            this.isMorphemeAllowedByProfile(morpheme, context) &&
+            !avoidedMorphemeIds.has(morpheme.getId())
         );
 
         const linkedSlotId = slot.getLinkedSlotId();
@@ -429,10 +479,13 @@ export class EngineOrchestrator {
 
         const fallbackMorpheme = this.findMorphemeById(fallbackMorphemeId, morphemes);
 
+        /* The fallback is admitted on structure alone, but not past differentFromSlotId: a
+        fallback that repeats the other clause is the exact sentence the field exists to stop. */
         if (
             fallbackMorpheme === null ||
             !doesMorphemeMatchSlotStructure(fallbackMorpheme, slot) ||
-            !this.isMorphemeAllowedByProfile(fallbackMorpheme, context)
+            !this.isMorphemeAllowedByProfile(fallbackMorpheme, context) ||
+            this.getAvoidedMorphemeIds(slot, context).has(fallbackMorpheme.getId())
         ) {
             return null;
         }
