@@ -1,0 +1,1239 @@
+{
+  "learnkrEngineTransfer": 1,
+  "exportedAt": "2026-09-22T00:00:00.000Z",
+  "sections": [
+    "patterns"
+  ],
+  "patterns": [
+    {
+      "id": "inOrderToMeetPerson",
+      "constructionType": "Location",
+      "koreanTemplate": "{person}{object_particle} {to_meet_verb}{connector_inOrderTo} {place}{location_particle} {verb_toGo}",
+      "englishTemplate": "I go to {place} to meet my {person}",
+      "englishTemplatesByVariant": {
+        "tense:past": "I went to {place} to meet my {person}",
+        "tense:future": "I will go to {place} to meet my {person}"
+      },
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [
+            "I",
+            "job",
+            "title"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "friend",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "FIXED: was an unfiltered Person pool, so 저/나 and job nouns landed in 'to meet my {person}' and produced 'to meet my I'. I, job and title are now blocked, leaving family and friends - the people you actually arrange to meet.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "object_particle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": "person",
+          "requiresSlotId": "person",
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_object",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "objectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "to_meet_verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "baseVerbToMeet"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "baseVerbToMeet",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "connector_inOrderTo",
+          "kind": "morpheme",
+          "category": "LocationDirection",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": "to_meet_verb",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "grammar_inOrderTo",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "grammar_inOrderTo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "location_particle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_location",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "locationParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "place",
+          "kind": "morpheme",
+          "category": "LocationDirection",
+          "role": "Location",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "location"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "location_town",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "verb_toGo",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "verb_motion_toGo"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "politePresent",
+            "politePast",
+            "casualPast",
+            "casualPresent",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture",
+            "formalPast",
+            "formalPresent"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [],
+      "notes": "",
+      "naturalnessTags": []
+    },
+    {
+      "id": "weatherHappeningStatement",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{weatherHappening}",
+      "englishTemplate": "It is {weatherHappening}",
+      "englishTemplatesByVariant": {
+        "tense:past": "It was {weatherHappening}",
+        "tense:future": "It will be {weatherHappening}"
+      },
+      "slots": [
+        {
+          "id": "weatherHappening",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "weather_happening"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "politePresent",
+            "casualPresent",
+            "formalPresent",
+            "politePast",
+            "casualPast",
+            "formalPast",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "FIXED: the three formal endings were missing, so a formal roll matched nothing in the speechLevel+tense bucket and the verb rendered bare as 비가 오다. This was the last of the six patterns the formalPractice profile note flagged.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [],
+      "notes": "FIXED: future English was 'it will {weatherHappening}', which rendered 'it will raining'. Now 'It will be raining'.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "foodStatement",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{thisthat} {food}{topic_particle} {tastes}",
+      "englishTemplate": "{thisthat} {food} tastes {tastes}",
+      "englishTemplatesByVariant": {
+        "tense:past": "{thisthat} {food} tasted {tastes}",
+        "tense:future": "{thisthat} {food} will taste {tastes}"
+      },
+      "slots": [
+        {
+          "id": "thisthat",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Object",
+          "isRequired": false,
+          "chanceToInclude": 0.4,
+          "allowedTags": [
+            "determiner",
+            "thisorthat"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "this",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "tastes",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "taste"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "tasty",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "casualPast",
+            "casualPresent",
+            "politePast",
+            "politePresent",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture",
+            "formalPast",
+            "formalPresent"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bulgogi",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "FIXED: this slot carried topicParticle, whose rules both test linkedSlot - and this slot has no linkedSlotId, so neither rule could ever match. A dead no-op. The topic_particle slot beside it already does the work.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "topic_particle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "food"
+      ],
+      "notes": "",
+      "naturalnessTags": []
+    },
+    {
+      "id": "honorificMotion",
+      "constructionType": "Location",
+      "koreanTemplate": "{honorablePerson}{personParticle} {place}{locationParticle} {motion_verb}",
+      "englishTemplate": "{honorablePerson} is going to the {place}",
+      "englishTemplatesByVariant": {
+        "tense:future": "{honorablePerson} will {motion_verb} to the {place}",
+        "tense:past": "{honorablePerson} {motion_verb}(ed) to the {place}"
+      },
+      "slots": [
+        {
+          "id": "honorablePerson",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "honorable",
+            "singular"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "grandma",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Only honorable singular people: 할머니, 선생님, 사장님, 남편분 etc.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "honorablePerson",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "place",
+          "kind": "morpheme",
+          "category": "LocationDirection",
+          "role": "Location",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "location"
+          ],
+          "blockedTags": [
+            "country"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "location_town",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "locationParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_location"
+          ],
+          "linkedSlotId": "place",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_location",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "locationParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "motion_verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_takes_destination"
+          ],
+          "blockedTags": [
+            "honorable",
+            "verb_motion_ascending",
+            "verb_motion_departure",
+            "verb_motion_descending",
+            "verb_motion_entering",
+            "verb_motion_exiting",
+            "verb_motion_returning"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_motion_toGo",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "honorificCasualPresent",
+            "honorificPolitePresent",
+            "honorificFormalPresent",
+            "honorificCasualPast",
+            "honorificPolitePast",
+            "honorificFormalPast",
+            "honorificCasualFuture",
+            "honorificPoliteFuture",
+            "honorificFormalFuture"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Plain verbs only. blockedTags honorable stops 드시다 getting a second -시-.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "honorific"
+      ],
+      "notes": "FIXED: the past English read {motion_verb)(ed) - a closing paren instead of a brace - so the placeholder never substituted and the raw text leaked into the prompt. Drills -(으)시- insertion on plain motion verbs with an honorable subject.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "hedgedOpinion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{topic}{subjParticle} {opinion}",
+      "englishTemplate": "I think {topic} is {opinion}",
+      "englishTemplatesByVariant": {
+        "tense:future": "I think {topic} will be {opinion}",
+        "tense:present": "I think {topic} is {opinion}",
+        "tense:past": "I thought {topic} was {opinion}"
+      },
+      "slots": [
+        {
+          "id": "topic",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "conversation_topic"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "topic_film",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "topic",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "opinion",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "opinion"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "opinion_interesting",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "thinkStatement",
+            "predictionGuessBase",
+            "casualPresent",
+            "politePresent",
+            "formalPresent",
+            "casualPast",
+            "politePast",
+            "formalPast",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "FIXED: uncertainObservationBase was listed FIRST despite the note saying it was deliberately left off. All three of it, thinkStatement and predictionGuessBase claim the construction group, and only the first match per group survives - so predictionGuessBase was dead. Removing it makes construction:guess reach 을 것 같다 and construction:opinion reach 다고 생각하다, which is what the note always claimed. uncertainObservationBase (는 것 같다, 'seems to be') wants its own pattern - the English is different.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "construction_guess"
+      ],
+      "notes": "construction:guess and construction:opinion. 영화가 재미있을 것 같아요 / 재미있다고 생각해요.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "negatedActivity",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {activity}",
+      "englishTemplate": "{person} do not {activity}",
+      "englishTemplatesByVariant": {
+        "tense:present": "{person} do not {activity}",
+        "tense:past": "{person} did not {activity}",
+        "tense:future": "{person} will not {activity}"
+      },
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Locked to I so the English 'do not' always agrees.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "activity",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_intransitive"
+          ],
+          "blockedTags": [
+            "verb_motion",
+            "honorable",
+            "verb_speech"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toExercise",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "negationJiAnta",
+            "casualPresent",
+            "politePresent",
+            "formalPresent",
+            "casualPast",
+            "politePast",
+            "formalPast",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "negationJiAnta is untagged so it always fires first; exactly one ending follows it.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "negation"
+      ],
+      "notes": "FIXED: tags was empty, so the negationPractice profile (preferredPatternTags: negation) could not reach this pattern. 저는 운동하지 않아요 / 운동하지 않았어요. Drills long-form negation.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "cannotActivity",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {activity}",
+      "englishTemplate": "{person} cannot {activity}",
+      "englishTemplatesByVariant": {
+        "tense:past": "{person} could not {activity}",
+        "tense:future": "{person} will not be able to {activity}",
+        "tense:present": "{person} cannot {activity}"
+      },
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "activity",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_intransitive"
+          ],
+          "blockedTags": [
+            "verb_motion",
+            "honorable",
+            "verb_speech"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toExercise",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "negationJiMothada",
+            "casualPresent",
+            "politePresent",
+            "formalPresent",
+            "casualPast",
+            "politePast",
+            "formalPast",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "The 못하다 counterpart of negatedActivity. Same slots, one id swapped.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "negation"
+      ],
+      "notes": "FIXED: tags was empty, so the negationPractice profile could not reach this pattern. 저는 운동하지 못해요. Inability rather than choice - pairs with canDoActivity.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "softenedRequest",
+      "constructionType": "Request",
+      "koreanTemplate": "{opener}, {object}{subjParticle} {existVerb}?",
+      "englishTemplate": "{opener}, do you have (a) {object}?",
+      "englishTemplatesByVariant": {
+        "tense:future": "{opener}, will you have (a) {object}?",
+        "tense:past": "{opener}, did you have (a) {object}?",
+        "tense:present": "{opener}, do you have (a) {object}?"
+      },
+      "slots": [
+        {
+          "id": "opener",
+          "kind": "morpheme",
+          "category": "Interjection",
+          "role": "DiscourseMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "discourse_marker"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "softner_byAnyChance",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "All four interjections work in front of a question. 실례지만 is formalities:[formal] so it only appears on formal rolls.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "object",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "findable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "umbrella",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "object",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "existVerb",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "isExistence"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "isExistence",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "casualPresent",
+            "politePresent",
+            "formalPresent",
+            "casualPast",
+            "politePast",
+            "formalPast",
+            "casualFutureSelf",
+            "politeFutureSelf",
+            "formalFuture"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [],
+      "notes": "FIXED: English said 'a {object}', which gave 'a umbrella'. Now '(a)', matching whereIsObject's '(a/the)'. Drills the Interjection category. 혹시, 우산이 있어요?",
+      "naturalnessTags": []
+    },
+    {
+      "id": "realizationWeather",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{weatherSubject_lit} {weatherAction}{weatherState}",
+      "englishTemplate": "Ah, it is {weatherAction}{weatherState}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "weatherAction",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": false,
+          "chanceToInclude": 0.5,
+          "allowedTags": [
+            "weather_happening"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "realizationGunyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "No fallback on purpose - if it drops, weatherState takes over. 바람이 불다 hits the ㄹ rule and gives 부는군요.",
+          "learnerNote": "-군요 marks what you have only just learned — the sound of a penny dropping. Action verbs take 는군요, and ㄹ drops first: 바람이 불다 → 바람이 부는군요. That 는 is the same present-tense 는 you see in 는데요 and 는걸요. -네요 is the everyday twin you will say far more often; -군요 is more theatrical and skews older and more written.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherState",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "weather_state"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": "weatherSunny",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "realizationGunyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "맑다 and 흐리다 had no pattern reaching them before this. Descriptives take bare 군요, so 맑군요 not 맑는군요.",
+          "learnerNote": "-군요 marks what you have only just learned. It sits oddly on your own feelings, which you would already know: 저는 피곤하군요 reads as if someone had just informed you that you are tired. -네요 is its everyday twin and the one you will actually say most; -군요 is more theatrical and skews older and more written. Adjectives take bare 군요 — 맑군요, not 맑는군요. Casual is -구나.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherSubject_lit",
+          "kind": "literal",
+          "category": "",
+          "role": "",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "날씨가",
+          "literalEnglish": "",
+          "notes": "FIXED: this was required with no exclusion, so whenever weatherAction fired you got 날씨가 비가 오는군요 - two subjects, since 비가/눈이/바람이 supply their own. It now drops on the action branch and stays on the descriptive branch, where 날씨가 맑군요 is what you want.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending"
+      ],
+      "notes": "비가 오는군요 / 날씨가 맑군요 / 바람이 부는군요. One roll picks the Action or the DescriptiveState branch, so both 는군요 and 군요 appear.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "supposedWeather",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{weatherSubject_lit} {weatherAction}{weatherState}",
+      "englishTemplate": "It will probably be {weatherAction}{weatherState}, so...",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "weatherAction",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": false,
+          "chanceToInclude": 0.6,
+          "allowedTags": [
+            "weather_happening"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "suppositionTendeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "비가 오다 -> 비가 올 텐데요; 바람이 불다 already ends in ㄹ so it takes the bare suffix.",
+          "learnerNote": "-(으)ㄹ 텐데요 states a supposition and leaves the consequence hanging: 비가 올 텐데요 almost always means \"so take an umbrella\" without saying it. 텐데 is 터 (grounds, expectation) plus the -(으)ㄴ데 ending. A stem already ending in ㄹ just takes 텐데요 — 바람이 불다 → 바람이 불 텐데요, no doubling.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherState",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "weather_state"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": "weatherCloudy",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "suppositionTendeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "맑다 -> 맑을 텐데요, 흐리다 -> 흐릴 텐데요.",
+          "learnerNote": "-(으)ㄹ 텐데요 states a supposition and leaves the consequence hanging. 비가 올 텐데요 almost always means 'so take an umbrella' without saying it. The 텐데 is 터 (grounds, expectation) plus the same -(으)ㄴ데 you drilled above.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherSubject_lit",
+          "kind": "literal",
+          "category": "",
+          "role": "",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "날씨가",
+          "literalEnglish": "",
+          "notes": "FIXED: same double-subject bug as realizationWeather - 날씨가 비가 올 텐데요. It now drops whenever weatherAction fires.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending"
+      ],
+      "notes": "비가 올 텐데요 / 날씨가 맑을 텐데요 / 바람이 불 텐데요.",
+      "naturalnessTags": []
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "learnkrEngineTransfer": 1,
+  "sections": [
+    "alterationDefinitions"
+  ],
+  "alterationDefinitions": [
+    {
+      "id": "quotedNounStatement",
+      "label": "Noun Statement Quotative",
+      "korean": "(이)라고",
+      "kind": "quotative",
+      "canChangeHostWord": true,
+      "notes": "Noun statement quotative, WITHOUT the reporting verb. The shipped version appended 이라고 하다 and left the 하다 unconjugated: every speechLevel+tense ending tests categoryIs Action/DescriptiveState, and this definition only ever runs on a noun slot, so no ending could reach the 하다 and the sentence ended 의사라고 하다. Producing only the quotative marker fixes that - the pattern supplies 하다 or 말하다 as its own Action slot, which the rolled ending then conjugates, and the speech level becomes variable as a bonus. DELETE the old definition before importing this one: the transfer merge skips ids that already exist rather than overwriting them.",
+      "rules": [
+        {
+          "id": "has-batchim",
+          "priority": 10,
+          "notes": "Batchim noun takes 이라고: 학생 -> 학생이라고.",
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Drink",
+                "Food",
+                "Object",
+                "Person",
+                "LocationDirection",
+                "Quantity",
+                "Counter"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": true
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "이라고"
+            }
+          ]
+        },
+        {
+          "id": "no-batchim",
+          "priority": 20,
+          "notes": "No-batchim noun takes 라고: 의사 -> 의사라고.",
+          "conditions": [
+            {
+              "target": "currentSlot",
+              "type": "categoryIs",
+              "values": [
+                "Drink",
+                "Food",
+                "Object",
+                "Person",
+                "LocationDirection",
+                "Quantity",
+                "Counter"
+              ]
+            },
+            {
+              "target": "currentSlot",
+              "type": "hasBatchim",
+              "value": false
+            }
+          ],
+          "operations": [
+            {
+              "target": "currentSlot",
+              "type": "append",
+              "value": "라고"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

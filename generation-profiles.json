@@ -1,0 +1,604 @@
+{
+  "learnkrEngineTransfer": 1,
+  "sections": [
+    "generationProfiles"
+  ],
+  "generationProfiles": [
+    {
+      "id": "casual",
+      "kind": "register",
+      "variants": {
+        "speechLevel": [
+          "casual"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [],
+      "blockedPatternTags": [
+        "polite_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "해체 across every pattern that can produce it. Blocks polite_only, the 25 patterns whose ending carries a built-in 요 - without that block a casual roll selects 나 as the subject and then closes the sentence with 거든요, which is two registers in one sentence. The three casual_only patterns are admitted here and nowhere else useful, which is the point."
+    },
+    {
+      "id": "polite",
+      "kind": "register",
+      "variants": {
+        "speechLevel": [
+          "polite"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [],
+      "blockedPatternTags": [
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "해요체, and the widest profile in the set: every pattern except the three whose ending is a fixed 해체 form. Use this one when you want the whole corpus."
+    },
+    {
+      "id": "formal",
+      "kind": "register",
+      "variants": {
+        "speechLevel": [
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "합쇼체 across the register-flexible patterns. Both fixed groups are blocked: 거든요 and 군 are no more 합쇼체 than each other, and this config has no 합쇼체 form of either. past_only is blocked in all four register profiles because nearlyDidIt renders 뻔하다 on anything but a past roll; pastRecall is where it belongs."
+    },
+    {
+      "id": "mixedRegister",
+      "kind": "register",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "The register drill: one sentence casual, the next formal, same pattern pool. Limited to the register-flexible patterns on purpose - a pattern with a fixed ending would sit in this profile ignoring every roll and quietly make the drill useless."
+    },
+    {
+      "id": "honorific",
+      "kind": "custom",
+      "variants": {
+        "speechLevel": [
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [
+        "awkward_combo",
+        "needs_context",
+        "stilted",
+        "textbook_only"
+      ],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "honorific"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "존댓말 with an honorific subject: 계시다, 드시다, 주무시다 and the (으)시 endings. Casual is left out because an honorific subject with a 해체 ending is the one register clash this config can still produce - 할머니는 가셔 is not a sentence anyone says. The construction:plain pin the old honorificPractice carried is dropped: neither honorific pattern lists a definition in the construction bucket, so it never did anything."
+    },
+    {
+      "id": "twoClauses",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "twoclause"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "The 16 connector patterns: 면, 아/어도, 기 때문에, 기 전에, ㄹ 때, 고 나서, 자마자, 다가, 면서, 는 동안, ㄴ 지, 다 보니까, 려면, 지만, 고, 아/어서. All three registers are safe because the connector never takes the ending - clause two does."
+    },
+    {
+      "id": "quotativeForms",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "quotative"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "Reported speech: 다고 하다 and its ten siblings for statements, questions, commands, suggestions, requests and intentions. Every one of them ends in 하다, so the rolled ending lands on the reporting verb and all three registers work. The three reassertion patterns (다고요, 라고요, 냐고요) are NOT here - their 요 is fixed, so they live in spokenEndings."
+    },
+    {
+      "id": "spokenEndings",
+      "kind": "custom",
+      "variants": {
+        "speechLevel": [
+          "polite"
+        ],
+        "tense": [
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "spoken_ending"
+      ],
+      "blockedPatternTags": [
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "The 해요체 conversational enders: 네요, 군요, 거든요, 잖아요, 지요, 는걸요, 더라고요, 다니까요, 한데요, ㄹ 텐데요, 나 봐요, ㄹ까요, 다고요. speechLevel is pinned to polite because every one of them carries 요. tense is pinned to future for one pattern only: promisedAction routes through the speechLevel+tense bucket, and future is the roll that reaches 을게요 rather than a plain present. On the rest both axes are inert."
+    },
+    {
+      "id": "casualEndings",
+      "kind": "custom",
+      "variants": {
+        "speechLevel": [
+          "casual"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "casual_only"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "The 해체 twins of the spoken enders: 군, 네 and (으)ㄹ래. Three patterns, and they need their own profile because their 요-less ending is as fixed as 거든요's 요 is - anything but a casual roll mixes registers."
+    },
+    {
+      "id": "negation",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "negation"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "The five ways this config says no: 지 않다, 지 못하다, 안, 못, and 면 안 되다, plus 아니다 for nouns. politeProhibition is blocked because 먹지 말아 주세요 is a fixed 해요체 request rather than a negation that conjugates - it drills in requestsAndOffers."
+    },
+    {
+      "id": "requestsAndOffers",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "polite"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "request",
+        "permission"
+      ],
+      "blockedPatternTags": [
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [
+        "Request"
+      ],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "Asking for things: 주세요, 지 말아 주세요, 아/어도 돼요, 아/어 줄게요, ㄹ까요, 아/어 보다, and the 혹시 … 있어요? opener. Polite only, because every request form in this config is 해요체. Selected by construction type as well as by tag, so the untagged softenedRequest is included."
+    },
+    {
+      "id": "movementAndPlaces",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only",
+        "honorific"
+      ],
+      "preferredConstructionTypes": [
+        "Location"
+      ],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "Going and arriving: 에 가다, 으로 가다, 러 가다, ㄴ 적이 있다, 면 안 되다, 갔다고 하다. Selected by construction type, which is what makes it work at all - seven of the nine Location patterns carry no tags. The two honorific movement patterns are blocked because this profile rolls casual and 할머니는 가셔 clashes; they drill in the honorific profile."
+    },
+    {
+      "id": "wantsPlansAndAbility",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "construction_want",
+        "construction_plan",
+        "construction_attempt",
+        "construction_ability"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [
+        "Preference"
+      ],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "What someone wants, intends and can do: 고 싶다, 고 싶어 하다, 려고 하다, 기로 했다, 아/어 보다, ㄹ 수 있다, ㄹ 수 없다, ㄹ 수도 있다, ㄹ 줄 알다, and the three preference patterns. The old drillWant and drillAbility pinned construction:want and construction:ability to do this; the pin was never necessary, because a construction definition applies whenever the roll leaves that axis alone."
+    },
+    {
+      "id": "guessAndOpinion",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "construction_guess",
+        "topic"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "Hedged judgements: 는 것 같다, ㄹ 것 같다, 다고 생각하다, 아/어 보이다, and the topic-comment frame they sit in. Replaces drillGuess, which pinned construction:[guess, opinion] - a coin flip between hedgedOpinion's two constructions that made its English a coin flip too."
+    },
+    {
+      "id": "changeAndProgress",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "construction_change",
+        "construction_progressive",
+        "construction_obligation"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "States turning into other states and actions under way: 아/어지다, 게 되다, 고 있다, 아/어 버리다, 기 시작하다, 아/어야 하다, 아/어야 되다. Replaces drillProgressive and drillObligation, both of which pinned an axis that did nothing."
+    },
+    {
+      "id": "foodTalk",
+      "kind": "semantic",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "present",
+          "past",
+          "future"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [
+        "food"
+      ],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only",
+        "past_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "Eating and tasting, register-flexible only. The five fixed-요 food patterns (먹을까요, 맛있는걸요, 맛있겠네요, 맛있지요, 맛있냐고요) are blocked here and drilled in spokenEndings instead."
+    },
+    {
+      "id": "pastRecall",
+      "kind": "custom",
+      "variants": {
+        "speechLevel": [
+          "casual",
+          "polite",
+          "formal"
+        ],
+        "tense": [
+          "past"
+        ]
+      },
+      "blockedFormalities": [],
+      "preferredNaturalnessTags": [],
+      "blockedNaturalnessTags": [],
+      "preferredTags": [],
+      "blockedTags": [],
+      "preferredCategories": [],
+      "blockedCategories": [],
+      "preferredPatternTags": [],
+      "blockedPatternTags": [
+        "polite_only",
+        "casual_only"
+      ],
+      "preferredConstructionTypes": [],
+      "blockedConstructionTypes": [],
+      "weightBoost": 1,
+      "isEnabled": true,
+      "notes": "The only profile that pins tense. Past is where every irregular actually bites - 어려웠어요, 들었어요, 그랬어요, 추웠습니다 - and nothing else drills it in isolation. Both fixed-ending groups are blocked because their ending ignores the tense roll, which would fill a past drill with present-tense sentences. nearMissPast is folded in here: 뻔했어요 needs exactly this roll and nothing else about it was special."
+    }
+  ]
+}

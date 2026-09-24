@@ -729,6 +729,7 @@ function runSlotFieldsDemo(): void {
     assert(minimal.chanceToInclude === 1, "chanceToInclude should default to 1.");
     assert(minimal.linkedSlotId === null, "linkedSlotId should default to null.");
     assert(minimal.requiresSlotId === null, "requiresSlotId should default to null.");
+    assert(minimal.differentFromSlotId === null, "differentFromSlotId should default to null.");
     assert(minimal.allowedTags.length === 0, "allowedTags should default to empty.");
 
     console.log("A slot given only an id picks up every default.");
@@ -744,6 +745,7 @@ function runSlotFieldsDemo(): void {
         allowedMorphemeIds: ["counter_cup"],
         linkedSlotId: "noun",
         requiresSlotId: "quantity",
+        differentFromSlotId: "otherCounter",
         fallbackMorphemeId: "counter_generic",
         requiredNumberSystem: "native",
         minNumericValue: 1,
@@ -1266,6 +1268,94 @@ function runExclusiveSlotDemo(): void {
     console.log("Excluded-by-slot checks passed.");
 }
 
+function runDifferentFromSlotDemo(): void {
+    printSection("Different From Slot");
+
+    /* Two slots drawing on one pool, the second barred from repeating the first - the shape every
+    two-clause pattern needs so 운동하고 운동해요 cannot happen without splitting the verbs by hand. */
+    const pairPattern = new EnginePattern(
+        "differentFromPair",
+        "BasicStatement",
+        "{first}하고 {second}",
+        "{first} and {second}",
+        [
+            new EngineSlot({ id: "first", category: "Drink", role: "Object", allowedTags: ["cafe_related"], notes: "First pick." }),
+            new EngineSlot({ id: "second", category: "Drink", role: "Object", allowedTags: ["cafe_related"], differentFromSlotId: "first", notes: "Never the same as first." }),
+        ],
+        true,
+        [],
+        "Two distinct picks from one pool.",
+        []
+    );
+
+    const pairStructure = createFocusedStructure("differentFromDemo", [pairPattern]);
+    const pairsSeen = new Set<string>();
+
+    for (let generationIndex = 0; generationIndex < 300; generationIndex += 1) {
+        const output = generator.generateFromPatternId(pairStructure, "differentFromPair");
+
+        assert(output !== null, "The pair pattern should generate.");
+
+        const ids = output!.getResolvedSlotMorphemeIds();
+
+        assert(ids["first"] !== ids["second"], `The two slots repeated each other: ${output!.getKorean()}`);
+        assert(output!.getIsComplete(), `A distinct pair should be complete: ${output!.getKorean()}`);
+        pairsSeen.add(`${ids["first"]}+${ids["second"]}`);
+    }
+
+    assert(pairsSeen.size > 2, "Both slots should still vary across the shared pool.");
+    console.log(`Drew ${pairsSeen.size} distinct ordered pairs, never a repeat.`);
+
+    /* A lock on the second slot reserves its word, so the first steers around it even though
+    differentFromSlotId only points backwards. */
+    const lockedSecond = findMorphemeById(pairStructure, "tea").getId();
+
+    for (let generationIndex = 0; generationIndex < 100; generationIndex += 1) {
+        const output = generator.generateFromPatternId(
+            pairStructure,
+            "differentFromPair",
+            undefined,
+            { second: lockedSecond }
+        );
+
+        const ids = output!.getResolvedSlotMorphemeIds();
+
+        assert(ids["second"] === lockedSecond, "The lock should hold.");
+        assert(ids["first"] !== lockedSecond, `The first slot matched a locked second: ${output!.getKorean()}`);
+    }
+
+    console.log("A locked second slot keeps the first slot off its word.");
+
+    /* The fallback gets no exemption: when the only word left is the one to avoid, the slot
+    fails rather than repeating it. */
+    const exhaustedPattern = new EnginePattern(
+        "differentFromExhausted",
+        "BasicStatement",
+        "{first}하고 {second}",
+        "{first} and {second}",
+        [
+            new EngineSlot({ id: "first", category: "Drink", role: "Object", allowedMorphemeIds: ["tea"], notes: "Always tea." }),
+            new EngineSlot({ id: "second", category: "Drink", role: "Object", allowedMorphemeIds: ["tea"], fallbackMorphemeId: "tea", differentFromSlotId: "first", notes: "Only tea is left, and tea is taken." }),
+        ],
+        true,
+        [],
+        "A pool with nothing left once the partner is excluded.",
+        []
+    );
+
+    const exhausted = new EngineOrchestrator("differentFromOrchestrator", "Exhaustion check.")
+        .resolvePattern(exhaustedPattern, pairStructure.getMorphemes());
+
+    assert(
+        exhausted.resolvedSlots["second"].exclusionReason === "noMorphemeFound",
+        "A fallback equal to the partner should be refused."
+    );
+    assert(!exhausted.isComplete, "An exhausted required slot should mark the pattern incomplete.");
+
+    console.log("A fallback that would repeat the partner is refused.");
+    console.log("Different-from-slot checks passed.");
+}
+
 function runVariantAxisDemo(): void {
     printSection("Variant Axes");
 
@@ -1539,6 +1629,7 @@ runFallbackDemo();
 runLearnerNoteDemo();
 runLockedDependencyDemo();
 runExclusiveSlotDemo();
+runDifferentFromSlotDemo();
 runVariantAxisDemo();
 runVariationDemo();
 console.log("\nAll feature control tests passed.");

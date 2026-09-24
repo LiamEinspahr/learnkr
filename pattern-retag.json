@@ -1,0 +1,2877 @@
+{
+  "learnkrEngineTransfer": 1,
+  "sections": [
+    "patterns",
+    "configLists.tags"
+  ],
+  "patterns": [
+    {
+      "id": "tagQuestion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{topic}{subjParticle} {opinion}?",
+      "englishTemplate": "{topic} is {opinion}, right?",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "topic",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "conversation_topic"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "topic_film",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "topic",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "opinion",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "opinion"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "opinion_interesting",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "confirmationJyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "confirmationJyo ONLY. It is untagged so it always fires, and 죠 already carries 요 - adding an ending would stack a second one. confirmationJiyo is also untagged, so listing both would give 재미있지요죠. Speech level and tense rolls are inert on this pattern by design.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "topic",
+        "polite_only"
+      ],
+      "notes": "영화가 재미있죠? / 사랑이 중요하죠? Seeking agreement - the single most common spoken sentence-ender you were not drilling. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "contextTrailFeeling",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {feeling}",
+      "englishTemplate": "{person} am {feeling}, though...",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "feeling",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "feelTired",
+            "feelBored",
+            "feelHappy",
+            "feelLonely",
+            "feelJoyful",
+            "feelShy",
+            "feelCurious",
+            "feelSoSo"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "feelTired",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "contextualNdeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Named ids, not the feeling tag: 화가 나다, 스트레스를 받다 and 헷갈리다 are verbs wearing a DescriptiveState label, and they would come out 화가 난데요 instead of 화가 나는데요. The eight listed here are true adjectives.",
+          "learnerNote": "-(으)ㄴ데요 leaves the sentence open. It does not finish a thought so much as hand it to the other person: 저는 피곤한데요... invites 'so shall we go home?' rather than closing the subject. Tense and speech level are inert here - 요 is already in the ending.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "저는 피곤한데요 / 저는 궁금한데요. Drills the single most-used casual ender. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "contextTrailJob",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {job}",
+      "englishTemplate": "{person} am a {job}, though...",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "job",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "job"
+          ],
+          "blockedTags": [
+            "honorable"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "job_doctor",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "contextualNdeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Hits contextualNdeyo's noun rule, which appends 인데요 with no batchim split.",
+          "learnerNote": "The noun form of the same ending. 저는 학생인데요... is how you lead into a request or an objection without stating it outright.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "저는 의사인데요 / 저는 학생인데요. The 인데요 half of contextualNdeyo. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "noticedOpinion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{topic}{subjParticle} {opinion}",
+      "englishTemplate": "Turns out {topic} is {opinion}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "topic",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "conversation_topic"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "topic_film",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "topic",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "opinion",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "opinion"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "opinion_interesting",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "noticedDeoragoyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "One rule covers everything - 더 is consonant-initial so 어렵더라고요 keeps its ㅂ.",
+          "learnerNote": "-더라고요 is past tense already: it reports what you saw or felt yourself, with a small note of surprise. You cannot use it about someone else's inner state - 친구가 슬프더라고요 is wrong, because you cannot witness their sadness directly.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "topic",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "영화가 재미있더라고요 / 공부가 어렵더라고요. Past first-hand experience. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "inferredActivity",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {activity}",
+      "englishTemplate": "{person} seems to be {activity}(ing)",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "singular"
+          ],
+          "blockedTags": [
+            "I",
+            "job",
+            "title",
+            "honorable"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "friend",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Third person only - you do not infer your own actions from evidence.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "activity",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_intransitive"
+          ],
+          "blockedTags": [
+            "verb_motion",
+            "honorable",
+            "verb_speech"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toExercise",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "inferenceNabwayo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "놀다 hits the ㄹ rule and gives 노나 봐요, not 놀나 봐요.",
+          "learnerNote": "-나 봐요 is a guess built on something you can actually see: the light is on, so 자나 봐요. Compare -(으)ㄹ 것 같아요, which is a guess about what will happen, and -는 것 같아요, which is a judgement about what is true now.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "친구는 운동하나 봐요 / 여동생은 노나 봐요. Inference from evidence. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "realizationWeather",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{weatherSubject_lit} {weatherAction}{weatherState}",
+      "englishTemplate": "Ah, it is {weatherAction}{weatherState}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "weatherAction",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": false,
+          "chanceToInclude": 0.5,
+          "allowedTags": [
+            "weather_happening"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "realizationGunyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "No fallback on purpose - if it drops, weatherState takes over. 바람이 불다 hits the ㄹ rule and gives 부는군요.",
+          "learnerNote": "-군요 marks what you have only just learned — the sound of a penny dropping. Action verbs take 는군요, and ㄹ drops first: 바람이 불다 → 바람이 부는군요. That 는 is the same present-tense 는 you see in 는데요 and 는걸요. -네요 is the everyday twin you will say far more often; -군요 is more theatrical and skews older and more written.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherState",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "weather_state"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": "weatherSunny",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "realizationGunyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "맑다 and 흐리다 had no pattern reaching them before this. Descriptives take bare 군요, so 맑군요 not 맑는군요.",
+          "learnerNote": "-군요 marks what you have only just learned. It sits oddly on your own feelings, which you would already know: 저는 피곤하군요 reads as if someone had just informed you that you are tired. -네요 is its everyday twin and the one you will actually say most; -군요 is more theatrical and skews older and more written. Adjectives take bare 군요 — 맑군요, not 맑는군요. Casual is -구나.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherSubject_lit",
+          "kind": "literal",
+          "category": "",
+          "role": "",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "날씨가",
+          "literalEnglish": "",
+          "notes": "FIXED: this was required with no exclusion, so whenever weatherAction fired you got 날씨가 비가 오는군요 - two subjects, since 비가/눈이/바람이 supply their own. It now drops on the action branch and stays on the descriptive branch, where 날씨가 맑군요 is what you want.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "비가 오는군요 / 날씨가 맑군요 / 바람이 부는군요. One roll picks the Action or the DescriptiveState branch, so both 는군요 and 군요 appear. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "mildPushbackTaste",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{food}{subjParticle} {taste}",
+      "englishTemplate": "The {food} is actually {taste}, you know",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "tteokbokki",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "이/가 rather than 은/는 - this is a fresh observation, not a topic being resumed.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "taste",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "taste"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "tasty",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "mildAssertionGeolyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "The taste pool exercises four branches: 맛있다 -> 맛있는걸요, 맵다 -> 매운걸요, 달다 -> 단걸요, 시다 -> 신걸요.",
+          "learnerNote": "-(으)ㄴ걸요 pushes back gently against what the other person assumed. It carries an unspoken 'actually' and lands much softer than stating the fact flat.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "food",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "떡볶이가 매운걸요 / 김밥이 맛있는걸요. Surprised assertion. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "insistedFeeling",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {feeling}",
+      "englishTemplate": "I said {person} am {feeling}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "feeling",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "feelTired",
+            "feelBored",
+            "feelHappy",
+            "feelLonely",
+            "feelJoyful",
+            "feelShy",
+            "feelCurious",
+            "feelSoSo"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "feelTired",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "insistenceDanikkayo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Same eight named adjectives as contextTrailFeeling, for the same reason.",
+          "learnerNote": "-다니까요 means you have said this before and are saying it again. It is emotionally coloured - impatient or pleading depending on tone - so it belongs with people you are comfortable with, not a stranger or a superior.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "저는 피곤하다니까요 / 저는 궁금하다니까요. Repeating yourself with feeling. Pairs against contextTrailFeeling, which uses the same frame with a soft ending. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "supposedWeather",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{weatherSubject_lit} {weatherAction}{weatherState}",
+      "englishTemplate": "It will probably be {weatherAction}{weatherState}, so...",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "weatherAction",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": false,
+          "chanceToInclude": 0.6,
+          "allowedTags": [
+            "weather_happening"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "suppositionTendeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "비가 오다 -> 비가 올 텐데요; 바람이 불다 already ends in ㄹ so it takes the bare suffix.",
+          "learnerNote": "-(으)ㄹ 텐데요 states a supposition and leaves the consequence hanging: 비가 올 텐데요 almost always means \"so take an umbrella\" without saying it. 텐데 is 터 (grounds, expectation) plus the -(으)ㄴ데 ending. A stem already ending in ㄹ just takes 텐데요 — 바람이 불다 → 바람이 불 텐데요, no doubling.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherState",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "weather_state"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": "weatherCloudy",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "suppositionTendeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "맑다 -> 맑을 텐데요, 흐리다 -> 흐릴 텐데요.",
+          "learnerNote": "-(으)ㄹ 텐데요 states a supposition and leaves the consequence hanging. 비가 올 텐데요 almost always means 'so take an umbrella' without saying it. The 텐데 is 터 (grounds, expectation) plus the same -(으)ㄴ데 you drilled above.",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "weatherSubject_lit",
+          "kind": "literal",
+          "category": "",
+          "role": "",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": "weatherAction",
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "날씨가",
+          "literalEnglish": "",
+          "notes": "FIXED: same double-subject bug as realizationWeather - 날씨가 비가 올 텐데요. It now drops whenever weatherAction fires.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "비가 올 텐데요 / 날씨가 맑을 텐데요 / 바람이 불 텐데요. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "reactionOpinion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{topic}{subjParticle} {opinion}",
+      "englishTemplate": "Oh, {topic} is {opinion}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "topic",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "conversation_topic"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "topic_film",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "topic",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "이/가 rather than 은/는 - a reaction reports something fresh, it does not resume a topic.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "opinion",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "opinion"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "opinion_interesting",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "reactionNeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "reactionNeyo ONLY. It is untagged so it always fires, and 네요 already carries 요 - a tense ending after it would stack a second one.",
+          "learnerNote": "-네요 is the reaction you are having right now, said out loud. It is the everyday default: you will use it ten times for every -군요, which is the same idea turned up a notch and skewed older and more written. Descriptives and actions both take plain 네요 with no 는 - 재미있네요, 먹네요, never 먹는네요. ㄹ drops first: 놀다 -> 노네요.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "topic",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "영화가 재미있네요 / 공부가 어렵네요 / 사랑이 중요하네요. The everyday twin of realizationWeather's 군요 - kept on a separate pattern because both endings are untagged and would otherwise both fire. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "decidedToDo",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {activity}",
+      "englishTemplate": "{person} have decided to {activity}, you see",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "singular"
+          ],
+          "blockedTags": [
+            "job",
+            "title",
+            "honorable"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "honorable blocked so an honorific subject never takes a plain ending.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "activity",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_intransitive"
+          ],
+          "blockedTags": [
+            "verb_motion",
+            "honorable",
+            "verb_speech",
+            "digeut_irregular",
+            "bieup_irregular",
+            "hieut_irregular",
+            "reu_irregular"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toExercise",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "decidedPlanBase",
+            "explanatoryGeodeunyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Two untagged definitions, both applied, in this order: 운동하다 -> 운동하기로 했다 -> 운동하기로 했거든요.",
+          "learnerNote": "-기로 하다 is a decision you made and are now committed to, almost always in the past tense: 하기로 했어요. -거든요 then supplies it as a reason the listener did not know. Together they answer an unasked 'why?'.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches decidedPlanBase AND explanatoryGeodeunyo. 기로 했다 is already past, so a past roll would give 했었어요 and a future roll 했을 거예요 - closing it with an untagged ender instead makes the pattern immune to the roll. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "hadBetterDoNow",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{now_lit} {activity}",
+      "englishTemplate": "You had better {activity} now",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "now_lit",
+          "kind": "literal",
+          "category": "",
+          "role": "",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": null,
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "지금",
+          "literalEnglish": "now",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "activity",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_intransitive"
+          ],
+          "blockedTags": [
+            "verb_motion",
+            "honorable",
+            "verb_speech",
+            "digeut_irregular",
+            "bieup_irregular",
+            "hieut_irregular",
+            "reu_irregular"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toExercise",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "advisoryNeunGe"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-는 게 좋겠어요 is advice, built from the present attributive 는 plus 것 (shortened to 게) plus 좋겠어요, 'it would be good'. 겠 is what makes it advice rather than a statement of fact. ㄹ drops before 는: 놀다 becomes 노는 게 좋겠어요.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches advisoryNeunGe. A complete polite ender with 요 already in it, so it is listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "guessFromEvidence",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {activity}",
+      "englishTemplate": "{person} must be {activity}(ing)",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "singular"
+          ],
+          "blockedTags": [
+            "I",
+            "job",
+            "title",
+            "honorable"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "friend",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "I blocked: this sentence reports or observes someone other than the speaker.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "activity",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_intransitive"
+          ],
+          "blockedTags": [
+            "verb_motion",
+            "honorable",
+            "verb_speech",
+            "digeut_irregular",
+            "bieup_irregular",
+            "hieut_irregular",
+            "reu_irregular"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toExercise",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "looksLikeBase",
+            "reactionNeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Both untagged, both applied, in this order: 운동하다 -> 운동하나 보다 -> 운동하나 보네요.",
+          "learnerNote": "-나 보다 is an inference from evidence: you see the gym bag and conclude. Action verbs take 나 보다, adjectives take -(으)ㄴ가 보다, and 있다/없다 side with the verbs. The tense goes on the first verb, never on 보다: 먹었나 봐요, not 먹나 봤어요.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches looksLikeBase, closed by reactionNeyo. 나 보다 cannot take a past or future ending - the tense belongs on the first verb - so an untagged ender is used instead of the nine. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "mustBeTasty",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{food}{topicParticle} {taste}",
+      "englishTemplate": "The {food} must be {taste}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "topicParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "taste",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "taste"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "tasty",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "intentionGetda",
+            "reactionNeyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Both untagged, both applied, in this order: 맛있다 -> 맛있겠다 -> 맛있겠네요.",
+          "learnerNote": "-겠 on someone else's situation is a guess from what is in front of you: 맛있겠네요 said over a plate you have not tasted. On your own actions the same 겠 is will or intention: 제가 하겠습니다. It cannot carry past tense - the past guess is 았/었겠어요.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "food",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches intentionGetda, closed by reactionNeyo. 겠 takes present endings only - a past roll gives 맛있겠었어요 - so the roll is sidestepped with an untagged ender. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "confirmedTaste",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{food}{topicParticle} {taste}",
+      "englishTemplate": "The {food} is {taste}, isn't it",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "topicParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "taste",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "taste"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "tasty",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "confirmationJiyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-지요 assumes the listener already agrees. Written out it looks formal; spoken it almost always contracts to -죠, which is what you will hear. Use it to invite agreement, not to ask a real question - a genuine question wants -아/어요?.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "food",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches confirmationJiyo, the unshortened form of the 죠 that tagQuestion already drills. 지 is consonant-initial, so every host is safe including the ㄹ-final and irregular ones. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "sharedKnowledgeOpinion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{topic}{subjParticle} {opinion}",
+      "englishTemplate": "{topic} is {opinion}, you know",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "topic",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "conversation_topic"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "topic_film",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "topic",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "opinion",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "opinion"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "opinion_interesting",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "sharedKnowledgeJanayo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-잖아요 appeals to what the listener already knows, often with a hint of 'as I said'. It is the mirror of -거든요, which supplies news. Because it can sound like a reproach, keep it for people you are comfortable with.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "topic",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches sharedKnowledgeJanayo. Complete polite ender, listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "explainedFeeling",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {state}",
+      "englishTemplate": "{person} am {state}, you see",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "state",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "feeling"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "feelTired",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "explanatoryGeodeunyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-거든요 offers a reason the listener did not have. It answers a question they have not asked, which is why it so often follows a refusal: 못 가요. 일이 있거든요. 거 is consonant-initial, so ㄹ does not drop and no irregular fires.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches explanatoryGeodeunyo on its own, as well as decidedToDo reaching it in a chain. Complete polite ender, listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "reassertedFeeling",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {state}",
+      "englishTemplate": "I said {person} am {state}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "state",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "feeling"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "feelTired",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "reassertionDagoYo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-다고요 repeats something the listener missed or did not accept. It is the quotative -다고 with 요 stuck on and nothing after it, so it sounds like a sentence cut short - which is exactly the effect. It can read as impatient, so use it carefully.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches reassertionDagoYo. Complete polite ender, listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "reassertedJob",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {job}",
+      "englishTemplate": "I said I am a {job}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "job",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "job_doctor",
+            "job_singer",
+            "job_nurse",
+            "job_chef",
+            "job_lawyer",
+            "job_reporter",
+            "job_homeMaker",
+            "job_hairDresser",
+            "job_pharmacist"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "job_doctor",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "reassertionRagoYo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "의사, 가수, 간호사, 요리사, 변호사, 기자, 주부, 미용사, 약사 - every one of them vowel-final, so plain 라고요 is correct.",
+          "learnerNote": "(이)라고요 repeats a noun the listener did not catch. It is the noun quotative (이)라고 with 요 on the end. After a batchim it needs the 이: 학생이라고요.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches reassertionRagoYo. The job pool names nine no-batchim nouns by id because this definition has a single unconditional rule that appends 라고요: a batchim-final noun such as 학생 comes out 학생라고요 rather than 학생이라고요. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "reassertedQuestion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{food}{subjParticle} {taste}",
+      "englishTemplate": "I am asking whether the {food} is {taste}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "taste",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "taste"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "tasty",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "reassertionNyagoYo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-냐고요 repeats a question the listener has not answered. Like -다고요 it is a quotative left hanging, and it carries the same edge of impatience - often the last thing said before a conversation goes wrong.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "food",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "Reaches reassertionNyagoYo. Complete polite ender, listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "shallWeEat",
+      "constructionType": "Request",
+      "koreanTemplate": "같이 {food}{objParticle} {verb}?",
+      "englishTemplate": "Shall we {verb} {food} together?",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "gimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "objParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_object"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_object",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "objectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "eatCasual",
+            "verb_toMake",
+            "verb_toCook"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "eatCasual",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "suggestionEulkkayo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Three verbs, three different rule branches: 먹다 batchim -> 먹을까요, 만들다 ㄹ -> 만들까요, 요리하다 no batchim -> 요리할까요.",
+          "learnerNote": "-(으)ㄹ까요 with a shared subject is 'shall we'; with a third person or a state it is 'I wonder if'. 같이 is doing the 'together' work here - Korean rarely says 우리 out loud.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "food",
+        "spoken_ending",
+        "polite_only"
+      ],
+      "notes": "같이 김밥을 먹을까요? / 같이 떡볶이를 만들까요? Suggestion softener. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "politeFavourRequest",
+      "constructionType": "Request",
+      "koreanTemplate": "{food}{objParticle} {verb}",
+      "englishTemplate": "Please {verb} the {food}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "objParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_object"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_object",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "objectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "verb_toMake",
+            "verb_toCook"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toMake",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "politeRequestJuseyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "만들다 and 요리하다 only: 먹어 주세요 asks someone to eat on your behalf, which is a different lesson.",
+          "learnerNote": "-아/어 주세요 is the everyday request. It is 주다 (to give) doing the work: you are asking for the action as a favour. Bare -(으)세요 (만드세요) is an instruction; -아/어 주세요 (만들어 주세요) is a request. Use the second one with strangers and in shops.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "request",
+        "polite_only"
+      ],
+      "notes": "Reaches politeRequestJuseyo. A complete polite ender - 주세요 already carries 요, so the slot lists it alone and the tense roll is inert. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "politeProhibition",
+      "constructionType": "Request",
+      "koreanTemplate": "{food}{objParticle} {verb}",
+      "englishTemplate": "Please do not {verb} the {food}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "objParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_object"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_object",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "objectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "eatCasual",
+            "verb_toMake"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "eatCasual",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "prohibitionBase",
+            "politeRequestJuseyo"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Both definitions are untagged, so both apply, in this order: 먹다 -> 먹지 말다 -> 먹지 말아 주세요.",
+          "learnerNote": "-지 말다 is the negative command, and it only exists as a command - there is no past or future of it. 먹지 마세요 is the plain form you will hear most; 먹지 말아 주세요 is the same thing asked as a favour, which is softer. Note that 말다 is irregular before -(으)세요: 말 + 세요 loses the ㄹ and gives 마세요.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "request",
+        "negation",
+        "polite_only"
+      ],
+      "notes": "Reaches prohibitionBase, closed by politeRequestJuseyo rather than by a tense ending. 지 말다 cannot take past or future, so pairing it with the nine would render 먹지 말 거예요 on a future roll; two untagged definitions both fire in listing order and ignore the roll entirely. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "askPermission",
+      "constructionType": "Request",
+      "koreanTemplate": "{place}{locationParticle} {motion}?",
+      "englishTemplate": "Is it okay if I {motion} to the {place}?",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "place",
+          "kind": "morpheme",
+          "category": "LocationDirection",
+          "role": "Location",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "location"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "location_town",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "locationParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_location"
+          ],
+          "linkedSlotId": "place",
+          "requiresSlotId": "place",
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_location",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "locationParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "motion",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "verb_takes_destination"
+          ],
+          "blockedTags": [
+            "honorable",
+            "digeut_irregular",
+            "bieup_irregular",
+            "hieut_irregular",
+            "reu_irregular"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_motion_toGo",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "permissionPolite"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-아/어도 돼요 asks for or grants permission. 도 is the same 'even' particle as in 아/어도 (even if), and 되다 here means 'it works out'. The answer you want is 네, 돼요. The refusal is -(으)면 안 돼요, which is the same 되다 with 안 in front.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "request",
+        "permission",
+        "polite_only"
+      ],
+      "notes": "Reaches permissionPolite. Complete polite ender, listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "offerToHelp",
+      "constructionType": "Request",
+      "koreanTemplate": "{person}{personParticle} {food}{objParticle} {verb}",
+      "englishTemplate": "{person} will {verb} the {food} for you",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "I"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "IPolite",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "Only 저/나: 줄게요 commits the speaker to doing something.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "objParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_object"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_object",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "objectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "verb_toMake",
+            "verb_toCook"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "verb_toMake",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "offerHelpPolite"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-아/어 줄게요 offers to do something for the listener. -(으)ㄹ게요 is the promise ending, so this is 'I'll do it, for you'. It only works with 저/나 as the subject - a promise is something only the speaker can make.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "request",
+        "polite_only"
+      ],
+      "notes": "Reaches offerHelpPolite. Complete polite ender, listed alone. Tagged polite_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "personalPreferenceWill",
+      "constructionType": "Preference",
+      "koreanTemplate": "{food}{objParticle} {verb}",
+      "englishTemplate": "I think I will {verb} the {food}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "food",
+          "kind": "morpheme",
+          "category": "Food",
+          "role": "Object",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "eatable"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "bibimbap",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "objParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_object"
+          ],
+          "linkedSlotId": "food",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_object",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "objectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "verb",
+          "kind": "morpheme",
+          "category": "Action",
+          "role": "PredicateAction",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "eatCasual",
+            "verb_toMake"
+          ],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "eatCasual",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "personalWillPreference"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "digeut_irregular verbs are kept out by naming ids: personalWillPreference has no ㄷ branch and would give 듣을래 for 들을래.",
+          "learnerNote": "-(으)ㄹ래 states what you feel like doing. It is casual and a little self-directed, so it works with friends and badly with strangers - 먹을래요 with 요 is about as formal as it gets. As a question it offers rather than asks: 먹을래? is 'want to eat?'.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "casual_only"
+      ],
+      "notes": "Reaches personalWillPreference. Untagged and listed alone, so it applies on every roll and produces the casual 먹을래. Tagged casual_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "realizedOpinion",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{topic}{subjParticle} {opinion}",
+      "englishTemplate": "Oh - {topic} is {opinion}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "topic",
+          "kind": "morpheme",
+          "category": "Object",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "conversation_topic"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "topic_film",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "subjParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_subject"
+          ],
+          "linkedSlotId": "topic",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_subject",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "subjectParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "opinion",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "opinion"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "opinion_interesting",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "realizationGun"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-군 is the casual twin of -군요: the penny dropping, said to yourself or to someone close. In speech you will more often hear -구나, which is the same ending with a softer tail. Adjectives take bare 군; verbs need 는군, so this pattern stays on adjectives.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "topic",
+        "spoken_ending",
+        "casual_only"
+      ],
+      "notes": "Reaches realizationGun. Descriptives only: an action verb needs 는군, which this definition does not build - 먹군 rather than 먹는군. realizationGunyo handles both and already has a pattern. Tagged casual_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    },
+    {
+      "id": "reactedFeeling",
+      "constructionType": "BasicStatement",
+      "koreanTemplate": "{person}{personParticle} {state}",
+      "englishTemplate": "Oh - {person} is {state}",
+      "englishTemplatesByVariant": {},
+      "slots": [
+        {
+          "id": "person",
+          "kind": "morpheme",
+          "category": "Person",
+          "role": "Subject",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "singular"
+          ],
+          "blockedTags": [
+            "I",
+            "job",
+            "title",
+            "honorable"
+          ],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "friend",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "I blocked: 네 reacts to something you have just noticed, which is rarely your own state.",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "personParticle",
+          "kind": "morpheme",
+          "category": "Particle",
+          "role": "ParticleMarker",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [],
+          "blockedTags": [],
+          "allowedMorphemeIds": [
+            "particle_topic"
+          ],
+          "linkedSlotId": "person",
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "particle_topic",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "topicParticle"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "",
+          "learnerNotesByMorphemeId": {}
+        },
+        {
+          "id": "state",
+          "kind": "morpheme",
+          "category": "DescriptiveState",
+          "role": "PredicateState",
+          "isRequired": true,
+          "chanceToInclude": 1,
+          "allowedTags": [
+            "feeling"
+          ],
+          "blockedTags": [],
+          "allowedMorphemeIds": [],
+          "linkedSlotId": null,
+          "requiresSlotId": null,
+          "excludedBySlotId": null,
+          "fallbackMorphemeId": "feelTired",
+          "requiredNumberSystem": null,
+          "minNumericValue": null,
+          "maxNumericValue": null,
+          "alterationDefinitionIds": [
+            "reactionNe"
+          ],
+          "literalKorean": "",
+          "literalEnglish": "",
+          "notes": "",
+          "learnerNote": "-네 is the small noise you make on noticing something. It is the single most common spoken ending in Korean and the casual form of -네요. It reacts; it does not inform. Saying 피곤하네 about your own tiredness is possible but reads as if you had only just realised.",
+          "learnerNotesByMorphemeId": {}
+        }
+      ],
+      "isEnabled": true,
+      "tags": [
+        "spoken_ending",
+        "casual_only"
+      ],
+      "notes": "Reaches reactionNe, the casual twin of reactionNeyo. The feeling pool carries no ㄹ-final word, which matters because reactionNe does not drop ㄹ before ㄴ. Tagged casual_only: its ending is fixed and ignores the speech-level roll.",
+      "naturalnessTags": []
+    }
+  ],
+  "configLists": {
+    "tags": [
+      "polite_only",
+      "casual_only"
+    ]
+  }
+}

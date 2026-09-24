@@ -24,6 +24,10 @@ export type EngineSlotFields = {
     slot with a required one excluded by it makes an either/or — 물 두 잔 주세요 or 물 좀 주세요,
     exactly one every time, never both and never neither. */
     excludedBySlotId: string | null;
+    /* This slot never resolves to the same morpheme as the named one. Two clauses drawing from
+    one verb pool need it, or 운동하고 운동해요 comes up; without it, the pool had to be split
+    by hand into two disjoint lists, which is what made those patterns so narrow. */
+    differentFromSlotId: string | null;
     fallbackMorphemeId: string | null;
     requiredNumberSystem: EngineNumberSystem | null;
     minNumericValue: number | null;
@@ -66,6 +70,7 @@ export const engineSlotFieldDefaults: Omit<EngineSlotFields, "id"> = {
     linkedSlotId: null,
     requiresSlotId: null,
     excludedBySlotId: null,
+    differentFromSlotId: null,
     fallbackMorphemeId: null,
     requiredNumberSystem: null,
     minNumericValue: null,

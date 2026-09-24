@@ -117,6 +117,7 @@ type SlotFormState = {
     linkedSlotId: string;
     requiresSlotId: string;
     excludedBySlotId: string;
+    differentFromSlotId: string;
     fallbackMorphemeId: string;
     alterationDefinitionIds: string[];
     requiredNumberSystem: EngineNumberSystem | "";
@@ -462,6 +463,7 @@ function createSlotForm(index: number): SlotFormState {
         linkedSlotId: "",
         requiresSlotId: "",
         excludedBySlotId: "",
+        differentFromSlotId: "",
         fallbackMorphemeId: "",
         alterationDefinitionIds: [],
         requiredNumberSystem: "",
@@ -493,6 +495,7 @@ function slotFieldsToForm(fields: EngineSlotInput, formId: string): SlotFormStat
         linkedSlotId: fields.linkedSlotId ?? "",
         requiresSlotId: fields.requiresSlotId ?? "",
         excludedBySlotId: fields.excludedBySlotId ?? "",
+        differentFromSlotId: fields.differentFromSlotId ?? "",
         fallbackMorphemeId: fields.fallbackMorphemeId ?? "",
         alterationDefinitionIds: fields.alterationDefinitionIds ?? [],
         requiredNumberSystem: fields.requiredNumberSystem ?? "",
@@ -532,6 +535,7 @@ function patternTemplateSlotFromForm(slot: SlotFormState): EngineSlotFields {
         linkedSlotId: slot.linkedSlotId.trim() || null,
         requiresSlotId: slot.requiresSlotId.trim() || null,
         excludedBySlotId: slot.excludedBySlotId.trim() || null,
+        differentFromSlotId: slot.differentFromSlotId.trim() || null,
         fallbackMorphemeId: slot.fallbackMorphemeId.trim() || null,
         alterationDefinitionIds: slot.alterationDefinitionIds,
         requiredNumberSystem: slot.requiredNumberSystem || null,
@@ -2407,6 +2411,7 @@ function getSlotOrderProblems(slots: SlotFormState[]): SlotOrderProblem[] {
         return [
             { field: "Requires Slot", referencedSlotId: slot.requiresSlotId.trim() },
             { field: "Excluded By Slot", referencedSlotId: slot.excludedBySlotId.trim() },
+            { field: "Different From Slot", referencedSlotId: slot.differentFromSlotId.trim() },
             { field: "Linked Slot", referencedSlotId: slot.linkedSlotId.trim() },
         ]
             .filter((reference) => reference.referencedSlotId !== "")
@@ -3153,6 +3158,8 @@ function SlotEditorCard({
     SlotOrderWarnings is complaining about and leaving no way to see what to change. */
     const requiresOptions = withCurrentValue(requiresSlotOptions, slot.requiresSlotId);
     const excludedByOptions = withCurrentValue(requiresSlotOptions, slot.excludedBySlotId);
+    /* Same upward-only rule: the slot it must differ from has to have resolved already. */
+    const differentFromOptions = withCurrentValue(requiresSlotOptions, slot.differentFromSlotId);
     const linkedOptions = withCurrentValue(linkedSlotOptions, slot.linkedSlotId);
     const alterationOptions = uniqueSorted([
         ...alterationDefinitions.map((definition) => definition.id),
@@ -3241,6 +3248,7 @@ function SlotEditorCard({
                 <SelectField label="Linked Slot" name="linkedSlotId" value={slot.linkedSlotId} options={linkedOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Requires Slot" name="requiresSlotId" value={slot.requiresSlotId} options={requiresOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Excluded By Slot" name="excludedBySlotId" value={slot.excludedBySlotId} options={excludedByOptions} onChange={handleSlotChange} allowEmpty />
+                <SelectField label="Different From Slot" name="differentFromSlotId" value={slot.differentFromSlotId} options={differentFromOptions} onChange={handleSlotChange} allowEmpty />
                 <SelectField label="Fallback Morpheme" name="fallbackMorphemeId" value={slot.fallbackMorphemeId} options={fallbackOptions} onChange={handleSlotChange} allowEmpty />
                 {showNumericFields ? (
                     <>
