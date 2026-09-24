@@ -172,7 +172,10 @@ EngineGenerator          ← entry point; picks pattern, rolls variants
 
 **`EngineGenerator`** (`generateFromStructure` / `generateFromPatternId`)
 1. Bail if the structure is disabled.
-2. Resolve the active `EngineGenerationProfile` by id, if one was passed.
+2. Resolve the active `EngineGenerationProfile` by id, if one was passed. With none, a stand-in
+   profile built from the structure's `variantGroups` rolls `speechLevel` and `tense` only, so
+   "No profile" still gets a pronoun and an ending that agree. It narrows nothing else, and a
+   structure with neither group gets no profile at all.
 3. Pick a pattern — random enabled, narrowed by the profile. *If the profile narrows to zero
    patterns it falls back to the unfiltered set*: an over-tight profile should yield a less apt
    sentence, never no sentence.

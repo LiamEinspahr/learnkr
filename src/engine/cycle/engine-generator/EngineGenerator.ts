@@ -6,11 +6,21 @@ import { EnginePattern } from "../../structure/engine-pattern/EnginePattern";
 import type { EngineAlterationDefinition } from "../../structure/engine-alteration-definition/EngineAlterationDefinition";
 import { EngineOrchestrator } from "../engine-orchestrator/EngineOrchestrator";
 import { EngineRenderer } from "../engine-renderer/EngineRenderer";
-import type { EngineGenerationProfile } from "../../structure/engine-generation-profile/EngineGenerationProfile";
+import { EngineGenerationProfile } from "../../structure/engine-generation-profile/EngineGenerationProfile";
 import {
     doesProfileAllowPattern,
     rollVariants,
 } from "../../structure/engine-generation-profile/EngineGenerationProfileFilter";
+import {
+    SPEECH_LEVEL_GROUP,
+    TENSE_GROUP,
+    type EngineVariantOptions,
+} from "../../structure/engine-variant/EngineVariant";
+
+/* The axes a generation rolls when no profile was chosen. Only these two: every pattern
+enumerates its endings across them, whereas construction and honorific are baked into each
+pattern and rolling them would switch off the construction a pattern exists to drill. */
+const GROUPS_ROLLED_WITHOUT_PROFILE = [SPEECH_LEVEL_GROUP, TENSE_GROUP];
 
 export class EngineGenerator {
 
@@ -152,17 +162,47 @@ export class EngineGenerator {
         );
     }
 
+    /* Without a profile nothing used to be rolled, which admitted 저 and 나 alike while every
+    verb took whichever ending its slot listed first, so 저는 김밥을 먹고 싶어 came out about half
+    the time. Now the structure's own variant groups stand in for a profile: speech level and
+    tense are rolled as mixedRegister would roll them, and nothing else is narrowed, so the
+    pattern pool is untouched. A structure declaring neither group still gets null, which keeps
+    the old behaviour for configs that predate variant groups. */
     private findActiveProfile(
         structure: EngineStructure,
         activeProfileId?: string
     ): EngineGenerationProfile | null {
-        if (activeProfileId === undefined) {
+        const chosenProfile = activeProfileId === undefined
+            ? undefined
+            : structure.getGenerationProfiles().find((profile) =>
+                profile.getId() === activeProfileId && profile.getIsEnabled()
+            );
+
+        return chosenProfile ?? this.buildProfileFromVariantGroups(structure.getVariantGroups());
+    }
+
+    private buildProfileFromVariantGroups(
+        variantGroups: EngineVariantOptions
+    ): EngineGenerationProfile | null {
+        const variants: EngineVariantOptions = {};
+
+        for (const group of GROUPS_ROLLED_WITHOUT_PROFILE) {
+            const values = variantGroups[group] ?? [];
+
+            if (values.length > 0) {
+                variants[group] = [...values];
+            }
+        }
+
+        if (Object.keys(variants).length === 0) {
             return null;
         }
 
-        return structure.getGenerationProfiles().find((profile) =>
-            profile.getId() === activeProfileId && profile.getIsEnabled()
-        ) ?? null;
+        return new EngineGenerationProfile({
+            id: "noProfile",
+            notes: "Stands in when no profile is chosen: rolls speech level and tense only.",
+            variants,
+        });
     }
 
     /* A profile narrows the pattern pool as well as the morpheme pool. Narrowing it to nothing

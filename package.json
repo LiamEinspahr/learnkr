@@ -18,7 +18,9 @@
     "engine:audit:register": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/patternRegisterAudit.ts --outDir .engine-test --emptyOutDir && node .engine-test/patternRegisterAudit.js",
     "lint": "eslint .",
     "preview": "vite preview",
-    "engine:test:nuance": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/nuancePatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/nuancePatternsTest.js"
+    "engine:test:nuance": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/nuancePatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/nuancePatternsTest.js",
+    "engine:test:reported": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/reportedPatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/reportedPatternsTest.js",
+    "engine:test:grammar": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/grammarFixesTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/grammarFixesTest.js"
   },
   "dependencies": {
     "@tiptap/extension-color": "^3.22.4",
