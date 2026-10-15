@@ -23,7 +23,7 @@ import { createSchedulingContext } from "../../flashcards/cycle/scheduling/NextC
 import { DEFAULT_ROLLOVER_HOUR } from "../../flashcards/cycle/scheduling/StudyDay";
 import { buildMissingCards } from "../../flashcards/cycle/template/CardGeneration";
 import {
-  createDefaultDeckConfig,
+  createVocabularyDeckConfig,
   VOCABULARY_DECK_ID,
   VOCABULARY_NOTETYPE_ID,
 } from "../../flashcards/defaults/BuiltInFlashcardDefaults";
@@ -60,7 +60,7 @@ type VocabularyData = {
 
 const emptyData: VocabularyData = {
   cardsByNoteId: new Map(),
-  deckConfig: createDefaultDeckConfig(),
+  deckConfig: createVocabularyDeckConfig(),
   nextPosition: 1,
   notesById: new Map(),
   notetype: null,
@@ -84,7 +84,7 @@ async function fetchVocabularyData(userId: string): Promise<LoadedVocabulary> {
   const deck = collection.decks.find((candidate) => candidate.id === VOCABULARY_DECK_ID);
   const deckConfig =
     collection.deckConfigs.find((config) => config.id === deck?.deckConfigId) ??
-    createDefaultDeckConfig();
+    createVocabularyDeckConfig();
   const notes = collection.notes.filter((note) => note.notetypeId === VOCABULARY_NOTETYPE_ID);
   const cardIds = new Set(notes.map((note) => getVocabularyCardId(note.id)));
   const cardsByNoteId = new Map(

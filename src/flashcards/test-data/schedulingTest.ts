@@ -4,7 +4,12 @@ import { LearningSteps } from "../cycle/scheduling/LearningSteps";
 import { describeNextCardState, getNextCardStates } from "../cycle/scheduling/NextCardStates";
 import type { SchedulingContext } from "../cycle/scheduling/NextCardStates";
 import { getReviewDueDate, getStudyDayStart, getStudyDaysBetween } from "../cycle/scheduling/StudyDay";
-import { createDefaultDeckConfig } from "../defaults/BuiltInFlashcardDefaults";
+import {
+    createDefaultDeckConfig,
+    createDefaultDecks,
+    createVocabularyDeckConfig,
+    VOCABULARY_DECK_ID,
+} from "../defaults/BuiltInFlashcardDefaults";
 import { createNewCard } from "../structure/FlashcardCard";
 import type { FlashcardCard } from "../structure/FlashcardCard";
 
@@ -79,6 +84,31 @@ check("second Good graduates", graduated.card.state, "review");
 check("graduated interval is at least a day", graduated.card.intervalDays >= 1, true);
 check("graduated card is due on a study-day boundary", graduated.card.due?.getHours(), 4);
 check("reps counted", graduated.card.reps, 2);
+
+printSection("No learning steps (vocabulary preset)");
+
+const vocabularyConfig = createVocabularyDeckConfig();
+const vocabularyContext: SchedulingContext = { deckConfig: vocabularyConfig, fuzzEnabled: false, now: start, rolloverHour: 4 };
+const vocabularyStates = getNextCardStates(newCard("vocab-1"), vocabularyContext);
+check("vocabulary preset has no learning steps", vocabularyConfig.learningStepsMinutes.length, 0);
+check("vocabulary preset keeps relearning steps", vocabularyConfig.relearningStepsMinutes.length > 0, true);
+check("vocabulary deck uses the vocabulary preset", createDefaultDecks(start).find((deck) => deck.id === VOCABULARY_DECK_ID)?.deckConfigId, vocabularyConfig.id);
+check("Mark Reviewed (Good) graduates a new word at once", vocabularyStates[3].kind, "review");
+
+const againNoSteps = vocabularyStates[1];
+const goodNoSteps = vocabularyStates[3];
+
+if (againNoSteps.kind === "review" && goodNoSteps.kind === "review") {
+    /* Forgot must not borrow Good's interval: with default FSRS weights Again is ~0.2 days → 1. */
+    check("Forgot on a new word uses Again's own interval", againNoSteps.intervalDays, 1);
+    check("Forgot is sooner than Good", againNoSteps.intervalDays < goodNoSteps.intervalDays, true);
+} else {
+    check("no-step answers graduate", false, true);
+}
+
+const vocabularyGood = answerCard(newCard("vocab-2"), 3, vocabularyContext);
+check("graduated word is a review card", vocabularyGood.card.state, "review");
+check("graduated word is not due today", getCardStudyStatus(vocabularyGood.card, start), "notDue");
 
 printSection("Review answers");
 

@@ -109,8 +109,8 @@ Single-user by construction. `App.tsx` subscribes to `listenToAuthChanges`, and:
 - user whose `email !== ALLOWED_EMAIL` → hardcoded "Access denied" screen
 - otherwise → the app
 
-This is client-side only. Real enforcement would be Firestore security rules; the app assumes
-one owner.
+This is client-side only. Real enforcement is `firestore.rules` (wired into `firebase.json`):
+only the owner's verified account may read or write, and only under `users/{uid}`.
 
 ### Firestore shape
 
@@ -643,10 +643,12 @@ becomes a new card. The old collection is left in place as a backup.
 
 ```bash
 npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary
-npm run flashcards:test:emulator   # service layer vs a LOCAL Firestore emulator
+npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 
-The emulator suite needs a running Firestore emulator; the one-liner starts and stops it:
-`firebase emulators:exec --only firestore "npm run flashcards:test:emulator"`.
+The emulator suite needs the Firestore and Auth emulators; the one-liner starts and stops them:
+`firebase emulators:exec --only firestore,auth "npm run flashcards:test:emulator"`. The emulator
+enforces `firestore.rules`, so the suite signs in as the owner and also checks that other users'
+data and anything outside `users/` are refused.
 `src/lib/firebase.ts` connects to emulators whenever it is not on the production hostname, and
 under Node there is no hostname, so it cannot reach production.

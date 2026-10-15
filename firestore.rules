@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// The app is single-user: every document lives under users/{uid}, and only the owner's
+// verified Google account may read or write it. Anything outside users/ is denied by default.
+// The ALLOWED_EMAIL check in App.tsx only hides the UI; this file is the real enforcement.
+// Admin scripts in scripts/ use the Admin SDK, which is not subject to these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email == "lweinspahr@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+  }
+}

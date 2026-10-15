@@ -13,7 +13,7 @@ import type { FlashcardNotetype } from "../flashcards/structure/FlashcardNotetyp
 import type { FlashcardReviewLogEntry } from "../flashcards/structure/FlashcardReviewLogEntry";
 import {
   createBuiltInNotetypes,
-  createDefaultDeckConfig,
+  createDefaultDeckConfigs,
   createDefaultDecks,
 } from "../flashcards/defaults/BuiltInFlashcardDefaults";
 import { normalizeFirestoreDates } from "./firestoreUtils";
@@ -99,7 +99,7 @@ function setWrites<T extends { id: string }>(userId: string, name: string, items
   return items.map((item) => ({ kind: "set", ref: docRef(userId, name, item.id), data: item }));
 }
 
-/* Creates whatever built-in notetypes, decks and the default preset are missing. Existing
+/* Creates whatever built-in notetypes, decks and presets are missing. Existing
 documents are never overwritten, so edits made to a built-in notetype's templates survive. */
 export async function ensureFlashcardDefaults(
   userId: string,
@@ -110,8 +110,8 @@ export async function ensureFlashcardDefaults(
   const deckIds = new Set(existing.decks.map((deck) => deck.id));
   const missingNotetypes = createBuiltInNotetypes(now).filter((notetype) => !notetypeIds.has(notetype.id));
   const missingDecks = createDefaultDecks(now).filter((deck) => !deckIds.has(deck.id));
-  const defaultConfig = createDefaultDeckConfig();
-  const missingConfigs = existing.deckConfigs.some((config) => config.id === defaultConfig.id) ? [] : [defaultConfig];
+  const deckConfigIds = new Set(existing.deckConfigs.map((config) => config.id));
+  const missingConfigs = createDefaultDeckConfigs().filter((config) => !deckConfigIds.has(config.id));
 
   if (missingNotetypes.length + missingDecks.length + missingConfigs.length === 0) {
     return existing;

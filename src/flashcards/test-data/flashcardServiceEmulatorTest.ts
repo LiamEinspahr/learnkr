@@ -1,5 +1,6 @@
-import { deleteDoc, doc, getDoc, terminate } from "firebase/firestore";
-import { db } from "../../lib/firebase";
+import { GoogleAuthProvider, signInWithCredential } from "firebase/auth";
+import { deleteDoc, doc, getDoc, setDoc, terminate } from "firebase/firestore";
+import { auth, db } from "../../lib/firebase";
 import {
     deleteNotesAndCards,
     ensureFlashcardDefaults,
@@ -17,13 +18,16 @@ import {
     getVocabularyCardId,
 } from "../vocabulary/VocabularyFlashcards";
 
-/* Integration test against the LOCAL Firestore emulator — never production. src/lib/firebase.ts
-connects to the emulator whenever it is not running on the production hostname, and under Node
-there is no hostname at all. Start it first:
+/* Integration test against the LOCAL Firestore + Auth emulators — never production.
+src/lib/firebase.ts connects to the emulators whenever it is not running on the production
+hostname, and under Node there is no hostname at all. Run it with:
 
-    firebase emulators:start --only firestore
+    firebase emulators:exec --only firestore,auth "npm run flashcards:test:emulator"
 
-It replays the vocabulary page's flow: defaults, migration, reload, answer, edit, delete. */
+The emulator enforces firestore.rules, so the test signs in the way the app does (the Auth
+emulator accepts an unsigned Google credential) and also checks that another user's data is
+refused. It then replays the vocabulary page's flow: defaults, migration, reload, answer, edit,
+delete. */
 
 let failureCount = 0;
 let checkCount = 0;
@@ -41,7 +45,37 @@ function printSection(title: string): void {
     console.log(`\n////////////${title}/////////////`);
 }
 
-const userId = `emulator-test-${Date.now()}`;
+const credential = await signInWithCredential(
+    auth,
+    GoogleAuthProvider.credential(JSON.stringify({
+        email: "lweinspahr@gmail.com",
+        email_verified: true,
+        sub: `emulator-test-${Date.now()}`,
+    }))
+);
+const userId = credential.user.uid;
+
+printSection("Security rules");
+
+let otherUserRefused = false;
+
+try {
+    await setDoc(doc(db, "users", "someone-else", "flashcardNotes", "x"), { probe: true });
+} catch {
+    otherUserRefused = true;
+}
+
+check("writing another user's data is refused", otherUserRefused, true);
+
+let topLevelRefused = false;
+
+try {
+    await setDoc(doc(db, "notes", "x"), { probe: true });
+} catch {
+    topLevelRefused = true;
+}
+
+check("writing outside users/ is refused", topLevelRefused, true);
 
 printSection("Defaults");
 

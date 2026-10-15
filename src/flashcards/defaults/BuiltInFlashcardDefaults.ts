@@ -8,6 +8,7 @@ writing them twice must land on the same documents. */
 
 export const DEFAULT_DECK_CONFIG_ID = "default";
 export const DEFAULT_DECK_ID = "default";
+export const VOCABULARY_DECK_CONFIG_ID = "vocabulary";
 export const VOCABULARY_DECK_ID = "vocabulary";
 export const VOCABULARY_NOTETYPE_ID = "learnkr-vocabulary";
 
@@ -38,14 +39,34 @@ export function createDefaultDeckConfig(): FlashcardDeckConfig {
     };
 }
 
-function createDeck(id: string, name: string, description: string, now: Date): FlashcardDeck {
-    return { createdAt: now, deckConfigId: DEFAULT_DECK_CONFIG_ID, description, id, modifiedAt: now, name };
+/* The vocabulary table's own preset: no learning steps, for now. Reviewing from the table is one
+click per word, and with Anki's 1m/10m steps a word marked reviewed would come back ten minutes
+later needing a second click — fine on a review screen, awkward in a table. So Mark Reviewed
+graduates a new word straight to a multi-day FSRS interval, as the table always behaved.
+
+Intended to switch to the default steps once the review screen exists. Relearning steps stay, so
+Forgot on a review card still brings the word back the same day. */
+export function createVocabularyDeckConfig(): FlashcardDeckConfig {
+    return {
+        ...createDefaultDeckConfig(),
+        id: VOCABULARY_DECK_CONFIG_ID,
+        learningStepsMinutes: [],
+        name: "Vocabulary (no learning steps)",
+    };
+}
+
+export function createDefaultDeckConfigs(): FlashcardDeckConfig[] {
+    return [createDefaultDeckConfig(), createVocabularyDeckConfig()];
+}
+
+function createDeck(id: string, name: string, description: string, deckConfigId: string, now: Date): FlashcardDeck {
+    return { createdAt: now, deckConfigId, description, id, modifiedAt: now, name };
 }
 
 export function createDefaultDecks(now: Date): FlashcardDeck[] {
     return [
-        createDeck(DEFAULT_DECK_ID, "Default", "", now),
-        createDeck(VOCABULARY_DECK_ID, "Vocabulary", "Words from the vocabulary table.", now),
+        createDeck(DEFAULT_DECK_ID, "Default", "", DEFAULT_DECK_CONFIG_ID, now),
+        createDeck(VOCABULARY_DECK_ID, "Vocabulary", "Words from the vocabulary table.", VOCABULARY_DECK_CONFIG_ID, now),
     ];
 }
 

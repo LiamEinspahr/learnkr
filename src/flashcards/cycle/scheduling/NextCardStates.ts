@@ -157,6 +157,9 @@ function getGraduatingIntervals(inputs: Inputs): { easy: number; good: number } 
     return { easy, good };
 }
 
+/* With no learning steps, every answer graduates — but each to its OWN FSRS interval, as in
+Anki's learning.rs. Again and Hard must not borrow Good's interval: "Forgot" on a brand-new word
+would otherwise schedule it days out, the opposite of what was pressed. */
 function getLearningStates(inputs: Inputs, steps: LearningSteps, remainingSteps: number): NextCardStates {
     const graduation = getGraduatingIntervals(inputs);
     const againDelay = steps.getAgainDelaySeconds();
@@ -164,8 +167,8 @@ function getLearningStates(inputs: Inputs, steps: LearningSteps, remainingSteps:
     const goodDelay = steps.getGoodDelaySeconds(remainingSteps);
 
     return {
-        1: againDelay === null ? review(inputs, 1, graduation.good) : stepped(inputs, "learning", 1, againDelay, steps.getCount(), 0),
-        2: hardDelay === null ? review(inputs, 2, graduation.good) : stepped(inputs, "learning", 2, hardDelay, remainingSteps, 0),
+        1: againDelay === null ? review(inputs, 1, fuzzInterval(inputs, inputs.rawIntervals[1], 1)) : stepped(inputs, "learning", 1, againDelay, steps.getCount(), 0),
+        2: hardDelay === null ? review(inputs, 2, fuzzInterval(inputs, inputs.rawIntervals[2], 1)) : stepped(inputs, "learning", 2, hardDelay, remainingSteps, 0),
         3: goodDelay === null ? review(inputs, 3, graduation.good) : stepped(inputs, "learning", 3, goodDelay, Math.max(1, remainingSteps - 1), 0),
         4: review(inputs, 4, graduation.easy),
     };
