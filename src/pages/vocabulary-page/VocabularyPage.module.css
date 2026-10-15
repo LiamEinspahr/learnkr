@@ -79,3 +79,35 @@
   color: var(--text);
   font-size: 0.9rem;
 }
+/* Shown until the old vocabulary list has been converted to flashcards. */
+.migrationBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--magenta);
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.migrationBanner p {
+  margin: 0;
+}
+
+.migrationButton {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--magenta);
+  border-radius: 6px;
+  background: var(--magenta);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.migrationButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

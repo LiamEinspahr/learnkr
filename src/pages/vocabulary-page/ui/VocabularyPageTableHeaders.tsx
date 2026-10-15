@@ -21,6 +21,8 @@ function isSortableKey(key: keyof VocabWordRow): key is SortableVocabularyKey {
     "needsReview",
     "lastReviewed",
     "lastModified",
+    "due",
+    "cardState",
   ].includes(key as SortableVocabularyKey);
 }
 

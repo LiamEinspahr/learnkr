@@ -1,27 +1,28 @@
 import Modal from "../../../../components/modal/Modal";
-import type { VocabWord } from "../../../../types/VocabWord";
+import type { VocabularyEntryValues } from "../../../../flashcards/vocabulary/VocabularyFlashcards";
+import type { VocabWordRow } from "../../../../types/VocabWord";
 import type { VocabularyFormValues } from "../vocabulary-form/VocabularyForm";
 import VocabularyForm from "../vocabulary-form/VocabularyForm";
-import { isReviewExpired, withReviewCheckbox } from "../../vocabularyReview";
 import styles from "./ModifyVocabularyModal.module.css";
 
 type ModifyVocabularyModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (updatedWord: VocabWord) => void;
-  wordToEdit: VocabWord | null;
+  onSubmit: (noteId: string, values: VocabularyEntryValues) => void;
+  wordToEdit: VocabWordRow | null;
 };
 
-function buildInitialValues(word: VocabWord): VocabularyFormValues {
+function buildInitialValues(word: VocabWordRow): VocabularyFormValues {
   return {
     korean: word.korean,
     english: word.english,
-    isReviewed: !isReviewExpired(word.lastReviewed),
     nuanceText: word.nuance,
     extraNotesText: word.extraNotes,
   };
 }
 
+/* Editing changes the note's fields only. The word's flashcard keeps its schedule, so fixing a
+typo cannot reset or extend a review interval. */
 export default function ModifyVocabularyModal({
   isOpen,
   onClose,
@@ -33,18 +34,12 @@ export default function ModifyVocabularyModal({
   }
 
   function handleSubmit(values: VocabularyFormValues) {
-    const reviewedWord = withReviewCheckbox(wordToEdit!, values.isReviewed);
-
-    const updatedWord: VocabWord = {
-        ...reviewedWord,
-        korean: values.korean,
-        english: values.english,
-        nuance: values.nuanceText,
-        extraNotes: values.extraNotesText,
-        lastModified: new Date(),
-    };
-
-    onSubmit(updatedWord);
+    onSubmit(wordToEdit!.id, {
+      korean: values.korean,
+      english: values.english,
+      nuance: values.nuanceText,
+      extraNotes: values.extraNotesText,
+    });
     onClose();
   }
 

@@ -9,6 +9,8 @@ export const HeaderColumns: Column<VocabWordRow>[] = [
   { key: "korean", label: "Korean", isVisible: true },
   { key: "english", label: "English", isVisible: true },
   { key: "needsReview", label: "Needs Review?", isVisible: true },
+  { key: "due", label: "Due", isVisible: true },
+  { key: "cardState", label: "Card State", isVisible: true },
   { key: "lastReviewed", label: "Last Reviewed", isVisible: true },
   { key: "lastModified", label: "Last Modified", isVisible: true },
   { key: "nuance", label: "Nuance", isVisible: true },

@@ -2,13 +2,12 @@ import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import styles from "./VocabularyForm.module.css";
 
-/* isReviewed rather than needsReview: the stored field is the review date, and the checkbox
-sets or clears it. A "needs review" checkbox would be asking for the derived value, which the
-date would then contradict two months later. */
+/* Only the word itself. Review state belongs to the word's flashcard and changes by answering it
+(Mark Reviewed / Forgot, or the review screen), never by editing the word: a checkbox here would
+let saving an unrelated edit rewrite the schedule. */
 export type VocabularyFormValues = {
   korean: string;
   english: string;
-  isReviewed: boolean;
   nuanceText: string;
   extraNotesText: string;
 };
@@ -85,18 +84,6 @@ export default function VocabularyForm({
             onChange={handleChange}
             required
           />
-        </div>
-
-        <div className={styles.fieldCheckbox}>
-          <label className={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              name="isReviewed"
-              checked={form.isReviewed}
-              onChange={handleChange}
-            />
-            <span>Reviewed — due again in 2 months</span>
-          </label>
         </div>
       </fieldset>
 

@@ -85,6 +85,13 @@ src/
     defaults/               # shipped Korean rule + lexicon payload
     test-data/              # fixtures AND the executable test suites
 
+  flashcards/               # Anki-model flashcards + FSRS scheduling — see §10
+    structure/              # notetype, note, card, review log, deck (nouns)
+    cycle/                  # fsrs/, scheduling/, template/, engine/ (verbs)
+    defaults/               # built-in notetypes, decks, default preset
+    vocabulary/             # vocabulary table ↔ notes, legacy migration
+    test-data/              # executable suites (flashcards:test:*)
+
 scripts/                    # one-off firebase-admin maintenance scripts
 ```
 
@@ -479,7 +486,7 @@ flow is uniformly: `useEffect` on mount → `auth.currentUser` → `fetchX(user.
 | Route | What it is |
 |---|---|
 | `/` | Home |
-| `/vocabulary` | Configurable-column table of `VocabWord` with add/modify/delete + column settings. `VocabWord` is heavily annotated (part of speech, sentence role, verb type, usage profile, English placement, semantic/object tags) — the metadata the engine's lexicon grew out of. |
+| `/vocabulary` | Configurable-column table over the notes of the built-in vocabulary notetype (§10). Review state is each word's flashcard schedule: Mark Reviewed answers Good, Forgot answers Again. Until the old `vocabularyWords` list is converted (one button, non-destructive), a banner offers the conversion. |
 | `/notes` | Grammar notes. `Note` is a 7-way discriminated union on `type` (abbreviation, conjugation, hanja, idiom, particle, vernacular, syntax), each extending `BaseNote`. |
 | `/dailynotes` | Freeform journal entries with a TipTap rich-text editor. |
 | `/categories` | Category → Subcategory → Word tree. |
@@ -553,3 +560,93 @@ Carried forward from the architecture review; useful context when proposing chan
 | **native vs sino numbers** | Two number systems; each counter demands one. `requiredNumberSystem`. |
 | **irregular classes** | ㄷ (듣다 → 들어요), ㅂ (춥다 → 추워요), ㅡ (아프다 → 아파요). Tagged on morphemes (`digeut_irregular`, `bieup_irregular`) and matched by low-priority rules. |
 | **attributive** | A verb/adjective form that modifies a noun: 먹는, 예쁜, 좋은. |
+
+---
+
+## 10. Flashcards — `src/flashcards/`
+
+Anki's data model with FSRS-6 scheduling, built so that some cards can be sentence-engine output.
+The scheduler only ever sees **cards**, so hand-written cards and engine cards share one review
+system.
+
+### 10.1 Model
+
+```
+FlashcardNotetype   fields[] (by id) + templates[] + css, kind: standard | cloze | engine
+  └ FlashcardNote   field values keyed by field id, or engineInstructions (engine kind)
+      └ FlashcardCard   one per template (one per cloze number); ALL scheduling lives here
+          └ FlashcardReviewLogEntry   append-only, one per answer (training data for FSRS)
+FlashcardDeck → FlashcardDeckConfig   (Anki "deck options" preset)
+```
+
+Firestore, under `users/{uid}/`: `flashcardNotetypes`, `flashcardNotes`, `flashcardCards`,
+`flashcardReviewLog`, `flashcardDecks`, `flashcardDeckConfigs`. The prefix exists because
+`users/{uid}/notes` already holds grammar notes. Everything except the review log is loaded whole
+(`fetchFlashcardCollection`); the log only grows, so it is read per card.
+
+- **Field ids, not positions.** Notes store `fields: Record<fieldId, string>`; templates still
+  address fields by display name (`{{Korean}}`), as in Anki. Renaming or reordering a field
+  touches no note.
+- **Deterministic ids.** Card id = `${noteId}-${templateId}`; review log id = `${ms}-${cardId}`.
+  Re-running a migration or card generation overwrites rather than duplicates.
+- **Dates, not day numbers.** `due` is a `Date`: an exact time for learning cards, the start of a
+  study day for review cards. Study-day arithmetic (rollover hour, default 4am) lives only in
+  `StudyDay.ts`.
+- **Built-ins have fixed ids** (`learnkr-vocabulary`, `basic`, `basic-reversed`, `cloze`, decks
+  `default`/`vocabulary`, preset `default`). `ensureFlashcardDefaults` creates missing ones and
+  never overwrites existing documents, so edits to a built-in's templates survive.
+
+### 10.2 Scheduling — `cycle/fsrs/`, `cycle/scheduling/`
+
+FSRS only; there is no SM-2 history to stay compatible with. Ported from the Anki clone in the
+reverse-engineering project, where each formula was checked against values Anki 25.09's Rust
+backend wrote into a real review log. `fsrsTest.ts` asserts those same stored values (difficulty
+4.832 → 2.915 → 1.265; graduation to 2 and 30 days), not values computed by this code.
+
+- `getNextCardStates(card, context)` — what each of the four buttons would do. `answerCard` applies
+  one and returns `{ card, reviewLogEntry }`; it is pure, and the service writes both in one batch.
+- Learning steps follow Anki (`steps.rs`): Hard on the first step is the midpoint of the first two.
+- Interval fuzz follows `fuzz.rs`. Its random factor is seeded from card id + reps, so the label on
+  a button is exactly what pressing it gives. (Rust's RNG is not replicated; only the property is.)
+- No load balancer yet; it needs per-day due counts and arrives with the review screen.
+
+### 10.3 Engine cards — the clear state
+
+An engine note stores **instructions** (`patternId`, optional `generationProfileId`,
+`pinnedVariants`), never a sentence; each template may pin further variants and becomes its own
+card with its own schedule. `getEngineCardAvailability(note, template, structure)` reports
+`available` or one specific reason (`engineDisabled`, `patternMissing`, `patternDisabled`,
+`profileMissing`, `profileDisabled`, `variantGroupMissing`, `variantValueMissing`,
+`missingInstructions`).
+
+It is **derived every time, never stored** — the engine config changes freely and nothing could
+keep a stored status honest. An unavailable card is held out of study (`getCardStudyStatus` →
+`engineUnavailable`) and its schedule is left untouched; once the pattern is fixed the card is
+simply overdue, which FSRS already handles through elapsed time.
+
+Engine notetypes are excluded from Anki export (`isNotetypeExportable`): real Anki cannot run the
+engine, and a frozen sentence would misrepresent the card.
+
+### 10.4 Vocabulary
+
+The vocabulary table is the notes of the `learnkr-vocabulary` notetype (fields Korean / English /
+Nuance / Extra Notes, one "Korean → English" card). The old two-month rule is gone; scheduling
+columns (Needs Review, Due, Card State, Last Reviewed) are derived from the card.
+
+`buildLegacyVocabularyMigration` converts `vocabularyWords` once, from a button on the page. Note
+id = old word id. A word reviewed inside its two-month window becomes a review card due when the
+stamp would have expired, with FSRS memory seeded so that interval is what the model expects (at
+90% retention, stability equals the interval) and a `manual` log entry saying so. Every other word
+becomes a new card. The old collection is left in place as a backup.
+
+### 10.5 Tests
+
+```bash
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary
+npm run flashcards:test:emulator   # service layer vs a LOCAL Firestore emulator
+```
+
+The emulator suite needs a running Firestore emulator; the one-liner starts and stops it:
+`firebase emulators:exec --only firestore "npm run flashcards:test:emulator"`.
+`src/lib/firebase.ts` connects to emulators whenever it is not on the production hostname, and
+under Node there is no hostname, so it cannot reach production.

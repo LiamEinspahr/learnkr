@@ -20,7 +20,14 @@
     "preview": "vite preview",
     "engine:test:nuance": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/nuancePatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/nuancePatternsTest.js",
     "engine:test:reported": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/reportedPatternsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/reportedPatternsTest.js",
-    "engine:test:grammar": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/grammarFixesTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/grammarFixesTest.js"
+    "engine:test:grammar": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/grammarFixesTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/grammarFixesTest.js",
+    "flashcards:test:fsrs": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/fsrsTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/fsrsTest.js",
+    "flashcards:test:scheduling": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/schedulingTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/schedulingTest.js",
+    "flashcards:test:generation": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/cardGenerationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/cardGenerationTest.js",
+    "flashcards:test:engine": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/engineCardAvailabilityTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineCardAvailabilityTest.js",
+    "flashcards:test:vocabulary": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/vocabularyMigrationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/vocabularyMigrationTest.js",
+    "flashcards:test:all": "npm run flashcards:test:fsrs && npm run flashcards:test:scheduling && npm run flashcards:test:generation && npm run flashcards:test:engine && npm run flashcards:test:vocabulary",
+    "flashcards:test:emulator": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/flashcardServiceEmulatorTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/flashcardServiceEmulatorTest.js"
   },
   "dependencies": {
     "@tiptap/extension-color": "^3.22.4",

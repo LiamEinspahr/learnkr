@@ -9,7 +9,9 @@ export type SortableVocabularyKey =
   | "english"
   | "needsReview"
   | "lastReviewed"
-  | "lastModified";
+  | "lastModified"
+  | "due"
+  | "cardState";
 
 export type VocabularyPageState = {
   vocabulary: VocabWordRow[];
@@ -17,7 +19,7 @@ export type VocabularyPageState = {
   search: string;
   loading: boolean;
   error: string | null;
-  selectedRowIds: number[];
+  selectedRowIds: string[];
   sortKey: SortableVocabularyKey | null;
   sortDirection: SortDirection;
 };
@@ -31,6 +33,6 @@ export type VocabularyAction =
   | { type: "SET_SEARCH"; payload: string }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "SET_ERROR"; payload: string | null }
-  | { type: "TOGGLE_ROW_SELECTION"; payload: number }
+  | { type: "TOGGLE_ROW_SELECTION"; payload: string }
   | { type: "CLEAR_ROW_SELECTION" }
   | { type: "SET_SORT"; payload: SortableVocabularyKey };

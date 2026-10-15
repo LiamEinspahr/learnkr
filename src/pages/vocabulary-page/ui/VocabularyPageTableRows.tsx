@@ -2,10 +2,17 @@ import type { VocabWordRow } from "../../../types/VocabWord";
 import type { Column } from "../../../types/Column";
 import styles from "../VocabularyPage.module.css";
 
+const CARD_STATE_LABELS: Record<VocabWordRow["cardState"], string> = {
+  new: "New",
+  learning: "Learning",
+  review: "Review",
+  relearning: "Relearning",
+};
+
 function renderCell(word: VocabWordRow, key: keyof VocabWordRow) {
   const value = word[key];
 
-  /* A null lastReviewed is the expired-or-never state, and reads as an empty cell. */
+  /* A null date (never reviewed, or a new card with no due date yet) reads as an empty cell. */
   if (value === undefined || value === null || value === "") {
     return "";
   }
@@ -20,6 +27,10 @@ function renderCell(word: VocabWordRow, key: keyof VocabWordRow) {
         {value ? "review ✗" : "don't review ✓"}
       </span>
     );
+  }
+
+  if (key === "cardState" && typeof value === "string") {
+    return CARD_STATE_LABELS[value as VocabWordRow["cardState"]];
   }
 
   if (value instanceof Date) {
@@ -37,8 +48,8 @@ export default function VocabularyPageTableRows({
 }: {
   words: VocabWordRow[];
   visibleColumns: Column<VocabWordRow>[];
-  selectedRowIds: number[];
-  onToggleRowSelection: (rowId: number) => void;
+  selectedRowIds: string[];
+  onToggleRowSelection: (rowId: string) => void;
 }) {
   return (
     <tbody>

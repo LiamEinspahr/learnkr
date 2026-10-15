@@ -1,24 +1,34 @@
-/* What a vocabulary word is, now that sentence generation lives in the engine and no longer
-reads this table. Everything the generator needed — parts of speech, slot roles, tag sets,
-pattern compatibility, usage profiles — is gone; the engine carries its own lexicon. */
+import type { FlashcardCardState } from "../flashcards/structure/FlashcardCard";
+
+/* The shape vocabulary words were stored in before they became flashcards
+(users/{uid}/vocabularyWords). Nothing writes this any more; it is read once, by the migration on
+the vocabulary page, and the old collection is kept as a backup. */
 export type VocabWord = {
     english: string;
     extraNotes: string;
     id: number;
     korean: string;
     lastModified: Date;
-    /* The single source of truth for review state. Null means the word is due: either it has
-    never been reviewed, or its two-month window ran out and the date was cleared. */
+    /* Under the old rule, null meant due: never reviewed, or a two-month window that ran out. */
     lastReviewed: Date | null;
     nuance: string;
 }
 
-/* The table's view of a word: everything stored, plus needsReview.
+/* One row of the vocabulary table: a vocabulary note's fields plus a summary of its card.
 
-needsReview is derived, never stored. Storing it would mean something had to flip the flag two
-months after a review, and there is no server here to do that — a stored flag would simply go
-stale until the word was next edited by hand. Reading it off lastReviewed makes the deadline
-true the moment it passes. */
-export type VocabWordRow = VocabWord & {
+Every scheduling column is derived from the card on the way in and never written back, for the
+reason needsReview was always derived — a stored copy would go stale the moment its due date
+passed, and there is no server to flip it. */
+export type VocabWordRow = {
+    cardState: FlashcardCardState;
+    due: Date | null;
+    english: string;
+    extraNotes: string;
+    /* The note id. */
+    id: string;
+    korean: string;
+    lastModified: Date;
+    lastReviewed: Date | null;
     needsReview: boolean;
+    nuance: string;
 }
