@@ -1,0 +1,165 @@
+.reviewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: calc(100vh - 160px);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.linkButton {
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  color: var(--text);
+}
+
+.deckName {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.counts {
+  display: flex;
+  gap: 0.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.newCount {
+  color: #60a5fa;
+}
+
+.learningCount {
+  color: var(--red-hover);
+}
+
+.reviewCount {
+  color: var(--okay);
+}
+
+.active {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.frameArea {
+  flex: 1;
+  display: flex;
+  min-height: 320px;
+}
+
+.bottomBar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hill);
+}
+
+.answerButtons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.answerChoice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.interval {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.showAnswerButton,
+.answerButton,
+.secondaryButton {
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.showAnswerButton {
+  min-width: 180px;
+  border: 1px solid var(--magenta);
+  background: var(--magenta);
+  color: var(--text);
+}
+
+.showAnswerButton:hover {
+  background: var(--magenta-hover);
+}
+
+.answerButton {
+  min-width: 96px;
+  border: 1px solid var(--mountain);
+  background: var(--hill);
+}
+
+.answerButton:hover:not(:disabled) {
+  background: var(--mountain);
+}
+
+.answerButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rating1 {
+  color: var(--red-hover);
+}
+
+.rating2 {
+  color: var(--text-muted);
+}
+
+.rating3 {
+  color: var(--okay);
+}
+
+.rating4 {
+  color: #60a5fa;
+}
+
+.secondaryButton {
+  border: 1px solid var(--mountain);
+  background: none;
+  color: var(--text-muted);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .bottomBar {
+    grid-template-columns: 1fr;
+  }
+
+  .answerButtons {
+    flex-wrap: wrap;
+  }
+
+  .answerButton {
+    min-width: 72px;
+    padding: 0.6rem 0.8rem;
+  }
+}

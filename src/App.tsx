@@ -13,6 +13,7 @@ import LoginPage from "./pages/login-page/LoginPage";
 import { listenToAuthChanges, logout } from "./services/authService";
 import { ALLOWED_EMAIL } from "./config/authConfig";
 import DailyNotesPage from "./pages/dailynotes-page/DailyNotesPage";
+import ReviewPage from "./pages/review-page/ReviewPage";
 
 
 export default function App() {
@@ -53,6 +54,8 @@ export default function App() {
       <Header />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/review" element={<ReviewPage />} />
+        <Route path="/review/:deckId" element={<ReviewPage />} />
         <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/notes" element={<NotesPage />} />
         <Route path="/dailynotes" element={<DailyNotesPage />} />

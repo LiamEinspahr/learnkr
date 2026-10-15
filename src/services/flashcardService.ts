@@ -168,3 +168,34 @@ export async function saveAnsweredCards(
     { kind: "set", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntry.id), data: reviewLogEntry },
   ]));
 }
+
+/* An answer on the review screen: the card, its history entry and the decks whose daily counters
+it used, in one batch. If any part failed alone, the daily limits would drift from the reviews
+that were actually done. */
+export async function saveReviewAnswer(
+  userId: string,
+  card: FlashcardCard,
+  reviewLogEntry: FlashcardReviewLogEntry,
+  updatedDecks: FlashcardDeck[]
+): Promise<void> {
+  await commitWrites([
+    { kind: "set", ref: docRef(userId, COLLECTIONS.cards, card.id), data: card },
+    { kind: "set", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntry.id), data: reviewLogEntry },
+    ...setWrites(userId, COLLECTIONS.decks, updatedDecks),
+  ]);
+}
+
+/* Undoing an answer is its exact inverse: the card and decks go back to how they were, and the
+history entry is removed — an undone answer never happened, so it must not train FSRS. */
+export async function undoReviewAnswer(
+  userId: string,
+  previousCard: FlashcardCard,
+  reviewLogEntryId: string,
+  previousDecks: FlashcardDeck[]
+): Promise<void> {
+  await commitWrites([
+    { kind: "set", ref: docRef(userId, COLLECTIONS.cards, previousCard.id), data: previousCard },
+    { kind: "delete", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntryId) },
+    ...setWrites(userId, COLLECTIONS.decks, previousDecks),
+  ]);
+}

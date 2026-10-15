@@ -1,0 +1,66 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 0.5rem 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: right;
+}
+
+.table th.deckHeader {
+  text-align: left;
+}
+
+.row td {
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--hill);
+}
+
+.deckName {
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckName:hover {
+  text-decoration: underline;
+}
+
+.count {
+  width: 90px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.newCount {
+  color: #60a5fa;
+}
+
+.learningCount {
+  color: var(--red-hover);
+}
+
+.reviewCount {
+  color: var(--okay);
+}
+
+.zero {
+  color: var(--mountain);
+}
+
+.attention {
+  margin-left: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--highlight);
+  border-radius: 999px;
+  color: var(--highlight);
+  font-size: 0.8rem;
+}

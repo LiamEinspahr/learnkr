@@ -1,9 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./HomePage.module.css";
 
-/* "Start Studying" used to write a test document to a top-level notes collection. Firestore rules
-now only allow access under users/{uid}, so that write would fail; until the review screen exists
-the button leads to the vocabulary table, where words can be reviewed. */
+/* "Start Studying" opens the review screen's deck list. (It used to write a test document to a
+top-level notes collection, which the Firestore rules now refuse.) */
 export default function HomePage() {
   const navigate = useNavigate();
 
@@ -18,7 +17,7 @@ export default function HomePage() {
         <button
           type="button"
           className={styles.buttonprimary}
-          onClick={() => navigate("/vocabulary")}
+          onClick={() => navigate("/review")}
         >
           Start Studying
         </button>

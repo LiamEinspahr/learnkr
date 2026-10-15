@@ -26,8 +26,10 @@
     "flashcards:test:generation": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/cardGenerationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/cardGenerationTest.js",
     "flashcards:test:engine": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/engineCardAvailabilityTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineCardAvailabilityTest.js",
     "flashcards:test:vocabulary": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/vocabularyMigrationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/vocabularyMigrationTest.js",
-    "flashcards:test:all": "npm run flashcards:test:fsrs && npm run flashcards:test:scheduling && npm run flashcards:test:generation && npm run flashcards:test:engine && npm run flashcards:test:vocabulary",
-    "flashcards:test:emulator": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/flashcardServiceEmulatorTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/flashcardServiceEmulatorTest.js"
+    "flashcards:test:all": "npm run flashcards:test:fsrs && npm run flashcards:test:scheduling && npm run flashcards:test:generation && npm run flashcards:test:engine && npm run flashcards:test:vocabulary && npm run flashcards:test:renderer && npm run flashcards:test:queue",
+    "flashcards:test:emulator": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/flashcardServiceEmulatorTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/flashcardServiceEmulatorTest.js",
+    "flashcards:test:renderer": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/templateRendererTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/templateRendererTest.js",
+    "flashcards:test:queue": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/studyQueueTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/studyQueueTest.js"
   },
   "dependencies": {
     "@tiptap/extension-color": "^3.22.4",

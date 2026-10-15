@@ -1,0 +1,9 @@
+.frame {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  height: 100%;
+  border: none;
+  border-radius: 12px;
+  background: var(--surface);
+}

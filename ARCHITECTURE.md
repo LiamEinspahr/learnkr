@@ -639,10 +639,35 @@ stamp would have expired, with FSRS memory seeded so that interval is what the m
 90% retention, stability equals the interval) and a `manual` log entry saying so. Every other word
 becomes a new card. The old collection is left in place as a backup.
 
-### 10.5 Tests
+### 10.5 Review screen — `/review`, `/review/:deckId`
+
+- **Rendering** (`cycle/template/TemplateRenderer.ts`) implements Anki's template language on the
+  same parse tree card generation uses: fields, conditionals, `FrontSide`/`Tags`/`Deck`/`Card`,
+  filters (`text`, `cloze`, `cloze-only`, `type`, `hint`, `furigana`, `kana`, `kanji`, `tts`), nested
+  cloze, and Anki's character diff for type-in answers. Engine cards will pass generated fields in
+  through `renderCard({ fieldsByName })`.
+- **Card frame** (`components/card-frame/`): every card runs in a sandboxed iframe (`allow-scripts`,
+  opaque origin), because templates can carry their own JavaScript and must not reach the Firebase
+  session. A bridge inside the frame plays audio/TTS, reads the type-in box, forwards keys, and
+  shims `sessionStorage`/`localStorage` (the real APIs throw in an opaque origin; custom templates
+  use them to carry front-side state to the back). Messages are accepted only from the frame's own
+  window.
+- **Queue** (`cycle/queue/`): learning cards first when due and never limited; reviews (most overdue
+  first, per-day stable tie-break) and new cards (deck order, then position) capped by daily limits;
+  new cards interspersed evenly. A parent deck's limit caps its subdecks combined, from the studied
+  deck down. Rebuilt after every answer.
+- **Daily limits** are counters on each deck (`dailyCounts`, stamped with the study day so stale
+  counts read as zero). An answer writes card + review log + affected decks in one batch
+  (`saveReviewAnswer`); undo is the exact inverse (`undoReviewAnswer`) and deletes the log entry.
+- Shortcuts: Space/Enter show answer or Good, 1–4 rate, R replay, Z or Ctrl+Z undo, Esc back to decks.
+- Not yet: burying siblings, MathJax (LaTeX delimiters render as source), media files (no storage
+  until Anki import brings Cloud Storage), and the engine availability resolver is supported by the
+  queue but not yet wired (no engine cards exist until step 5).
+
+### 10.6 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue
 npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 

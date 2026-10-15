@@ -1,5 +1,16 @@
+/* How much of the deck's daily limits has been used, and on which study day. A count from an
+earlier day reads as zero, so nothing has to reset it at rollover. Answering a card updates its
+deck and every parent deck, because a parent's limit caps its subdecks combined. */
+export type FlashcardDeckDailyCounts = {
+    newCards: number;
+    reviews: number;
+    studyDayStart: Date;
+};
+
 export type FlashcardDeck = {
     createdAt: Date;
+    /* Absent on decks saved before daily limits existed; read as null. */
+    dailyCounts?: FlashcardDeckDailyCounts | null;
     deckConfigId: string;
     description: string;
     id: string;

@@ -8,6 +8,9 @@ export default function PrimaryHeader() {
         <Link to="/" className={styles.primaryheader}>
           Home
         </Link>
+        <Link to="/review" className={styles.primaryheader}>
+          Review
+        </Link>
         <Link to="/vocabulary" className={styles.primaryheader}>
           Vocabulary
         </Link>

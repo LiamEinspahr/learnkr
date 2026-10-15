@@ -1,0 +1,242 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import CardFrame from "../../../../components/card-frame/CardFrame";
+import type { CardFrameHandle, CardFrameKey } from "../../../../components/card-frame/CardFrame";
+import { buildCardFrameDocument, prepareCardSides } from "../../../../components/card-frame/cardFrameDocument";
+import type { CardFrameStores } from "../../../../components/card-frame/cardFrameDocument";
+import type { FlashcardCard } from "../../../../flashcards/structure/FlashcardCard";
+import type { FlashcardNote } from "../../../../flashcards/structure/FlashcardNote";
+import type { FlashcardNotetype } from "../../../../flashcards/structure/FlashcardNotetype";
+import type { FlashcardRating } from "../../../../flashcards/structure/FlashcardReviewLogEntry";
+import { RATING_LABELS } from "../../../../flashcards/structure/FlashcardReviewLogEntry";
+import type { StudyQueueCounts } from "../../../../flashcards/cycle/queue/StudyQueue";
+import {
+    compareTypedAnswer,
+    getTypeAnswerExpected,
+    renderCard,
+} from "../../../../flashcards/cycle/template/TemplateRenderer";
+import styles from "./ReviewCard.module.css";
+
+/* One showing of one card. Mounted fresh for every card (the session keys it by card id and
+repetition), so "question or answer?" and the answer timer can never leak from the card before. */
+
+/* Time beyond this is not recorded, as in Anki: walking away mid-card should not teach FSRS that
+the card took ten minutes. */
+const MAXIMUM_ANSWER_MILLISECONDS = 60_000;
+
+type ReviewCardProps = {
+    canUndo: boolean;
+    card: FlashcardCard;
+    counts: StudyQueueCounts;
+    deckName: string;
+    intervalLabels: Record<FlashcardRating, string>;
+    isSaving: boolean;
+    kind: "new" | "learning" | "review";
+    note: FlashcardNote;
+    notetype: FlashcardNotetype;
+    onAnswer: (rating: FlashcardRating, timeTakenMs: number) => void;
+    onExit: () => void;
+    onStoresChange: (stores: CardFrameStores) => void;
+    onUndo: () => void;
+    stores: CardFrameStores;
+};
+
+export default function ReviewCard(props: ReviewCardProps) {
+    const { card, note, notetype, deckName, stores } = props;
+    const frameRef = useRef<CardFrameHandle>(null);
+    const [isAnswerShown, setIsAnswerShown] = useState(false);
+    const [typeComparison, setTypeComparison] = useState<string | null>(null);
+    const [shownAt] = useState(() => Date.now());
+
+    const rendered = useMemo(() => renderCard({ card, deckName, note, notetype }), [card, deckName, note, notetype]);
+
+    /* The frame document is built once per side. Rebuilding it whenever the storage shim reports a
+    change would reload the card mid-answer, so the stores it starts from are captured when the side
+    is first shown; later changes still reach the session through onStoresChange. */
+    const [questionStores] = useState(stores);
+    const [answerStores, setAnswerStores] = useState(stores);
+
+    const sides = useMemo(
+        () => prepareCardSides(rendered.question, rendered.answer, typeComparison),
+        [rendered, typeComparison]
+    );
+
+    const documentHtml = useMemo(
+        () => buildCardFrameDocument({
+            autoplaySides: [isAnswerShown ? "a" : "q"],
+            avItems: sides.avItems,
+            css: rendered.css,
+            html: isAnswerShown ? sides.answerHtml : sides.questionHtml,
+            stores: isAnswerShown ? answerStores : questionStores,
+        }),
+        [isAnswerShown, sides, rendered.css, answerStores, questionStores]
+    );
+
+    async function showAnswer() {
+        if (isAnswerShown) {
+            return;
+        }
+
+        if (rendered.typeAnswerField) {
+            const typed = await frameRef.current?.requestTypedAnswer();
+            const expected = getTypeAnswerExpected(notetype, note, card, rendered.typeAnswerField);
+
+            setTypeComparison(compareTypedAnswer(expected, typed ?? ""));
+        }
+
+        setAnswerStores(stores);
+        setIsAnswerShown(true);
+    }
+
+    function answer(rating: FlashcardRating) {
+        if (!isAnswerShown || props.isSaving) {
+            return;
+        }
+
+        /* No explicit stop for audio: answering unmounts this card, and removing its frame ends
+        whatever it was playing. */
+        props.onAnswer(rating, Math.min(MAXIMUM_ANSWER_MILLISECONDS, Date.now() - shownAt));
+    }
+
+    function replay() {
+        frameRef.current?.replayAudio(isAnswerShown ? ["Q", "a"] : ["q"]);
+    }
+
+    /* One handler for keys pressed on the page and keys the card frame forwards, so shortcuts work
+    wherever focus is. */
+    const handleKeyRef = useRef<(key: CardFrameKey) => void>(() => {});
+
+    useEffect(() => {
+        handleKeyRef.current = (key: CardFrameKey) => {
+            if (key.ctrl && key.key.toLowerCase() === "z") {
+                props.onUndo();
+                return;
+            }
+
+            if (key.ctrl || key.alt) {
+                return;
+            }
+
+            if (key.key === " " || key.key === "Enter") {
+                if (isAnswerShown) {
+                    answer(3);
+                } else {
+                    showAnswer().catch((error) => console.error("Failed to show answer:", error));
+                }
+            } else if (["1", "2", "3", "4"].includes(key.key)) {
+                answer(Number(key.key) as FlashcardRating);
+            } else if (key.key === "r" || key.key === "R") {
+                replay();
+            } else if (key.key === "z" || key.key === "u") {
+                props.onUndo();
+            } else if (key.key === "Escape") {
+                props.onExit();
+            }
+        };
+    });
+
+    useEffect(() => {
+        function handleKeyDown(event: KeyboardEvent) {
+            const target = event.target as HTMLElement | null;
+
+            if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+                return;
+            }
+
+            if (event.key === " " || ["1", "2", "3", "4"].includes(event.key)) {
+                event.preventDefault();
+            }
+
+            handleKeyRef.current({ alt: event.altKey, ctrl: event.ctrlKey || event.metaKey, key: event.key, shift: event.shiftKey });
+        }
+
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => document.removeEventListener("keydown", handleKeyDown);
+    }, []);
+
+    /* A type-in card puts the cursor in its box, so typing can start at once. */
+    useEffect(() => {
+        if (rendered.typeAnswerField && !isAnswerShown) {
+            const timer = window.setTimeout(() => frameRef.current?.focusTypeAnswer(), 150);
+
+            return () => window.clearTimeout(timer);
+        }
+
+        return undefined;
+    }, [rendered.typeAnswerField, isAnswerShown]);
+
+    const activeCount = props.kind === "new" ? "new" : props.kind === "learning" ? "learning" : "review";
+
+    return (
+        <div className={styles.reviewer}>
+            <div className={styles.topBar}>
+                <button type="button" className={styles.linkButton} onClick={props.onExit} title="Back to decks (Esc)">
+                    ← Decks
+                </button>
+                <span className={styles.deckName}>{deckName}</span>
+                <span className={styles.counts} aria-label="Remaining new, learning and due cards">
+                    <span className={`${styles.newCount} ${activeCount === "new" && !isAnswerShown ? styles.active : ""}`}>{props.counts.new}</span>
+                    <span>+</span>
+                    <span className={`${styles.learningCount} ${activeCount === "learning" && !isAnswerShown ? styles.active : ""}`}>{props.counts.learning}</span>
+                    <span>+</span>
+                    <span className={`${styles.reviewCount} ${activeCount === "review" && !isAnswerShown ? styles.active : ""}`}>{props.counts.review}</span>
+                </span>
+            </div>
+
+            <div className={styles.frameArea}>
+                <CardFrame
+                    ref={frameRef}
+                    documentHtml={documentHtml}
+                    stores={stores}
+                    onStoresChange={props.onStoresChange}
+                    onKey={(key) => handleKeyRef.current(key)}
+                    onTypeAnswerEnter={() => {
+                        if (isAnswerShown) {
+                            answer(3);
+                        } else {
+                            showAnswer().catch((error) => console.error("Failed to show answer:", error));
+                        }
+                    }}
+                />
+            </div>
+
+            <div className={styles.bottomBar}>
+                <button type="button" className={styles.secondaryButton} onClick={props.onUndo} disabled={!props.canUndo} title="Undo last answer (Z)">
+                    Undo
+                </button>
+
+                <div className={styles.answerButtons}>
+                    {!isAnswerShown ? (
+                        <button
+                            type="button"
+                            className={styles.showAnswerButton}
+                            onClick={() => showAnswer().catch((error) => console.error("Failed to show answer:", error))}
+                            title="Show answer (Space)"
+                        >
+                            Show Answer
+                        </button>
+                    ) : (
+                        ([1, 2, 3, 4] as FlashcardRating[]).map((rating) => (
+                            <div key={rating} className={styles.answerChoice}>
+                                <span className={styles.interval}>{props.intervalLabels[rating]}</span>
+                                <button
+                                    type="button"
+                                    className={`${styles.answerButton} ${styles[`rating${rating}`]}`}
+                                    onClick={() => answer(rating)}
+                                    disabled={props.isSaving}
+                                    title={`${RATING_LABELS[rating]} (${rating})`}
+                                >
+                                    {RATING_LABELS[rating]}
+                                </button>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                <button type="button" className={styles.secondaryButton} onClick={replay} title="Replay audio (R)">
+                    Replay
+                </button>
+            </div>
+        </div>
+    );
+}

@@ -1,0 +1,208 @@
+import { useEffect, useMemo, useState } from "react";
+import type { Dispatch } from "react";
+import { auth } from "../../../../lib/firebase";
+import { saveReviewAnswer, undoReviewAnswer } from "../../../../services/flashcardService";
+import type { CardFrameStores } from "../../../../components/card-frame/cardFrameDocument";
+import type { FlashcardRating } from "../../../../flashcards/structure/FlashcardReviewLogEntry";
+import { answerCard } from "../../../../flashcards/cycle/scheduling/AnswerCard";
+import { createSchedulingContext, describeNextCardState, getNextCardStates } from "../../../../flashcards/cycle/scheduling/NextCardStates";
+import { DEFAULT_ROLLOVER_HOUR, getStudyDayStart } from "../../../../flashcards/cycle/scheduling/StudyDay";
+import { recordAnswerInDecks } from "../../../../flashcards/cycle/queue/DailyLimits";
+import { buildStudyQueue, getNextStudyCard } from "../../../../flashcards/cycle/queue/StudyQueue";
+import { createDefaultDeckConfig } from "../../../../flashcards/defaults/BuiltInFlashcardDefaults";
+import type { ReviewPageAction, ReviewPageState } from "../../reducer/ReviewPageState";
+import ReviewCard from "../review-card/ReviewCard";
+import styles from "./ReviewSession.module.css";
+
+type ReviewSessionProps = {
+    deckId: string;
+    dispatch: Dispatch<ReviewPageAction>;
+    onExit: () => void;
+    state: ReviewPageState;
+};
+
+const LOCAL_STORE_KEY = "learnkr.cardFrame.localStorage";
+
+function loadLocalStore(): Record<string, string> {
+    try {
+        return JSON.parse(window.localStorage.getItem(LOCAL_STORE_KEY) ?? "{}") as Record<string, string>;
+    } catch {
+        return {};
+    }
+}
+
+/* How often the session re-reads the clock while idle, so a learning card coming due appears
+without the user having to do anything. */
+const CLOCK_TICK_MILLISECONDS = 15_000;
+
+export default function ReviewSession({ deckId, dispatch, onExit, state }: ReviewSessionProps) {
+    const [now, setNow] = useState(() => new Date());
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
+    /* sessionStorage for card templates lasts for this visit, as it would in Anki's reviewer;
+    localStorage persists across visits. */
+    const [stores, setStores] = useState<CardFrameStores>(() => ({ local: loadLocalStore(), session: {} }));
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(new Date()), CLOCK_TICK_MILLISECONDS);
+
+        return () => window.clearInterval(timer);
+    }, []);
+
+    const deck = state.decks.find((candidate) => candidate.id === deckId) ?? null;
+    const queue = useMemo(
+        () => buildStudyQueue({ cards: state.cards, deckConfigs: state.deckConfigs, decks: state.decks, now, rootDeckId: deckId }),
+        [state.cards, state.deckConfigs, state.decks, now, deckId]
+    );
+    const next = getNextStudyCard(queue, now);
+
+    function getDeckConfigFor(cardDeckId: string) {
+        const cardDeck = state.decks.find((candidate) => candidate.id === cardDeckId);
+
+        return state.deckConfigs.find((config) => config.id === cardDeck?.deckConfigId) ?? createDefaultDeckConfig();
+    }
+
+    function handleStoresChange(nextStores: CardFrameStores) {
+        setStores(nextStores);
+
+        try {
+            window.localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(nextStores.local));
+        } catch {
+            /* Storage full or blocked: card templates keep working for this visit. */
+        }
+    }
+
+    async function handleAnswer(rating: FlashcardRating, timeTakenMs: number) {
+        const user = auth.currentUser;
+        const card = next.card;
+        const cardDeck = card ? state.decks.find((candidate) => candidate.id === card.deckId) : null;
+
+        if (!user || !card || !cardDeck || isSaving) {
+            return;
+        }
+
+        const answeredAt = new Date();
+        const context = createSchedulingContext(getDeckConfigFor(card.deckId), answeredAt, DEFAULT_ROLLOVER_HOUR);
+        const result = answerCard(card, rating, context, { timeTakenMs });
+        const updatedDecks = recordAnswerInDecks(state.decks, cardDeck, card.state, getStudyDayStart(answeredAt, DEFAULT_ROLLOVER_HOUR));
+        const previousDecks = state.decks.filter((candidate) => updatedDecks.some((updated) => updated.id === candidate.id));
+
+        setIsSaving(true);
+        setSaveError(null);
+
+        try {
+            await saveReviewAnswer(user.uid, result.card, result.reviewLogEntry, updatedDecks);
+            dispatch({
+                type: "APPLY_ANSWER",
+                payload: {
+                    card: result.card,
+                    decks: updatedDecks,
+                    undo: { previousCard: card, previousDecks, reviewLogEntryId: result.reviewLogEntry.id },
+                },
+            });
+            setNow(new Date());
+        } catch (error) {
+            console.error("Failed to save answer:", error);
+            setSaveError("That answer could not be saved. Check your connection and try again.");
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    async function handleUndo() {
+        const user = auth.currentUser;
+        const entry = state.undoStack[state.undoStack.length - 1];
+
+        if (!user || !entry || isSaving) {
+            return;
+        }
+
+        setIsSaving(true);
+        setSaveError(null);
+
+        try {
+            await undoReviewAnswer(user.uid, entry.previousCard, entry.reviewLogEntryId, entry.previousDecks);
+            dispatch({ type: "APPLY_UNDO" });
+            setNow(new Date());
+        } catch (error) {
+            console.error("Failed to undo answer:", error);
+            setSaveError("The last answer could not be undone.");
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    if (!deck) {
+        return <p className={styles.message}>That deck no longer exists.</p>;
+    }
+
+    if (next.card === null) {
+        return (
+            <div className={styles.finished}>
+                <h2>Congratulations! You have finished this deck for now.</h2>
+                {next.nextLearningDue && (
+                    <p>
+                        The next learning card will be ready at{" "}
+                        {next.nextLearningDue.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.
+                    </p>
+                )}
+                {queue.unavailableCount > 0 && (
+                    <p className={styles.attention}>
+                        {queue.unavailableCount} engine card{queue.unavailableCount === 1 ? " is" : "s are"} waiting because the sentence engine cannot currently generate {queue.unavailableCount === 1 ? "it" : "them"}.
+                    </p>
+                )}
+                <div className={styles.finishedActions}>
+                    {state.undoStack.length > 0 && (
+                        <button type="button" className={styles.secondaryButton} onClick={() => { handleUndo().catch(console.error); }}>
+                            Undo last answer
+                        </button>
+                    )}
+                    <button type="button" className={styles.primaryButton} onClick={onExit}>
+                        Back to decks
+                    </button>
+                </div>
+                {saveError && <p className={styles.error}>{saveError}</p>}
+            </div>
+        );
+    }
+
+    const card = next.card;
+    const note = state.notesById.get(card.noteId);
+    const notetype = state.notetypesById.get(card.notetypeId);
+    const cardDeck = state.decks.find((candidate) => candidate.id === card.deckId);
+
+    if (!note || !notetype) {
+        return <p className={styles.error}>This card's note or notetype is missing, so it cannot be shown.</p>;
+    }
+
+    const states = getNextCardStates(card, createSchedulingContext(getDeckConfigFor(card.deckId), now, DEFAULT_ROLLOVER_HOUR));
+    const intervalLabels = {
+        1: describeNextCardState(states[1]),
+        2: describeNextCardState(states[2]),
+        3: describeNextCardState(states[3]),
+        4: describeNextCardState(states[4]),
+    };
+
+    return (
+        <>
+            {saveError && <p className={styles.error}>{saveError}</p>}
+            <ReviewCard
+                key={`${card.id}:${card.reps}`}
+                canUndo={state.undoStack.length > 0}
+                card={card}
+                counts={queue.counts}
+                deckName={cardDeck?.name ?? deck.name}
+                intervalLabels={intervalLabels}
+                isSaving={isSaving}
+                kind={next.kind}
+                note={note}
+                notetype={notetype}
+                onAnswer={(rating, timeTakenMs) => { handleAnswer(rating, timeTakenMs).catch(console.error); }}
+                onExit={onExit}
+                onStoresChange={handleStoresChange}
+                onUndo={() => { handleUndo().catch(console.error); }}
+                stores={stores}
+            />
+        </>
+    );
+}
