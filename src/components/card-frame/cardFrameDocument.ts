@@ -169,15 +169,6 @@ function toScriptJson(value: unknown): string {
     return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-/* [latex]…[/latex] and [$]…[/$] become MathJax delimiters; MathJax itself is not bundled yet,
-so these show as source until it is. */
-function convertLatex(html: string): string {
-    return html
-        .replace(/\[latex\]([\s\S]*?)\[\/latex\]/gi, (_match, text: string) => `\\[${text.replace(/<br\s*\/?>/gi, " ")}\\]`)
-        .replace(/\[\$\$\]([\s\S]*?)\[\/\$\$\]/g, (_match, text: string) => `\\[${text}\\]`)
-        .replace(/\[\$\]([\s\S]*?)\[\/\$\]/g, (_match, text: string) => `\\(${text}\\)`);
-}
-
 export function buildCardFrameDocument(input: {
     autoplaySides: Array<"q" | "a">;
     avItems: CardFrameAvItem[];
@@ -189,7 +180,7 @@ export function buildCardFrameDocument(input: {
 <style>${BASE_CSS}</style><style>${input.css}</style>
 <script>window.__CARD_AV = ${toScriptJson(input.avItems)}; window.__CARD_AUTOPLAY = ${toScriptJson(input.autoplaySides)}; window.__CARD_STORES = ${toScriptJson(input.stores)};</script>
 <script>${STORAGE_SHIM}</script><script>${BRIDGE}</script>
-</head><body class="card nightMode night_mode"><div id="qa">${convertLatex(input.html)}</div></body></html>`;
+</head><body class="card nightMode night_mode"><div id="qa">${input.html}</div></body></html>`;
 }
 
 export const TYPE_ANSWER_INPUT =

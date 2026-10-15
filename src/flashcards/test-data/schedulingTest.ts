@@ -85,30 +85,40 @@ check("graduated interval is at least a day", graduated.card.intervalDays >= 1, 
 check("graduated card is due on a study-day boundary", graduated.card.due?.getHours(), 4);
 check("reps counted", graduated.card.reps, 2);
 
-printSection("No learning steps (vocabulary preset)");
+printSection("Vocabulary preset (Anki learning steps)");
 
 const vocabularyConfig = createVocabularyDeckConfig();
 const vocabularyContext: SchedulingContext = { deckConfig: vocabularyConfig, fuzzEnabled: false, now: start, rolloverHour: 4 };
-const vocabularyStates = getNextCardStates(newCard("vocab-1"), vocabularyContext);
-check("vocabulary preset has no learning steps", vocabularyConfig.learningStepsMinutes.length, 0);
+check("vocabulary preset uses Anki's 1m/10m steps", vocabularyConfig.learningStepsMinutes.join(","), "1,10");
 check("vocabulary preset keeps relearning steps", vocabularyConfig.relearningStepsMinutes.length > 0, true);
 check("vocabulary deck uses the vocabulary preset", createDefaultDecks(start).find((deck) => deck.id === VOCABULARY_DECK_ID)?.deckConfigId, vocabularyConfig.id);
-check("Mark Reviewed (Good) graduates a new word at once", vocabularyStates[3].kind, "review");
 
-const againNoSteps = vocabularyStates[1];
-const goodNoSteps = vocabularyStates[3];
+const vocabularyGood = answerCard(newCard("vocab-2"), 3, vocabularyContext);
+check("Good on a new word starts learning", vocabularyGood.card.state, "learning");
+check("…and comes back in 10 minutes", vocabularyGood.card.due?.getTime(), start.getTime() + 600_000);
+
+printSection("No learning steps (a preset configured without them)");
+
+/* Kept although no built-in preset uses it any more: a user can still set a preset's steps to
+nothing, and that path once graduated Again at Good's interval. */
+const noStepsContext: SchedulingContext = { deckConfig: { ...deckConfig, learningStepsMinutes: [] }, fuzzEnabled: false, now: start, rolloverHour: 4 };
+const noStepStates = getNextCardStates(newCard("vocab-1"), noStepsContext);
+check("Good graduates a new card at once", noStepStates[3].kind, "review");
+
+const againNoSteps = noStepStates[1];
+const goodNoSteps = noStepStates[3];
 
 if (againNoSteps.kind === "review" && goodNoSteps.kind === "review") {
-    /* Forgot must not borrow Good's interval: with default FSRS weights Again is ~0.2 days → 1. */
-    check("Forgot on a new word uses Again's own interval", againNoSteps.intervalDays, 1);
-    check("Forgot is sooner than Good", againNoSteps.intervalDays < goodNoSteps.intervalDays, true);
+    /* Again must not borrow Good's interval: with default FSRS weights Again is ~0.2 days → 1. */
+    check("Again on a new card uses Again's own interval", againNoSteps.intervalDays, 1);
+    check("Again is sooner than Good", againNoSteps.intervalDays < goodNoSteps.intervalDays, true);
 } else {
     check("no-step answers graduate", false, true);
 }
 
-const vocabularyGood = answerCard(newCard("vocab-2"), 3, vocabularyContext);
-check("graduated word is a review card", vocabularyGood.card.state, "review");
-check("graduated word is not due today", getCardStudyStatus(vocabularyGood.card, start), "notDue");
+const noStepGood = answerCard(newCard("vocab-3"), 3, noStepsContext);
+check("graduated card is a review card", noStepGood.card.state, "review");
+check("graduated card is not due today", getCardStudyStatus(noStepGood.card, start), "notDue");
 
 printSection("Review answers");
 

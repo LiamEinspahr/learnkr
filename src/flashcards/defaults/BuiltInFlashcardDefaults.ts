@@ -39,19 +39,18 @@ export function createDefaultDeckConfig(): FlashcardDeckConfig {
     };
 }
 
-/* The vocabulary table's own preset: no learning steps, for now. Reviewing from the table is one
-click per word, and with Anki's 1m/10m steps a word marked reviewed would come back ten minutes
-later needing a second click — fine on a review screen, awkward in a table. So Mark Reviewed
-graduates a new word straight to a multi-day FSRS interval, as the table always behaved.
+/* The vocabulary deck's own preset, with Anki's standard learning steps (1m, 10m): a new or
+forgotten word comes back later in the same session until it has been answered Good on the last
+step. It is a separate preset rather than the default one so the vocabulary deck's daily limits
+can be tuned without affecting other decks.
 
-Intended to switch to the default steps once the review screen exists. Relearning steps stay, so
-Forgot on a review card still brings the word back the same day. */
+(Before the review screen existed this preset had no learning steps, so Mark Reviewed in the
+table graduated a word in one click. Nothing in production was ever written with that version.) */
 export function createVocabularyDeckConfig(): FlashcardDeckConfig {
     return {
         ...createDefaultDeckConfig(),
         id: VOCABULARY_DECK_CONFIG_ID,
-        learningStepsMinutes: [],
-        name: "Vocabulary (no learning steps)",
+        name: "Vocabulary",
     };
 }
 

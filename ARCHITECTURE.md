@@ -660,9 +660,10 @@ becomes a new card. The old collection is left in place as a backup.
   counts read as zero). An answer writes card + review log + affected decks in one batch
   (`saveReviewAnswer`); undo is the exact inverse (`undoReviewAnswer`) and deletes the log entry.
 - Shortcuts: Space/Enter show answer or Good, 1–4 rate, R replay, Z or Ctrl+Z undo, Esc back to decks.
-- Not yet: burying siblings, MathJax (LaTeX delimiters render as source), media files (no storage
-  until Anki import brings Cloud Storage), and the engine availability resolver is supported by the
-  queue but not yet wired (no engine cards exist until step 5).
+- Not yet: burying siblings, media files (no storage until Anki import brings Cloud Storage), and
+  the engine availability resolver is supported by the queue but not yet wired (no engine cards
+  exist until step 5).
+- Deliberately out of scope: math rendering. Anki's MathJax/LaTeX markup is shown as plain text.
 
 ### 10.6 Tests
 
