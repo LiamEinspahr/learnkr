@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch } from "react";
 import { auth } from "../../../../lib/firebase";
 import { saveReviewAnswer, undoReviewAnswer } from "../../../../services/flashcardService";
@@ -43,6 +43,12 @@ function loadLocalStore(): Record<string, string> {
     }
 }
 
+/* One showing of a card: answering moves its repetition count on, so the same card shown next
+time is a different showing. */
+function getShowingKey(card: FlashcardCard): string {
+    return `${card.id}:${card.reps}`;
+}
+
 /* How often the session re-reads the clock while idle, so a learning card coming due appears
 without the user having to do anything. */
 const CLOCK_TICK_MILLISECONDS = 15_000;
@@ -55,6 +61,13 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
     localStorage persists across visits. */
     const [stores, setStores] = useState<CardFrameStores>(() => ({ local: loadLocalStore(), session: {} }));
     const [isEditing, setIsEditing] = useState(false);
+    /* The real guards; isSaving above only drives the display. Keys pressed inside the card arrive
+    as messages, which React does not render between, so a second key can run before isSaving is
+    true — and a key queued just before the next card renders still holds the previous card. A ref
+    is current the moment it is set, and the answered showings (card id and repetition) make an
+    answer to a card that has already moved on a no-op. */
+    const isSavingRef = useRef(false);
+    const answeredShowingsRef = useRef(new Set<string>());
     const editorCollection = useMemo<FlashcardCollection>(
         () => ({
             cards: state.cards,
@@ -142,9 +155,11 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
         const card = next.card;
         const cardDeck = card ? state.decks.find((candidate) => candidate.id === card.deckId) : null;
 
-        if (!user || !card || !cardDeck || isSaving) {
+        if (!user || !card || !cardDeck || isSavingRef.current || answeredShowingsRef.current.has(getShowingKey(card))) {
             return;
         }
+
+        isSavingRef.current = true;
 
         const answeredAt = new Date();
         const context = createSchedulingContext(getDeckConfigFor(card.deckId), answeredAt, DEFAULT_ROLLOVER_HOUR);
@@ -157,6 +172,7 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
 
         try {
             await saveReviewAnswer(user.uid, result.card, result.reviewLogEntry, updatedDecks);
+            answeredShowingsRef.current.add(getShowingKey(card));
             dispatch({
                 type: "APPLY_ANSWER",
                 payload: {
@@ -170,6 +186,7 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
             console.error("Failed to save answer:", error);
             setSaveError("That answer could not be saved. Check your connection and try again.");
         } finally {
+            isSavingRef.current = false;
             setIsSaving(false);
         }
     }
@@ -178,21 +195,25 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
         const user = auth.currentUser;
         const entry = state.undoStack[state.undoStack.length - 1];
 
-        if (!user || !entry || isSaving) {
+        if (!user || !entry || isSavingRef.current) {
             return;
         }
 
+        isSavingRef.current = true;
         setIsSaving(true);
         setSaveError(null);
 
         try {
             await undoReviewAnswer(user.uid, entry.previousCard, entry.reviewLogEntryId, entry.previousDecks);
+            /* The card is back to how it was, so that showing may be answered again. */
+            answeredShowingsRef.current.delete(getShowingKey(entry.previousCard));
             dispatch({ type: "APPLY_UNDO" });
             setNow(new Date());
         } catch (error) {
             console.error("Failed to undo answer:", error);
             setSaveError("The last answer could not be undone.");
         } finally {
+            isSavingRef.current = false;
             setIsSaving(false);
         }
     }

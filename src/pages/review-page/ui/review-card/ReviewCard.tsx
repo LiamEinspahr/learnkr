@@ -134,10 +134,16 @@ export default function ReviewCard(props: ReviewCardProps) {
         [isAnswerShown, sides, rendered.css, answerStores, questionStores]
     );
 
+    /* Asking the frame for its responses takes a round trip, and a second Space pressed meanwhile
+    must not start another. A ref, because isAnswerShown only changes once the first finishes. */
+    const isRevealingRef = useRef(false);
+
     async function showAnswer() {
-        if (isAnswerShown) {
+        if (isAnswerShown || isRevealingRef.current) {
             return;
         }
+
+        isRevealingRef.current = true;
 
         if (hasResponses) {
             const responses = await frameRef.current?.requestResponses();
