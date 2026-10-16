@@ -73,6 +73,8 @@ src/
   config/authConfig.ts      # ALLOWED_EMAIL — the whole authorization model
 
   lib/firebase.ts           # app/auth/db singletons + emulator wiring
+  lib/seededRandom.ts       # string-seeded randomness, shared by engine and flashcards
+                            #   (the engine never imports from flashcards)
 
   services/                 # one module per Firestore collection; no React inside
     authService.ts vocabularyService.ts notesService.ts categoriesService.ts
@@ -185,6 +187,16 @@ EngineGenerator          ← entry point; picks pattern, rolls variants
    └─ EngineRenderer     ← substitutes into templates, normalizes spacing
    → EngineOutput
 ```
+
+Each stage is injected, with the obvious default: the generator takes its orchestrator and
+renderer, and the orchestrator takes a factory for its alteration pass
+(`EngineAlterationPassFactory`, called with each generation's rules). A pass is anything with
+`alterResolvedSlots`, so a second pass, such as English after Korean, needs no orchestrator change.
+
+The random source is per generation, never stored: `options.random` on either generate method
+(default `Math.random`) is passed down to every draw, and into the orchestrator's fold context.
+A seeded call is therefore repeatable whatever ran before it, which is what lets a flashcard's
+question and answer sides show the same sentence.
 
 **`EngineGenerator`** (`generateFromStructure` / `generateFromPatternId`)
 1. Bail if the structure is disabled.

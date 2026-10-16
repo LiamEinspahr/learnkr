@@ -1,6 +1,6 @@
 import type { FlashcardCard } from "../../structure/FlashcardCard";
 import type { FlashcardDeck, FlashcardDeckConfig } from "../../structure/FlashcardDeck";
-import { getSeededFraction } from "../fsrs/SeededRandom";
+import { getSeededFraction } from "../../../lib/seededRandom";
 import { getCardStudyStatus } from "../scheduling/CardStatus";
 import { DEFAULT_ROLLOVER_HOUR, getStudyDayStart } from "../scheduling/StudyDay";
 import { getRemainingLimits } from "./DailyLimits";

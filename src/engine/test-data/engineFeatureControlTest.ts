@@ -12,6 +12,9 @@ import {
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
 import { EngineVariationControl, type EngineHideMode } from "../structure/engine-variation-control/EngineVariationControl";
 import { defaultEngineStructure } from "../defaults/DefaultEngineStructure";
+import { defaultEngineAlterationDefinitions } from "../defaults/DefaultEngineAlterationDefinitions";
+import { EngineAlteration } from "../cycle/engine-alteration/EngineAlteration";
+import { createSeededRandom } from "../../lib/seededRandom";
 
 const generator = new EngineGenerator(
     "featureTestGenerator",
@@ -1617,6 +1620,62 @@ function runVariationDemo(): void {
     console.log("Variation control checks passed.");
 }
 
+/* The orchestrator builds its alteration pass from a factory, so another pass (an English one,
+later) can be put in without the orchestrator changing. The generation's random source is passed
+down, not stored, so a seeded call is repeatable and leaves no trace on the generator. */
+function runAlterationPassDemo(): void {
+    printSection("Alteration Pass Seam");
+
+    const definitions = [...defaultEngineAlterationDefinitions];
+    const seed = (label: string) => createSeededRandom(`alterationPass:${label}`);
+    const plain = new EngineGenerator("plainPass", "");
+    const receivedDefinitions: unknown[] = [];
+    const recordingGenerator = new EngineGenerator(
+        "recordingPass",
+        "",
+        new EngineOrchestrator("recordingOrchestrator", "", (alterationDefinitions) => {
+            receivedDefinitions.push(alterationDefinitions);
+
+            return new EngineAlteration("recorded", "", alterationDefinitions);
+        })
+    );
+
+    for (let index = 0; index < 20; index += 1) {
+        const expected = plain.generateFromStructure(defaultEngineStructure, definitions, undefined, { random: seed(`same:${index}`) });
+        const actual = recordingGenerator.generateFromStructure(defaultEngineStructure, definitions, undefined, { random: seed(`same:${index}`) });
+
+        assert(actual?.getKorean() === expected?.getKorean(), "A pass that delegates to EngineAlteration should change nothing.");
+        assert(actual?.getEnglish() === expected?.getEnglish(), "A delegating pass should leave the English alone too.");
+    }
+
+    assert(receivedDefinitions.length === 20, "The factory should build one pass per generation.");
+    assert(receivedDefinitions.every((received) => received === definitions), "The factory should receive the call's own rules.");
+
+    /* A pass that replaces every included slot's Korean shows the orchestrator really uses it. */
+    const replacing = new EngineGenerator("replacingPass", "", new EngineOrchestrator("replacingOrchestrator", "", () => ({
+        alterResolvedSlots: (slots) => Object.fromEntries(Object.entries(slots).map(([id, slot]) =>
+            [id, slot.isIncluded ? { ...slot, korean: "□" } : slot]
+        )),
+    })));
+    const replaced = replacing.generateFromStructure(defaultEngineStructure, definitions, undefined, { random: seed("replace") });
+
+    assert(replaced?.getKorean().includes("□") === true, "An injected pass should shape the sentence.");
+    console.log(`Injected pass output: ${replaced?.getKorean()}`);
+
+    const first = plain.generateFromStructure(defaultEngineStructure, definitions, undefined, { random: seed("repeat") });
+
+    plain.generateFromStructure(defaultEngineStructure, definitions);
+    const second = plain.generateFromStructure(defaultEngineStructure, definitions, undefined, { random: seed("repeat") });
+
+    assert(first?.getKorean() === second?.getKorean() && first?.getPatternId() === second?.getPatternId(),
+        "The same seed should give the same sentence, whatever ran in between.");
+
+    const pinned = plain.generateFromStructure(defaultEngineStructure, definitions, undefined, { pinnedVariants: { tense: "past" }, random: seed("pinned") });
+
+    assert(pinned?.getActiveVariants().tense === "past", "generateFromStructure should honour pinned variants.");
+    console.log("Alteration pass seam checks passed.");
+}
+
 printHeader("FEATURES TEST");
 runSlotFieldsDemo();
 runExclusionReasonDemo();
@@ -1632,4 +1691,5 @@ runExclusiveSlotDemo();
 runDifferentFromSlotDemo();
 runVariantAxisDemo();
 runVariationDemo();
+runAlterationPassDemo();
 console.log("\nAll feature control tests passed.");

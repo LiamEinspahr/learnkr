@@ -36,36 +36,53 @@ type SlotResolutionContext = {
     ending cannot disagree about how polite this sentence is. */
     activeProfile: EngineGenerationProfile | null;
     activeVariants: EngineVariantSelection;
+    /* The source of every random draw in this generation. Held here rather than on the
+    orchestrator, so a seeded generation (a flashcard draws its sentence from a seed, so both
+    sides show the same one) cannot leak its sequence into any other. */
+    random: () => number;
     resolvedSlots: Record<string, ResolvedEngineSlot>;
     resolvedSlotMorphemeIds: Record<string, string>;
 };
 
+/* The pass that turns resolved slots into their final forms (conjugation, particles). The
+orchestrator only needs this one method, so a different pass, or the Korean pass followed by an
+English one, can stand in without the orchestrator changing. */
+export type EngineAlterationPass = {
+    alterResolvedSlots(
+        resolvedSlots: Record<string, ResolvedEngineSlot>,
+        activeVariants: EngineVariantSelection
+    ): Record<string, ResolvedEngineSlot>;
+};
+
+/* Builds the pass for one generation. A factory rather than an instance, because the rules
+arrive with each call; undefined rules mean the built-in Korean set (EngineAlteration's default). */
+export type EngineAlterationPassFactory = (alterationDefinitions?: EngineAlterationDefinition[]) => EngineAlterationPass;
+
+const createKoreanAlterationPass: EngineAlterationPassFactory = (alterationDefinitions) =>
+    new EngineAlteration("defaultAlteration", "Alteration pass for generated engine output.", alterationDefinitions);
+
 export class EngineOrchestrator {
     private id: string;
     private notes: string;
-    /* The source of every random draw. Math.random unless a caller needs a generation it can
-    repeat — a flashcard draws its sentence from a seed so both sides show the same one. */
-    private random: () => number = Math.random;
+    private createAlterationPass: EngineAlterationPassFactory;
 
-    constructor(id: string, notes: string) {
+    constructor(id: string, notes: string, createAlterationPass: EngineAlterationPassFactory = createKoreanAlterationPass) {
         this.id = id;
         this.notes = notes;
+        this.createAlterationPass = createAlterationPass;
     }
 
-    /*Main orchestration method. It will read the pattern’s slots, 
-    decide which optional slots are included, pick morphemes for each 
-    included slot, and return the resolved values needed by*/
-    public setRandom(random: () => number): void {
-        this.random = random;
-    }
-
+    /* Reads the pattern's slots, decides which optional slots are included, picks a morpheme
+    for each included slot, runs the alteration pass over the result, and returns everything the
+    renderer and the output need. */
     public resolvePattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
         alterationDefinitions?: EngineAlterationDefinition[],
         lockedSlotMorphemeIds: Record<string, string> = {},
         activeProfile: EngineGenerationProfile | null = null,
-        activeVariants: EngineVariantSelection = {}
+        activeVariants: EngineVariantSelection = {},
+        random: () => number = Math.random
     ): ResolvedEnginePattern {
 
         const slots = pattern.getSlots();
@@ -81,6 +98,7 @@ export class EngineOrchestrator {
             reservedMorphemeIdsBySlotId: this.getReservedMorphemeIds(slots, lockedSlotMorphemeIds),
             activeProfile,
             activeVariants,
+            random,
             resolvedSlots: {},
             resolvedSlotMorphemeIds: {},
         };
@@ -100,13 +118,8 @@ export class EngineOrchestrator {
             }
         }
 
-        const alteration = new EngineAlteration(
-            "defaultAlteration",
-            "Alteration pass for generated engine output.",
-            alterationDefinitions
-        );
-
-        const alteredResolvedSlots = alteration.alterResolvedSlots(context.resolvedSlots, activeVariants);
+        const alteredResolvedSlots = this.createAlterationPass(alterationDefinitions)
+            .alterResolvedSlots(context.resolvedSlots, activeVariants);
 
         return {
             englishSlotValues: this.getSlotValues(alteredResolvedSlots, "english"),
@@ -164,7 +177,7 @@ export class EngineOrchestrator {
         const shouldIncludeSlot =
             lockedMorpheme !== null ||
             context.forcedSlotIds.has(slot.getId()) ||
-            this.shouldIncludeSlot(slot);
+            this.shouldIncludeSlot(slot, context);
 
         if (!shouldIncludeSlot) {
             return this.buildExcludedSlot(slot, "notSelected");
@@ -380,13 +393,14 @@ export class EngineOrchestrator {
     /* Decides whether a slot should appear in this generation.
     Required slots always get included. Optional slots use chanceToInclude */
     private shouldIncludeSlot(
-        slot: EngineSlot
+        slot: EngineSlot,
+        context: SlotResolutionContext
     ): boolean {
         if (slot.getIsRequired()) {
             return true;
         }
 
-        return this.random() < slot.getChanceToInclude();
+        return context.random() < slot.getChanceToInclude();
     }
 
     private shouldSlotNeedAlteration(
@@ -445,7 +459,7 @@ export class EngineOrchestrator {
         const linkedSlotId = slot.getLinkedSlotId();
 
         if (linkedSlotId === null) {
-            return this.pickRandomFrom(candidates);
+            return this.pickRandomFrom(candidates, context);
         }
 
         const linkedMorphemeId = resolvedSlotMorphemeIds[linkedSlotId];
@@ -466,7 +480,8 @@ export class EngineOrchestrator {
         return this.pickRandomFrom(
             candidates.filter((candidate) =>
                 getSharedTags(candidate.getTags(), linkedMorpheme.getTags()).length > 0
-            )
+            ),
+            context
         );
     }
 
@@ -517,12 +532,13 @@ export class EngineOrchestrator {
         );
     }
 
-    /* Every random draw in this class goes through here, so seeding generation later is a
-    change to one method rather than a hunt for Math.random calls. */
+    /* Every draw from a pool in this class goes through here, from the generation's own random
+    source. */
     private pickRandomFrom<ItemType>(
-        items: ItemType[]
+        items: ItemType[],
+        context: SlotResolutionContext
     ): ItemType | null {
-        return items[Math.floor(this.random() * items.length)] ?? null;
+        return items[Math.floor(context.random() * items.length)] ?? null;
     }
 
     /* Returns the morpheme a slot has been pinned to for this generation, or null when the

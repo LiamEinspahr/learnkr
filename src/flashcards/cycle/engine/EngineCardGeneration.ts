@@ -8,7 +8,7 @@ import type { FlashcardCard } from "../../structure/FlashcardCard";
 import type { FlashcardNote } from "../../structure/FlashcardNote";
 import type { FlashcardNotetype, FlashcardTemplate } from "../../structure/FlashcardNotetype";
 import type { FlashcardEngineReviewSnapshot } from "../../structure/FlashcardReviewLogEntry";
-import { getSeededFraction } from "../fsrs/SeededRandom";
+import { createSeededRandom } from "../../../lib/seededRandom";
 import { getFieldsByName, getTemplateForCard } from "../template/CardGeneration";
 import { escapeHtml } from "../template/TemplateRenderer";
 import { describeEngineCardAvailability, getEngineCardAvailability, isEngineCardAvailable } from "./EngineCardAvailability";
@@ -34,22 +34,6 @@ export const GENERATED_ENGINE_FIELD_IDS: ReadonlySet<string> = new Set([
 
 export function isGeneratedEngineField(notetype: FlashcardNotetype, fieldId: string): boolean {
     return notetype.kind === "engine" && GENERATED_ENGINE_FIELD_IDS.has(fieldId);
-}
-
-/* A small seeded generator (mulberry32). The seed names one showing of one card, so the
-question and the answer, drawn separately, get the same sentence. */
-export function createSeededRandom(seed: string): () => number {
-    let state = Math.floor(getSeededFraction(seed) * 4294967296) >>> 0;
-
-    return () => {
-        state = (state + 0x6d2b79f5) >>> 0;
-        let mixed = state;
-
-        mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
-        mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-
-        return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-    };
 }
 
 /* The variant groups a pattern actually responds to. A pattern with past tense built in has no

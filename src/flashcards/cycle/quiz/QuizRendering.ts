@@ -1,4 +1,4 @@
-import { getSeededFraction } from "../fsrs/SeededRandom";
+import { getSeededFraction } from "../../../lib/seededRandom";
 import { escapeHtml } from "../template/TemplateRenderer";
 import { normalizeTypedAnswer, parseBlankNotes, parseBlanks, parseChoiceList, replaceBlanks } from "./QuizFormat";
 import type { Blank, ChoiceItem } from "./QuizFormat";

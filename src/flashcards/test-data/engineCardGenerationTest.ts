@@ -3,12 +3,12 @@ import { createNewCard } from "../structure/FlashcardCard";
 import type { FlashcardDeck } from "../structure/FlashcardDeck";
 import type { FlashcardNote } from "../structure/FlashcardNote";
 import type { FlashcardNotetype } from "../structure/FlashcardNotetype";
+import { createSeededRandom } from "../../lib/seededRandom";
 import { answerCard } from "../cycle/scheduling/AnswerCard";
 import { createSchedulingContext } from "../cycle/scheduling/NextCardStates";
 import {
     buildEngineAvailabilityCheck,
     buildEngineReviewSnapshot,
-    createSeededRandom,
     describeVariants,
     generateEngineCardContent,
     getPatternVariantGroups,

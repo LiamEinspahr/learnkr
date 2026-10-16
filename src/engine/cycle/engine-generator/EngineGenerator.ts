@@ -36,7 +36,6 @@ export class EngineGenerator {
     private id: string;
     private notes: string;
     private orchestrator: EngineOrchestrator;
-    private random: () => number = Math.random;
     private renderer: EngineRenderer;
 
     constructor(
@@ -76,14 +75,16 @@ export class EngineGenerator {
     public generateFromStructure(
         structure: EngineStructure,
         alterationDefinitions?: EngineAlterationDefinition[],
-        activeProfileId?: string
+        activeProfileId?: string,
+        options: EngineGenerationOptions = {}
     ): EngineOutput | null {
         if (!structure.getIsEnabled()) {
             return null;
         }
 
+        const random = options.random ?? Math.random;
         const activeProfile = this.findActiveProfile(structure, activeProfileId);
-        const pattern = this.pickRandomEnabledPattern(structure.getPatterns(), activeProfile);
+        const pattern = this.pickRandomEnabledPattern(structure.getPatterns(), activeProfile, random);
 
         if (pattern === null) {
             return null;
@@ -94,7 +95,9 @@ export class EngineGenerator {
             structure.getMorphemes(),
             alterationDefinitions,
             {},
-            activeProfile
+            activeProfile,
+            options.pinnedVariants ?? {},
+            random
         );
     }
 
@@ -121,41 +124,36 @@ export class EngineGenerator {
             return null;
         }
 
-        /* The random source is swapped for this one generation and always put back, so a seeded
-        call can never leak its sequence into the next unseeded one. */
-        const random = options.random ?? Math.random;
-
-        this.random = random;
-        this.orchestrator.setRandom(random);
-
-        try {
-            return this.generateFromPattern(
-                pattern,
-                structure.getMorphemes(),
-                alterationDefinitions,
-                lockedSlotMorphemeIds,
-                this.findActiveProfile(structure, activeProfileId),
-                options.pinnedVariants ?? {}
-            );
-        } finally {
-            this.random = Math.random;
-            this.orchestrator.setRandom(Math.random);
-        }
+        return this.generateFromPattern(
+            pattern,
+            structure.getMorphemes(),
+            alterationDefinitions,
+            lockedSlotMorphemeIds,
+            this.findActiveProfile(structure, activeProfileId),
+            options.pinnedVariants ?? {},
+            options.random ?? Math.random
+        );
     }
 
+    /* The random source is passed down rather than stored, so a seeded generation owns its
+    sequence outright and nothing has to be put back afterwards. */
     private generateFromPattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
-        alterationDefinitions?: EngineAlterationDefinition[],
-        lockedSlotMorphemeIds: Record<string, string> = {},
-        activeProfile: EngineGenerationProfile | null = null,
-        pinnedVariants: EngineVariantSelection = {}
+        alterationDefinitions: EngineAlterationDefinition[] | undefined,
+        lockedSlotMorphemeIds: Record<string, string>,
+        activeProfile: EngineGenerationProfile | null,
+        pinnedVariants: EngineVariantSelection,
+        random: () => number
     ): EngineOutput {
         /* Rolled once, here, before anything resolves. Every consequence of the roll — which
         pronoun is admitted, which ending the verb takes, which English template is rendered —
         reads this one selection, so they cannot contradict each other the way 저는 … 해 would.
         Pinned values replace the roll for their groups only. */
-        const activeVariants = { ...rollVariants(activeProfile, this.pickRandomFrom), ...pinnedVariants };
+        const activeVariants = {
+            ...rollVariants(activeProfile, (items) => pickRandomFrom(items, random)),
+            ...pinnedVariants,
+        };
 
         const resolvedPattern = this.orchestrator.resolvePattern(
             pattern,
@@ -163,7 +161,8 @@ export class EngineGenerator {
             alterationDefinitions,
             lockedSlotMorphemeIds,
             activeProfile,
-            activeVariants
+            activeVariants,
+            random
         );
 
         const renderedPattern = this.renderer.renderPattern(
@@ -236,24 +235,26 @@ export class EngineGenerator {
     profile should produce a less apt sentence, not no sentence. */
     private pickRandomEnabledPattern(
         patterns: EnginePattern[],
-        activeProfile: EngineGenerationProfile | null = null
+        activeProfile: EngineGenerationProfile | null,
+        random: () => number
     ): EnginePattern | null {
         const enabledPatterns = patterns.filter((pattern) => pattern.getIsEnabled());
 
         if (activeProfile === null) {
-            return this.pickRandomFrom(enabledPatterns);
+            return pickRandomFrom(enabledPatterns, random);
         }
 
         const allowedPatterns = enabledPatterns.filter((pattern) =>
             doesProfileAllowPattern(activeProfile, pattern)
         );
 
-        return this.pickRandomFrom(
-            allowedPatterns.length > 0 ? allowedPatterns : enabledPatterns
+        return pickRandomFrom(
+            allowedPatterns.length > 0 ? allowedPatterns : enabledPatterns,
+            random
         );
     }
+}
 
-    private pickRandomFrom = <ItemType,>(items: ItemType[]): ItemType | null => {
-        return items[Math.floor(this.random() * items.length)] ?? null;
-    };
+function pickRandomFrom<ItemType>(items: ItemType[], random: () => number): ItemType | null {
+    return items[Math.floor(random() * items.length)] ?? null;
 }
