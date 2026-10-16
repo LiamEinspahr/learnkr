@@ -12,6 +12,7 @@ import { buildStudyQueue, getNextStudyCard } from "../../../../flashcards/cycle/
 import { createDefaultDeckConfig } from "../../../../flashcards/defaults/BuiltInFlashcardDefaults";
 import type { ReviewPageAction, ReviewPageState } from "../../reducer/ReviewPageState";
 import ReviewCard from "../review-card/ReviewCard";
+import type { ReviewAnswerDetails } from "../review-card/ReviewCard";
 import { extractMediaReferences } from "../../../../flashcards/anki/AnkiMediaReferences";
 import { getMediaUrls } from "../../../../services/mediaService";
 import NoteEditorDialog from "../../../../components/flashcard-editing/NoteEditorDialog";
@@ -136,7 +137,7 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
         }
     }
 
-    async function handleAnswer(rating: FlashcardRating, timeTakenMs: number) {
+    async function handleAnswer(rating: FlashcardRating, details: ReviewAnswerDetails) {
         const user = auth.currentUser;
         const card = next.card;
         const cardDeck = card ? state.decks.find((candidate) => candidate.id === card.deckId) : null;
@@ -147,7 +148,7 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
 
         const answeredAt = new Date();
         const context = createSchedulingContext(getDeckConfigFor(card.deckId), answeredAt, DEFAULT_ROLLOVER_HOUR);
-        const result = answerCard(card, rating, context, { timeTakenMs });
+        const result = answerCard(card, rating, context, details);
         const updatedDecks = recordAnswerInDecks(state.decks, cardDeck, card.state, getStudyDayStart(answeredAt, DEFAULT_ROLLOVER_HOUR));
         const previousDecks = state.decks.filter((candidate) => updatedDecks.some((updated) => updated.id === candidate.id));
 
@@ -266,7 +267,7 @@ export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardA
                 kind={next.kind}
                 note={note}
                 notetype={notetype}
-                onAnswer={(rating, timeTakenMs) => { handleAnswer(rating, timeTakenMs).catch(console.error); }}
+                onAnswer={(rating, details) => { handleAnswer(rating, details).catch(console.error); }}
                 isKeyboardPaused={isEditing}
                 onEdit={() => setIsEditing(true)}
                 onExit={onExit}

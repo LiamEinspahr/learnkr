@@ -7,6 +7,7 @@ import { ENGINE_FIELD_IDS } from "../../defaults/BuiltInFlashcardDefaults";
 import type { FlashcardCard } from "../../structure/FlashcardCard";
 import type { FlashcardNote } from "../../structure/FlashcardNote";
 import type { FlashcardNotetype, FlashcardTemplate } from "../../structure/FlashcardNotetype";
+import type { FlashcardEngineReviewSnapshot } from "../../structure/FlashcardReviewLogEntry";
 import { getSeededFraction } from "../fsrs/SeededRandom";
 import { getFieldsByName, getTemplateForCard } from "../template/CardGeneration";
 import { escapeHtml } from "../template/TemplateRenderer";
@@ -169,6 +170,24 @@ export function generateEngineCardContent(input: {
     }
 
     return { fieldsByName, output, status: "generated" };
+}
+
+/* What goes in the review log for one showing. The sentence is generated fresh each time and
+never stored anywhere else, so without this the history would record that a card was answered
+but not what it asked. Plain text, not the escaped HTML the card fields hold, and every rolled
+variant, not only the ones shown on the card. Null for a card that is not an engine card or had
+nothing to show. */
+export function buildEngineReviewSnapshot(content: EngineCardContent | null): FlashcardEngineReviewSnapshot | null {
+    if (content === null || content.status !== "generated") {
+        return null;
+    }
+
+    return {
+        activeVariants: { ...content.output.getActiveVariants() },
+        english: content.output.getEnglish(),
+        korean: content.output.getKorean(),
+        patternId: content.output.getPatternId(),
+    };
 }
 
 /* For the study queue: engine cards the engine cannot currently serve are held back (and counted

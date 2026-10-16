@@ -6,7 +6,7 @@ import type { CardFrameStores } from "../../../../components/card-frame/cardFram
 import type { FlashcardCard } from "../../../../flashcards/structure/FlashcardCard";
 import type { FlashcardNote } from "../../../../flashcards/structure/FlashcardNote";
 import type { FlashcardNotetype } from "../../../../flashcards/structure/FlashcardNotetype";
-import type { FlashcardRating } from "../../../../flashcards/structure/FlashcardReviewLogEntry";
+import type { FlashcardEngineReviewSnapshot, FlashcardRating } from "../../../../flashcards/structure/FlashcardReviewLogEntry";
 import { RATING_LABELS } from "../../../../flashcards/structure/FlashcardReviewLogEntry";
 import type { StudyQueueCounts } from "../../../../flashcards/cycle/queue/StudyQueue";
 import {
@@ -17,7 +17,7 @@ import {
     renderCard,
 } from "../../../../flashcards/cycle/template/TemplateRenderer";
 import { getQuizOrder, gradeCard } from "../../../../flashcards/cycle/quiz/QuizRendering";
-import { generateEngineCardContent } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
+import { buildEngineReviewSnapshot, generateEngineCardContent } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
 import type { EngineRuntime } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
 import type { QuizResponse } from "../../../../flashcards/cycle/quiz/QuizRendering";
 import { resolveMediaForDisplay } from "../../../../flashcards/anki/AnkiMediaReferences";
@@ -29,6 +29,13 @@ repetition), so "question or answer?" and the answer timer can never leak from t
 /* Time beyond this is not recorded, as in Anki: walking away mid-card should not teach FSRS that
 the card took ten minutes. */
 const MAXIMUM_ANSWER_MILLISECONDS = 60_000;
+
+/* Everything about one answer that only this showing knows. Both fields are required, so a new
+caller cannot quietly leave the engine sentence out of the review log. */
+export type ReviewAnswerDetails = {
+    engineSnapshot: FlashcardEngineReviewSnapshot | null;
+    timeTakenMs: number;
+};
 
 type ReviewCardProps = {
     canUndo: boolean;
@@ -45,7 +52,7 @@ type ReviewCardProps = {
     mediaUrls: Map<string, string>;
     note: FlashcardNote;
     notetype: FlashcardNotetype;
-    onAnswer: (rating: FlashcardRating, timeTakenMs: number) => void;
+    onAnswer: (rating: FlashcardRating, details: ReviewAnswerDetails) => void;
     onEdit: () => void;
     onExit: () => void;
     onStoresChange: (stores: CardFrameStores) => void;
@@ -156,7 +163,10 @@ export default function ReviewCard(props: ReviewCardProps) {
 
         /* No explicit stop for audio: answering unmounts this card, and removing its frame ends
         whatever it was playing. */
-        props.onAnswer(rating, Math.min(MAXIMUM_ANSWER_MILLISECONDS, Date.now() - shownAt));
+        props.onAnswer(rating, {
+            engineSnapshot: buildEngineReviewSnapshot(engineContent),
+            timeTakenMs: Math.min(MAXIMUM_ANSWER_MILLISECONDS, Date.now() - shownAt),
+        });
     }
 
     function replay() {

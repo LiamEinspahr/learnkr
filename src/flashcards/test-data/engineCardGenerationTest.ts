@@ -3,8 +3,11 @@ import { createNewCard } from "../structure/FlashcardCard";
 import type { FlashcardDeck } from "../structure/FlashcardDeck";
 import type { FlashcardNote } from "../structure/FlashcardNote";
 import type { FlashcardNotetype } from "../structure/FlashcardNotetype";
+import { answerCard } from "../cycle/scheduling/AnswerCard";
+import { createSchedulingContext } from "../cycle/scheduling/NextCardStates";
 import {
     buildEngineAvailabilityCheck,
+    buildEngineReviewSnapshot,
     createSeededRandom,
     describeVariants,
     generateEngineCardContent,
@@ -165,6 +168,22 @@ const withSecondType = addTemplate(engineType, "Past");
 
 check("new engine card type copies the first's back", withSecondType.templates[1].answerFormat, engineType.templates[0].answerFormat);
 check("…and front", withSecondType.templates[1].questionFormat, engineType.templates[0].questionFormat);
+printSection("Review log snapshot");
+
+if (content.status === "generated") {
+    const snapshot = buildEngineReviewSnapshot(content);
+    const answered = answerCard(card, 3, createSchedulingContext(createDefaultDeckConfigs()[0], now), { engineSnapshot: snapshot, timeTakenMs: 1000 });
+
+    check("snapshot holds the sentence as plain text", snapshot?.korean, content.output.getKorean());
+    check("snapshot holds the translation", snapshot?.english, content.output.getEnglish());
+    check("snapshot holds the pattern", snapshot?.patternId, pattern.getId());
+    check("snapshot holds every rolled variant", JSON.stringify(snapshot?.activeVariants), JSON.stringify(content.output.getActiveVariants()));
+    check("snapshot reaches the review log entry", answered.reviewLogEntry.engineSnapshot, snapshot);
+}
+
+check("unavailable content has no snapshot", buildEngineReviewSnapshot({ message: "x", status: "unavailable" }), null);
+check("a standard card has no snapshot", buildEngineReviewSnapshot(null), null);
+
 check("other note types keep Anki's empty back", addTemplate(notetypes.find((notetype) => notetype.id === "basic")!, "Card 2").templates[1].answerFormat, "{{FrontSide}}\n\n<hr id=answer>\n\n");
 
 printSection("Unavailable");
