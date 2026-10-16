@@ -6,6 +6,9 @@ import type { FlashcardNotetype } from "../../../../flashcards/structure/Flashca
 import { getTemplateIdsToGenerate } from "../../../../flashcards/cycle/template/CardGeneration";
 import { getClozeFieldNames } from "../../../../flashcards/cycle/template/TemplateParser";
 import { buildExampleQuizValue, getQuizFieldRoles } from "../../../../flashcards/cycle/quiz/QuizFields";
+import { VariantPicker } from "../../../../components/flashcard-editing/EngineInstructionsEditor";
+import { useEngineRuntime } from "../../../../components/flashcard-editing/useEngineRuntime";
+import type { EngineRuntime } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
 import {
     addTemplate,
     findUnknownFieldReferences,
@@ -29,9 +32,9 @@ type TemplatesTabProps = {
 type Section = "front" | "back" | "styling";
 
 /* Example content for previewing a notetype with no notes: each field shows its own name, a
-cloze field gets one deletion so the cloze card has something to hide, and a quiz field gets a
-small example list or blanks. */
-function buildPlaceholderNote(notetype: FlashcardNotetype): FlashcardNote {
+cloze field gets one deletion so the cloze card has something to hide, a quiz field gets a small
+example list or blanks, and an engine notetype generates from the first enabled pattern. */
+function buildPlaceholderNote(notetype: FlashcardNotetype, engine: EngineRuntime | null): FlashcardNote {
     const clozeFields = new Set(notetype.kind === "cloze" ? getClozeFieldNames(notetype.templates[0]?.questionFormat ?? "") : []);
     const quizRoles = getQuizFieldRoles(notetype);
     const fields: Record<string, string> = {};
@@ -44,7 +47,12 @@ function buildPlaceholderNote(notetype: FlashcardNotetype): FlashcardNote {
             : clozeFields.has(field.name) ? `{{c1::(${field.name})}}` : `(${field.name})`;
     }
 
-    return { createdAt: new Date(0), engineInstructions: null, fields, id: "placeholder", modifiedAt: new Date(0), notetypeId: notetype.id, tags: [] };
+    const firstPattern = engine?.structure.getPatterns().find((pattern) => pattern.getIsEnabled());
+    const engineInstructions = notetype.kind === "engine" && firstPattern
+        ? { generationProfileId: null, patternId: firstPattern.getId(), pinnedVariants: {} }
+        : null;
+
+    return { createdAt: new Date(0), engineInstructions, fields, id: "placeholder", modifiedAt: new Date(0), notetypeId: notetype.id, tags: [] };
 }
 
 /* Anki's Cards window: each card type's front and back template and the shared styling, edited
@@ -57,10 +65,12 @@ export default function TemplatesTab({ deckName, draft, onChange, sampleNote }: 
     const [renameText, setRenameText] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const isCloze = draft.kind === "cloze";
+    const isEngine = draft.kind === "engine";
+    const engine = useEngineRuntime(isEngine);
     const template = draft.templates.find((candidate) => candidate.id === selectedId) ?? draft.templates[0];
     const previewNote = useMemo(
-        () => (useExample || !sampleNote ? buildPlaceholderNote(draft) : { ...sampleNote, notetypeId: draft.id }),
-        [useExample, sampleNote, draft]
+        () => (useExample || !sampleNote ? buildPlaceholderNote(draft, engine.runtime) : { ...sampleNote, notetypeId: draft.id }),
+        [useExample, sampleNote, draft, engine.runtime]
     );
 
     if (!template) {
@@ -161,6 +171,24 @@ export default function TemplatesTab({ deckName, draft, onChange, sampleNote }: 
                 )}
             </div>
             {error && <p className={editingStyles.error}>{error}</p>}
+
+            {isEngine && (
+                <div className={editingStyles.stack}>
+                    <span className={editingStyles.label}>Variations this card type holds fixed</span>
+                    {engine.runtime ? (
+                        <VariantPicker
+                            groups={engine.runtime.structure.getVariantGroups()}
+                            selection={template.engineVariants ?? {}}
+                            onChange={(selection) => onChange(updateTemplate(draft, template.id, { engineVariants: Object.keys(selection).length > 0 ? selection : null }))}
+                        />
+                    ) : (
+                        <p className={editingStyles.hint}>{engine.error ?? "Loading the sentence engine…"}</p>
+                    )}
+                    <p className={editingStyles.hint}>
+                        Each card type is its own card with its own schedule, so a "Past" card type with tense fixed to past is reviewed separately from a "Present" one. These apply on top of each note's own fixed variations; a pattern that does not vary by a group (one with its tense built in, say) ignores it.
+                    </p>
+                </div>
+            )}
 
             <div className={styles.layout}>
                 <div className={editingStyles.stack}>

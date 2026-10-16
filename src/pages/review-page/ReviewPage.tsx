@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import ConfirmDialogProvider from "../../components/confirm-dialog/ConfirmDialogProvider";
 import { useNavigate, useParams } from "react-router-dom";
 import { auth } from "../../lib/firebase";
@@ -11,6 +11,8 @@ import ExportAnkiDialog from "./ui/anki-dialogs/ExportAnkiDialog";
 import NoteEditorDialog from "../../components/flashcard-editing/NoteEditorDialog";
 import CreateDeckDialog from "./ui/deck-dialogs/CreateDeckDialog";
 import DeckSettingsDialog from "./ui/deck-dialogs/DeckSettingsDialog";
+import { useEngineRuntime } from "../../components/flashcard-editing/useEngineRuntime";
+import { buildEngineAvailabilityCheck } from "../../flashcards/cycle/engine/EngineCardGeneration";
 import type { FlashcardCollection } from "../../services/flashcardService";
 import styles from "./ReviewPage.module.css";
 
@@ -39,6 +41,18 @@ function ReviewPageContent() {
     const [collection, setCollection] = useState<FlashcardCollection | null>(null);
     /* Bumped after an import or a note edit, so the page picks up the session copy again (no reads). */
     const [reloadToken, setReloadToken] = useState(0);
+
+    /* The sentence engine is loaded only when there are engine cards. Until it arrives they are
+    held back like any card the engine cannot serve. */
+    const hasEngineCards = useMemo(
+        () => state.cards.some((card) => state.notetypesById.get(card.notetypeId)?.kind === "engine"),
+        [state.cards, state.notetypesById]
+    );
+    const engine = useEngineRuntime(hasEngineCards);
+    const isCardAvailable = useMemo(
+        () => buildEngineAvailabilityCheck({ notesById: state.notesById, notetypesById: state.notetypesById, runtime: engine.runtime }),
+        [state.notesById, state.notetypesById, engine.runtime]
+    );
 
     useEffect(() => {
         const user = auth.currentUser;
@@ -80,6 +94,7 @@ function ReviewPageContent() {
 
                 {state.loading && <p className={styles.status}>Loading...</p>}
                 {state.error && <p className={styles.error}>{state.error}</p>}
+                {engine.error && <p className={styles.error}>{engine.error}</p>}
 
                 {!state.loading && !state.error && !deckId && (
                     <div className={styles.toolbar}>
@@ -136,6 +151,7 @@ function ReviewPageContent() {
                         cards={state.cards}
                         deckConfigs={state.deckConfigs}
                         decks={state.decks}
+                        isCardAvailable={isCardAvailable}
                         onOptions={setSettingsDeckId}
                         onStudy={(id) => navigate(`/review/${encodeURIComponent(id)}`)}
                     />
@@ -145,6 +161,8 @@ function ReviewPageContent() {
                     <ReviewSession
                         deckId={deckId}
                         dispatch={dispatch}
+                        engineRuntime={engine.runtime}
+                        isCardAvailable={isCardAvailable}
                         onCollectionChanged={() => setReloadToken((token) => token + 1)}
                         onExit={() => navigate("/review")}
                         state={state}

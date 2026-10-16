@@ -144,6 +144,14 @@ export function setCardsSuspended(cards: FlashcardCard[], isSuspended: boolean, 
 
 /* What the browser shows for a note in its first column. */
 export function getNoteSortText(note: FlashcardNote, notetype: FlashcardNotetype | undefined): string {
+    /* Engine notes have no stored sentence; the pattern (and what it holds fixed) names them. */
+    if (notetype?.kind === "engine") {
+        const instructions = note.engineInstructions;
+        const pinned = Object.values(instructions?.pinnedVariants ?? {}).join(" · ");
+
+        return instructions ? `${instructions.patternId}${pinned ? ` (${pinned})` : ""}` : "(no pattern)";
+    }
+
     const fieldId = notetype?.sortFieldId || notetype?.fields[0]?.id;
     const value = fieldId ? note.fields[fieldId] ?? "" : Object.values(note.fields)[0] ?? "";
 

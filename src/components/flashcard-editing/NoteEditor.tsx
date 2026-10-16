@@ -22,6 +22,10 @@ import type { FlashcardDeck } from "../../flashcards/structure/FlashcardDeck";
 import type { FlashcardNote } from "../../flashcards/structure/FlashcardNote";
 import type { FlashcardNotetype } from "../../flashcards/structure/FlashcardNotetype";
 import BlankNotesEditor from "./BlankNotesEditor";
+import EngineInstructionsEditor from "./EngineInstructionsEditor";
+import { useEngineRuntime } from "./useEngineRuntime";
+import { isGeneratedEngineField } from "../../flashcards/cycle/engine/EngineCardGeneration";
+import type { EngineCardInstructions } from "../../flashcards/structure/FlashcardNote";
 import CardPreview from "./CardPreview";
 import ChoiceListEditor from "./ChoiceListEditor";
 import FieldEditor from "./FieldEditor";
@@ -88,8 +92,14 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
     const [addCount, setAddCount] = useState(0);
     const [newDeckName, setNewDeckName] = useState<string | null>(null);
     const [preview, setPreview] = useState<{ side: "question" | "answer"; templateId: string | null } | null>(null);
+    /* Engine notes store a pattern and fixed variations instead of the generated fields. */
+    const isEngine = notetype?.kind === "engine";
+    const engine = useEngineRuntime(isEngine);
+    const [engineInstructions, setEngineInstructions] = useState<EngineCardInstructions | null>(note?.engineInstructions ?? null);
 
-    const isDirty = tagsText !== initialTags || Object.keys(values).some((id) => (values[id] ?? "") !== (initialValues[id] ?? ""));
+    const isDirty = tagsText !== initialTags
+        || Object.keys(values).some((id) => (values[id] ?? "") !== (initialValues[id] ?? ""))
+        || (isEngine && JSON.stringify(engineInstructions) !== JSON.stringify(note?.engineInstructions ?? null));
 
     useEffect(() => {
         onDirtyChange?.(isDirty);
@@ -133,6 +143,7 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
 
     const draftNote: FlashcardNote = {
         ...(note ?? { createdAt: new Date(0), engineInstructions: null, id: "preview", modifiedAt: new Date(0), tags: [] }),
+        engineInstructions: isEngine ? engineInstructions : note?.engineInstructions ?? null,
         fields: values,
         notetypeId: notetype.id,
         tags: parseTags(tagsText),
@@ -203,6 +214,11 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
             return;
         }
 
+        if (isEngine && !engineInstructions?.patternId) {
+            setError("Choose a pattern for the sentence engine to generate from.");
+            return;
+        }
+
         const quizProblems = validateQuizValues(notetype, values);
 
         if (quizProblems.length > 0) {
@@ -216,7 +232,7 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
             Object.entries(values).map(([id, value]) => [id, value === initialValues[id] ? value : toStoredHtml(value, urlsByName ?? new Map())])
         );
         const now = new Date();
-        const saved = buildEditedNote({
+        const edited = buildEditedNote({
             existing: note,
             notetype,
             now,
@@ -224,6 +240,7 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
             takenNoteIds: collection.notes.map((candidate) => candidate.id),
             values: storedValues,
         });
+        const saved: FlashcardNote = isEngine ? { ...edited, engineInstructions } : edited;
         const plan = planNoteSave({ cards: collection.cards, deckId, note: saved, notetype, now });
 
         if (plan.wouldHaveNoCards) {
@@ -362,7 +379,10 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
                 <p className={styles.hint}>Loading…</p>
             ) : (
                 <div key={addCount} className={styles.stack}>
-                    {notetype.fields.map((field, index) => {
+                    {isEngine && (
+                        <EngineInstructionsEditor error={engine.error} instructions={engineInstructions} onChange={(next) => { setEngineInstructions(next); setError(null); }} runtime={engine.runtime} />
+                    )}
+                    {notetype.fields.filter((field) => !isGeneratedEngineField(notetype, field.id)).map((field, index) => {
                         const key = `${notetype.id}:${field.id}`;
                         const role = quizRoles.get(field.id);
                         const onChange = (value: string) => setValues((current) => ({ ...current, [field.id]: value }));

@@ -11,11 +11,14 @@ import { RATING_LABELS } from "../../../../flashcards/structure/FlashcardReviewL
 import type { StudyQueueCounts } from "../../../../flashcards/cycle/queue/StudyQueue";
 import {
     compareTypedAnswer,
+    escapeHtml,
     getTypeAnswerExpected,
     isTypedAnswerCorrect,
     renderCard,
 } from "../../../../flashcards/cycle/template/TemplateRenderer";
 import { getQuizOrder, gradeCard } from "../../../../flashcards/cycle/quiz/QuizRendering";
+import { generateEngineCardContent } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
+import type { EngineRuntime } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
 import type { QuizResponse } from "../../../../flashcards/cycle/quiz/QuizRendering";
 import { resolveMediaForDisplay } from "../../../../flashcards/anki/AnkiMediaReferences";
 import styles from "./ReviewCard.module.css";
@@ -32,6 +35,7 @@ type ReviewCardProps = {
     card: FlashcardCard;
     counts: StudyQueueCounts;
     deckName: string;
+    engineRuntime: EngineRuntime | null;
     intervalLabels: Record<FlashcardRating, string>;
     isSaving: boolean;
     /* True while a dialog (the note editor) is open over the card, so its keys are not shortcuts. */
@@ -59,10 +63,23 @@ export default function ReviewCard(props: ReviewCardProps) {
     const [quizResponses, setQuizResponses] = useState<Record<number, QuizResponse>>({});
     const [isTypedCorrect, setIsTypedCorrect] = useState<boolean | null>(null);
     const [shownAt] = useState(() => Date.now());
+    /* An engine card's sentence is generated once per showing, from a seed naming this showing,
+    so the answer side shows the sentence the question asked about. */
+    const [engineContent] = useState(() =>
+        notetype.kind === "engine" && props.engineRuntime
+            ? generateEngineCardContent({ card, note, notetype, runtime: props.engineRuntime, seed: `${card.id}:${card.reps}:${shownAt}` })
+            : null
+    );
 
     const { mediaUrls } = props;
     const rendered = useMemo(() => {
-        const sides = renderCard({ card, deckName, note, notetype });
+        if (engineContent?.status === "unavailable") {
+            const message = `<div class="anki-template-error">${escapeHtml(engineContent.message)}</div>`;
+
+            return { answer: message, css: notetype.css, question: message, quizzes: [], typeAnswerField: null };
+        }
+
+        const sides = renderCard({ card, deckName, fieldsByName: engineContent?.fieldsByName, note, notetype });
 
         /* Fields keep bare filenames (the Anki form); only the displayed copy points at Storage. */
         return {
@@ -71,7 +88,7 @@ export default function ReviewCard(props: ReviewCardProps) {
             question: resolveMediaForDisplay(sides.question, mediaUrls),
             quizzes: sides.quizzes.map((quiz) => ({ ...quiz, value: resolveMediaForDisplay(quiz.value, mediaUrls) })),
         };
-    }, [card, deckName, note, notetype, mediaUrls]);
+    }, [card, deckName, note, notetype, mediaUrls, engineContent]);
     /* Choices are shuffled per showing; the seed keeps the answer side in the question's order. */
     const quizOrders = useMemo(
         () => rendered.quizzes.map((quiz) => getQuizOrder(quiz, `${card.id}:${card.reps}:${shownAt}`)),

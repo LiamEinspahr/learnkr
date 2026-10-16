@@ -16,11 +16,16 @@ import { extractMediaReferences } from "../../../../flashcards/anki/AnkiMediaRef
 import { getMediaUrls } from "../../../../services/mediaService";
 import NoteEditorDialog from "../../../../components/flashcard-editing/NoteEditorDialog";
 import type { FlashcardCollection } from "../../../../services/flashcardService";
+import type { FlashcardCard } from "../../../../flashcards/structure/FlashcardCard";
+import type { EngineRuntime } from "../../../../flashcards/cycle/engine/EngineCardGeneration";
 import styles from "./ReviewSession.module.css";
 
 type ReviewSessionProps = {
     deckId: string;
     dispatch: Dispatch<ReviewPageAction>;
+    /* The sentence engine, once loaded; engine cards are only served when it is. */
+    engineRuntime: EngineRuntime | null;
+    isCardAvailable: (card: FlashcardCard) => boolean;
     /* After the current note was edited, so the page reloads the session copy. */
     onCollectionChanged: () => void;
     onExit: () => void;
@@ -41,7 +46,7 @@ function loadLocalStore(): Record<string, string> {
 without the user having to do anything. */
 const CLOCK_TICK_MILLISECONDS = 15_000;
 
-export default function ReviewSession({ deckId, dispatch, onCollectionChanged, onExit, state }: ReviewSessionProps) {
+export default function ReviewSession({ deckId, dispatch, engineRuntime, isCardAvailable, onCollectionChanged, onExit, state }: ReviewSessionProps) {
     const [now, setNow] = useState(() => new Date());
     const [isSaving, setIsSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
@@ -68,8 +73,8 @@ export default function ReviewSession({ deckId, dispatch, onCollectionChanged, o
 
     const deck = state.decks.find((candidate) => candidate.id === deckId) ?? null;
     const queue = useMemo(
-        () => buildStudyQueue({ cards: state.cards, deckConfigs: state.deckConfigs, decks: state.decks, now, rootDeckId: deckId }),
-        [state.cards, state.deckConfigs, state.decks, now, deckId]
+        () => buildStudyQueue({ cards: state.cards, deckConfigs: state.deckConfigs, decks: state.decks, isCardAvailable, now, rootDeckId: deckId }),
+        [state.cards, state.deckConfigs, state.decks, isCardAvailable, now, deckId]
     );
     const next = getNextStudyCard(queue, now);
     /* The note's modification time is part of the key, so editing the current card's note (which can
@@ -255,6 +260,7 @@ export default function ReviewSession({ deckId, dispatch, onCollectionChanged, o
                 card={card}
                 counts={queue.counts}
                 deckName={cardDeck?.name ?? deck.name}
+                engineRuntime={engineRuntime}
                 intervalLabels={intervalLabels}
                 isSaving={isSaving}
                 kind={next.kind}

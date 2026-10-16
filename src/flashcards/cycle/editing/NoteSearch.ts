@@ -109,7 +109,8 @@ function getPlainFields(note: FlashcardNote, cache: Map<string, string[]>): stri
     let plain = cache.get(note.id);
 
     if (!plain) {
-        plain = Object.values(note.fields).map((value) => normalize(stripHtml(value)));
+        /* An engine note's text is generated, so its pattern id is what a search can find. */
+        plain = [...Object.values(note.fields), note.engineInstructions?.patternId ?? ""].map((value) => normalize(stripHtml(value)));
         cache.set(note.id, plain);
     }
 

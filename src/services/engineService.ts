@@ -14,6 +14,8 @@ import { EnginePatternTemplate, type EnginePatternTemplateSlot } from "../engine
 import { EngineVariationControl, type EngineHideMode } from "../engine/structure/engine-variation-control/EngineVariationControl";
 import type { EngineVariantOptions } from "../engine/structure/engine-variant/EngineVariant";
 import { createDefaultVariationControl } from "../engine/structure/EngineStructure";
+import { buildEngineRuntime } from "../flashcards/cycle/engine/EngineRuntimeBuilder";
+import type { EngineRuntime } from "../flashcards/cycle/engine/EngineCardGeneration";
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
 import type { EngineSlotInput } from "../engine/structure/engine-slot/EngineSlotFields";
 import { db } from "../lib/firebase";
@@ -176,10 +178,34 @@ export async function fetchEngineConfig(userId: string): Promise<EngineConfigPay
 }
 
 export async function saveEngineConfig(userId: string, config: EngineConfigPayload) {
+    runtimeCache = null;
+
     await setDoc(engineConfigDoc(userId), removeUndefinedValues({
         ...serializeEngineConfig(config),
         updatedAt: new Date(),
     }));
+}
+
+/* ---------------- runtime for flashcards ---------------- */
+
+let runtimeCache: { promise: Promise<EngineRuntime>; userId: string } | null = null;
+
+/* The engine as the Engine page would generate with it, for engine flashcards (see
+EngineRuntimeBuilder for the fallbacks). Loaded once per visit — one document read — and dropped
+whenever the Engine page saves, so edits there reach the next card shown. */
+export function loadEngineRuntime(userId: string): Promise<EngineRuntime> {
+    if (runtimeCache?.userId !== userId) {
+        const promise = fetchEngineConfig(userId).then((saved) => buildEngineRuntime(saved));
+
+        promise.catch(() => {
+            if (runtimeCache?.promise === promise) {
+                runtimeCache = null;
+            }
+        });
+        runtimeCache = { promise, userId };
+    }
+
+    return runtimeCache.promise;
 }
 
 /* Exported so Import/Export reads and writes the exact shape Firestore holds, rather than a

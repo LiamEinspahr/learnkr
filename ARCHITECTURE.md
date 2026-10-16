@@ -623,7 +623,7 @@ backend wrote into a real review log. `fsrsTest.ts` asserts those same stored va
   a button is exactly what pressing it gives. (Rust's RNG is not replicated; only the property is.)
 - No load balancer yet; it needs per-day due counts and arrives with the review screen.
 
-### 10.3 Engine cards — the clear state
+### 10.3 Engine cards — `cycle/engine/`, built-in **Sentence Pattern** note type
 
 An engine note stores **instructions** (`patternId`, optional `generationProfileId`,
 `pinnedVariants`), never a sentence; each template may pin further variants and becomes its own
@@ -639,6 +639,33 @@ simply overdue, which FSRS already handles through elapsed time.
 
 Engine notetypes are excluded from Anki export (`isNotetypeExportable`): real Anki cannot run the
 engine, and a frozen sentence would misrepresent the card.
+
+- **Generation** (`EngineCardGeneration`): each showing calls `EngineGenerator.generateFromPatternId`
+  with the note's pattern and profile, the note's fixed variations with the card type's on top, and a
+  seeded random source (seed = card id + reps + when it was shown), so the question and answer show
+  the same sentence and the next showing gets a new one. The output fills the generated fields by id
+  (`korean`, `english`, `pattern`, `variants`; anything else, like Notes, is stored and typed in) and
+  goes through the ordinary renderer and card frame. Nothing generated is saved.
+- **Engine changes** (small): the generator and orchestrator take an injected random source
+  (`EngineGenerationOptions.random`, restored after the call) and `pinnedVariants`, which replace the
+  roll for their groups only. Unseeded generation on the Engine page is unchanged.
+- **Which variations a pattern responds to** (`getPatternVariantGroups`) is found by asking the
+  engine: the pattern is generated with each value of a group under the same seeds, and a group whose
+  values ever change the sentence counts. Static analysis would miss speech level, which the shipped
+  config expresses by word choice (저/나) rather than tagged endings. Only those groups are offered in
+  the editor, passed to generation, or named in the Variants field, so a pattern with its tense built
+  in is never labelled with a tense it did not use. Cached per pattern per loaded config.
+- **Runtime** (`services/engineService.ts` `loadEngineRuntime`, `EngineRuntimeBuilder`): the saved
+  Engine config with the Engine page's own fallbacks, one document read per visit, dropped whenever
+  the Engine page saves. Loaded only on pages that show engine cards; until it arrives, engine cards
+  are held back like unavailable ones.
+- **Queue**: `buildEngineAvailabilityCheck` feeds `isCardAvailable` to the deck list and the session,
+  so a card the engine cannot serve shows as "need attention" instead of a blank card.
+- **Editing**: the Add window shows Pattern, Generation profile and Fixed variations (only the groups
+  the chosen pattern varies) instead of the generated fields; the preview generates a real sentence
+  (Another sentence re-rolls). In the note type manager each engine card type can fix variations of
+  its own, and a new engine card type copies the first one's layout. The browser lists engine notes
+  by pattern, and plain-text search matches the pattern id.
 
 ### 10.4 Vocabulary
 
@@ -675,8 +702,7 @@ becomes a new card. The old collection is left in place as a backup.
 - Shortcuts: Space/Enter show answer or the suggested rating (Good, or Again after a wrong quiz
   answer), 1–4 rate (1–9 pick a choice on a quiz question), R replay, E edit the note, Z or Ctrl+Z
   undo, Esc back to decks.
-- Not yet: burying siblings, and the engine availability resolver is supported by the queue but not
-  yet wired (no engine cards exist until step 5).
+- Not yet: burying siblings.
 - Deliberately out of scope: math rendering. Anki's MathJax/LaTeX markup is shown as plain text.
 
 ### 10.6 Anki import / export and media — `src/flashcards/anki/`, `services/ankiPackageService.ts`
@@ -790,7 +816,7 @@ optional explanation, and every type has an optional card-wide **Explanation** f
 ### 10.9 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing, quiz, organizing
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing, quiz, organizing, engine-cards
 npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 

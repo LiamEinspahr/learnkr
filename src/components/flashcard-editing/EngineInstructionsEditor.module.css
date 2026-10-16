@@ -1,0 +1,26 @@
+.box {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.template {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.variant {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}

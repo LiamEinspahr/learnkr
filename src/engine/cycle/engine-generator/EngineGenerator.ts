@@ -15,7 +15,16 @@ import {
     SPEECH_LEVEL_GROUP,
     TENSE_GROUP,
     type EngineVariantOptions,
+    type EngineVariantSelection,
 } from "../../structure/engine-variant/EngineVariant";
+
+/* For callers that need more than a fresh random sentence. */
+export type EngineGenerationOptions = {
+    /* Values forced on variant groups, e.g. { tense: "past" }. The rest are rolled as usual. */
+    pinnedVariants?: EngineVariantSelection;
+    /* Replaces Math.random for this generation, so the same seed gives the same sentence. */
+    random?: () => number;
+};
 
 /* The axes a generation rolls when no profile was chosen. Only these two: every pattern
 enumerates its endings across them, whereas construction and honorific are baked into each
@@ -27,6 +36,7 @@ export class EngineGenerator {
     private id: string;
     private notes: string;
     private orchestrator: EngineOrchestrator;
+    private random: () => number = Math.random;
     private renderer: EngineRenderer;
 
     constructor(
@@ -96,7 +106,8 @@ export class EngineGenerator {
         patternId: string,
         alterationDefinitions?: EngineAlterationDefinition[],
         lockedSlotMorphemeIds: Record<string, string> = {},
-        activeProfileId?: string
+        activeProfileId?: string,
+        options: EngineGenerationOptions = {}
     ): EngineOutput | null {
         if (!structure.getIsEnabled()) {
             return null;
@@ -110,13 +121,26 @@ export class EngineGenerator {
             return null;
         }
 
-        return this.generateFromPattern(
-            pattern,
-            structure.getMorphemes(),
-            alterationDefinitions,
-            lockedSlotMorphemeIds,
-            this.findActiveProfile(structure, activeProfileId)
-        );
+        /* The random source is swapped for this one generation and always put back, so a seeded
+        call can never leak its sequence into the next unseeded one. */
+        const random = options.random ?? Math.random;
+
+        this.random = random;
+        this.orchestrator.setRandom(random);
+
+        try {
+            return this.generateFromPattern(
+                pattern,
+                structure.getMorphemes(),
+                alterationDefinitions,
+                lockedSlotMorphemeIds,
+                this.findActiveProfile(structure, activeProfileId),
+                options.pinnedVariants ?? {}
+            );
+        } finally {
+            this.random = Math.random;
+            this.orchestrator.setRandom(Math.random);
+        }
     }
 
     private generateFromPattern(
@@ -124,12 +148,14 @@ export class EngineGenerator {
         morphemes: EngineMorpheme[],
         alterationDefinitions?: EngineAlterationDefinition[],
         lockedSlotMorphemeIds: Record<string, string> = {},
-        activeProfile: EngineGenerationProfile | null = null
+        activeProfile: EngineGenerationProfile | null = null,
+        pinnedVariants: EngineVariantSelection = {}
     ): EngineOutput {
         /* Rolled once, here, before anything resolves. Every consequence of the roll — which
         pronoun is admitted, which ending the verb takes, which English template is rendered —
-        reads this one selection, so they cannot contradict each other the way 저는 … 해 would. */
-        const activeVariants = rollVariants(activeProfile, this.pickRandomFrom);
+        reads this one selection, so they cannot contradict each other the way 저는 … 해 would.
+        Pinned values replace the roll for their groups only. */
+        const activeVariants = { ...rollVariants(activeProfile, this.pickRandomFrom), ...pinnedVariants };
 
         const resolvedPattern = this.orchestrator.resolvePattern(
             pattern,
@@ -228,6 +254,6 @@ export class EngineGenerator {
     }
 
     private pickRandomFrom = <ItemType,>(items: ItemType[]): ItemType | null => {
-        return items[Math.floor(Math.random() * items.length)] ?? null;
+        return items[Math.floor(this.random() * items.length)] ?? null;
     };
 }

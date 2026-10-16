@@ -220,14 +220,18 @@ export function moveItem<T>(items: T[], index: number, offset: -1 | 1): T[] {
     return copy;
 }
 
+/* A new card type starts as {{FirstField}} on the front with an empty back, as in Anki. An engine
+notetype's new card type copies the first one instead: what usually differs between its card types
+is the variations they fix, not the layout. */
 export function addTemplate(notetype: FlashcardNotetype, name: string): FlashcardNotetype {
     const firstField = notetype.fields[0]?.name ?? "Front";
+    const model = notetype.kind === "engine" ? notetype.templates[0] : undefined;
     const template: FlashcardTemplate = {
-        answerFormat: `{{FrontSide}}\n\n<hr id=answer>\n\n`,
+        answerFormat: model?.answerFormat ?? `{{FrontSide}}\n\n<hr id=answer>\n\n`,
         engineVariants: null,
         id: createEditingId("t", notetype.templates.map((candidate) => candidate.id)),
         name: name.trim(),
-        questionFormat: `{{${firstField}}}`,
+        questionFormat: model?.questionFormat ?? `{{${firstField}}}`,
     };
 
     return { ...notetype, templates: [...notetype.templates, template] };

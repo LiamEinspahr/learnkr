@@ -10,6 +10,8 @@ type DeckListProps = {
     cards: FlashcardCard[];
     deckConfigs: FlashcardDeckConfig[];
     decks: FlashcardDeck[];
+    /* False for engine cards the sentence engine cannot currently serve. */
+    isCardAvailable: (card: FlashcardCard) => boolean;
     /* Opens the deck's settings: rename, description, options, delete. */
     onOptions: (deckId: string) => void;
     onStudy: (deckId: string) => void;
@@ -18,7 +20,7 @@ type DeckListProps = {
 /* Every deck with what is waiting in it today. Counts come from the same queue builder the review
 session uses, so the number shown is the number of cards a session will actually serve — limits
 included. */
-export default function DeckList({ cards, deckConfigs, decks, onOptions, onStudy }: DeckListProps) {
+export default function DeckList({ cards, deckConfigs, decks, isCardAvailable, onOptions, onStudy }: DeckListProps) {
     const now = new Date();
     const tree = buildDeckTree(decks);
     const totalCardsByDeck = new Map<string, number>();
@@ -33,7 +35,7 @@ export default function DeckList({ cards, deckConfigs, decks, onOptions, onStudy
     );
 
     function renderRow(node: DeckTreeNode): ReactNode[] {
-        const queue = buildStudyQueue({ cards, deckConfigs, decks, now, rootDeckId: node.deck.id });
+        const queue = buildStudyQueue({ cards, deckConfigs, decks, isCardAvailable, now, rootDeckId: node.deck.id });
         const { counts } = queue;
         const total = counts.new + counts.learning + counts.review;
         const count = (value: number, className: string) => (

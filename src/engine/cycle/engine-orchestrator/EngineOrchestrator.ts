@@ -43,6 +43,9 @@ type SlotResolutionContext = {
 export class EngineOrchestrator {
     private id: string;
     private notes: string;
+    /* The source of every random draw. Math.random unless a caller needs a generation it can
+    repeat — a flashcard draws its sentence from a seed so both sides show the same one. */
+    private random: () => number = Math.random;
 
     constructor(id: string, notes: string) {
         this.id = id;
@@ -52,6 +55,10 @@ export class EngineOrchestrator {
     /*Main orchestration method. It will read the pattern’s slots, 
     decide which optional slots are included, pick morphemes for each 
     included slot, and return the resolved values needed by*/
+    public setRandom(random: () => number): void {
+        this.random = random;
+    }
+
     public resolvePattern(
         pattern: EnginePattern,
         morphemes: EngineMorpheme[],
@@ -379,7 +386,7 @@ export class EngineOrchestrator {
             return true;
         }
 
-        return Math.random() < slot.getChanceToInclude();
+        return this.random() < slot.getChanceToInclude();
     }
 
     private shouldSlotNeedAlteration(
@@ -515,7 +522,7 @@ export class EngineOrchestrator {
     private pickRandomFrom<ItemType>(
         items: ItemType[]
     ): ItemType | null {
-        return items[Math.floor(Math.random() * items.length)] ?? null;
+        return items[Math.floor(this.random() * items.length)] ?? null;
     }
 
     /* Returns the morpheme a slot has been pinned to for this generation, or null when the
