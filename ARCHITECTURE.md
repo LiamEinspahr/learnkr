@@ -123,12 +123,14 @@ users/{uid}/notes/{noteId}
 users/{uid}/dailyNotes/{noteId}
 users/{uid}/categories/{categoryId}
 users/{uid}/resourceCategories/{categoryId}
-users/{uid}/engineConfig/current      ← the entire engine config as ONE document
+users/{uid}/engineConfig/current                  ← the engine config, minus patterns
+users/{uid}/engineConfig/current/patterns/{id}    ← one document per pattern, with its list position
 ```
 
-`engineConfig/current` is a deliberate choice: patterns, morphemes, alteration rules, profiles,
-templates and config lists are edited together and must stay consistent, so they are written as
-a single atomic document rather than a collection.
+The engine config is edited as a whole and must stay consistent, so a save writes it in one
+batch (atomic below 450 writes, which an ordinary save never approaches). Patterns were split out
+because Firestore caps every document at 1 MiB on every plan, and they had grown to over half of
+it; see §4.8.
 
 ### Service layer contract
 
@@ -385,9 +387,21 @@ because these are the fiddliest rules in the project and needed to be directly t
 
 ### 4.8 Persistence and migration — `engineService.ts`
 
-`fetchEngineConfig(uid)` / `saveEngineConfig(uid, payload)` read and write the single
-`engineConfig/current` document, with explicit serialize/deserialize per type and a final
-`removeUndefinedValues` pass (Firestore rejects `undefined`).
+`fetchEngineConfig(uid)` / `saveEngineConfig(uid, payload)` read and write the
+`engineConfig/current` document and its `patterns` subcollection, with explicit
+serialize/deserialize per type and a final `removeUndefinedValues` pass (Firestore rejects
+`undefined`). Import/Export files keep patterns inline; only Firestore splits them.
+
+- **Only changed patterns are written.** The service remembers each pattern document as of the
+  last save or read (key-sorted JSON), writes the ones that differ and deletes the ones removed.
+  Saves are queued, so overlapping autosaves each compare against what the previous one wrote.
+- **A save is refused before anything is written** when two patterns share an id (they would
+  collapse into one document) or when any document would exceed 1 MiB. Sizes are counted with
+  Firestore's own storage rules (`firestoreDocumentSize.ts`), not JSON length; the Engine page
+  shows them and warns from 80%. `npm run engine:test:storage` (under `firebase emulators:exec`)
+  checks that count against the emulator's own limit.
+- **A config written before the split** has its patterns in the main document's own list. It is
+  read from there while the subcollection is empty, and its first save moves them out.
 
 Slots and morphemes serialize via `toFields()` — **their stored shape is their own field bag**,
 so adding a field needs no edit in the service.

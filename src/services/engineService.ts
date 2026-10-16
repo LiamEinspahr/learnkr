@@ -1,4 +1,5 @@
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, writeBatch } from "firebase/firestore";
+import type { DocumentReference } from "firebase/firestore";
 import type { EngineAlterationDefinition } from "../engine/structure/engine-alteration-definition/EngineAlterationDefinition";
 import { EngineMorpheme } from "../engine/structure/engine-morpheme/EngineMorpheme";
 import type { EngineMorphemeInput } from "../engine/structure/engine-morpheme/EngineMorphemeFields";
@@ -19,6 +20,7 @@ import type { EngineRuntime } from "../flashcards/cycle/engine/EngineCardGenerat
 import { EngineSlot } from "../engine/structure/engine-slot/EngineSlot";
 import type { EngineSlotInput } from "../engine/structure/engine-slot/EngineSlotFields";
 import { db } from "../lib/firebase";
+import { FIRESTORE_MAXIMUM_DOCUMENT_BYTES, getFirestoreDocumentSize } from "./firestoreDocumentSize";
 import { normalizeFirestoreDates } from "./firestoreUtils";
 
 export type EngineConfigListMap = Record<string, string[]>;
@@ -161,29 +163,263 @@ type EngineSlotData = EngineSlotInput;
 hand-entered batchim are part of that type, migrated by EngineMorpheme on the way in. */
 type EngineMorphemeData = EngineMorphemeInput;
 
+/* ---------------- storage layout ----------------
+
+users/{uid}/engineConfig/current                    every section except patterns
+users/{uid}/engineConfig/current/patterns/{id}      one pattern each, with its list position
+
+Firestore caps a document at 1 MiB on every plan, and the patterns alone grew past half of that.
+Split out, each pattern document is a few KB, and an edit rewrites only the patterns it changed.
+
+A config written before the split keeps its patterns in the main document's own list. It loads
+from that list while the subcollection is empty; its first save moves them out, and because the
+main document is replaced whole, the old list goes with it. */
+
+const ENGINE_CONFIG_PATH = ["engineConfig", "current"] as const;
+
 function engineConfigDoc(userId: string) {
-    return doc(db, "users", userId, "engineConfig", "current");
+    return doc(db, "users", userId, ...ENGINE_CONFIG_PATH);
+}
+
+function enginePatternsCollection(userId: string) {
+    return collection(db, "users", userId, ...ENGINE_CONFIG_PATH, "patterns");
+}
+
+/* A pattern id containing "/" would otherwise start a new path segment. */
+function toPatternDocumentId(patternId: string): string {
+    return encodeURIComponent(patternId);
+}
+
+function enginePatternDoc(userId: string, patternId: string) {
+    return doc(enginePatternsCollection(userId), toPatternDocumentId(patternId));
+}
+
+type StoredEnginePattern = EnginePatternData & { position: number };
+
+type EngineConfigDocuments = {
+    main: EngineConfigSections & { updatedAt: Date };
+    patterns: StoredEnginePattern[];
+};
+
+function buildEngineConfigDocuments(config: EngineConfigPayload): EngineConfigDocuments {
+    const { patterns, ...sections } = serializeEngineConfig(config);
+
+    return {
+        main: removeUndefinedValues({ ...sections, updatedAt: new Date() }),
+        patterns: (patterns ?? []).map((pattern, position) => removeUndefinedValues({ ...pattern, position })),
+    };
+}
+
+/* What each pattern document held after the last save or read, as key-sorted JSON by pattern id.
+A save compares against it to write only what changed and delete what was removed. */
+const storedPatternsByUser = new Map<string, Map<string, string>>();
+/* Saves run one at a time, so each compares against what the one before it actually wrote. */
+let saveQueue: Promise<void> = Promise.resolve();
+let savesInFlight = 0;
+let saveGeneration = 0;
+
+/* Key order is not preserved by Firestore, so comparisons go through sorted keys. */
+function stableStringify(value: unknown): string {
+    if (Array.isArray(value)) {
+        return `[${value.map(stableStringify).join(",")}]`;
+    }
+
+    if (value !== null && typeof value === "object") {
+        return `{${Object.keys(value).sort().map((key) =>
+            `${JSON.stringify(key)}:${stableStringify((value as Record<string, unknown>)[key])}`
+        ).join(",")}}`;
+    }
+
+    return JSON.stringify(value);
+}
+
+function toStoredPatternMap(patterns: StoredEnginePattern[]): Map<string, string> {
+    return new Map(patterns.map((pattern) => [pattern.id, stableStringify(pattern)]));
+}
+
+async function readStoredPatterns(userId: string): Promise<StoredEnginePattern[]> {
+    const snapshot = await getDocs(enginePatternsCollection(userId));
+
+    return snapshot.docs
+        .map((docSnap) => normalizeFirestoreDates(docSnap.data() as StoredEnginePattern))
+        .sort((a, b) => a.position - b.position);
 }
 
 export async function fetchEngineConfig(userId: string): Promise<EngineConfigPayload | null> {
-    const snapshot = await getDoc(engineConfigDoc(userId));
+    /* A read that overlaps a save may see it half-written, so only a read that started and ended
+    with no save running may become what the next save compares against. */
+    const canRecord = savesInFlight === 0;
+    const generationAtStart = saveGeneration;
+    const [snapshot, storedPatterns] = await Promise.all([
+        getDoc(engineConfigDoc(userId)),
+        readStoredPatterns(userId),
+    ]);
+
+    if (canRecord && savesInFlight === 0 && generationAtStart === saveGeneration) {
+        storedPatternsByUser.set(userId, toStoredPatternMap(storedPatterns));
+    }
 
     if (!snapshot.exists()) {
         return null;
     }
 
-    return deserializeEngineConfig(
-        normalizeFirestoreDates(snapshot.data() as EngineConfigDocument)
-    );
+    const config = normalizeFirestoreDates(snapshot.data() as EngineConfigDocument);
+    const patterns = storedPatterns.length > 0
+        ? storedPatterns.map(({ position: _position, ...pattern }) => pattern)
+        : config.patterns ?? [];
+
+    return deserializeEngineConfig({ ...config, patterns });
 }
 
-export async function saveEngineConfig(userId: string, config: EngineConfigPayload) {
-    runtimeCache = null;
+export class EngineConfigSaveError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "EngineConfigSaveError";
+    }
+}
 
-    await setDoc(engineConfigDoc(userId), removeUndefinedValues({
-        ...serializeEngineConfig(config),
-        updatedAt: new Date(),
-    }));
+/* Checked before anything is written, so a refused save leaves Firestore exactly as it was. */
+function findSaveProblem(userId: string, documents: EngineConfigDocuments): string | null {
+    const seenIds = new Set<string>();
+
+    for (const pattern of documents.patterns) {
+        if (seenIds.has(pattern.id)) {
+            return `Two patterns share the id "${pattern.id}". Give one a different id; until then, changes are not saved.`;
+        }
+
+        seenIds.add(pattern.id);
+    }
+
+    const report = measureEngineConfigDocuments(userId, documents);
+    const largest = getLargestStoredDocument(report);
+
+    if (largest.bytes > report.limitBytes) {
+        return `${largest.label} is ${formatStorageBytes(largest.bytes)}, over Firestore's ${formatStorageBytes(report.limitBytes)} document limit. This change was not saved.`;
+    }
+
+    return null;
+}
+
+export async function saveEngineConfig(userId: string, config: EngineConfigPayload): Promise<void> {
+    const documents = buildEngineConfigDocuments(config);
+    const problem = findSaveProblem(userId, documents);
+
+    if (problem !== null) {
+        throw new EngineConfigSaveError(problem);
+    }
+
+    const save = saveQueue.then(() => writeEngineConfigDocuments(userId, documents));
+
+    saveQueue = save.catch(() => undefined);
+
+    return save;
+}
+
+async function writeEngineConfigDocuments(userId: string, documents: EngineConfigDocuments): Promise<void> {
+    savesInFlight += 1;
+    saveGeneration += 1;
+
+    try {
+        const previous = storedPatternsByUser.get(userId) ?? toStoredPatternMap(await readStoredPatterns(userId));
+        const next = toStoredPatternMap(documents.patterns);
+        const writes: EngineConfigWrite[] = [];
+
+        /* Patterns before the main document and deletions last: if a save large enough to need
+        several batches stops part-way, nothing is left referring to a pattern that is gone. */
+        for (const pattern of documents.patterns) {
+            if (previous.get(pattern.id) !== next.get(pattern.id)) {
+                writes.push({ kind: "set", ref: enginePatternDoc(userId, pattern.id), data: pattern });
+            }
+        }
+
+        writes.push({ kind: "set", ref: engineConfigDoc(userId), data: documents.main });
+
+        for (const patternId of previous.keys()) {
+            if (!next.has(patternId)) {
+                writes.push({ kind: "delete", ref: enginePatternDoc(userId, patternId) });
+            }
+        }
+
+        await commitEngineConfigWrites(writes);
+
+        storedPatternsByUser.set(userId, next);
+        /* Dropped after the write lands, so a runtime loaded meanwhile cannot outlive this save. */
+        runtimeCache = null;
+    } finally {
+        savesInFlight -= 1;
+    }
+}
+
+type EngineConfigWrite =
+    | { kind: "set"; ref: DocumentReference; data: object }
+    | { kind: "delete"; ref: DocumentReference };
+
+/* Firestore caps a batch at 500 writes. An ordinary save is one batch, so it is atomic; only a
+save touching hundreds of patterns at once (a first migration of a very large config) spans more. */
+const MAXIMUM_WRITES_PER_BATCH = 450;
+
+async function commitEngineConfigWrites(writes: EngineConfigWrite[]): Promise<void> {
+    for (let start = 0; start < writes.length; start += MAXIMUM_WRITES_PER_BATCH) {
+        const batch = writeBatch(db);
+
+        for (const write of writes.slice(start, start + MAXIMUM_WRITES_PER_BATCH)) {
+            if (write.kind === "set") {
+                batch.set(write.ref, write.data);
+            } else {
+                batch.delete(write.ref);
+            }
+        }
+
+        await batch.commit();
+    }
+}
+
+/* ---------------- document size ---------------- */
+
+export type EngineConfigStorageReport = {
+    /* The pattern document closest to the limit; null with no patterns. */
+    largestPattern: { bytes: number; id: string } | null;
+    limitBytes: number;
+    mainDocumentBytes: number;
+};
+
+/* What a save of this config would store, measured the way Firestore measures it. */
+export function measureEngineConfig(userId: string, config: EngineConfigPayload): EngineConfigStorageReport {
+    return measureEngineConfigDocuments(userId, buildEngineConfigDocuments(config));
+}
+
+function measureEngineConfigDocuments(userId: string, documents: EngineConfigDocuments): EngineConfigStorageReport {
+    let largestPattern: EngineConfigStorageReport["largestPattern"] = null;
+
+    for (const pattern of documents.patterns) {
+        const bytes = getFirestoreDocumentSize(
+            ["users", userId, ...ENGINE_CONFIG_PATH, "patterns", toPatternDocumentId(pattern.id)],
+            pattern
+        );
+
+        if (largestPattern === null || bytes > largestPattern.bytes) {
+            largestPattern = { bytes, id: pattern.id };
+        }
+    }
+
+    return {
+        largestPattern,
+        limitBytes: FIRESTORE_MAXIMUM_DOCUMENT_BYTES,
+        mainDocumentBytes: getFirestoreDocumentSize(["users", userId, ...ENGINE_CONFIG_PATH], documents.main),
+    };
+}
+
+/* Whichever stored document is closest to the limit. */
+export function getLargestStoredDocument(report: EngineConfigStorageReport): { bytes: number; label: string } {
+    if (report.largestPattern !== null && report.largestPattern.bytes > report.mainDocumentBytes) {
+        return { bytes: report.largestPattern.bytes, label: `Pattern "${report.largestPattern.id}"` };
+    }
+
+    return { bytes: report.mainDocumentBytes, label: "The engine config (everything but patterns)" };
+}
+
+export function formatStorageBytes(bytes: number): string {
+    return bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(2)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
 /* ---------------- runtime for flashcards ---------------- */
@@ -191,8 +427,8 @@ export async function saveEngineConfig(userId: string, config: EngineConfigPaylo
 let runtimeCache: { promise: Promise<EngineRuntime>; userId: string } | null = null;
 
 /* The engine as the Engine page would generate with it, for engine flashcards (see
-EngineRuntimeBuilder for the fallbacks). Loaded once per visit — one document read — and dropped
-whenever the Engine page saves, so edits there reach the next card shown. */
+EngineRuntimeBuilder for the fallbacks). Loaded once per visit — the config document plus one read
+per pattern — and dropped whenever the Engine page saves, so edits there reach the next card shown. */
 export function loadEngineRuntime(userId: string): Promise<EngineRuntime> {
     if (runtimeCache?.userId !== userId) {
         const promise = fetchEngineConfig(userId).then((saved) => buildEngineRuntime(saved));

@@ -40,6 +40,12 @@
   color: var(--red-hover);
 }
 
+.storageWarning {
+  margin: 8px 0 0;
+  color: var(--raspberry-hover);
+  font-size: 0.86rem;
+}
+
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(86px, 1fr));

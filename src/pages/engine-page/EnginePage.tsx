@@ -39,7 +39,16 @@ import { getEligibleMorphemesForSlot } from "../../engine/structure/engine-slot/
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
 import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
 import { auth } from "../../lib/firebase";
-import { fetchEngineConfig, saveEngineConfig, type EngineConfigPayload } from "../../services/engineService";
+import {
+    EngineConfigSaveError,
+    fetchEngineConfig,
+    formatStorageBytes,
+    getLargestStoredDocument,
+    measureEngineConfig,
+    saveEngineConfig,
+    type EngineConfigPayload,
+    type EngineConfigStorageReport,
+} from "../../services/engineService";
 import EngineTransferPanel from "./ui/engine-transfer-panel/EngineTransferPanel";
 import {
     buildOutputLogFile,
@@ -724,6 +733,7 @@ function EngineWorkspace() {
     );
     const [persistenceStatus, setPersistenceStatus] = useState<PersistenceStatus>("loading");
     const [persistenceError, setPersistenceError] = useState("");
+    const [storageReport, setStorageReport] = useState<EngineConfigStorageReport | null>(null);
     const hasLoadedEngineConfig = useRef(false);
 
     const normalizedConfigSearch = configSearch.trim().toLowerCase();
@@ -855,6 +865,9 @@ function EngineWorkspace() {
         setPersistenceStatus("saving");
 
         const saveTimeout = window.setTimeout(() => {
+            /* Measured with each save rather than each render: it serializes the whole config. */
+            setStorageReport(measureEngineConfig(user.uid, enginePayload));
+
             saveEngineConfig(user.uid, enginePayload)
                 .then(() => {
                     setPersistenceStatus("saved");
@@ -863,7 +876,9 @@ function EngineWorkspace() {
                 .catch((error) => {
                     console.error("Failed to save Engine config:", error);
                     setPersistenceStatus("error");
-                    setPersistenceError("Failed to save Engine config to Firebase.");
+                    setPersistenceError(error instanceof EngineConfigSaveError
+                        ? error.message
+                        : "Failed to save Engine config to Firebase.");
                 });
         }, 600);
 
@@ -1293,6 +1308,7 @@ function EngineWorkspace() {
                         Firebase: {getPersistenceLabel(persistenceStatus)}
                         {persistenceError ? ` - ${persistenceError}` : ""}
                     </p>
+                    {storageReport && <StorageUsage report={storageReport} />}
                 </div>
 
                 <div className={styles.summaryGrid}>
@@ -1993,6 +2009,29 @@ function describeSlotSource(detail: EngineOutputSlotDetail): string {
     }
 
     return detail.morphemeId;
+}
+
+/* From this share of Firestore's document limit, the size line turns into a warning, early
+enough to act before saves start being refused. */
+const STORAGE_WARNING_SHARE = 0.8;
+
+/* Patterns are stored one per document, so the main document and the largest pattern are the
+two that can approach the limit. */
+function StorageUsage({ report }: { report: EngineConfigStorageReport }) {
+    const largest = getLargestStoredDocument(report);
+    const isWarning = largest.bytes / report.limitBytes >= STORAGE_WARNING_SHARE;
+    const percentOfLimit = (bytes: number) => `${Math.round((bytes / report.limitBytes) * 100)}%`;
+
+    return (
+        <p className={isWarning ? styles.storageWarning : styles.persistenceStatus}>
+            Stored size: config {formatStorageBytes(report.mainDocumentBytes)} ({percentOfLimit(report.mainDocumentBytes)})
+            {report.largestPattern
+                ? `, largest pattern ${formatStorageBytes(report.largestPattern.bytes)} (${percentOfLimit(report.largestPattern.bytes)})`
+                : ""}
+            {` of the ${formatStorageBytes(report.limitBytes)} per-document limit`}
+            {isWarning ? ` - ${largest.label} is nearing it; saves above it will be refused.` : ""}
+        </p>
+    );
 }
 
 function getPersistenceLabel(status: PersistenceStatus) {

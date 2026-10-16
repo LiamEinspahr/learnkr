@@ -333,14 +333,23 @@ async function main() {
         credential: serviceAccountPath ? cert(serviceAccountPath) : applicationDefault(),
     });
 
-    const reference = getFirestore().doc(`users/${USER_ID}/engineConfig/current`);
-    const snapshot = await reference.get();
+    /* Patterns live one per document under the config (see engineService.ts). A config written
+    before that split still has them in its own list, and is read from there. */
+    const firestore = getFirestore();
+    const reference = firestore.doc(`users/${USER_ID}/engineConfig/current`);
+    const patternsReference = reference.collection("patterns");
+    const [snapshot, patternSnapshot] = await Promise.all([reference.get(), patternsReference.get()]);
 
     if (!snapshot.exists) {
         throw new Error("No engine config found at that path.");
     }
 
-    const config = snapshot.data();
+    const storedPatterns = patternSnapshot.docs
+        .map((document) => document.data())
+        .sort((a, b) => a.position - b.position)
+        .map(({ position: _position, ...pattern }) => pattern);
+    const isSplit = storedPatterns.length > 0;
+    const config = isSplit ? { ...snapshot.data(), patterns: storedPatterns } : snapshot.data();
     const updated = applyFixes(config);
 
     console.log(`\n${changes.length} change(s):\n`);
@@ -360,7 +369,21 @@ async function main() {
     writeFileSync(backupPath, JSON.stringify(config, null, 2), "utf8");
     console.log(`\nBacked up the current document to ${backupPath}`);
 
-    await reference.set(updated);
+    if (!isSplit) {
+        /* Same layout the app would migrate it to; the app reads either. */
+        await reference.set(updated);
+        console.log("Applied.");
+        return;
+    }
+
+    const { patterns, ...mainDocument } = updated;
+    const batch = firestore.batch();
+
+    patterns.forEach((pattern, position) => {
+        batch.set(patternsReference.doc(encodeURIComponent(pattern.id)), { ...pattern, position });
+    });
+    batch.set(reference, mainDocument);
+    await batch.commit();
     console.log("Applied.");
 }
 

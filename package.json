@@ -34,7 +34,8 @@
     "flashcards:test:editing": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/editingTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/editingTest.js",
     "flashcards:test:quiz": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/quizTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/quizTest.js",
     "flashcards:test:organizing": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/organizingTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/organizingTest.js",
-    "flashcards:test:engine-cards": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/engineCardGenerationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineCardGenerationTest.js"
+    "flashcards:test:engine-cards": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/engineCardGenerationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineCardGenerationTest.js",
+    "engine:test:storage": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/engine/test-data/engineStorageEmulatorTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineStorageEmulatorTest.js"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.53.4-build2",
