@@ -175,6 +175,43 @@ check("a forced refresh re-reads from the server", refreshed !== (await fetchFla
 const stamped = await getDoc(doc(db, "users", userId, "flashcardNotes", afterMigration.notes[1].id));
 check("every write carries a server sync stamp", stamped.data()?.syncStamp !== undefined, true);
 
+printSection("Writes while the collection is loading");
+
+{
+    /* A Refresh reads everything; a save that lands while it is running must still be in the
+    session copy the refresh leaves behind. The service does nothing special for this: it holds
+    because Firestore's client applies its own writes to every read it returns, even a server read
+    that started before the write. These checks pin that down, since the session copy relies on it
+    (a probe confirmed the save does finish mid-refresh here, so the race is really exercised). */
+    const duringLoad = buildVocabularyNote("during-load", { english: "during", extraNotes: "", korean: "중", nuance: "" }, new Date(), new Date());
+    const refresh = getFlashcardCollection(userId, { forceFullRefresh: true });
+
+    await saveNotesAndCards(userId, [duringLoad], []);
+    await refresh;
+    check("a save during a refresh survives it", await hasSessionNoteAsync("during-load"), true);
+
+    /* Two refreshes at once: whichever finishes last, the session ends on the newer one. */
+    const lateNote = buildVocabularyNote("between-loads", { english: "between", extraNotes: "", korean: "사이", nuance: "" }, new Date(), new Date());
+    const older = getFlashcardCollection(userId, { forceFullRefresh: true });
+
+    await saveNotesAndCards(userId, [lateNote], []);
+    const newer = getFlashcardCollection(userId, { forceFullRefresh: true });
+
+    await Promise.all([older, newer]);
+    check("overlapping refreshes keep the later write", await hasSessionNoteAsync("between-loads"), true);
+    check("the older refresh's caller gets the current copy", (await older).notes.some((candidate) => candidate.id === "between-loads"), true);
+
+    const deleteDuring = getFlashcardCollection(userId, { forceFullRefresh: true });
+
+    await deleteNotesAndCards(userId, ["during-load", "between-loads"], []);
+    await deleteDuring;
+    check("a delete during a refresh survives it", (await hasSessionNoteAsync("during-load")) || (await hasSessionNoteAsync("between-loads")), false);
+}
+
+async function hasSessionNoteAsync(id: string): Promise<boolean> {
+    return (await getFlashcardCollection(userId)).notes.some((candidate) => candidate.id === id);
+}
+
 printSection("Incremental sync between visits");
 
 {
