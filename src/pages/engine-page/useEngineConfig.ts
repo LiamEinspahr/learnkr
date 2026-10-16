@@ -75,8 +75,7 @@ export function useEngineConfig() {
                 setPersistenceError("");
 
                 if (savedConfig === null) {
-                    setPersistenceStatus("saving");
-                    await saveEngineConfig(user.uid, {
+                    const firstRunPayload: EngineConfigPayload = {
                         patterns,
                         morphemes,
                         alterationDefinitions,
@@ -89,7 +88,13 @@ export function useEngineConfig() {
                         alterationTemplates,
                         constructionTemplates,
                         configLists,
-                    });
+                    };
+
+                    /* Measured here too: nothing changes after a first-run save, so the autosave
+                    that otherwise measures never runs on a brand-new account's first visit. */
+                    setStorageReport(measureEngineConfig(user.uid, firstRunPayload));
+                    setPersistenceStatus("saving");
+                    await saveEngineConfig(user.uid, firstRunPayload);
 
                     if (isCancelled) return;
                 }
