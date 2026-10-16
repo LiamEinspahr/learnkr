@@ -392,9 +392,11 @@ because these are the fiddliest rules in the project and needed to be directly t
 serialize/deserialize per type and a final `removeUndefinedValues` pass (Firestore rejects
 `undefined`). Import/Export files keep patterns inline; only Firestore splits them.
 
-- **Only changed patterns are written.** The service remembers each pattern document as of the
-  last save or read (key-sorted JSON), writes the ones that differ and deletes the ones removed.
-  Saves are queued, so overlapping autosaves each compare against what the previous one wrote.
+- **Only what changed is written.** The service remembers the main document and each pattern
+  document as of the last save or read (key-sorted JSON, `updatedAt` aside), writes the ones that
+  differ and deletes removed patterns. So the Engine page's autosave after loading costs nothing,
+  and `updatedAt` marks the last real change to the main document. Saves are queued, so
+  overlapping autosaves each compare against what the previous one wrote.
 - **A save is refused before anything is written** when two patterns share an id (they would
   collapse into one document) or when any document would exceed 1 MiB. Sizes are counted with
   Firestore's own storage rules (`firestoreDocumentSize.ts`), not JSON length; the Engine page

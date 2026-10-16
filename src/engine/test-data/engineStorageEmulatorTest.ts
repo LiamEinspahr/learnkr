@@ -192,6 +192,33 @@ printSection("Edits, renames, deletes, reorder");
     check("document count follows the list", storedIds.size, edited.length);
 }
 
+printSection("Unchanged saves write nothing");
+
+{
+    /* The Engine page puts a loaded config back into state, and its autosave then saves it.
+    updatedAt is stamped on every write of the main document, so it shows whether one happened. */
+    const mainWrittenAt = async () => ((await getDoc(mainRef)).data()?.updatedAt as { toMillis(): number }).toMillis();
+    const patternNotes = async (id: string) =>
+        (await getDocs(patternsRef)).docs.find((stored) => stored.data().id === id)?.data().notes as string;
+    const loaded = (await fetchEngineConfig(userId))!;
+    const before = await mainWrittenAt();
+
+    await saveEngineConfig(userId, loaded);
+    check("saving a just-loaded config leaves the main document alone", await mainWrittenAt(), before);
+
+    const target = loaded.patterns[0];
+    const patternOnly = { ...loaded, patterns: [withNotes(target, "pattern-only edit"), ...loaded.patterns.slice(1)] };
+
+    await saveEngineConfig(userId, patternOnly);
+    check("a pattern edit writes that pattern", await patternNotes(target.getId()), "pattern-only edit");
+    check("and not the main document", await mainWrittenAt(), before);
+
+    await saveEngineConfig(userId, { ...patternOnly, naturalnessTags: [...patternOnly.naturalnessTags, "storageTestTag"] });
+    check("a change outside patterns writes the main document", (await mainWrittenAt()) > before, true);
+
+    await saveEngineConfig(userId, loaded);
+}
+
 printSection("Overlapping saves");
 
 {

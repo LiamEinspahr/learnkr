@@ -210,9 +210,16 @@ function buildEngineConfigDocuments(config: EngineConfigPayload): EngineConfigDo
     };
 }
 
-/* What each pattern document held after the last save or read, as key-sorted JSON by pattern id.
-A save compares against it to write only what changed and delete what was removed. */
-const storedPatternsByUser = new Map<string, Map<string, string>>();
+/* What Firestore held after the last save or read, as key-sorted JSON: the main document (null
+when it is missing or unknown) and each pattern document by id. A save compares against it and
+writes only what differs — so the Engine page reloading its config into state, or an editor saved
+unchanged, costs no write at all. */
+type StoredEngineConfig = {
+    main: string | null;
+    patterns: Map<string, string>;
+};
+
+const storedConfigByUser = new Map<string, StoredEngineConfig>();
 /* Saves run one at a time, so each compares against what the one before it actually wrote. */
 let saveQueue: Promise<void> = Promise.resolve();
 let savesInFlight = 0;
@@ -237,6 +244,14 @@ function toStoredPatternMap(patterns: StoredEnginePattern[]): Map<string, string
     return new Map(patterns.map((pattern) => [pattern.id, stableStringify(pattern)]));
 }
 
+/* updatedAt is left out: it is stamped on every build, and is a consequence of a change rather
+than a change itself. */
+function toStoredMain(main: object): string {
+    const { updatedAt: _updatedAt, ...sections } = main as { updatedAt?: unknown };
+
+    return stableStringify(sections);
+}
+
 async function readStoredPatterns(userId: string): Promise<StoredEnginePattern[]> {
     const snapshot = await getDocs(enginePatternsCollection(userId));
 
@@ -255,15 +270,19 @@ export async function fetchEngineConfig(userId: string): Promise<EngineConfigPay
         readStoredPatterns(userId),
     ]);
 
+    const config = snapshot.exists() ? normalizeFirestoreDates(snapshot.data() as EngineConfigDocument) : null;
+
     if (canRecord && savesInFlight === 0 && generationAtStart === saveGeneration) {
-        storedPatternsByUser.set(userId, toStoredPatternMap(storedPatterns));
+        storedConfigByUser.set(userId, {
+            main: config === null ? null : toStoredMain(config),
+            patterns: toStoredPatternMap(storedPatterns),
+        });
     }
 
-    if (!snapshot.exists()) {
+    if (config === null) {
         return null;
     }
 
-    const config = normalizeFirestoreDates(snapshot.data() as EngineConfigDocument);
     const patterns = storedPatterns.length > 0
         ? storedPatterns.map(({ position: _position, ...pattern }) => pattern)
         : config.patterns ?? [];
@@ -320,29 +339,41 @@ async function writeEngineConfigDocuments(userId: string, documents: EngineConfi
     saveGeneration += 1;
 
     try {
-        const previous = storedPatternsByUser.get(userId) ?? toStoredPatternMap(await readStoredPatterns(userId));
-        const next = toStoredPatternMap(documents.patterns);
+        /* Never read in this visit: the patterns are read so removed ones can be deleted, and the
+        main document is simply written. */
+        const previous = storedConfigByUser.get(userId)
+            ?? { main: null, patterns: toStoredPatternMap(await readStoredPatterns(userId)) };
+        const next: StoredEngineConfig = {
+            main: toStoredMain(documents.main),
+            patterns: toStoredPatternMap(documents.patterns),
+        };
         const writes: EngineConfigWrite[] = [];
 
         /* Patterns before the main document and deletions last: if a save large enough to need
         several batches stops part-way, nothing is left referring to a pattern that is gone. */
         for (const pattern of documents.patterns) {
-            if (previous.get(pattern.id) !== next.get(pattern.id)) {
+            if (previous.patterns.get(pattern.id) !== next.patterns.get(pattern.id)) {
                 writes.push({ kind: "set", ref: enginePatternDoc(userId, pattern.id), data: pattern });
             }
         }
 
-        writes.push({ kind: "set", ref: engineConfigDoc(userId), data: documents.main });
+        if (previous.main !== next.main) {
+            writes.push({ kind: "set", ref: engineConfigDoc(userId), data: documents.main });
+        }
 
-        for (const patternId of previous.keys()) {
-            if (!next.has(patternId)) {
+        for (const patternId of previous.patterns.keys()) {
+            if (!next.patterns.has(patternId)) {
                 writes.push({ kind: "delete", ref: enginePatternDoc(userId, patternId) });
             }
         }
 
+        if (writes.length === 0) {
+            return;
+        }
+
         await commitEngineConfigWrites(writes);
 
-        storedPatternsByUser.set(userId, next);
+        storedConfigByUser.set(userId, next);
         /* Dropped after the write lands, so a runtime loaded meanwhile cannot outlive this save. */
         runtimeCache = null;
     } finally {
