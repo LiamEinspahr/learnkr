@@ -10,13 +10,15 @@ type DeckListProps = {
     cards: FlashcardCard[];
     deckConfigs: FlashcardDeckConfig[];
     decks: FlashcardDeck[];
+    /* Opens the deck's settings: rename, description, options, delete. */
+    onOptions: (deckId: string) => void;
     onStudy: (deckId: string) => void;
 };
 
 /* Every deck with what is waiting in it today. Counts come from the same queue builder the review
 session uses, so the number shown is the number of cards a session will actually serve — limits
 included. */
-export default function DeckList({ cards, deckConfigs, decks, onStudy }: DeckListProps) {
+export default function DeckList({ cards, deckConfigs, decks, onOptions, onStudy }: DeckListProps) {
     const now = new Date();
     const tree = buildDeckTree(decks);
     const totalCardsByDeck = new Map<string, number>();
@@ -59,6 +61,17 @@ export default function DeckList({ cards, deckConfigs, decks, onStudy }: DeckLis
                 {count(counts.new, styles.newCount)}
                 {count(counts.learning, styles.learningCount)}
                 {count(counts.review, styles.reviewCount)}
+                <td className={styles.optionsCell}>
+                    <button
+                        type="button"
+                        className={styles.optionsButton}
+                        onClick={() => onOptions(node.deck.id)}
+                        aria-label={`Options for ${node.deck.name}`}
+                        title="Rename, options, delete"
+                    >
+                        ⚙
+                    </button>
+                </td>
             </tr>,
             ...node.children.flatMap((child) => renderRow(child)),
         ];
@@ -72,6 +85,7 @@ export default function DeckList({ cards, deckConfigs, decks, onStudy }: DeckLis
                     <th>New</th>
                     <th>Learning</th>
                     <th>Due</th>
+                    <th aria-label="Deck options" />
                 </tr>
             </thead>
             <tbody>{visibleRoots.flatMap((node) => renderRow(node))}</tbody>

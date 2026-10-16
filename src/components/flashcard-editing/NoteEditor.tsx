@@ -15,7 +15,7 @@ import {
     parseTags,
     planNoteSave,
 } from "../../flashcards/cycle/editing/NoteEditing";
-import { createEditingId } from "../../flashcards/cycle/editing/NotetypeEditing";
+import { planCreateDeck } from "../../flashcards/cycle/editing/DeckEditing";
 import { getQuizFieldRoles, validateQuizValues } from "../../flashcards/cycle/quiz/QuizFields";
 import { DEFAULT_DECK_ID } from "../../flashcards/defaults/BuiltInFlashcardDefaults";
 import type { FlashcardDeck } from "../../flashcards/structure/FlashcardDeck";
@@ -276,19 +276,16 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
             return;
         }
 
-        const now = new Date();
-        const deck: FlashcardDeck = {
-            createdAt: now,
-            deckConfigId: "default",
-            description: "",
-            id: createEditingId("deck-", collection.decks.map((candidate) => candidate.id)),
-            modifiedAt: now,
-            name,
-        };
+        const plan = planCreateDeck(name, collection.decks, new Date());
+
+        if (plan.error !== null) {
+            setError(plan.error);
+            return;
+        }
 
         try {
-            await saveFlashcardChanges(user.uid, { decks: [deck] });
-            setDeckId(deck.id);
+            await saveFlashcardChanges(user.uid, { decks: plan.decks });
+            setDeckId(plan.focusDeckId);
             setNewDeckName(null);
             onCollectionChanged();
         } catch (deckError) {

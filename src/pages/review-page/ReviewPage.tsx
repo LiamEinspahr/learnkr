@@ -9,6 +9,8 @@ import ReviewSession from "./ui/review-session/ReviewSession";
 import ImportAnkiDialog from "./ui/anki-dialogs/ImportAnkiDialog";
 import ExportAnkiDialog from "./ui/anki-dialogs/ExportAnkiDialog";
 import NoteEditorDialog from "../../components/flashcard-editing/NoteEditorDialog";
+import CreateDeckDialog from "./ui/deck-dialogs/CreateDeckDialog";
+import DeckSettingsDialog from "./ui/deck-dialogs/DeckSettingsDialog";
 import type { FlashcardCollection } from "../../services/flashcardService";
 import styles from "./ReviewPage.module.css";
 
@@ -30,6 +32,9 @@ function ReviewPageContent() {
     const [isImportOpen, setIsImportOpen] = useState(false);
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isAddOpen, setIsAddOpen] = useState(false);
+    const [isCreateDeckOpen, setIsCreateDeckOpen] = useState(false);
+    /* The deck whose settings dialog is open, if any. */
+    const [settingsDeckId, setSettingsDeckId] = useState<string | null>(null);
     /* The collection as last loaded, for the note editor (which needs notes as a list). */
     const [collection, setCollection] = useState<FlashcardCollection | null>(null);
     /* Bumped after an import or a note edit, so the page picks up the session copy again (no reads). */
@@ -81,6 +86,7 @@ function ReviewPageContent() {
                         <button type="button" className={styles.toolbarButton} onClick={() => setIsAddOpen(true)}>Add</button>
                         <button type="button" className={styles.toolbarButton} onClick={() => navigate("/browse")}>Browse</button>
                         <button type="button" className={styles.toolbarButton} onClick={() => navigate("/notetypes")}>Note Types</button>
+                        <button type="button" className={styles.toolbarButton} onClick={() => setIsCreateDeckOpen(true)}>Create Deck</button>
                         <span className={styles.toolbarGap} />
                         <button type="button" className={styles.toolbarButton} onClick={() => setIsImportOpen(true)}>Import Anki File</button>
                         <button type="button" className={styles.toolbarButton} onClick={() => setIsExportOpen(true)}>Export to Anki</button>
@@ -101,11 +107,36 @@ function ReviewPageContent() {
                     onCollectionChanged={() => setReloadToken((token) => token + 1)}
                 />
 
+                {isCreateDeckOpen && (
+                    <CreateDeckDialog
+                        decks={state.decks}
+                        isOpen
+                        onClose={() => setIsCreateDeckOpen(false)}
+                        onCreated={() => {
+                            setIsCreateDeckOpen(false);
+                            setReloadToken((token) => token + 1);
+                        }}
+                    />
+                )}
+                {collection && settingsDeckId && (
+                    <DeckSettingsDialog
+                        key={settingsDeckId}
+                        collection={collection}
+                        deckId={settingsDeckId}
+                        onClose={() => setSettingsDeckId(null)}
+                        onChanged={() => {
+                            setSettingsDeckId(null);
+                            setReloadToken((token) => token + 1);
+                        }}
+                    />
+                )}
+
                 {!state.loading && !state.error && !deckId && (
                     <DeckList
                         cards={state.cards}
                         deckConfigs={state.deckConfigs}
                         decks={state.decks}
+                        onOptions={setSettingsDeckId}
                         onStudy={(id) => navigate(`/review/${encodeURIComponent(id)}`)}
                     />
                 )}

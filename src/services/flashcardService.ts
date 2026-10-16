@@ -270,8 +270,11 @@ export async function saveFlashcardDocuments(
 
 export type FlashcardChanges = {
   cards?: FlashcardCard[];
+  deckConfigs?: FlashcardDeckConfig[];
   decks?: FlashcardDeck[];
   deletedCardIds?: string[];
+  deletedDeckConfigIds?: string[];
+  deletedDeckIds?: string[];
   deletedNoteIds?: string[];
   deletedNotetypeIds?: string[];
   notes?: FlashcardNote[];
@@ -287,6 +290,7 @@ export async function saveFlashcardChanges(userId: string, changes: FlashcardCha
     ids.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, name, id) }));
 
   await commitWrites([
+    ...setWrites(userId, COLLECTIONS.deckConfigs, changes.deckConfigs ?? []),
     ...setWrites(userId, COLLECTIONS.notetypes, changes.notetypes ?? []),
     ...setWrites(userId, COLLECTIONS.decks, changes.decks ?? []),
     ...setWrites(userId, COLLECTIONS.notes, changes.notes ?? []),
@@ -294,13 +298,42 @@ export async function saveFlashcardChanges(userId: string, changes: FlashcardCha
     ...remove(COLLECTIONS.cards, changes.deletedCardIds),
     ...remove(COLLECTIONS.notes, changes.deletedNoteIds),
     ...remove(COLLECTIONS.notetypes, changes.deletedNotetypeIds),
+    ...remove(COLLECTIONS.decks, changes.deletedDeckIds),
+    ...remove(COLLECTIONS.deckConfigs, changes.deletedDeckConfigIds),
   ]);
 
   updateSession(
     userId,
-    { cards: changes.cards, decks: changes.decks, notes: changes.notes, notetypes: changes.notetypes },
-    { cardIds: changes.deletedCardIds, noteIds: changes.deletedNoteIds, notetypeIds: changes.deletedNotetypeIds }
+    { cards: changes.cards, deckConfigs: changes.deckConfigs, decks: changes.decks, notes: changes.notes, notetypes: changes.notetypes },
+    {
+      cardIds: changes.deletedCardIds,
+      deckConfigIds: changes.deletedDeckConfigIds,
+      deckIds: changes.deletedDeckIds,
+      noteIds: changes.deletedNoteIds,
+      notetypeIds: changes.deletedNotetypeIds,
+    }
   );
+}
+
+/* Points review history at a card's new id after Change Note Type re-keys it, so the card keeps
+its past in exports and statistics. Only the affected entries are read, 30 card ids per query. */
+export async function moveReviewLogEntries(userId: string, cardIdChanges: Map<string, string>): Promise<number> {
+  const oldIds = [...cardIdChanges.keys()];
+  const writes: PendingWrite[] = [];
+
+  for (let start = 0; start < oldIds.length; start += 30) {
+    const snapshot = await getDocs(query(collectionRef(userId, COLLECTIONS.reviewLog), where("cardId", "in", oldIds.slice(start, start + 30))));
+
+    for (const entry of snapshot.docs) {
+      const data = normalizeFirestoreDates(entry.data()) as FlashcardReviewLogEntry;
+
+      writes.push({ kind: "set", ref: entry.ref, data: { ...data, cardId: cardIdChanges.get(data.cardId) ?? data.cardId } });
+    }
+  }
+
+  await commitWrites(writes);
+
+  return writes.length;
 }
 
 /* The whole review history, for exporting with scheduling. */
@@ -457,7 +490,7 @@ the previous ones sees a change. */
 function updateSession(
   userId: string,
   changes: Partial<FlashcardCollection>,
-  removed: { cardIds?: string[]; noteIds?: string[]; notetypeIds?: string[] } = {}
+  removed: { cardIds?: string[]; deckConfigIds?: string[]; deckIds?: string[]; noteIds?: string[]; notetypeIds?: string[] } = {}
 ): void {
   if (session?.userId !== userId) {
     return;
@@ -466,13 +499,15 @@ function updateSession(
   const removedCards = new Set(removed.cardIds ?? []);
   const removedNotes = new Set(removed.noteIds ?? []);
   const removedNotetypes = new Set(removed.notetypeIds ?? []);
+  const removedDecks = new Set(removed.deckIds ?? []);
+  const removedDeckConfigs = new Set(removed.deckConfigIds ?? []);
   const current = session.collection;
 
   session = {
     collection: {
       cards: upsertById(current.cards, changes.cards ?? []).filter((card) => !removedCards.has(card.id)),
-      deckConfigs: upsertById(current.deckConfigs, changes.deckConfigs ?? []),
-      decks: upsertById(current.decks, changes.decks ?? []),
+      deckConfigs: upsertById(current.deckConfigs, changes.deckConfigs ?? []).filter((config) => !removedDeckConfigs.has(config.id)),
+      decks: upsertById(current.decks, changes.decks ?? []).filter((deck) => !removedDecks.has(deck.id)),
       notes: upsertById(current.notes, changes.notes ?? []).filter((note) => !removedNotes.has(note.id)),
       notetypes: upsertById(current.notetypes, changes.notetypes ?? []).filter((notetype) => !removedNotetypes.has(notetype.id)),
     },

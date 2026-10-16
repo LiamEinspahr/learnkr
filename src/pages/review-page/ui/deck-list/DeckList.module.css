@@ -64,3 +64,25 @@
   color: var(--highlight);
   font-size: 0.8rem;
 }
+
+.optionsCell {
+  width: 44px;
+  text-align: right;
+}
+
+.optionsButton {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.1rem 0.45rem;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.optionsButton:hover,
+.optionsButton:focus-visible {
+  border-color: var(--mountain);
+  color: var(--text);
+}

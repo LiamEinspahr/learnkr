@@ -13,6 +13,7 @@ import { buildNoteSearchContext, searchNotes } from "../../flashcards/cycle/edit
 import NoteTable from "./ui/note-table/NoteTable";
 import type { NoteTableSort } from "./ui/note-table/NoteTable";
 import CheckMediaDialog from "./ui/check-media-dialog/CheckMediaDialog";
+import ChangeNotetypeDialog from "./ui/change-notetype-dialog/ChangeNotetypeDialog";
 import styles from "./BrowsePage.module.css";
 
 /* Anki's browser, by note: search, a table of matching notes, and the selected note's editor
@@ -39,6 +40,7 @@ function BrowsePageContent() {
     const [isEditorDirty, setIsEditorDirty] = useState(false);
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [isMediaOpen, setIsMediaOpen] = useState(false);
+    const [isChangeTypeOpen, setIsChangeTypeOpen] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
     const [isWorking, setIsWorking] = useState(false);
 
@@ -136,6 +138,9 @@ function BrowsePageContent() {
     }
 
     const allSuspended = selectedCards.length > 0 && selectedCards.every((card) => card.isSuspended);
+    /* Change Note Type works on notes of one type at a time, as in Anki. */
+    const selectedNotetypeIds = new Set(selectedIds.map((id) => collection?.notes.find((note) => note.id === id)?.notetypeId));
+    const canChangeType = selectedIds.length > 0 && selectedNotetypeIds.size === 1;
     const sortedDecks = collection ? [...collection.decks].sort((a, b) => a.name.localeCompare(b.name)) : [];
 
     return (
@@ -203,6 +208,22 @@ function BrowsePageContent() {
                                     >
                                         {allSuspended ? "Unsuspend" : "Suspend"}
                                     </button>
+                                    <button
+                                        type="button"
+                                        className={editingStyles.button}
+                                        disabled={isWorking || !canChangeType}
+                                        title={canChangeType ? "Move these notes to another note type" : "Select notes of one note type"}
+                                        onClick={async () => {
+                                            if (isEditorDirty && !(await confirm({ cancelLabel: "Keep Editing", confirmLabel: "Discard", message: "Your changes to this note have not been saved.", title: "Discard changes?" }))) {
+                                                return;
+                                            }
+
+                                            setIsEditorDirty(false);
+                                            setIsChangeTypeOpen(true);
+                                        }}
+                                    >
+                                        Change Note Type…
+                                    </button>
                                     <button type="button" className={editingStyles.dangerButton} disabled={isWorking} onClick={() => { deleteSelected().catch(console.error); }}>
                                         Delete
                                     </button>
@@ -225,7 +246,7 @@ function BrowsePageContent() {
                             <aside className={styles.editorPane}>
                                 {currentNote ? (
                                     <NoteEditor
-                                        key={currentNote.id}
+                                        key={`${currentNote.id}:${currentNote.notetypeId}`}
                                         collection={collection}
                                         note={currentNote}
                                         onCollectionChanged={() => { refresh().catch(console.error); }}
@@ -247,6 +268,17 @@ function BrowsePageContent() {
                 onClose={() => setIsAddOpen(false)}
                 onCollectionChanged={() => { refresh().catch(console.error); }}
             />
+            {collection && isChangeTypeOpen && (
+                <ChangeNotetypeDialog
+                    collection={collection}
+                    noteIds={selectedIds}
+                    onClose={() => setIsChangeTypeOpen(false)}
+                    onChanged={() => {
+                        setIsChangeTypeOpen(false);
+                        refresh().catch(console.error);
+                    }}
+                />
+            )}
             {collection && isMediaOpen && (
                 <CheckMediaDialog
                     collection={collection}

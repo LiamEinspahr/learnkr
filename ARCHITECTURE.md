@@ -713,7 +713,8 @@ Review page → **Import Anki File** (.apkg or .colpkg from desktop Anki) and **
 
 ### 10.7 Editing — `/browse`, `/notetypes`, `cycle/editing/`, `components/flashcard-editing/`
 
-Review page → **Add**, **Browse**, **Note Types**; Browse → **Check Media**; review screen → **Edit** (E).
+Review page → **Add**, **Browse**, **Note Types**, **Create Deck**, ⚙ on a deck; Browse → **Check Media**,
+**Change Note Type…**; review screen → **Edit** (E).
 
 - **Pure logic** (`flashcards/cycle/editing/`): `NotetypeEditing` (field/template operations on a
   draft; a field rename rewrites `{{Old}}` in every form — sections, filters — inside templates;
@@ -740,8 +741,21 @@ Review page → **Add**, **Browse**, **Note Types**; Browse → **Check Media**;
 - **Saving**: `saveFlashcardChanges` writes notetypes, decks, notes and cards, then deletions, and
   updates the session copy. Pages re-read the session copy afterwards (no Firestore reads).
 - **Preview**: `CardPreview` renders through the review screen's own renderer and sandboxed frame.
-- Not yet: changing a note's type, Empty Cards, deck rename/delete and deck options, find and
-  replace, tag management beyond typing tags.
+- **Decks** (`DeckEditing`, review page ⚙ → Deck Settings): create (missing parents are created, as
+  in Anki; a subdeck inherits its parent's preset), rename — which is also how a deck moves, since
+  the hierarchy is the `::` name — with its subdecks following, delete (subdecks and their cards go
+  too; notes left with no cards are deleted; review history is kept), description, and the options
+  preset: pick, clone, edit (daily limits, learning/relearning steps in Anki's `1m 10m` notation,
+  desired retention, maximum interval) or delete (its decks fall back to Default). Default and
+  Vocabulary, and their presets, cannot be deleted; a protected subdeck of a deleted deck moves to
+  the top level.
+- **Change Note Type** (`ChangeNotetype`, Browse with notes of one type selected): fields map by
+  name then position, cards by position, both adjustable. A continued card keeps its schedule and
+  is re-keyed to `noteId-templateId` for its new card type (import and the vocabulary page rely on
+  that form), and `moveReviewLogEntries` points its review history at the new id. Unmapped old cards
+  are deleted after a confirmation; a note that would be left with no cards blocks the change; notes
+  whose new fields fail the target's checks (a quiz list, a cloze without deletions) are reported.
+- Not yet: Empty Cards, find and replace, tag management beyond typing tags.
 
 ### 10.8 Quiz cards — `cycle/quiz/`
 
@@ -776,7 +790,7 @@ optional explanation, and every type has an optional card-wide **Explanation** f
 ### 10.9 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing, quiz
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing, quiz, organizing
 npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 

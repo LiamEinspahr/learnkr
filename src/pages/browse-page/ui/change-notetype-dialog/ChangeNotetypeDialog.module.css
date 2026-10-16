@@ -1,0 +1,59 @@
+.dialog {
+  max-width: 720px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 180px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.mapping {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.heading {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.mapRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.from select {
+  width: 100%;
+}
+
+.arrow {
+  color: var(--text-muted);
+}
+
+.to {
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.bad {
+  color: #f0b429;
+}
