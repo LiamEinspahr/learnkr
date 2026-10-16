@@ -16,6 +16,8 @@ import {
     isGeneratedEngineField,
 } from "../cycle/engine/EngineCardGeneration";
 import { buildEngineRuntime } from "../cycle/engine/EngineRuntimeBuilder";
+import { applyEngineConfigDefaults } from "../../services/engineConfigDefaults";
+import { defaultEngineStructure } from "../../engine/defaults/DefaultEngineStructure";
 import { getTemplateIdsToGenerate } from "../cycle/template/CardGeneration";
 import { renderCard } from "../cycle/template/TemplateRenderer";
 import { getNoteSortText } from "../cycle/editing/NoteEditing";
@@ -228,6 +230,29 @@ const queue = buildStudyQueue({ cards: [engineCard("n1"), engineCard("gone"), en
 
 check("two cards to study", queue.counts.new, 2);
 check("one needs attention", queue.unavailableCount, 1);
+
+printSection("Config defaults (shared with the Engine page)");
+
+{
+    const shipped = applyEngineConfigDefaults(null);
+    const sparse = applyEngineConfigDefaults({
+        ...shipped,
+        configLists: { tags: ["kept"] },
+        generationProfiles: [],
+        patterns: [],
+        variantGroups: {},
+    });
+    const sparseRuntime = buildEngineRuntime({ ...shipped, generationProfiles: [], patterns: [] });
+
+    check("no saved config is the shipped defaults", shipped.patterns.length, defaultEngineStructure.getPatterns().length);
+    check("an empty profile list falls back to the defaults", sparse.generationProfiles.length, defaultEngineStructure.getGenerationProfiles().length);
+    check("empty variant groups fall back to the defaults", Object.keys(sparse.variantGroups).length, Object.keys(defaultEngineStructure.getVariantGroups()).length);
+    check("an empty pattern list stays empty", sparse.patterns.length, 0);
+    check("saved config lists are kept", sparse.configLists.tags?.[0], "kept");
+    check("a missing numeric list is derived", (sparse.configLists.numericCategories ?? []).length > 0, true);
+    check("the flashcard runtime applies the same defaults", sparseRuntime.structure.getGenerationProfiles().length, sparse.generationProfiles.length);
+    check("and keeps the empty pattern list", sparseRuntime.structure.getPatterns().length, 0);
+}
 
 printSection("Browser");
 

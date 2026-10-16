@@ -3,7 +3,6 @@ import Modal from "../../components/modal/Modal";
 import ConfirmDialogProvider from "../../components/confirm-dialog/ConfirmDialogProvider";
 import { useConfirm } from "../../components/confirm-dialog/useConfirm";
 import { EngineGenerator } from "../../engine/cycle/engine-generator/EngineGenerator";
-import { defaultEngineAlterationDefinitions } from "../../engine/defaults/DefaultEngineAlterationDefinitions";
 import type {
     EngineAlterationCondition,
     EngineAlterationDefinition,
@@ -37,7 +36,7 @@ import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSl
 import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
 import { getEligibleMorphemesForSlot } from "../../engine/structure/engine-slot/EngineSlotEligibility";
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
-import { defaultEngineStructure } from "../../engine/defaults/DefaultEngineStructure";
+import { applyEngineConfigDefaults } from "../../services/engineConfigDefaults";
 import { auth } from "../../lib/firebase";
 import {
     EngineConfigSaveError,
@@ -269,9 +268,6 @@ function describeVariantOptions(variants: EngineVariantOptions): string {
     return described.length === 0 ? "" : ` · ${described.join(" · ")}`;
 }
 const numberSystemOptions: EngineNumberSystem[] = ["native", "sino"];
-/* Used only when no existing morpheme or slot carries a number, so a brand new config has a
-sensible starting point. Editable afterwards like any other config list. */
-const seedNumericCategories = ["Quantity"];
 /* Decided once per generation and stored on the output, so a random side does not reshuffle
 every time the practice panel re-renders. Kept at module scope because it is only ever called
 from the generate handler, never during render. */
@@ -355,93 +351,6 @@ function configValues(configLists: ConfigListMap, listName: string, currentValue
         ...(configLists[listName] ?? []),
         ...(currentValue ? [currentValue] : []),
     ]);
-}
-
-function getInitialConfigLists(
-    patterns: EnginePattern[],
-    morphemes: EngineMorpheme[],
-    alterationDefinitions: EngineAlterationDefinition[]
-): ConfigListMap {
-    const constructionTypes = new Set<string>();
-    const slotRoles = new Set<string>();
-    const morphemeCategories = new Set<string>();
-    const numericCategories = new Set<string>();
-    const tags = new Set<string>();
-
-    for (const morpheme of morphemes) {
-        morphemeCategories.add(morpheme.getCategory());
-        morpheme.getTags().forEach((tag) => tags.add(tag));
-
-        if (morpheme.getNumberSystem() !== null || morpheme.getNumericValue() !== null) {
-            numericCategories.add(morpheme.getCategory());
-        }
-    }
-
-    for (const pattern of patterns) {
-        constructionTypes.add(pattern.getConstructionType());
-        pattern.getTags().forEach((tag) => tags.add(tag));
-
-        for (const slot of pattern.getSlots()) {
-            slotRoles.add(slot.getRole());
-            morphemeCategories.add(slot.getCategory());
-            slot.getAllowedTags().forEach((tag) => tags.add(tag));
-            slot.getBlockedTags().forEach((tag) => tags.add(tag));
-
-            if (
-                slot.getRequiredNumberSystem() !== null ||
-                slot.getMinNumericValue() !== null ||
-                slot.getMaxNumericValue() !== null
-            ) {
-                numericCategories.add(slot.getCategory());
-            }
-        }
-    }
-
-    for (const alterationDefinition of alterationDefinitions) {
-        for (const rule of alterationDefinition.rules) {
-            for (const condition of rule.conditions) {
-                if (condition.type === "hasTag" || condition.type === "lacksTag") {
-                    tags.add(condition.value);
-                }
-            }
-        }
-    }
-
-    return {
-        constructionTypes: [...constructionTypes].sort(),
-        slotRoles: [...slotRoles].sort(),
-        morphemeCategories: [...morphemeCategories].sort(),
-        /* Derived from whatever actually carries a number rather than hardcoded, since
-        categories are data the user writes. Seeded only when nothing does, so a fresh config
-        still has somewhere to put its first counted noun. */
-        numericCategories: numericCategories.size > 0
-            ? [...numericCategories].sort()
-            : [...seedNumericCategories],
-        tags: [...tags].sort(),
-    };
-}
-
-/* A config saved before this list existed has no entry for it, and the numeric fields key off
-it. Deriving one from the saved data keeps those fields visible wherever they are already in
-use, instead of hiding values that are still filtering generation. */
-function withNumericCategories(
-    configLists: ConfigListMap,
-    patterns: EnginePattern[],
-    morphemes: EngineMorpheme[],
-    alterationDefinitions: EngineAlterationDefinition[]
-): ConfigListMap {
-    if (configLists.numericCategories !== undefined) {
-        return configLists;
-    }
-
-    return {
-        ...configLists,
-        numericCategories: getInitialConfigLists(
-            patterns,
-            morphemes,
-            alterationDefinitions
-        ).numericCategories,
-    };
 }
 
 /* Number system and numeric value only describe a counted word, so they are shown for the
@@ -711,26 +620,20 @@ function EngineWorkspace() {
     const [configSearch, setConfigSearch] = useState("");
     const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>({});
     const [editorModal, setEditorModal] = useState<EditorModal>(null);
-    const [patterns, setPatterns] = useState(() => [...defaultEngineStructure.getPatterns()]);
-    const [morphemes, setMorphemes] = useState(() => [...defaultEngineStructure.getMorphemes()]);
-    const [alterationDefinitions, setAlterationDefinitions] = useState(() => [...defaultEngineAlterationDefinitions]);
-    const [generationProfiles, setGenerationProfiles] = useState(() => [...defaultEngineStructure.getGenerationProfiles()]);
-    const [naturalnessTags, setNaturalnessTags] = useState(() => [...defaultEngineStructure.getNaturalnessTags()]);
-    const [variantGroups, setVariantGroups] = useState<EngineVariantOptions>(() =>
-        ({ ...defaultEngineStructure.getVariantGroups() })
-    );
-    const [variationControl, setVariationControl] = useState(() => defaultEngineStructure.getVariationControl());
-    const [morphemeTemplates, setMorphemeTemplates] = useState(() => [...defaultEngineStructure.getMorphemeTemplates()]);
-    const [patternTemplates, setPatternTemplates] = useState(() => [...defaultEngineStructure.getPatternTemplates()]);
-    const [alterationTemplates, setAlterationTemplates] = useState(() => [...defaultEngineStructure.getAlterationTemplates()]);
-    const [constructionTemplates, setConstructionTemplates] = useState(() => [...defaultEngineStructure.getConstructionTemplates()]);
-    const [configLists, setConfigLists] = useState<ConfigListMap>(() =>
-        getInitialConfigLists(
-            defaultEngineStructure.getPatterns(),
-            defaultEngineStructure.getMorphemes(),
-            defaultEngineAlterationDefinitions
-        )
-    );
+    /* The shipped defaults until the saved config arrives, resolved the same way a saved one is. */
+    const [initialConfig] = useState(() => applyEngineConfigDefaults(null));
+    const [patterns, setPatterns] = useState(initialConfig.patterns);
+    const [morphemes, setMorphemes] = useState(initialConfig.morphemes);
+    const [alterationDefinitions, setAlterationDefinitions] = useState(initialConfig.alterationDefinitions);
+    const [generationProfiles, setGenerationProfiles] = useState(initialConfig.generationProfiles);
+    const [naturalnessTags, setNaturalnessTags] = useState(initialConfig.naturalnessTags);
+    const [variantGroups, setVariantGroups] = useState<EngineVariantOptions>(initialConfig.variantGroups);
+    const [variationControl, setVariationControl] = useState(initialConfig.variationControl);
+    const [morphemeTemplates, setMorphemeTemplates] = useState(initialConfig.morphemeTemplates);
+    const [patternTemplates, setPatternTemplates] = useState(initialConfig.patternTemplates);
+    const [alterationTemplates, setAlterationTemplates] = useState(initialConfig.alterationTemplates);
+    const [constructionTemplates, setConstructionTemplates] = useState(initialConfig.constructionTemplates);
+    const [configLists, setConfigLists] = useState<ConfigListMap>(initialConfig.configLists);
     const [persistenceStatus, setPersistenceStatus] = useState<PersistenceStatus>("loading");
     const [persistenceError, setPersistenceError] = useState("");
     const [storageReport, setStorageReport] = useState<EngineConfigStorageReport | null>(null);
@@ -757,44 +660,20 @@ function EngineWorkspace() {
                 if (isCancelled) return;
 
                 if (savedConfig !== null) {
-                    setPatterns(savedConfig.patterns);
-                    setMorphemes(savedConfig.morphemes);
-                    setAlterationDefinitions(savedConfig.alterationDefinitions);
-                    setGenerationProfiles(savedConfig.generationProfiles.length > 0
-                        ? savedConfig.generationProfiles
-                        : [...defaultEngineStructure.getGenerationProfiles()]
-                    );
-                    setNaturalnessTags(savedConfig.naturalnessTags.length > 0
-                        ? savedConfig.naturalnessTags
-                        : [...defaultEngineStructure.getNaturalnessTags()]
-                    );
-                    setVariantGroups(Object.keys(savedConfig.variantGroups).length > 0
-                        ? savedConfig.variantGroups
-                        : { ...defaultEngineStructure.getVariantGroups() }
-                    );
-                    setVariationControl(savedConfig.variationControl);
-                    setMorphemeTemplates(savedConfig.morphemeTemplates.length > 0
-                        ? savedConfig.morphemeTemplates
-                        : [...defaultEngineStructure.getMorphemeTemplates()]
-                    );
-                    setPatternTemplates(savedConfig.patternTemplates.length > 0
-                        ? savedConfig.patternTemplates
-                        : [...defaultEngineStructure.getPatternTemplates()]
-                    );
-                    setAlterationTemplates(savedConfig.alterationTemplates.length > 0
-                        ? savedConfig.alterationTemplates
-                        : [...defaultEngineStructure.getAlterationTemplates()]
-                    );
-                    setConstructionTemplates(savedConfig.constructionTemplates.length > 0
-                        ? savedConfig.constructionTemplates
-                        : [...defaultEngineStructure.getConstructionTemplates()]
-                    );
-                    setConfigLists(withNumericCategories(
-                        savedConfig.configLists,
-                        savedConfig.patterns,
-                        savedConfig.morphemes,
-                        savedConfig.alterationDefinitions
-                    ));
+                    const loaded = applyEngineConfigDefaults(savedConfig);
+
+                    setPatterns(loaded.patterns);
+                    setMorphemes(loaded.morphemes);
+                    setAlterationDefinitions(loaded.alterationDefinitions);
+                    setGenerationProfiles(loaded.generationProfiles);
+                    setNaturalnessTags(loaded.naturalnessTags);
+                    setVariantGroups(loaded.variantGroups);
+                    setVariationControl(loaded.variationControl);
+                    setMorphemeTemplates(loaded.morphemeTemplates);
+                    setPatternTemplates(loaded.patternTemplates);
+                    setAlterationTemplates(loaded.alterationTemplates);
+                    setConstructionTemplates(loaded.constructionTemplates);
+                    setConfigLists(loaded.configLists);
                 }
 
                 hasLoadedEngineConfig.current = true;

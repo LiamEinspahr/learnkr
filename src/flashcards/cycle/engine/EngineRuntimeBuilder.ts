@@ -1,30 +1,28 @@
-import { defaultEngineAlterationDefinitions } from "../../../engine/defaults/DefaultEngineAlterationDefinitions";
 import { EngineStructure } from "../../../engine/structure/EngineStructure";
-import { defaultEngineStructure } from "../../../engine/defaults/DefaultEngineStructure";
+import { applyEngineConfigDefaults } from "../../../services/engineConfigDefaults";
 import type { EngineConfigPayload } from "../../../services/engineService";
 import type { EngineRuntime } from "./EngineCardGeneration";
 
 /* The Engine page's saved config as a structure flashcards can generate with. The fallbacks are
-the Engine page's own — no saved config means the shipped defaults, and an empty list in a saved
-config means that list's defaults — so a card generates exactly what the Engine page would. */
+the Engine page's own, applied by the same function (applyEngineConfigDefaults), so a card
+generates exactly what the Engine page would. */
 export function buildEngineRuntime(saved: EngineConfigPayload | null): EngineRuntime {
-    const defaults = defaultEngineStructure;
-    const orDefault = <T,>(values: T[] | undefined, fallback: T[]): T[] => (values && values.length > 0 ? values : fallback);
+    const config = applyEngineConfigDefaults(saved);
     const structure = new EngineStructure(
         "flashcardEngineStructure",
-        saved ? saved.morphemes : defaults.getMorphemes(),
-        saved ? saved.patterns : defaults.getPatterns(),
+        config.morphemes,
+        config.patterns,
         true,
         "The Engine page's structure, for engine flashcards.",
-        orDefault(saved?.generationProfiles, defaults.getGenerationProfiles()),
-        orDefault(saved?.naturalnessTags, defaults.getNaturalnessTags()),
-        saved?.variationControl ?? defaults.getVariationControl(),
-        orDefault(saved?.morphemeTemplates, defaults.getMorphemeTemplates()),
-        orDefault(saved?.patternTemplates, defaults.getPatternTemplates()),
-        orDefault(saved?.alterationTemplates, defaults.getAlterationTemplates()),
-        orDefault(saved?.constructionTemplates, defaults.getConstructionTemplates()),
-        saved && Object.keys(saved.variantGroups).length > 0 ? saved.variantGroups : { ...defaults.getVariantGroups() }
+        config.generationProfiles,
+        config.naturalnessTags,
+        config.variationControl,
+        config.morphemeTemplates,
+        config.patternTemplates,
+        config.alterationTemplates,
+        config.constructionTemplates,
+        config.variantGroups
     );
 
-    return { alterationDefinitions: saved ? saved.alterationDefinitions : [...defaultEngineAlterationDefinitions], structure };
+    return { alterationDefinitions: config.alterationDefinitions, structure };
 }
