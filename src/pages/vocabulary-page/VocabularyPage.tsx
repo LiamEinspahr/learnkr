@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { auth } from "../../lib/firebase";
 import { fetchVocabularyWords } from "../../services/vocabularyService";
-import {
-  deleteNotesAndCards,
-  getFlashcardCollection,
-  saveAnsweredCards,
-  saveNotesAndCards,
-} from "../../services/flashcardService";
+import { getFlashcardCollection, saveFlashcardChanges } from "../../services/flashcardService";
 import type { VocabWord, VocabWordRow } from "../../types/VocabWord";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
 import SearchBar from "../../components/search-bar/SearchBar";
@@ -282,7 +277,7 @@ function VocabularyWorkspace() {
       now,
     });
 
-    await saveNotesAndCards(user.uid, [note], cards);
+    await saveFlashcardChanges(user.uid, { cards, notes: [note] });
 
     const cardsByNoteId = new Map(data.cardsByNoteId);
     const card = cards.find((candidate) => candidate.id === getVocabularyCardId(note.id));
@@ -315,7 +310,10 @@ function VocabularyWorkspace() {
       .filter((card): card is FlashcardCard => card !== undefined)
       .map((card) => answerCard(card, rating, context));
 
-    await saveAnsweredCards(user.uid, answers);
+    await saveFlashcardChanges(user.uid, {
+      cards: answers.map((answer) => answer.card),
+      reviewLogEntries: answers.map((answer) => answer.reviewLogEntry),
+    });
 
     const cardsByNoteId = new Map(data.cardsByNoteId);
 
@@ -333,11 +331,10 @@ function VocabularyWorkspace() {
 
     const noteIds = wordsToDelete.map((word) => word.id);
 
-    await deleteNotesAndCards(
-      user.uid,
-      noteIds,
-      noteIds.map((noteId) => getVocabularyCardId(noteId))
-    );
+    await saveFlashcardChanges(user.uid, {
+      deletedCardIds: noteIds.map((noteId) => getVocabularyCardId(noteId)),
+      deletedNoteIds: noteIds,
+    });
 
     const notesById = new Map(data.notesById);
     const cardsByNoteId = new Map(data.cardsByNoteId);
@@ -363,7 +360,7 @@ function VocabularyWorkspace() {
       modifiedAt: new Date(),
     };
 
-    await saveNotesAndCards(user.uid, [updatedNote], []);
+    await saveFlashcardChanges(user.uid, { notes: [updatedNote] });
 
     publish({ ...data, notesById: new Map(data.notesById).set(noteId, updatedNote) });
 
@@ -402,12 +399,11 @@ function VocabularyWorkspace() {
         DEFAULT_ROLLOVER_HOUR
       );
 
-      await saveNotesAndCards(
-        user.uid,
-        migration.notes,
-        migration.cards,
-        migration.reviewLogEntries
-      );
+      await saveFlashcardChanges(user.uid, {
+        cards: migration.cards,
+        notes: migration.notes,
+        reviewLogEntries: migration.reviewLogEntries,
+      });
       await loadVocabulary();
     } catch (error) {
       console.error("Failed to convert vocabulary:", error);

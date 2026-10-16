@@ -86,7 +86,7 @@ type PendingWrite =
 /* Commits writes in as few batches as the cap allows. Each batch is atomic on its own; a large
 save that needs several batches is not atomic across them, which is acceptable only because
 every caller writes idempotent documents (fixed ids) that a retry simply overwrites. */
-async function commitWrites(writes: PendingWrite[]): Promise<void> {
+async function commitWrites(writes: PendingWrite[], onProgress?: (written: number, total: number) => void): Promise<void> {
   for (let start = 0; start < writes.length; start += MAXIMUM_WRITES_PER_BATCH) {
     const batch = writeBatch(db);
 
@@ -101,6 +101,7 @@ async function commitWrites(writes: PendingWrite[]): Promise<void> {
     }
 
     await batch.commit();
+    onProgress?.(Math.min(writes.length, start + MAXIMUM_WRITES_PER_BATCH), writes.length);
   }
 }
 
@@ -126,13 +127,7 @@ export async function ensureFlashcardDefaults(
     return existing;
   }
 
-  await commitWrites([
-    ...setWrites(userId, COLLECTIONS.notetypes, missingNotetypes),
-    ...setWrites(userId, COLLECTIONS.decks, missingDecks),
-    ...setWrites(userId, COLLECTIONS.deckConfigs, missingConfigs),
-  ]);
-
-  updateSession(userId, { deckConfigs: missingConfigs, decks: missingDecks, notetypes: missingNotetypes });
+  await saveFlashcardChanges(userId, { deckConfigs: missingConfigs, decks: missingDecks, notetypes: missingNotetypes });
 
   return {
     ...existing,
@@ -142,124 +137,14 @@ export async function ensureFlashcardDefaults(
   };
 }
 
-export async function saveNotesAndCards(
-  userId: string,
-  notes: FlashcardNote[],
-  cards: FlashcardCard[],
-  reviewLogEntries: FlashcardReviewLogEntry[] = []
-): Promise<void> {
-  await commitWrites([
-    ...setWrites(userId, COLLECTIONS.notes, notes),
-    ...setWrites(userId, COLLECTIONS.cards, cards),
-    ...setWrites(userId, COLLECTIONS.reviewLog, reviewLogEntries),
-  ]);
+/* Every flashcard write goes through saveFlashcardChanges: a note with its new cards, a vocabulary
+answer, an Anki import, a notetype with the cards a template change adds or removes, a deleted
+deck with everything in it. One path means one write order and one place the session copy is
+updated.
 
-  updateSession(userId, { cards, notes });
-}
-
-/* Review history is kept when notes are deleted, as Anki does: it is the training data for
-FSRS parameters, and a deleted card's reviews still say something about the user's memory. */
-export async function deleteNotesAndCards(
-  userId: string,
-  noteIds: string[],
-  cardIds: string[]
-): Promise<void> {
-  await commitWrites([
-    ...noteIds.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, COLLECTIONS.notes, id) })),
-    ...cardIds.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, COLLECTIONS.cards, id) })),
-  ]);
-
-  updateSession(userId, {}, { cardIds, noteIds });
-}
-
-/* An answer moves the card and appends to its history in one batch, so a card can never be
-rescheduled without the review that rescheduled it being recorded. */
-export async function saveAnsweredCards(
-  userId: string,
-  answers: Array<{ card: FlashcardCard; reviewLogEntry: FlashcardReviewLogEntry }>
-): Promise<void> {
-  await commitWrites(answers.flatMap(({ card, reviewLogEntry }): PendingWrite[] => [
-    { kind: "set", ref: docRef(userId, COLLECTIONS.cards, card.id), data: card },
-    { kind: "set", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntry.id), data: reviewLogEntry },
-  ]));
-
-  updateSession(userId, { cards: answers.map((answer) => answer.card) });
-}
-
-/* An answer on the review screen: the card, its history entry and the decks whose daily counters
-it used, in one batch. If any part failed alone, the daily limits would drift from the reviews
-that were actually done. */
-export async function saveReviewAnswer(
-  userId: string,
-  card: FlashcardCard,
-  reviewLogEntry: FlashcardReviewLogEntry,
-  updatedDecks: FlashcardDeck[]
-): Promise<void> {
-  await commitWrites([
-    { kind: "set", ref: docRef(userId, COLLECTIONS.cards, card.id), data: card },
-    { kind: "set", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntry.id), data: reviewLogEntry },
-    ...setWrites(userId, COLLECTIONS.decks, updatedDecks),
-  ]);
-
-  updateSession(userId, { cards: [card], decks: updatedDecks });
-}
-
-/* Undoing an answer is its exact inverse: the card and decks go back to how they were, and the
-history entry is removed — an undone answer never happened, so it must not train FSRS. */
-export async function undoReviewAnswer(
-  userId: string,
-  previousCard: FlashcardCard,
-  reviewLogEntryId: string,
-  previousDecks: FlashcardDeck[]
-): Promise<void> {
-  await commitWrites([
-    { kind: "set", ref: docRef(userId, COLLECTIONS.cards, previousCard.id), data: previousCard },
-    { kind: "delete", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntryId) },
-    ...setWrites(userId, COLLECTIONS.decks, previousDecks),
-  ]);
-
-  updateSession(userId, { cards: [previousCard], decks: previousDecks });
-}
-
-/* Everything an Anki import produces, saved together. Ids are deterministic, so if a large import
-is interrupted between batches, running it again completes it rather than duplicating anything. */
-export async function saveFlashcardDocuments(
-  userId: string,
-  documents: {
-    cards: FlashcardCard[];
-    deckConfigs: FlashcardDeckConfig[];
-    decks: FlashcardDeck[];
-    notes: FlashcardNote[];
-    notetypes: FlashcardNotetype[];
-    reviewLogEntries: FlashcardReviewLogEntry[];
-  },
-  onProgress?: (written: number, total: number) => void
-): Promise<void> {
-  /* Structure first, so a partly written import never has cards pointing at a missing deck or
-  notetype. */
-  const writes: PendingWrite[] = [
-    ...setWrites(userId, COLLECTIONS.notetypes, documents.notetypes),
-    ...setWrites(userId, COLLECTIONS.deckConfigs, documents.deckConfigs),
-    ...setWrites(userId, COLLECTIONS.decks, documents.decks),
-    ...setWrites(userId, COLLECTIONS.notes, documents.notes),
-    ...setWrites(userId, COLLECTIONS.cards, documents.cards),
-    ...setWrites(userId, COLLECTIONS.reviewLog, documents.reviewLogEntries),
-  ];
-
-  for (let start = 0; start < writes.length; start += MAXIMUM_WRITES_PER_BATCH) {
-    await commitWrites(writes.slice(start, start + MAXIMUM_WRITES_PER_BATCH));
-    onProgress?.(Math.min(writes.length, start + MAXIMUM_WRITES_PER_BATCH), writes.length);
-  }
-
-  updateSession(userId, {
-    cards: documents.cards,
-    deckConfigs: documents.deckConfigs,
-    decks: documents.decks,
-    notes: documents.notes,
-    notetypes: documents.notetypes,
-  });
-}
-
+Review history is kept when notes or cards are deleted, as Anki does: it is the training data for
+FSRS parameters, and a deleted card's reviews still say something about the user's memory. So the
+log is only deleted from by name (deletedReviewLogEntryIds), which only undo does. */
 export type FlashcardChanges = {
   cards?: FlashcardCard[];
   deckConfigs?: FlashcardDeckConfig[];
@@ -269,15 +154,23 @@ export type FlashcardChanges = {
   deletedDeckIds?: string[];
   deletedNoteIds?: string[];
   deletedNotetypeIds?: string[];
+  deletedReviewLogEntryIds?: string[];
   notes?: FlashcardNote[];
   notetypes?: FlashcardNotetype[];
+  /* An answer saved with its card is one batch with it, so a card can never be rescheduled
+  without the review that rescheduled it being recorded. */
+  reviewLogEntries?: FlashcardReviewLogEntry[];
 };
 
-/* Saves for the editing screens: a note with its new cards, a notetype with the cards a template
-change adds or removes, a browser action over many cards, a deleted notetype with everything made
-from it. Structure is written before what refers to it and deletions go last, so if a large change
-spans several batches and stops part-way, nothing is left pointing at a document that is gone. */
-export async function saveFlashcardChanges(userId: string, changes: FlashcardChanges): Promise<void> {
+/* Structure is written before what refers to it and deletions go last, so if a large change spans
+several batches and stops part-way, nothing is left pointing at a document that is gone. Ids are
+deterministic, so running an interrupted save (an Anki import, a migration) again completes it
+rather than duplicating anything. A change under the batch cap is a single atomic batch. */
+export async function saveFlashcardChanges(
+  userId: string,
+  changes: FlashcardChanges,
+  options: { onProgress?: (written: number, total: number) => void } = {}
+): Promise<void> {
   const remove = (name: string, ids: string[] = []) =>
     ids.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, name, id) }));
 
@@ -287,12 +180,14 @@ export async function saveFlashcardChanges(userId: string, changes: FlashcardCha
     ...setWrites(userId, COLLECTIONS.decks, changes.decks ?? []),
     ...setWrites(userId, COLLECTIONS.notes, changes.notes ?? []),
     ...setWrites(userId, COLLECTIONS.cards, changes.cards ?? []),
+    ...setWrites(userId, COLLECTIONS.reviewLog, changes.reviewLogEntries ?? []),
+    ...remove(COLLECTIONS.reviewLog, changes.deletedReviewLogEntryIds),
     ...remove(COLLECTIONS.cards, changes.deletedCardIds),
     ...remove(COLLECTIONS.notes, changes.deletedNoteIds),
     ...remove(COLLECTIONS.notetypes, changes.deletedNotetypeIds),
     ...remove(COLLECTIONS.decks, changes.deletedDeckIds),
     ...remove(COLLECTIONS.deckConfigs, changes.deletedDeckConfigIds),
-  ]);
+  ], options.onProgress);
 
   updateSession(
     userId,
@@ -307,11 +202,34 @@ export async function saveFlashcardChanges(userId: string, changes: FlashcardCha
   );
 }
 
+/* An answer on the review screen: the card, its history entry and the decks whose daily counters
+it used, in one batch. If any part failed alone, the daily limits would drift from the reviews
+that were actually done. */
+export function saveReviewAnswer(
+  userId: string,
+  card: FlashcardCard,
+  reviewLogEntry: FlashcardReviewLogEntry,
+  updatedDecks: FlashcardDeck[]
+): Promise<void> {
+  return saveFlashcardChanges(userId, { cards: [card], decks: updatedDecks, reviewLogEntries: [reviewLogEntry] });
+}
+
+/* Undoing an answer is its exact inverse: the card and decks go back to how they were, and the
+history entry is removed — an undone answer never happened, so it must not train FSRS. */
+export function undoReviewAnswer(
+  userId: string,
+  previousCard: FlashcardCard,
+  reviewLogEntryId: string,
+  previousDecks: FlashcardDeck[]
+): Promise<void> {
+  return saveFlashcardChanges(userId, { cards: [previousCard], decks: previousDecks, deletedReviewLogEntryIds: [reviewLogEntryId] });
+}
+
 /* Points review history at a card's new id after Change Note Type re-keys it, so the card keeps
 its past in exports and statistics. Only the affected entries are read, 30 card ids per query. */
 export async function moveReviewLogEntries(userId: string, cardIdChanges: Map<string, string>): Promise<number> {
   const oldIds = [...cardIdChanges.keys()];
-  const writes: PendingWrite[] = [];
+  const moved: FlashcardReviewLogEntry[] = [];
 
   for (let start = 0; start < oldIds.length; start += 30) {
     const snapshot = await getDocs(query(collectionRef(userId, COLLECTIONS.reviewLog), where("cardId", "in", oldIds.slice(start, start + 30))));
@@ -319,13 +237,13 @@ export async function moveReviewLogEntries(userId: string, cardIdChanges: Map<st
     for (const entry of snapshot.docs) {
       const data = normalizeFirestoreDates(entry.data()) as FlashcardReviewLogEntry;
 
-      writes.push({ kind: "set", ref: entry.ref, data: { ...data, cardId: cardIdChanges.get(data.cardId) ?? data.cardId } });
+      moved.push({ ...data, cardId: cardIdChanges.get(data.cardId) ?? data.cardId });
     }
   }
 
-  await commitWrites(writes);
+  await saveFlashcardChanges(userId, { reviewLogEntries: moved });
 
-  return writes.length;
+  return moved.length;
 }
 
 /* The whole review history, for exporting with scheduling. */

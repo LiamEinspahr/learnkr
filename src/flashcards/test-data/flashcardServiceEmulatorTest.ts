@@ -3,13 +3,13 @@ import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential 
 import { connectFirestoreEmulator, deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc, terminate } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
 import {
-    deleteNotesAndCards,
     ensureFlashcardDefaults,
     fetchFlashcardCollection,
     getFlashcardCollection,
     resetFlashcardSession,
-    saveAnsweredCards,
-    saveNotesAndCards,
+    saveFlashcardChanges,
+    saveReviewAnswer,
+    undoReviewAnswer,
 } from "../../services/flashcardService";
 import { fetchVocabularyWords, saveVocabularyWord } from "../../services/vocabularyService";
 import { answerCard } from "../cycle/scheduling/AnswerCard";
@@ -116,7 +116,7 @@ const storedLegacy = await fetchVocabularyWords(userId);
 check("legacy words readable through the old service", storedLegacy.length, 5);
 
 const migration = buildLegacyVocabularyMigration(legacyWords, createDefaultDeckConfig(), now, 4);
-await saveNotesAndCards(userId, migration.notes, migration.cards, migration.reviewLogEntries);
+await saveFlashcardChanges(userId, { cards: migration.cards, notes: migration.notes, reviewLogEntries: migration.reviewLogEntries });
 
 const afterMigration = await fetchFlashcardCollection(userId);
 check("all notes written across batches", afterMigration.notes.length, 600);
@@ -128,14 +128,25 @@ const seededCard = afterMigration.cards.find((card) => card.state === "review")!
 check("due dates round-trip as Date", seededCard.due instanceof Date, true);
 check("null fields stay null", afterMigration.cards.find((card) => card.state === "new")?.due, null);
 
-await saveNotesAndCards(userId, migration.notes, migration.cards, migration.reviewLogEntries);
+const progress: Array<[number, number]> = [];
+
+await saveFlashcardChanges(
+    userId,
+    { cards: migration.cards, notes: migration.notes, reviewLogEntries: migration.reviewLogEntries },
+    { onProgress: (written, total) => progress.push([written, total]) }
+);
 check("re-running the migration does not duplicate", (await fetchFlashcardCollection(userId)).notes.length, 600);
+
+const migrationWrites = migration.notes.length + migration.cards.length + migration.reviewLogEntries.length;
+
+check("progress is reported once per batch", progress.length, Math.ceil(migrationWrites / 450));
+check("progress ends at the total", JSON.stringify(progress[progress.length - 1]), JSON.stringify([migrationWrites, migrationWrites]));
 
 printSection("Answer, edit, delete");
 
 const context = createSchedulingContext(createDefaultDeckConfig(), new Date());
 const answer = answerCard(seededCard, 3, context);
-await saveAnsweredCards(userId, [answer]);
+await saveFlashcardChanges(userId, { cards: [answer.card], reviewLogEntries: [answer.reviewLogEntry] });
 
 const answeredCard = (await fetchFlashcardCollection(userId)).cards.find((card) => card.id === seededCard.id)!;
 check("answer persisted: reps", answeredCard.reps, seededCard.reps + 1);
@@ -146,14 +157,36 @@ check("review log entry written with the card", logSnapshot.exists(), true);
 
 const note = afterMigration.notes[0];
 const edited = { ...note, fields: buildVocabularyNote(note.id, { english: "edited", extraNotes: "", korean: "수정", nuance: "" }, note.createdAt, note.modifiedAt).fields };
-await saveNotesAndCards(userId, [edited], []);
+await saveFlashcardChanges(userId, { notes: [edited] });
 check("edit persisted", (await fetchFlashcardCollection(userId)).notes.find((candidate) => candidate.id === note.id)?.fields.english, "edited");
 
-await deleteNotesAndCards(userId, [note.id], [getVocabularyCardId(note.id)]);
+await saveFlashcardChanges(userId, { deletedCardIds: [getVocabularyCardId(note.id)], deletedNoteIds: [note.id] });
 const afterDelete = await fetchFlashcardCollection(userId);
 check("note deleted", afterDelete.notes.some((candidate) => candidate.id === note.id), false);
 check("card deleted", afterDelete.cards.some((candidate) => candidate.id === getVocabularyCardId(note.id)), false);
 check("review history kept after delete", (await getDoc(doc(db, "users", userId, "flashcardReviewLog", answer.reviewLogEntry.id))).exists(), true);
+
+printSection("Review answer and undo");
+
+{
+    const reviewCard = afterMigration.cards.find((candidate) => candidate.state === "new")!;
+    const deck = afterMigration.decks.find((candidate) => candidate.id === reviewCard.deckId) ?? (await fetchFlashcardCollection(userId)).decks[0];
+    const reviewAnswer = answerCard(reviewCard, 3, createSchedulingContext(createDefaultDeckConfig(), new Date()));
+    const countedDeck = { ...deck, dailyCounts: { newCards: 1, reviews: 0, studyDayStart: new Date(2026, 0, 1) } };
+    const logRef = doc(db, "users", userId, "flashcardReviewLog", reviewAnswer.reviewLogEntry.id);
+    const storedCard = async () => (await fetchFlashcardCollection(userId)).cards.find((candidate) => candidate.id === reviewCard.id);
+    const storedDeckCounts = async () => (await fetchFlashcardCollection(userId)).decks.find((candidate) => candidate.id === deck.id)?.dailyCounts?.newCards ?? 0;
+
+    await saveReviewAnswer(userId, reviewAnswer.card, reviewAnswer.reviewLogEntry, [countedDeck]);
+    check("answer saves the card", (await storedCard())?.reps, reviewCard.reps + 1);
+    check("answer saves its log entry", (await getDoc(logRef)).exists(), true);
+    check("answer saves the deck counters", await storedDeckCounts(), 1);
+
+    await undoReviewAnswer(userId, reviewCard, reviewAnswer.reviewLogEntry.id, [deck]);
+    check("undo restores the card", (await storedCard())?.reps, reviewCard.reps);
+    check("undo removes the log entry", (await getDoc(logRef)).exists(), false);
+    check("undo restores the deck counters", await storedDeckCounts(), deck.dailyCounts?.newCards ?? 0);
+}
 
 printSection("Session copy");
 
@@ -162,11 +195,11 @@ check("session load has the collection", firstLoad.notes.length, 599);
 check("second call returns the same copy without reading again", await getFlashcardCollection(userId), firstLoad);
 
 const sessionNote = buildVocabularyNote("session-note", { english: "session", extraNotes: "", korean: "세션", nuance: "" }, new Date(), new Date());
-await saveNotesAndCards(userId, [sessionNote], []);
+await saveFlashcardChanges(userId, { notes: [sessionNote] });
 check("a write appears in the session copy at once", (await getFlashcardCollection(userId)).notes.some((candidate) => candidate.id === "session-note"), true);
 check("the session copy is a new object after a write", (await getFlashcardCollection(userId)) !== firstLoad, true);
 
-await deleteNotesAndCards(userId, ["session-note"], []);
+await saveFlashcardChanges(userId, { deletedNoteIds: ["session-note"] });
 check("a delete leaves the session copy at once", (await getFlashcardCollection(userId)).notes.some((candidate) => candidate.id === "session-note"), false);
 
 const refreshed = await getFlashcardCollection(userId, { forceFullRefresh: true });
@@ -186,7 +219,7 @@ printSection("Writes while the collection is loading");
     const duringLoad = buildVocabularyNote("during-load", { english: "during", extraNotes: "", korean: "중", nuance: "" }, new Date(), new Date());
     const refresh = getFlashcardCollection(userId, { forceFullRefresh: true });
 
-    await saveNotesAndCards(userId, [duringLoad], []);
+    await saveFlashcardChanges(userId, { notes: [duringLoad] });
     await refresh;
     check("a save during a refresh survives it", await hasSessionNoteAsync("during-load"), true);
 
@@ -194,7 +227,7 @@ printSection("Writes while the collection is loading");
     const lateNote = buildVocabularyNote("between-loads", { english: "between", extraNotes: "", korean: "사이", nuance: "" }, new Date(), new Date());
     const older = getFlashcardCollection(userId, { forceFullRefresh: true });
 
-    await saveNotesAndCards(userId, [lateNote], []);
+    await saveFlashcardChanges(userId, { notes: [lateNote] });
     const newer = getFlashcardCollection(userId, { forceFullRefresh: true });
 
     await Promise.all([older, newer]);
@@ -203,7 +236,7 @@ printSection("Writes while the collection is loading");
 
     const deleteDuring = getFlashcardCollection(userId, { forceFullRefresh: true });
 
-    await deleteNotesAndCards(userId, ["during-load", "between-loads"], []);
+    await saveFlashcardChanges(userId, { deletedNoteIds: ["during-load", "between-loads"] });
     await deleteDuring;
     check("a delete during a refresh survives it", (await hasSessionNoteAsync("during-load")) || (await hasSessionNoteAsync("between-loads")), false);
 }
@@ -268,7 +301,7 @@ printSection("Incremental sync between visits");
         await writeFromOtherDevice("other-device-2");
         const ownNote = buildVocabularyNote("own-device", { english: "own", extraNotes: "", korean: "내", nuance: "" }, new Date(), new Date());
 
-        await saveNotesAndCards(userId, [ownNote], []);
+        await saveFlashcardChanges(userId, { notes: [ownNote] });
         resetFlashcardSession();
         const thirdVisit = await getFlashcardCollection(userId);
 
@@ -283,7 +316,7 @@ printSection("Incremental sync between visits");
         await deleteApp(otherApp);
     }
 
-    await deleteNotesAndCards(userId, ["other-device-1", "other-device-2", "own-device"], []);
+    await saveFlashcardChanges(userId, { deletedNoteIds: ["other-device-1", "other-device-2", "own-device"] });
 }
 
 /* Leave the emulator as it was found, apart from the throwaway user's documents. */

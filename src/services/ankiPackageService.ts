@@ -5,7 +5,7 @@ import type { AnkiImportOptions, AnkiImportStatistics } from "../flashcards/anki
 import { renameMediaReferences } from "../flashcards/anki/AnkiMediaReferences";
 import { readAnkiPackage } from "../flashcards/anki/AnkiPackageReader";
 import { writeAnkiPackage } from "../flashcards/anki/AnkiPackageWriter";
-import { fetchReviewLog, getFlashcardCollection, saveFlashcardDocuments } from "./flashcardService";
+import { fetchReviewLog, getFlashcardCollection, saveFlashcardChanges } from "./flashcardService";
 import { downloadMediaFile, uploadMediaFile } from "./mediaService";
 
 /* Anki import and export, end to end: package file ↔ Firestore documents + Storage media.
@@ -84,10 +84,10 @@ export async function importAnkiPackageFile(
         })),
     }));
 
-    await saveFlashcardDocuments(
+    await saveFlashcardChanges(
         userId,
         { cards: plan.cards, deckConfigs: plan.deckConfigs, decks: plan.decks, notes, notetypes, reviewLogEntries: plan.reviewLogEntries },
-        (written, total) => onProgress(`Saving ${written} of ${total}…`)
+        { onProgress: (written, total) => onProgress(`Saving ${written} of ${total}…`) }
     );
 
     return {
