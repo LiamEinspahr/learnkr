@@ -11,6 +11,7 @@ export const DEFAULT_DECK_ID = "default";
 export const VOCABULARY_DECK_CONFIG_ID = "vocabulary";
 export const VOCABULARY_DECK_ID = "vocabulary";
 export const VOCABULARY_NOTETYPE_ID = "learnkr-vocabulary";
+export const MULTIPLE_CHOICE_NOTETYPE_ID = "multiple-choice";
 
 /* Field ids of the vocabulary notetype, named after the VocabWord properties they replace so the
 mapping between the two reads as identity. */
@@ -170,6 +171,101 @@ export function createStockNotetypes(now: Date): FlashcardNotetype[] {
     ];
 }
 
+const QUIZ_CSS = `${CARD_CSS}.instruction {
+    margin-top: 6px;
+    font-size: 14px;
+    opacity: 0.7;
+}
+.explanation {
+    max-width: 640px;
+    margin: 16px auto 0;
+    font-size: 16px;
+    text-align: left;
+}
+`;
+
+const EXPLANATION_FIELD = { description: "Optional: why the answer is what it is", id: "explanation", name: "Explanation" };
+const EXPLANATION_BLOCK = "{{#Explanation}}<div class=\"explanation\">{{Explanation}}</div>{{/Explanation}}";
+
+function createQuizNotetype(now: Date, input: Pick<FlashcardNotetype, "fields" | "id" | "name" | "sortFieldId"> & { answerFormat: string; questionFormat: string }): FlashcardNotetype {
+    return {
+        createdAt: now, css: QUIZ_CSS, fields: input.fields, id: input.id, isBuiltIn: true, kind: "standard",
+        modifiedAt: now, name: input.name, sortFieldId: input.sortFieldId,
+        templates: [
+            { answerFormat: input.answerFormat, engineVariants: null, id: "card1", name: "Card 1", questionFormat: input.questionFormat },
+        ],
+    };
+}
+
+/* LearnKR's quiz notetypes (cycle/quiz). Each choice, statement and blank carries its own
+explanation, and every type has an optional Explanation for the card as a whole. They are built-in
+so they exist for every account, but nothing depends on them the way the vocabulary page depends
+on its notetype; only the fields the templates read are protected. */
+export function createQuizNotetypes(now: Date): FlashcardNotetype[] {
+    const questionField = { description: "", id: "question", name: "Question" };
+    const statementFields = [
+        questionField,
+        { description: "One statement per row; tick the ones that apply", id: "statements", name: "Statements" },
+        EXPLANATION_FIELD,
+    ];
+    const selectBack = `{{FrontSide}}\n\n<hr id=answer>\n\n${EXPLANATION_BLOCK}`;
+
+    return [
+        createQuizNotetype(now, {
+            answerFormat: selectBack,
+            fields: [
+                questionField,
+                { description: "One choice per row; tick the correct one", id: "choices", name: "Choices" },
+                EXPLANATION_FIELD,
+            ],
+            id: MULTIPLE_CHOICE_NOTETYPE_ID,
+            name: "Multiple Choice",
+            questionFormat: "<div class=\"question\">{{Question}}</div>\n{{choice:Choices}}",
+            sortFieldId: "question",
+        }),
+        createQuizNotetype(now, {
+            answerFormat: selectBack,
+            fields: statementFields,
+            id: "select-all",
+            name: "Select All That Apply",
+            questionFormat: "<div class=\"question\">{{Question}}</div>\n<div class=\"instruction\">Select all that apply.</div>\n{{select:Statements}}",
+            sortFieldId: "question",
+        }),
+        createQuizNotetype(now, {
+            answerFormat: selectBack,
+            fields: statementFields,
+            id: "select-all-not",
+            name: "Select All That Don't Apply",
+            questionFormat: "<div class=\"question\">{{Question}}</div>\n<div class=\"instruction\">Select all that do <b>not</b> apply.</div>\n{{select-not:Statements}}",
+            sortFieldId: "question",
+        }),
+        createQuizNotetype(now, {
+            answerFormat: `{{FrontSide}}\n\n<hr id=answer>\n\n{{blank-notes:Blank Notes}}\n${EXPLANATION_BLOCK}`,
+            fields: [
+                { description: "Mark each blank with the Blank button (Ctrl+Shift+C)", id: "text", name: "Text" },
+                { description: "", id: "blankNotes", name: "Blank Notes" },
+                EXPLANATION_FIELD,
+            ],
+            id: "fill-blanks",
+            name: "Fill in the Blanks",
+            questionFormat: "{{blanks:Text}}",
+            sortFieldId: "text",
+        }),
+        createQuizNotetype(now, {
+            answerFormat: `{{Question}}\n\n<hr id=answer>\n\n{{type:Answer}}\n${EXPLANATION_BLOCK}`,
+            fields: [
+                questionField,
+                { description: "What has to be typed", id: "answer", name: "Answer" },
+                EXPLANATION_FIELD,
+            ],
+            id: "type-answer",
+            name: "Type in the Answer",
+            questionFormat: "<div class=\"question\">{{Question}}</div>\n<br>\n{{type:Answer}}",
+            sortFieldId: "question",
+        }),
+    ];
+}
+
 export function createBuiltInNotetypes(now: Date): FlashcardNotetype[] {
-    return [createVocabularyNotetype(now), ...createStockNotetypes(now)];
+    return [createVocabularyNotetype(now), ...createStockNotetypes(now), ...createQuizNotetypes(now)];
 }

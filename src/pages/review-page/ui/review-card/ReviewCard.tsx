@@ -12,8 +12,11 @@ import type { StudyQueueCounts } from "../../../../flashcards/cycle/queue/StudyQ
 import {
     compareTypedAnswer,
     getTypeAnswerExpected,
+    isTypedAnswerCorrect,
     renderCard,
 } from "../../../../flashcards/cycle/template/TemplateRenderer";
+import { getQuizOrder, gradeCard } from "../../../../flashcards/cycle/quiz/QuizRendering";
+import type { QuizResponse } from "../../../../flashcards/cycle/quiz/QuizRendering";
 import { resolveMediaForDisplay } from "../../../../flashcards/anki/AnkiMediaReferences";
 import styles from "./ReviewCard.module.css";
 
@@ -51,6 +54,10 @@ export default function ReviewCard(props: ReviewCardProps) {
     const frameRef = useRef<CardFrameHandle>(null);
     const [isAnswerShown, setIsAnswerShown] = useState(false);
     const [typeComparison, setTypeComparison] = useState<string | null>(null);
+    /* Filled in when the answer is shown: what was chosen in each quiz, and whether the type-in
+    answer matched (null without a type-in box). */
+    const [quizResponses, setQuizResponses] = useState<Record<number, QuizResponse>>({});
+    const [isTypedCorrect, setIsTypedCorrect] = useState<boolean | null>(null);
     const [shownAt] = useState(() => Date.now());
 
     const { mediaUrls } = props;
@@ -62,8 +69,19 @@ export default function ReviewCard(props: ReviewCardProps) {
             ...sides,
             answer: resolveMediaForDisplay(sides.answer, mediaUrls),
             question: resolveMediaForDisplay(sides.question, mediaUrls),
+            quizzes: sides.quizzes.map((quiz) => ({ ...quiz, value: resolveMediaForDisplay(quiz.value, mediaUrls) })),
         };
     }, [card, deckName, note, notetype, mediaUrls]);
+    /* Choices are shuffled per showing; the seed keeps the answer side in the question's order. */
+    const quizOrders = useMemo(
+        () => rendered.quizzes.map((quiz) => getQuizOrder(quiz, `${card.id}:${card.reps}:${shownAt}`)),
+        [rendered.quizzes, card.id, card.reps, shownAt]
+    );
+    const hasResponses = rendered.typeAnswerField !== null || rendered.quizzes.length > 0;
+    const hasBlanks = rendered.typeAnswerField !== null || rendered.quizzes.some((quiz) => quiz.kind === "blanks");
+    /* A wrong quiz answer makes Again the default for Space and Enter; anything else defaults to Good. */
+    const isCorrect = isAnswerShown ? gradeCard(rendered.quizzes, quizResponses, isTypedCorrect) : null;
+    const suggestedRating: FlashcardRating = isCorrect === false ? 1 : 3;
 
     /* The frame document is built once per side. Rebuilding it whenever the storage shim reports a
     change would reload the card mid-answer, so the stores it starts from are captured when the side
@@ -72,8 +90,13 @@ export default function ReviewCard(props: ReviewCardProps) {
     const [answerStores, setAnswerStores] = useState(stores);
 
     const sides = useMemo(
-        () => prepareCardSides(rendered.question, rendered.answer, typeComparison),
-        [rendered, typeComparison]
+        () => prepareCardSides(
+            rendered.question,
+            rendered.answer,
+            typeComparison,
+            rendered.quizzes.length > 0 ? { orders: quizOrders, responses: quizResponses, specs: rendered.quizzes } : null
+        ),
+        [rendered, typeComparison, quizOrders, quizResponses]
     );
 
     const documentHtml = useMemo(
@@ -92,11 +115,17 @@ export default function ReviewCard(props: ReviewCardProps) {
             return;
         }
 
-        if (rendered.typeAnswerField) {
-            const typed = await frameRef.current?.requestTypedAnswer();
-            const expected = getTypeAnswerExpected(notetype, note, card, rendered.typeAnswerField);
+        if (hasResponses) {
+            const responses = await frameRef.current?.requestResponses();
 
-            setTypeComparison(compareTypedAnswer(expected, typed ?? ""));
+            if (rendered.typeAnswerField) {
+                const expected = getTypeAnswerExpected(notetype, note, card, rendered.typeAnswerField);
+
+                setTypeComparison(compareTypedAnswer(expected, responses?.typed ?? ""));
+                setIsTypedCorrect(isTypedAnswerCorrect(expected, responses?.typed ?? ""));
+            }
+
+            setQuizResponses(responses?.quiz ?? {});
         }
 
         setAnswerStores(stores);
@@ -138,7 +167,7 @@ export default function ReviewCard(props: ReviewCardProps) {
 
             if (key.key === " " || key.key === "Enter") {
                 if (isAnswerShown) {
-                    answer(3);
+                    answer(suggestedRating);
                 } else {
                     showAnswer().catch((error) => console.error("Failed to show answer:", error));
                 }
@@ -176,16 +205,17 @@ export default function ReviewCard(props: ReviewCardProps) {
         return () => document.removeEventListener("keydown", handleKeyDown);
     }, []);
 
-    /* A type-in card puts the cursor in its box, so typing can start at once. */
+    /* A type-in or fill-in-the-blanks card puts the cursor in its (first) box, so typing can start
+    at once. */
     useEffect(() => {
-        if (rendered.typeAnswerField && !isAnswerShown) {
+        if (hasBlanks && !isAnswerShown) {
             const timer = window.setTimeout(() => frameRef.current?.focusTypeAnswer(), 150);
 
             return () => window.clearTimeout(timer);
         }
 
         return undefined;
-    }, [rendered.typeAnswerField, isAnswerShown]);
+    }, [hasBlanks, isAnswerShown]);
 
     const activeCount = props.kind === "new" ? "new" : props.kind === "learning" ? "learning" : "review";
 
@@ -214,7 +244,7 @@ export default function ReviewCard(props: ReviewCardProps) {
                     onKey={(key) => handleKeyRef.current(key)}
                     onTypeAnswerEnter={() => {
                         if (isAnswerShown) {
-                            answer(3);
+                            answer(suggestedRating);
                         } else {
                             showAnswer().catch((error) => console.error("Failed to show answer:", error));
                         }
@@ -243,10 +273,10 @@ export default function ReviewCard(props: ReviewCardProps) {
                                 <span className={styles.interval}>{props.intervalLabels[rating]}</span>
                                 <button
                                     type="button"
-                                    className={`${styles.answerButton} ${styles[`rating${rating}`]}`}
+                                    className={`${styles.answerButton} ${styles[`rating${rating}`]} ${rating === suggestedRating ? styles.suggested : ""}`}
                                     onClick={() => answer(rating)}
                                     disabled={props.isSaving}
-                                    title={`${RATING_LABELS[rating]} (${rating})`}
+                                    title={`${RATING_LABELS[rating]} (${rating}${rating === suggestedRating ? ", Space" : ""})`}
                                 >
                                     {RATING_LABELS[rating]}
                                 </button>

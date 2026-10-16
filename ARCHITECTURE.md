@@ -657,7 +657,7 @@ becomes a new card. The old collection is left in place as a backup.
 - **Rendering** (`cycle/template/TemplateRenderer.ts`) implements Anki's template language on the
   same parse tree card generation uses: fields, conditionals, `FrontSide`/`Tags`/`Deck`/`Card`,
   filters (`text`, `cloze`, `cloze-only`, `type`, `hint`, `furigana`, `kana`, `kanji`, `tts`), nested
-  cloze, and Anki's character diff for type-in answers. Engine cards will pass generated fields in
+  cloze, and Anki's character diff for type-in answers. LearnKR's quiz filters are in §10.8. Engine cards will pass generated fields in
   through `renderCard({ fieldsByName })`.
 - **Card frame** (`components/card-frame/`): every card runs in a sandboxed iframe (`allow-scripts`,
   opaque origin), because templates can carry their own JavaScript and must not reach the Firebase
@@ -672,8 +672,9 @@ becomes a new card. The old collection is left in place as a backup.
 - **Daily limits** are counters on each deck (`dailyCounts`, stamped with the study day so stale
   counts read as zero). An answer writes card + review log + affected decks in one batch
   (`saveReviewAnswer`); undo is the exact inverse (`undoReviewAnswer`) and deletes the log entry.
-- Shortcuts: Space/Enter show answer or Good, 1–4 rate, R replay, E edit the note, Z or Ctrl+Z undo,
-  Esc back to decks.
+- Shortcuts: Space/Enter show answer or the suggested rating (Good, or Again after a wrong quiz
+  answer), 1–4 rate (1–9 pick a choice on a quiz question), R replay, E edit the note, Z or Ctrl+Z
+  undo, Esc back to decks.
 - Not yet: burying siblings, and the engine availability resolver is supported by the queue but not
   yet wired (no engine cards exist until step 5).
 - Deliberately out of scope: math rendering. Anki's MathJax/LaTeX markup is shown as plain text.
@@ -742,10 +743,40 @@ Review page → **Add**, **Browse**, **Note Types**; Browse → **Check Media**;
 - Not yet: changing a note's type, Empty Cards, deck rename/delete and deck options, find and
   replace, tag management beyond typing tags.
 
-### 10.8 Tests
+### 10.8 Quiz cards — `cycle/quiz/`
+
+Built-in note types **Multiple Choice**, **Select All That Apply**, **Select All That Don't Apply**,
+**Fill in the Blanks** and **Type in the Answer**. Every choice, statement and blank has its own
+optional explanation, and every type has an optional card-wide **Explanation** field.
+
+- **Template filters** (`QuizRendering`), in the spirit of `{{type:Field}}`: `{{choice:F}}` (one
+  correct answer), `{{select:F}}` / `{{select-not:F}}` (tick what applies / does not apply),
+  `{{blanks:F}}` (a box for every `{{cN::answer::hint}}` on one card) and `{{blank-notes:F}}` (the
+  per-blank explanations, paired with the card's blanks by cloze number). Choices are shuffled per
+  showing; `choice fixed` / `select fixed` keep the written order. The renderer leaves `[[quiz:N]]`
+  plus a `QuizSpec`; `prepareCardSides` draws controls on the question and the marked result, with
+  explanations, on the answer.
+- **Field formats** (`QuizFormat`): fields stay HTML strings. A choice list is one item per line,
+  `[x] text || explanation` (`[ ]` for wrong / does not apply); lines are split on real newlines,
+  which rich-text HTML never needs, so cells can hold any inline HTML and media. Blank explanations
+  are `cN || explanation` lines.
+- **Grading** happens in the app, not the card: the frame bridge reports what was ticked or typed
+  with the type-in text (`cardFrame:typed`), the app checks it field by field
+  (`parseFrameResponses`), and `gradeCard` decides the suggested rating. Blanks compare ignoring
+  case, spacing and Hangul composition; type-in answers must match exactly, as in Anki.
+- **Editor** (`QuizFields`): which fields are choice lists, blanks or blank notes is read from the
+  templates, as Anki reads cloze fields, so renamed fields and custom notetypes keep working. The note
+  editor shows `ChoiceListEditor` (rows with a correct/applies tick and two compact rich-text cells)
+  and `BlankNotesEditor` (one explanation per blank in the text); the Blank button is the cloze
+  button. Saving refuses a list with fewer than two items, multiple choice without exactly one
+  tick, and blanks text without blanks.
+- **Anki export** leaves quiz cards out (Anki has no such filters and would show the marked list on
+  the front); Type in the Answer is plain Anki and exports.
+
+### 10.9 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing, quiz
 npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 

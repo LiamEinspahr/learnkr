@@ -15,7 +15,8 @@ type ExportAnkiDialogProps = {
 const ALL_DECKS = "";
 
 /* Exports an .apkg that desktop Anki (2.1.50 or newer) can import. Engine cards are always left
-out: Anki cannot run the sentence engine. */
+out, since Anki cannot run the sentence engine, and so are quiz cards, which use template filters
+Anki does not have. */
 export default function ExportAnkiDialog({ decks, isOpen, onClose }: ExportAnkiDialogProps) {
     const [deckId, setDeckId] = useState(ALL_DECKS);
     const [withScheduling, setWithScheduling] = useState(false);
@@ -114,6 +115,7 @@ export default function ExportAnkiDialog({ decks, isOpen, onClose }: ExportAnkiD
                             <li>Saved <b>{result.fileName}</b></li>
                             <li>{result.noteCount} notes, {result.cardCount} cards, {result.mediaFiles} media files</li>
                             {result.skippedEngineCards > 0 && <li>{result.skippedEngineCards} engine cards left out</li>}
+                            {result.skippedQuizCards > 0 && <li>{result.skippedQuizCards} multiple-choice, select-all and fill-in-the-blanks cards left out (Anki cannot show them)</li>}
                         </ul>
                         {result.missingMedia.length > 0 && (
                             <p className={styles.warning}>{result.missingMedia.length} referenced media files were not found in storage and are not included.</p>

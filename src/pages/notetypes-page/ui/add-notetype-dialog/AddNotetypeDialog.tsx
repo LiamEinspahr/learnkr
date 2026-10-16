@@ -5,7 +5,7 @@ import { auth } from "../../../../lib/firebase";
 import { saveFlashcardChanges } from "../../../../services/flashcardService";
 import type { FlashcardCollection } from "../../../../services/flashcardService";
 import { cloneNotetype, nextAvailableName, validateNotetype } from "../../../../flashcards/cycle/editing/NotetypeEditing";
-import { createStockNotetypes } from "../../../../flashcards/defaults/BuiltInFlashcardDefaults";
+import { createQuizNotetypes, createStockNotetypes } from "../../../../flashcards/defaults/BuiltInFlashcardDefaults";
 import type { FlashcardNotetype } from "../../../../flashcards/structure/FlashcardNotetype";
 
 type AddNotetypeDialogProps = {
@@ -19,7 +19,7 @@ type AddNotetypeDialogProps = {
 customisations included ("Clone: …"). */
 export default function AddNotetypeDialog({ collection, isOpen, onClose, onCreated }: AddNotetypeDialogProps) {
     const sources = useMemo(() => {
-        const stock = createStockNotetypes(new Date()).map((notetype) => ({ key: `add:${notetype.id}`, label: `Add: ${notetype.name}`, notetype }));
+        const stock = [...createStockNotetypes(new Date()), ...createQuizNotetypes(new Date())].map((notetype) => ({ key: `add:${notetype.id}`, label: `Add: ${notetype.name}`, notetype }));
         const clones = [...collection.notetypes]
             .filter((notetype) => notetype.kind !== "engine")
             .sort((a, b) => a.name.localeCompare(b.name))

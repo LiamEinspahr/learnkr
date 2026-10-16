@@ -107,6 +107,7 @@ export type AnkiExportResult = {
     missingMedia: string[];
     noteCount: number;
     skippedEngineCards: number;
+    skippedQuizCards: number;
 };
 
 export async function exportAnkiPackageFile(
@@ -129,5 +130,6 @@ export async function exportAnkiPackageFile(
         missingMedia: result.missingMedia,
         noteCount: data.notes.length,
         skippedEngineCards: data.skippedEngineNotes,
+        skippedQuizCards: data.skippedQuizCards,
     };
 }

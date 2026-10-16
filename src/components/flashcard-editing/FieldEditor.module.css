@@ -98,3 +98,37 @@
   color: var(--text-muted);
   font-size: 0.82rem;
 }
+
+/* Cells of a choice list: a smaller box, and the toolbar only while the cell has focus. */
+.compact {
+  gap: 3px;
+}
+
+.compact .label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.compact .toolbar {
+  visibility: hidden;
+}
+
+.compact:focus-within .toolbar {
+  visibility: visible;
+}
+
+.compact .tool {
+  padding: 0 6px;
+  font-size: 0.75rem;
+}
+
+.compact .editable {
+  min-height: 34px;
+  padding: 5px 9px;
+  font-size: 0.98rem;
+}
+
+.compact .source {
+  min-height: 60px;
+}

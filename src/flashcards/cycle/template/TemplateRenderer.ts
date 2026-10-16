@@ -4,13 +4,16 @@ import type { FlashcardNotetype, FlashcardTemplate } from "../../structure/Flash
 import { getFieldsByName, getTemplateForCard } from "./CardGeneration";
 import { isFieldEmpty, parseTemplate } from "./TemplateParser";
 import type { TemplateNode } from "./TemplateParser";
+import type { QuizKind, QuizSpec } from "../quiz/QuizRendering";
 
 /* Card rendering: template + fields → question and answer HTML, following Anki's template
 language. Ported from the Anki clone, where it rendered real Anki collections, including
 custom notetypes whose templates carry their own JavaScript.
 
-Two placeholder conventions leave this module for the card frame to finish:
+Three placeholder conventions leave this module for the card frame to finish:
 - [[type:Field]] marks where a type-in-the-answer box (question) or the comparison (answer) goes;
+- [[quiz:N]] marks a multiple-choice, select-all or fill-in-the-blanks quiz (cycle/quiz), drawn as
+  controls on the question and as the marked result on the answer;
 - audio carried onto the answer by {{FrontSide}} is re-tagged [sound-q:…] / [anki:tts-q…], so the
   answer side autoplays only its own audio while a replay can still include the question's. */
 
@@ -23,6 +26,8 @@ export type RenderedCard = {
     answer: string;
     css: string;
     question: string;
+    /* The quizzes the [[quiz:N]] placeholders refer to, shared by both sides. */
+    quizzes: QuizSpec[];
     typeAnswerField: TypeAnswerField | null;
 };
 
@@ -33,6 +38,9 @@ type RenderContext = {
     frontSide: string | null;
     isQuestion: boolean;
     notetypeName: string;
+    /* Shared by the question and answer contexts, so {{FrontSide}} and a quiz repeated on the back
+    refer to the same quiz. */
+    quizzes: QuizSpec[];
     tags: string;
     templateName: string;
     typeAnswerField: TypeAnswerField | null;
@@ -221,6 +229,17 @@ function renderHint(text: string, fieldName: string): string {
     return `<a class="hint" href="#" onclick="this.style.display='none';document.getElementById('${id}').style.display='block';return false;" draggable="false">${escapeHtml(fieldName)}</a><div id="${id}" class="hint" style="display: none">${text}</div>`;
 }
 
+function registerQuiz(context: RenderContext, spec: QuizSpec): string {
+    let index = context.quizzes.findIndex((existing) => existing.kind === spec.kind && existing.fieldName === spec.fieldName);
+
+    if (index < 0) {
+        context.quizzes.push(spec);
+        index = context.quizzes.length - 1;
+    }
+
+    return `[[quiz:${index}]]`;
+}
+
 function applyFilters(value: string, filters: string[], fieldName: string, context: RenderContext): string {
     let text = value;
 
@@ -244,6 +263,12 @@ function applyFilters(value: string, filters: string[], fieldName: string, conte
 
                 return `[[type:${isCloze ? "cloze:" : ""}${fieldName}]]`;
             }
+            case "choice":
+            case "select":
+            case "select-not":
+            case "blanks":
+            case "blank-notes":
+                return registerQuiz(context, { fieldName, isFixedOrder: args.includes("fixed"), kind: name as QuizKind, value: text });
             case "hint":
                 text = renderHint(text, fieldName);
                 break;
@@ -386,12 +411,14 @@ export function renderCard(input: {
     if (!template) {
         const message = `<div class="anki-template-error">This card's template no longer exists.</div>`;
 
-        return { answer: message, css: notetype.css, question: message, typeAnswerField: null };
+        return { answer: message, css: notetype.css, question: message, quizzes: [], typeAnswerField: null };
     }
 
     const cardOrdinal = getCardOrdinal(notetype, card);
+    const quizzes: QuizSpec[] = [];
     const baseContext: Omit<RenderContext, "frontSide" | "isQuestion" | "typeAnswerField"> = {
         cardOrdinal,
+        quizzes,
         deckName: input.deckName,
         flag: card.flag,
         notetypeName: notetype.name,
@@ -412,6 +439,7 @@ export function renderCard(input: {
         answer,
         css: notetype.css,
         question,
+        quizzes,
         typeAnswerField: questionContext.typeAnswerField ?? answerContext.typeAnswerField,
     };
 }
@@ -427,6 +455,13 @@ export function getTypeAnswerExpected(
     const value = getFieldsByName(notetype, note)[field.fieldName] ?? "";
 
     return field.isCloze ? getClozeAnswerText(value, getCardOrdinal(notetype, card)) : value;
+}
+
+/* Whether a typed answer matches exactly — the same test that turns the whole comparison green. */
+export function isTypedAnswerCorrect(expected: string, provided: string): boolean {
+    const want = stripHtml(expected).normalize("NFC").trim();
+
+    return want !== "" && provided.normalize("NFC").trim() === want;
 }
 
 /* Character diff of a typed answer against the expected one, in Anki's style: what was typed on

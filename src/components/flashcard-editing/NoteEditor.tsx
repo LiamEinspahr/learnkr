@@ -16,11 +16,14 @@ import {
     planNoteSave,
 } from "../../flashcards/cycle/editing/NoteEditing";
 import { createEditingId } from "../../flashcards/cycle/editing/NotetypeEditing";
+import { getQuizFieldRoles, validateQuizValues } from "../../flashcards/cycle/quiz/QuizFields";
 import { DEFAULT_DECK_ID } from "../../flashcards/defaults/BuiltInFlashcardDefaults";
 import type { FlashcardDeck } from "../../flashcards/structure/FlashcardDeck";
 import type { FlashcardNote } from "../../flashcards/structure/FlashcardNote";
 import type { FlashcardNotetype } from "../../flashcards/structure/FlashcardNotetype";
+import BlankNotesEditor from "./BlankNotesEditor";
 import CardPreview from "./CardPreview";
+import ChoiceListEditor from "./ChoiceListEditor";
 import FieldEditor from "./FieldEditor";
 import { toStoredHtml, uploadFieldMedia } from "./fieldMedia";
 import styles from "./FlashcardEditing.module.css";
@@ -121,6 +124,8 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
         () => (notetype ? findDuplicateNotes(collection.notes, notetype, values, note?.id ?? null) : []),
         [collection.notes, notetype, values, note]
     );
+    /* Choice lists and blanks get their own editors; which fields they are is read from the templates. */
+    const quizRoles = useMemo(() => (notetype ? getQuizFieldRoles(notetype) : new Map()), [notetype]);
 
     if (!notetype) {
         return <p className={styles.error}>There are no note types.</p>;
@@ -195,6 +200,13 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
 
         if (isCloze && !hasClozeDeletion(values)) {
             setError("A cloze note needs at least one deletion, like {{c1::word}}. Select text and press Ctrl+Shift+C.");
+            return;
+        }
+
+        const quizProblems = validateQuizValues(notetype, values);
+
+        if (quizProblems.length > 0) {
+            setError(quizProblems.join(" "));
             return;
         }
 
@@ -353,19 +365,59 @@ export default function NoteEditor({ collection, note, onCollectionChanged, onDi
                 <p className={styles.hint}>Loading…</p>
             ) : (
                 <div key={addCount} className={styles.stack}>
-                    {notetype.fields.map((field, index) => (
-                        <FieldEditor
-                            key={`${notetype.id}:${field.id}`}
-                            autoFocus={isAdding && index === 0}
-                            description={field.description}
-                            getNextClozeNumber={isCloze ? () => getNextClozeNumber(values) : null}
-                            label={field.name}
-                            onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))}
-                            onUpload={upload}
-                            urlsByName={urlsByName}
-                            value={values[field.id] ?? ""}
-                        />
-                    ))}
+                    {notetype.fields.map((field, index) => {
+                        const key = `${notetype.id}:${field.id}`;
+                        const role = quizRoles.get(field.id);
+                        const onChange = (value: string) => setValues((current) => ({ ...current, [field.id]: value }));
+
+                        if (role?.kind === "choices") {
+                            return (
+                                <ChoiceListEditor
+                                    key={key}
+                                    autoFocus={isAdding && index === 0}
+                                    description={field.description}
+                                    isSingleAnswer={role.isSingleAnswer}
+                                    itemLabel={role.label}
+                                    label={field.name}
+                                    onChange={onChange}
+                                    onUpload={upload}
+                                    urlsByName={urlsByName}
+                                    value={values[field.id] ?? ""}
+                                />
+                            );
+                        }
+
+                        if (role?.kind === "blank-notes") {
+                            return (
+                                <BlankNotesEditor
+                                    key={key}
+                                    blanksText={role.blanksFieldId ? values[role.blanksFieldId] ?? "" : null}
+                                    label={field.name}
+                                    onChange={onChange}
+                                    onUpload={upload}
+                                    urlsByName={urlsByName}
+                                    value={values[field.id] ?? ""}
+                                />
+                            );
+                        }
+
+                        const isBlanks = role?.kind === "blanks";
+
+                        return (
+                            <FieldEditor
+                                key={key}
+                                autoFocus={isAdding && index === 0}
+                                clozeTitle={isBlanks ? "Make the selection a blank (Ctrl+Shift+C; with Alt, same number as the last blank)" : undefined}
+                                description={field.description}
+                                getNextClozeNumber={isCloze || isBlanks ? () => getNextClozeNumber(values) : null}
+                                label={field.name}
+                                onChange={onChange}
+                                onUpload={upload}
+                                urlsByName={urlsByName}
+                                value={values[field.id] ?? ""}
+                            />
+                        );
+                    })}
                 </div>
             )}
 

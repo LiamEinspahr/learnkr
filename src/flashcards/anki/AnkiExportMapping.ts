@@ -7,6 +7,7 @@ import type { FlashcardDeck, FlashcardDeckConfig } from "../structure/FlashcardD
 import type { FlashcardNote } from "../structure/FlashcardNote";
 import type { FlashcardNotetype } from "../structure/FlashcardNotetype";
 import { isNotetypeExportable } from "../structure/FlashcardNotetype";
+import { usesQuizFilters } from "../cycle/quiz/QuizFields";
 import type { FlashcardReviewLogEntry } from "../structure/FlashcardReviewLogEntry";
 import { extractMediaReferences } from "./AnkiMediaReferences";
 
@@ -79,6 +80,8 @@ export type AnkiExport = {
     notetypes: AnkiExportNotetype[];
     revlog: AnkiExportRevlog[];
     skippedEngineNotes: number;
+    /* Multiple-choice, select-all and fill-in-the-blanks cards, which Anki cannot draw. */
+    skippedQuizCards: number;
 };
 
 function fnv1a32(text: string, seed: number): number {
@@ -249,11 +252,13 @@ export function buildAnkiExport(
     const notesById = new Map(collection.notes.map((note) => [note.id, note]));
     const cards = collection.cards.filter((card) => scopeDeckIds.has(card.deckId));
     let skippedEngineNotes = 0;
+    let skippedQuizCards = 0;
+    const quizNotetypeIds = new Set(collection.notetypes.filter((notetype) => usesQuizFilters(notetype)).map((notetype) => notetype.id));
 
     const exportedCards = cards.filter((card) => {
         const notetype = notetypesById.get(card.notetypeId);
 
-        return notetype !== undefined && notesById.has(card.noteId) && isNotetypeExportable(notetype);
+        return notetype !== undefined && notesById.has(card.noteId) && isNotetypeExportable(notetype) && !quizNotetypeIds.has(notetype.id);
     });
     const noteIds = new Set(exportedCards.map((card) => card.noteId));
 
@@ -262,6 +267,8 @@ export function buildAnkiExport(
 
         if (notetype && !isNotetypeExportable(notetype)) {
             skippedEngineNotes += 1;
+        } else if (notetype && quizNotetypeIds.has(notetype.id)) {
+            skippedQuizCards += 1;
         }
     }
 
@@ -406,5 +413,6 @@ parents of the deck asked for so its full name path exists. */
         }))),
         revlog,
         skippedEngineNotes,
+        skippedQuizCards,
     };
 }

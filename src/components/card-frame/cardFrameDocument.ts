@@ -8,6 +8,9 @@ focus), and an in-memory sessionStorage/localStorage. The real storage APIs thro
 opaque-origin frame; custom templates commonly use sessionStorage to carry a choice made on the
 front over to the back, so the shim keeps one store per review session and hands it to each side. */
 
+import { fillQuizPlaceholders } from "../../flashcards/cycle/quiz/QuizRendering";
+import type { QuizPlaceholderInput } from "../../flashcards/cycle/quiz/QuizRendering";
+
 export type CardFrameAvItem =
     | { kind: "sound"; file: string; key: string }
     | { kind: "tts"; key: string; language: string; speed: number; text: string };
@@ -35,6 +38,37 @@ code#typeans { display: block; text-align: center; font-family: ui-monospace, Co
 .typeMissed { background: #d4d4d4; color: #262626; }
 .cloze { font-weight: bold; color: lightblue; }
 .anki-template-error { color: #f87171; font-size: 0.9em; }
+.quiz { display: grid; gap: 8px; max-width: 640px; margin: 16px auto; text-align: left; font-size: 0.9em; }
+.quiz-blanks, .quiz-blanks-text { display: block; line-height: 2.1; text-align: inherit; }
+.quiz-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #4b4b4b; border-radius: 10px; }
+label.quiz-option { cursor: pointer; user-select: none; }
+label.quiz-option:hover { border-color: #8a8a8a; }
+label.quiz-option:has(input:checked) { border-color: #60a5fa; background: rgba(96, 165, 250, 0.14); }
+.quiz-option input { margin: 0.25em 0 0; accent-color: #60a5fa; }
+.quiz-key { flex: none; min-width: 1.5em; border: 1px solid currentColor; border-radius: 5px; font-size: 0.72em; line-height: 1.5em; text-align: center; opacity: 0.55; }
+.quiz-body { display: block; flex: 1; min-width: 0; }
+.quiz-option.is-correct, .quiz-option.is-expected { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+.quiz-option.is-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+.quiz-option.is-chosen { box-shadow: inset 0 0 0 1px currentColor; }
+.quiz-mark, .quiz-box { flex: none; width: 1.2em; font-weight: bold; text-align: center; }
+.quiz-mark.is-good { color: #4ade80; }
+.quiz-mark.is-bad { color: #f87171; }
+.quiz-tag { margin-left: 8px; font-size: 0.72em; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.65; white-space: nowrap; }
+.quiz-explanation { margin-top: 4px; font-size: 0.88em; opacity: 0.85; }
+.quiz-result { font-weight: bold; }
+.quiz-result.is-right, .quiz-note.is-right .quiz-blank-number { color: #4ade80; }
+.quiz-result.is-wrong, .quiz-note.is-wrong .quiz-blank-number { color: #f87171; }
+input.quiz-blank { box-sizing: content-box; max-width: 80%; padding: 1px 6px; border: none; border-bottom: 2px solid #60a5fa; border-radius: 4px 4px 0 0; background: rgba(96, 165, 250, 0.12); color: inherit; font: inherit; text-align: center; }
+input.quiz-blank:focus { outline: none; background: rgba(96, 165, 250, 0.25); }
+.quiz-blank-result { padding: 1px 5px; border-radius: 4px; font-weight: bold; }
+.quiz-blank-result.is-right { background: rgba(34, 197, 94, 0.22); }
+.quiz-blank-result.is-wrong { background: rgba(239, 68, 68, 0.22); }
+.quiz-blank-result.is-key { background: rgba(96, 165, 250, 0.22); }
+.quiz-typed { opacity: 0.75; font-weight: normal; }
+.quiz-blank-number { margin-right: 3px; font-size: 0.7em; font-weight: bold; opacity: 0.8; }
+.quiz-notes { padding: 0; list-style: none; }
+.quiz-note { display: flex; gap: 8px; }
+.quiz-note-answer { font-weight: bold; }
 `;
 
 const PLAY_ICON = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" stroke-width="2"/><path d="M26 19v26l20-13z"/></svg>';
@@ -136,17 +170,32 @@ const BRIDGE = String.raw`
     var item = AV.filter(function (x) { return x.key === key; })[0];
     if (item) { stop(); play(item); }
   });
+  // What was chosen or typed in each quiz, keyed by quiz index; see QuizRendering.
+  function collectQuiz() {
+    var result = {};
+    var inputs = document.querySelectorAll("[data-quiz-input]");
+    for (var i = 0; i < inputs.length; i++) {
+      var el = inputs[i];
+      var key = el.getAttribute("data-quiz-input");
+      var entry = result[key] || (result[key] = { selected: [], blanks: [] });
+      if (el.hasAttribute("data-blank")) entry.blanks[Number(el.getAttribute("data-blank"))] = el.value;
+      else if (el.checked) entry.selected.push(Number(el.value));
+    }
+    for (var k in result) for (var j = 0; j < result[k].blanks.length; j++) if (typeof result[k].blanks[j] !== "string") result[k].blanks[j] = "";
+    return result;
+  }
+  function blanks() { return Array.prototype.slice.call(document.querySelectorAll("input[data-blank]")); }
   window.addEventListener("message", function (e) {
     var d = e.data || {};
     if (d.type === "cardFrame:getTyped") {
       var input = document.getElementById("typeans");
-      parent.postMessage({ type: "cardFrame:typed", value: input && "value" in input ? input.value : null }, "*");
+      parent.postMessage({ type: "cardFrame:typed", value: input && "value" in input ? input.value : null, quiz: collectQuiz() }, "*");
     } else if (d.type === "cardFrame:replay") {
       playAll(AV.filter(function (x) { return d.sides.indexOf(x.key.charAt(0)) >= 0; }));
     } else if (d.type === "cardFrame:stopAudio") {
       stop();
     } else if (d.type === "cardFrame:focusType") {
-      var box = document.getElementById("typeans");
+      var box = document.getElementById("typeans") || blanks()[0];
       if (box && box.focus) box.focus();
     }
   });
@@ -154,6 +203,31 @@ const BRIDGE = String.raw`
     var t = e.target;
     if (t && t.id === "typeans" && t.tagName === "INPUT") {
       if (e.key === "Enter") { e.preventDefault(); parent.postMessage({ type: "cardFrame:typeEnter" }, "*"); }
+      return;
+    }
+    // Enter in a blank moves to the next one; in the last, it shows the answer.
+    if (t && t.hasAttribute && t.hasAttribute("data-blank")) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var all = blanks();
+        var next = all[all.indexOf(t) + 1];
+        if (next) next.focus(); else parent.postMessage({ type: "cardFrame:typeEnter" }, "*");
+      }
+      return;
+    }
+    // Number keys pick a choice, as the number badges show.
+    if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && (!t || t.tagName !== "TEXTAREA")) {
+      var option = document.querySelector('input[data-option-number="' + e.key + '"]');
+      if (option) {
+        e.preventDefault();
+        if (option.type === "checkbox") option.checked = !option.checked; else option.checked = true;
+        return;
+      }
+    }
+    // Space and Enter on a focused choice show the answer, as they do anywhere else on the card.
+    if (t && t.tagName === "INPUT" && t.hasAttribute("data-quiz-input") && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      parent.postMessage({ type: "cardFrame:key", key: e.key, ctrl: false, shift: e.shiftKey, alt: false }, "*");
       return;
     }
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
@@ -189,14 +263,18 @@ export const TYPE_ANSWER_INPUT =
     '<input type="text" id="typeans" autocomplete="off" autocapitalize="off" spellcheck="false">';
 
 /* Both sides of a card, ready for the frame: type placeholders replaced (the question gets the
-input box, the answer gets the comparison) and audio tags turned into buttons. */
+input box, the answer gets the comparison), quizzes drawn (controls on the question, the marked
+result on the answer) and audio tags turned into buttons — after the quizzes, so a [sound:…] in a
+choice gets a play button too. */
 export function prepareCardSides(
     question: string,
     answer: string,
-    typeAnswerComparison: string | null
+    typeAnswerComparison: string | null,
+    quiz: Omit<QuizPlaceholderInput, "side"> | null = null
 ): { answerHtml: string; avItems: CardFrameAvItem[]; questionHtml: string } {
-    const questionSide = extractAvTags(question.replace(/\[\[type:[^\]]+\]\]/g, TYPE_ANSWER_INPUT), "q");
-    const answerSide = extractAvTags(answer.replace(/\[\[type:[^\]]+\]\]/g, typeAnswerComparison ?? ""), "a");
+    const withQuiz = (html: string, side: "question" | "answer") => (quiz ? fillQuizPlaceholders(html, { ...quiz, side }) : html);
+    const questionSide = extractAvTags(withQuiz(question.replace(/\[\[type:[^\]]+\]\]/g, TYPE_ANSWER_INPUT), "question"), "q");
+    const answerSide = extractAvTags(withQuiz(answer.replace(/\[\[type:[^\]]+\]\]/g, typeAnswerComparison ?? ""), "answer"), "a");
 
     return {
         answerHtml: answerSide.html,

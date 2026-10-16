@@ -6,6 +6,10 @@ import styles from "./FieldEditor.module.css";
 
 type FieldEditorProps = {
     autoFocus?: boolean;
+    /* Tooltip for the cloze button, which fill-in-the-blanks fields use as their Blank button. */
+    clozeTitle?: string;
+    /* A smaller editor for the cells of a choice list; its toolbar shows while it has focus. */
+    compact?: boolean;
     description: string;
     /* Cloze notetypes get the cloze button and Ctrl+Shift+C. */
     getNextClozeNumber: (() => number) | null;
@@ -262,7 +266,7 @@ export default function FieldEditor(props: FieldEditorProps) {
     };
 
     return (
-        <div className={styles.field}>
+        <div className={`${styles.field} ${props.compact ? styles.compact : ""}`}>
             <div className={styles.header}>
                 <span className={styles.label}>{props.label}</span>
                 <div className={styles.toolbar}>
@@ -275,7 +279,7 @@ export default function FieldEditor(props: FieldEditorProps) {
                             <button type="button" className={styles.tool} onMouseDown={keepFocus} onClick={() => format("subscript")} title="Subscript">x₂</button>
                             <button type="button" className={styles.tool} onMouseDown={keepFocus} onClick={() => format("removeFormat")} title="Clear formatting">T̸</button>
                             {props.getNextClozeNumber && (
-                                <button type="button" className={styles.tool} onMouseDown={keepFocus} onClick={(event) => insertCloze(event.altKey)} title="Cloze deletion (Ctrl+Shift+C; with Alt, same number)">[…]</button>
+                                <button type="button" className={styles.tool} onMouseDown={keepFocus} onClick={(event) => insertCloze(event.altKey)} title={props.clozeTitle ?? "Cloze deletion (Ctrl+Shift+C; with Alt, same number)"}>[…]</button>
                             )}
                         </>
                     )}
@@ -292,6 +296,7 @@ export default function FieldEditor(props: FieldEditorProps) {
                     <button
                         type="button"
                         className={`${styles.tool} ${isHtmlMode ? styles.toolActive : ""}`}
+                        onMouseDown={(event) => event.preventDefault()}
                         onClick={() => {
                             if (isHtmlMode && !display.isSafeForRichEditing) {
                                 setStatus("This field contains script, so it can only be edited as HTML.");

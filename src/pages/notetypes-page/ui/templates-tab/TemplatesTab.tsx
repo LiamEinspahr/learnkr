@@ -5,6 +5,7 @@ import type { FlashcardNote } from "../../../../flashcards/structure/FlashcardNo
 import type { FlashcardNotetype } from "../../../../flashcards/structure/FlashcardNotetype";
 import { getTemplateIdsToGenerate } from "../../../../flashcards/cycle/template/CardGeneration";
 import { getClozeFieldNames } from "../../../../flashcards/cycle/template/TemplateParser";
+import { buildExampleQuizValue, getQuizFieldRoles } from "../../../../flashcards/cycle/quiz/QuizFields";
 import {
     addTemplate,
     findUnknownFieldReferences,
@@ -27,14 +28,20 @@ type TemplatesTabProps = {
 
 type Section = "front" | "back" | "styling";
 
-/* Example content for previewing a notetype with no notes: each field shows its own name, and a
-cloze field gets one deletion so the cloze card has something to hide. */
+/* Example content for previewing a notetype with no notes: each field shows its own name, a
+cloze field gets one deletion so the cloze card has something to hide, and a quiz field gets a
+small example list or blanks. */
 function buildPlaceholderNote(notetype: FlashcardNotetype): FlashcardNote {
     const clozeFields = new Set(notetype.kind === "cloze" ? getClozeFieldNames(notetype.templates[0]?.questionFormat ?? "") : []);
+    const quizRoles = getQuizFieldRoles(notetype);
     const fields: Record<string, string> = {};
 
     for (const field of notetype.fields) {
-        fields[field.id] = clozeFields.has(field.name) ? `{{c1::(${field.name})}}` : `(${field.name})`;
+        const quizRole = quizRoles.get(field.id);
+
+        fields[field.id] = quizRole
+            ? buildExampleQuizValue(quizRole, field.name)
+            : clozeFields.has(field.name) ? `{{c1::(${field.name})}}` : `(${field.name})`;
     }
 
     return { createdAt: new Date(0), engineInstructions: null, fields, id: "placeholder", modifiedAt: new Date(0), notetypeId: notetype.id, tags: [] };

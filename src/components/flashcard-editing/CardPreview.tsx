@@ -4,6 +4,7 @@ import { buildCardFrameDocument, prepareCardSides } from "../card-frame/cardFram
 import type { CardFrameStores } from "../card-frame/cardFrameDocument";
 import { extractMediaReferences, resolveMediaForDisplay } from "../../flashcards/anki/AnkiMediaReferences";
 import { renderCard } from "../../flashcards/cycle/template/TemplateRenderer";
+import { getQuizOrder } from "../../flashcards/cycle/quiz/QuizRendering";
 import { createNewCard } from "../../flashcards/structure/FlashcardCard";
 import type { FlashcardNote } from "../../flashcards/structure/FlashcardNote";
 import type { FlashcardNotetype } from "../../flashcards/structure/FlashcardNotetype";
@@ -32,7 +33,7 @@ export default function CardPreview({ deckName, note, notetype, side, templateId
     }, [deckName, note, notetype, templateId]);
 
     const mediaNames = useMemo(
-        () => [...new Set([...extractMediaReferences(rendered.question), ...extractMediaReferences(rendered.answer)])].sort(),
+        () => [...new Set([rendered.question, rendered.answer, ...rendered.quizzes.map((quiz) => quiz.value)].flatMap((html) => extractMediaReferences(html)))].sort(),
         [rendered]
     );
     const mediaKey = mediaNames.join("\n");
@@ -62,11 +63,14 @@ export default function CardPreview({ deckName, note, notetype, side, templateId
 
     const isMediaReady = mediaKey === "" || media.key === mediaKey;
 
+    /* Quizzes are drawn in written order, and the back shows the answer key rather than a result. */
     const documentHtml = useMemo(() => {
+        const quizzes = rendered.quizzes.map((quiz) => ({ ...quiz, value: resolveMediaForDisplay(quiz.value, media.urls) }));
         const sides = prepareCardSides(
             resolveMediaForDisplay(rendered.question, media.urls),
             resolveMediaForDisplay(rendered.answer, media.urls),
-            null
+            null,
+            { orders: quizzes.map((quiz) => getQuizOrder({ ...quiz, isFixedOrder: true }, "")), responses: null, specs: quizzes }
         );
 
         return buildCardFrameDocument({
