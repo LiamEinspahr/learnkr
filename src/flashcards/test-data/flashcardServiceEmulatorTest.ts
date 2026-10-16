@@ -1,11 +1,13 @@
-import { GoogleAuthProvider, signInWithCredential } from "firebase/auth";
-import { deleteDoc, doc, getDoc, setDoc, terminate } from "firebase/firestore";
+import { deleteApp, initializeApp } from "firebase/app";
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential } from "firebase/auth";
+import { connectFirestoreEmulator, deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc, terminate } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
 import {
     deleteNotesAndCards,
     ensureFlashcardDefaults,
     fetchFlashcardCollection,
     getFlashcardCollection,
+    resetFlashcardSession,
     saveAnsweredCards,
     saveNotesAndCards,
 } from "../../services/flashcardService";
@@ -46,14 +48,13 @@ function printSection(title: string): void {
     console.log(`\n////////////${title}/////////////`);
 }
 
-const credential = await signInWithCredential(
-    auth,
-    GoogleAuthProvider.credential(JSON.stringify({
-        email: "lweinspahr@gmail.com",
-        email_verified: true,
-        sub: `emulator-test-${Date.now()}`,
-    }))
-);
+/* Kept so a second client (another device, below) can sign in as the same user. */
+const googleCredential = GoogleAuthProvider.credential(JSON.stringify({
+    email: "lweinspahr@gmail.com",
+    email_verified: true,
+    sub: `emulator-test-${Date.now()}`,
+}));
+const credential = await signInWithCredential(auth, googleCredential);
 const userId = credential.user.uid;
 
 printSection("Security rules");
@@ -173,6 +174,80 @@ check("a forced refresh re-reads from the server", refreshed !== (await fetchFla
 
 const stamped = await getDoc(doc(db, "users", userId, "flashcardNotes", afterMigration.notes[1].id));
 check("every write carries a server sync stamp", stamped.data()?.syncStamp !== undefined, true);
+
+printSection("Incremental sync between visits");
+
+{
+    /* The app keeps its sync state in localStorage, which Node lacks; without it every visit is a
+    full read and the incremental path never runs. */
+    const storage = new Map<string, string>();
+    const globals = globalThis as unknown as { window?: unknown };
+
+    globals.window = {
+        localStorage: {
+            getItem: (key: string) => storage.get(key) ?? null,
+            setItem: (key: string, value: string) => { storage.set(key, value); },
+        },
+    };
+
+    /* "Another device": a separate Firebase client, signed in as the same user, so its writes are
+    not in this client's cache and can only arrive through the sync query. Stamped by the server,
+    as the app stamps them. */
+    const otherApp = initializeApp(db.app.options, "other-device");
+    const otherAuth = getAuth(otherApp);
+    const otherDb = getFirestore(otherApp);
+
+    connectAuthEmulator(otherAuth, "http://127.0.0.1:9099", { disableWarnings: true });
+    connectFirestoreEmulator(otherDb, "127.0.0.1", 8080);
+    check("other device is the same user", (await signInWithCredential(otherAuth, googleCredential)).user.uid, userId);
+
+    const writeFromOtherDevice = (id: string) => {
+        const other = buildVocabularyNote(id, { english: id, extraNotes: "", korean: "다른", nuance: "" }, new Date(), new Date());
+
+        return setDoc(doc(otherDb, "users", userId, "flashcardNotes", id), { ...other, syncStamp: serverTimestamp() });
+    };
+    const lastFullSyncMs = () => (JSON.parse([...storage.values()][0] ?? "{}") as { lastFullSyncMs?: number }).lastFullSyncMs;
+    const hasNote = (collection: { notes: { id: string }[] }, id: string) => collection.notes.some((candidate) => candidate.id === id);
+    const realNow = Date.now;
+
+    /* This device's clock runs two hours fast. Server stamps are unaffected. */
+    Date.now = () => realNow() + 2 * 60 * 60 * 1000;
+
+    try {
+        resetFlashcardSession();
+        const firstVisit = await getFlashcardCollection(userId);
+        const firstFullSync = lastFullSyncMs();
+
+        await writeFromOtherDevice("other-device-1");
+        resetFlashcardSession();
+        const secondVisit = await getFlashcardCollection(userId);
+
+        check("second visit was incremental", lastFullSyncMs(), firstFullSync);
+        check("a fast device clock does not hide another device's write", hasNote(secondVisit, "other-device-1"), true);
+        check("every earlier note is still there, read from the cache", secondVisit.notes.length, firstVisit.notes.length + 1);
+
+        /* Another device writes, then this one does. This device's own later write must not
+        carry the next visit past the other device's earlier one. */
+        await writeFromOtherDevice("other-device-2");
+        const ownNote = buildVocabularyNote("own-device", { english: "own", extraNotes: "", korean: "내", nuance: "" }, new Date(), new Date());
+
+        await saveNotesAndCards(userId, [ownNote], []);
+        resetFlashcardSession();
+        const thirdVisit = await getFlashcardCollection(userId);
+
+        check("third visit was incremental", lastFullSyncMs(), firstFullSync);
+        check("another device's write before this one's is seen", hasNote(thirdVisit, "other-device-2"), true);
+        check("this device's own write is seen", hasNote(thirdVisit, "own-device"), true);
+    } finally {
+        Date.now = realNow;
+        delete globals.window;
+        resetFlashcardSession();
+        await terminate(otherDb);
+        await deleteApp(otherApp);
+    }
+
+    await deleteNotesAndCards(userId, ["other-device-1", "other-device-2", "own-device"], []);
+}
 
 /* Leave the emulator as it was found, apart from the throwaway user's documents. */
 await deleteDoc(doc(db, "users", userId, "flashcardReviewLog", answer.reviewLogEntry.id));

@@ -76,15 +76,7 @@ async function fetchAll<T>(userId: string, name: string): Promise<T[]> {
 /* A full read of every flashcard document from the server. Prefer getFlashcardCollection, which
 uses this only when it has to. */
 export async function fetchFlashcardCollection(userId: string): Promise<FlashcardCollection> {
-  const [cards, deckConfigs, decks, notes, notetypes] = await Promise.all([
-    fetchAll<FlashcardCard>(userId, COLLECTIONS.cards),
-    fetchAll<FlashcardDeckConfig>(userId, COLLECTIONS.deckConfigs),
-    fetchAll<FlashcardDeck>(userId, COLLECTIONS.decks),
-    fetchAll<FlashcardNote>(userId, COLLECTIONS.notes),
-    fetchAll<FlashcardNotetype>(userId, COLLECTIONS.notetypes),
-  ]);
-
-  return { cards, deckConfigs, decks, notes, notetypes };
+  return (await readFlashcardCollectionFully(userId)).collection;
 }
 
 type PendingWrite =
@@ -344,26 +336,64 @@ export async function fetchReviewLog(userId: string): Promise<FlashcardReviewLog
 /* ---------------- session copy + incremental sync ---------------- */
 
 const FULL_REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
-/* Changes are requested from a little before the last sync, so a write whose server timestamp
-landed while the previous sync was running is never missed. Re-reading a few documents twice is
-cheap; missing one is not. */
+/* Not needed for correctness (see SyncCursors); a few documents read twice is cheap insurance. */
 const SYNC_OVERLAP_MS = 5 * 60 * 1000;
 const SYNCED_COLLECTIONS = [COLLECTIONS.cards, COLLECTIONS.deckConfigs, COLLECTIONS.decks, COLLECTIONS.notes, COLLECTIONS.notetypes] as const;
 
-type SyncState = { lastFullSyncMs: number; lastSyncMs: number };
+type SyncedCollection = (typeof SYNCED_COLLECTIONS)[number];
+
+/* Where the next incremental read starts, per collection: the newest syncStamp a server query
+has returned. Those are the server's clock, never this device's, so a device whose clock is off
+cannot skip another device's writes. A query sees every commit up to the moment it runs, so
+nothing committed later can carry an earlier stamp.
+
+Per collection, because each is read at a slightly different moment and one shared maximum could
+pass a commit to a collection read earlier. And only from server queries: the cache also holds
+this device's own later writes, and counting those could pass another device's write made just
+before them. A collection with no cursor yet is read from the beginning. */
+type SyncCursors = Partial<Record<SyncedCollection, number>>;
+
+/* lastFullSyncMs is this device's clock on purpose: it only decides when a day has passed. */
+type SyncState = { cursorsMs: SyncCursors; lastFullSyncMs: number };
 
 function syncStateKey(userId: string): string {
   return `learnkr.flashcardSync.${userId}`;
 }
 
+/* State written before cursors existed held only device times, which cannot be trusted as a
+cursor, so it reads as none and that visit does a full read. */
 function readSyncState(userId: string): SyncState | null {
   try {
     const raw = window.localStorage.getItem(syncStateKey(userId));
+    const parsed = raw ? (JSON.parse(raw) as Partial<SyncState>) : null;
 
-    return raw ? (JSON.parse(raw) as SyncState) : null;
+    if (!parsed || typeof parsed.lastFullSyncMs !== "number" || typeof parsed.cursorsMs !== "object" || parsed.cursorsMs === null) {
+      return null;
+    }
+
+    return { cursorsMs: parsed.cursorsMs, lastFullSyncMs: parsed.lastFullSyncMs };
   } catch {
     return null;
   }
+}
+
+function getSyncStampMs(data: { syncStamp?: unknown }): number | null {
+  return data.syncStamp instanceof Timestamp ? data.syncStamp.toMillis() : null;
+}
+
+/* The newest stamp among documents a server query returned, or the previous cursor if none is newer. */
+function advanceCursor(previousMs: number | undefined, docs: Array<{ data(): object }>): number | undefined {
+  let cursorMs = previousMs;
+
+  for (const docSnap of docs) {
+    const stampMs = getSyncStampMs(docSnap.data());
+
+    if (stampMs !== null && (cursorMs === undefined || stampMs > cursorMs)) {
+      cursorMs = stampMs;
+    }
+  }
+
+  return cursorMs;
 }
 
 function writeSyncState(userId: string, state: SyncState): void {
@@ -384,13 +414,34 @@ const KEY_BY_COLLECTION: Record<(typeof SYNCED_COLLECTIONS)[number], CollectionK
   [COLLECTIONS.notetypes]: "notetypes",
 };
 
-/* Cache first, then only what changed on the server since `sinceMs`. Throws if the persistent
-cache is unavailable, in which case the caller falls back to a full read. */
-async function fetchFlashcardCollectionIncrementally(userId: string, sinceMs: number): Promise<FlashcardCollection> {
-  const since = Timestamp.fromMillis(Math.max(0, sinceMs - SYNC_OVERLAP_MS));
-  const result = { cards: [], deckConfigs: [], decks: [], notes: [], notetypes: [] } as FlashcardCollection;
+type SyncedRead = { collection: FlashcardCollection; cursorsMs: SyncCursors };
+
+function emptyCollection(): FlashcardCollection {
+  return { cards: [], deckConfigs: [], decks: [], notes: [], notetypes: [] };
+}
+
+/* Every synced collection read whole from the server, with the cursors that read establishes. */
+async function readFlashcardCollectionFully(userId: string): Promise<SyncedRead> {
+  const result: SyncedRead = { collection: emptyCollection(), cursorsMs: {} };
 
   await Promise.all(SYNCED_COLLECTIONS.map(async (name) => {
+    const snapshot = await getDocs(collectionRef(userId, name));
+
+    (result.collection as Record<CollectionKey, unknown[]>)[KEY_BY_COLLECTION[name]] =
+      snapshot.docs.map((docSnap) => normalizeFirestoreDates(docSnap.data()));
+    result.cursorsMs[name] = advanceCursor(undefined, snapshot.docs);
+  }));
+
+  return result;
+}
+
+/* Cache first, then only what the server stamped after each collection's cursor. Throws if the
+persistent cache is unavailable, in which case the caller falls back to a full read. */
+async function readFlashcardCollectionIncrementally(userId: string, previous: SyncCursors): Promise<SyncedRead> {
+  const result: SyncedRead = { collection: emptyCollection(), cursorsMs: {} };
+
+  await Promise.all(SYNCED_COLLECTIONS.map(async (name) => {
+    const since = Timestamp.fromMillis(Math.max(0, (previous[name] ?? 0) - SYNC_OVERLAP_MS));
     const [cached, changed] = await Promise.all([
       getDocsFromCache(collectionRef(userId, name)),
       getDocs(query(collectionRef(userId, name), where("syncStamp", ">", since))),
@@ -403,7 +454,8 @@ async function fetchFlashcardCollectionIncrementally(userId: string, sinceMs: nu
       }
     }
 
-    (result as Record<CollectionKey, unknown[]>)[KEY_BY_COLLECTION[name]] = [...byId.values()];
+    (result.collection as Record<CollectionKey, unknown[]>)[KEY_BY_COLLECTION[name]] = [...byId.values()];
+    result.cursorsMs[name] = advanceCursor(previous[name], changed.docs);
   }));
 
   return result;
@@ -434,26 +486,27 @@ export async function getFlashcardCollection(
     const startedMs = Date.now();
     const state = readSyncState(userId);
     const needsFullRead = options.forceFullRefresh || state === null || startedMs - state.lastFullSyncMs > FULL_REFRESH_INTERVAL_MS;
-    let loaded: FlashcardCollection;
+    let read: SyncedRead;
     let wasFull = needsFullRead;
 
     if (needsFullRead) {
-      loaded = await fetchFlashcardCollection(userId);
+      read = await readFlashcardCollectionFully(userId);
     } else {
       try {
-        loaded = await fetchFlashcardCollectionIncrementally(userId, state!.lastSyncMs);
+        read = await readFlashcardCollectionIncrementally(userId, state!.cursorsMs);
       } catch (error) {
         console.warn("Incremental flashcard sync unavailable; reading everything.", error);
-        loaded = await fetchFlashcardCollection(userId);
+        read = await readFlashcardCollectionFully(userId);
         wasFull = true;
       }
     }
 
-    const withDefaults = await ensureFlashcardDefaults(userId, loaded);
+    /* Writes made here (missing defaults) are this device's own and do not move the cursors. */
+    const withDefaults = await ensureFlashcardDefaults(userId, read.collection);
 
     writeSyncState(userId, {
+      cursorsMs: read.cursorsMs,
       lastFullSyncMs: wasFull ? startedMs : state!.lastFullSyncMs,
-      lastSyncMs: startedMs,
     });
     session = { collection: withDefaults, userId };
 
@@ -469,6 +522,13 @@ export async function getFlashcardCollection(
       sessionLoad = null;
     }
   }
+}
+
+/* Forgets the session copy, so the next getFlashcardCollection loads the way a fresh visit would.
+For the emulator tests, which play several visits in one process; the app never needs it. */
+export function resetFlashcardSession(): void {
+  session = null;
+  sessionLoad = null;
 }
 
 function upsertById<T extends { id: string }>(existing: T[], updates: T[]): T[] {

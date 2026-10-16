@@ -5,6 +5,8 @@ import {
   connectFirestoreEmulator,
   getFirestore,
   initializeFirestore,
+  memoryLocalCache,
+  memoryLruGarbageCollector,
   persistentLocalCache,
   persistentMultipleTabManager,
 } from "firebase/firestore";
@@ -41,9 +43,12 @@ export const auth = getAuth(app);
 /* In the browser, Firestore keeps a persistent copy of what it has read (IndexedDB), shared across
 tabs. The flashcard service reads from it first and asks the server only for what changed (see
 flashcardService), which is what keeps a study session to a handful of reads instead of the whole
-collection. Under Node (tests, scripts) there is no IndexedDB, so the default in-memory cache is
-used. */
-export const db = typeof window === "undefined" ? getFirestore(app) : initializeBrowserFirestore();
+collection. Under Node (the emulator tests) there is no IndexedDB, so the cache lives in memory —
+with LRU collection rather than the default eager one, which drops every document without a live
+listener and would leave the incremental sync nothing to read back. */
+export const db = typeof window === "undefined"
+  ? initializeFirestore(app, { localCache: memoryLocalCache({ garbageCollector: memoryLruGarbageCollector() }) })
+  : initializeBrowserFirestore();
 
 /* A dev-server hot reload can run this module again after Firestore was initialised; the second
 initialisation throws, and the existing instance is the right one to reuse. */
