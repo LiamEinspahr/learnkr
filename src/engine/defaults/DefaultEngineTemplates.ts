@@ -3,7 +3,7 @@ import { EngineConstructionTemplate } from "../structure/engine-template/EngineC
 import { EngineMorphemeTemplate } from "../structure/engine-template/EngineMorphemeTemplate";
 import { EnginePatternTemplate } from "../structure/engine-template/EnginePatternTemplate";
 
-export const engineMorphemeTemplateTestData: EngineMorphemeTemplate[] = [
+export const defaultEngineMorphemeTemplates: EngineMorphemeTemplate[] = [
     new EngineMorphemeTemplate(
         "degreeAdverbTemplate",
         "DegreeAdverb",
@@ -30,7 +30,7 @@ export const engineMorphemeTemplateTestData: EngineMorphemeTemplate[] = [
     ),
 ];
 
-export const enginePatternTemplateTestData: EnginePatternTemplate[] = [
+export const defaultEnginePatternTemplates: EnginePatternTemplate[] = [
     new EnginePatternTemplate(
         "preferencePatternTemplate",
         "Preference",
@@ -90,7 +90,7 @@ export const enginePatternTemplateTestData: EnginePatternTemplate[] = [
     ),
 ];
 
-export const engineAlterationTemplateTestData: EngineAlterationTemplate[] = [
+export const defaultEngineAlterationTemplates: EngineAlterationTemplate[] = [
     new EngineAlterationTemplate(
         "linkedParticleTemplate",
         "Linked Particle",
@@ -117,7 +117,7 @@ export const engineAlterationTemplateTestData: EngineAlterationTemplate[] = [
     ),
 ];
 
-export const engineConstructionTemplateTestData: EngineConstructionTemplate[] = [
+export const defaultEngineConstructionTemplates: EngineConstructionTemplate[] = [
     new EngineConstructionTemplate(
         "preferenceConstructionTemplate",
         "Preference",

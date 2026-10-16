@@ -3,7 +3,7 @@ import { EngineGenerationProfile } from "../structure/engine-generation-profile/
 /* The two register profiles map across field for field; there were never any semantic frames to
 migrate. A topic profile would be another entry here with the topic fields filled in and
 registers left empty, rather than a second class. */
-export const engineGenerationProfileTestData: EngineGenerationProfile[] = [
+export const defaultEngineGenerationProfiles: EngineGenerationProfile[] = [
     new EngineGenerationProfile({
         id: "politeConversation",
         kind: "register",

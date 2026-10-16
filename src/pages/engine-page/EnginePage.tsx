@@ -3,7 +3,7 @@ import Modal from "../../components/modal/Modal";
 import ConfirmDialogProvider from "../../components/confirm-dialog/ConfirmDialogProvider";
 import { useConfirm } from "../../components/confirm-dialog/useConfirm";
 import { EngineGenerator } from "../../engine/cycle/engine-generator/EngineGenerator";
-import { defaultEngineAlterationDefinitions } from "../../engine/structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
+import { defaultEngineAlterationDefinitions } from "../../engine/defaults/DefaultEngineAlterationDefinitions";
 import type {
     EngineAlterationCondition,
     EngineAlterationDefinition,
@@ -37,7 +37,7 @@ import type { EngineSlotKind } from "../../engine/structure/engine-slot/EngineSl
 import type { EngineSlotFields, EngineSlotInput } from "../../engine/structure/engine-slot/EngineSlotFields";
 import { getEligibleMorphemesForSlot } from "../../engine/structure/engine-slot/EngineSlotEligibility";
 import { getPredicateStem, getStemBatchim, hasFinalBatchim } from "../../engine/hangul/Hangul";
-import { engineStructureTestData } from "../../engine/test-data/EngineStructureTestData";
+import { defaultEngineStructure } from "../../engine/defaults/DefaultEngineStructure";
 import { auth } from "../../lib/firebase";
 import {
     EngineConfigSaveError,
@@ -711,23 +711,23 @@ function EngineWorkspace() {
     const [configSearch, setConfigSearch] = useState("");
     const [collapsedItems, setCollapsedItems] = useState<Record<string, boolean>>({});
     const [editorModal, setEditorModal] = useState<EditorModal>(null);
-    const [patterns, setPatterns] = useState(() => [...engineStructureTestData.getPatterns()]);
-    const [morphemes, setMorphemes] = useState(() => [...engineStructureTestData.getMorphemes()]);
+    const [patterns, setPatterns] = useState(() => [...defaultEngineStructure.getPatterns()]);
+    const [morphemes, setMorphemes] = useState(() => [...defaultEngineStructure.getMorphemes()]);
     const [alterationDefinitions, setAlterationDefinitions] = useState(() => [...defaultEngineAlterationDefinitions]);
-    const [generationProfiles, setGenerationProfiles] = useState(() => [...engineStructureTestData.getGenerationProfiles()]);
-    const [naturalnessTags, setNaturalnessTags] = useState(() => [...engineStructureTestData.getNaturalnessTags()]);
+    const [generationProfiles, setGenerationProfiles] = useState(() => [...defaultEngineStructure.getGenerationProfiles()]);
+    const [naturalnessTags, setNaturalnessTags] = useState(() => [...defaultEngineStructure.getNaturalnessTags()]);
     const [variantGroups, setVariantGroups] = useState<EngineVariantOptions>(() =>
-        ({ ...engineStructureTestData.getVariantGroups() })
+        ({ ...defaultEngineStructure.getVariantGroups() })
     );
-    const [variationControl, setVariationControl] = useState(() => engineStructureTestData.getVariationControl());
-    const [morphemeTemplates, setMorphemeTemplates] = useState(() => [...engineStructureTestData.getMorphemeTemplates()]);
-    const [patternTemplates, setPatternTemplates] = useState(() => [...engineStructureTestData.getPatternTemplates()]);
-    const [alterationTemplates, setAlterationTemplates] = useState(() => [...engineStructureTestData.getAlterationTemplates()]);
-    const [constructionTemplates, setConstructionTemplates] = useState(() => [...engineStructureTestData.getConstructionTemplates()]);
+    const [variationControl, setVariationControl] = useState(() => defaultEngineStructure.getVariationControl());
+    const [morphemeTemplates, setMorphemeTemplates] = useState(() => [...defaultEngineStructure.getMorphemeTemplates()]);
+    const [patternTemplates, setPatternTemplates] = useState(() => [...defaultEngineStructure.getPatternTemplates()]);
+    const [alterationTemplates, setAlterationTemplates] = useState(() => [...defaultEngineStructure.getAlterationTemplates()]);
+    const [constructionTemplates, setConstructionTemplates] = useState(() => [...defaultEngineStructure.getConstructionTemplates()]);
     const [configLists, setConfigLists] = useState<ConfigListMap>(() =>
         getInitialConfigLists(
-            engineStructureTestData.getPatterns(),
-            engineStructureTestData.getMorphemes(),
+            defaultEngineStructure.getPatterns(),
+            defaultEngineStructure.getMorphemes(),
             defaultEngineAlterationDefinitions
         )
     );
@@ -762,32 +762,32 @@ function EngineWorkspace() {
                     setAlterationDefinitions(savedConfig.alterationDefinitions);
                     setGenerationProfiles(savedConfig.generationProfiles.length > 0
                         ? savedConfig.generationProfiles
-                        : [...engineStructureTestData.getGenerationProfiles()]
+                        : [...defaultEngineStructure.getGenerationProfiles()]
                     );
                     setNaturalnessTags(savedConfig.naturalnessTags.length > 0
                         ? savedConfig.naturalnessTags
-                        : [...engineStructureTestData.getNaturalnessTags()]
+                        : [...defaultEngineStructure.getNaturalnessTags()]
                     );
                     setVariantGroups(Object.keys(savedConfig.variantGroups).length > 0
                         ? savedConfig.variantGroups
-                        : { ...engineStructureTestData.getVariantGroups() }
+                        : { ...defaultEngineStructure.getVariantGroups() }
                     );
                     setVariationControl(savedConfig.variationControl);
                     setMorphemeTemplates(savedConfig.morphemeTemplates.length > 0
                         ? savedConfig.morphemeTemplates
-                        : [...engineStructureTestData.getMorphemeTemplates()]
+                        : [...defaultEngineStructure.getMorphemeTemplates()]
                     );
                     setPatternTemplates(savedConfig.patternTemplates.length > 0
                         ? savedConfig.patternTemplates
-                        : [...engineStructureTestData.getPatternTemplates()]
+                        : [...defaultEngineStructure.getPatternTemplates()]
                     );
                     setAlterationTemplates(savedConfig.alterationTemplates.length > 0
                         ? savedConfig.alterationTemplates
-                        : [...engineStructureTestData.getAlterationTemplates()]
+                        : [...defaultEngineStructure.getAlterationTemplates()]
                     );
                     setConstructionTemplates(savedConfig.constructionTemplates.length > 0
                         ? savedConfig.constructionTemplates
-                        : [...engineStructureTestData.getConstructionTemplates()]
+                        : [...defaultEngineStructure.getConstructionTemplates()]
                     );
                     setConfigLists(withNumericCategories(
                         savedConfig.configLists,

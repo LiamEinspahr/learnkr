@@ -1,7 +1,7 @@
-import { engineStructureTestData } from "../test-data/EngineStructureTestData";
+import { defaultEngineStructure } from "../defaults/DefaultEngineStructure";
 import { EngineGenerator } from "../cycle/engine-generator/EngineGenerator";
 import type { EngineAlterationDefinition } from "../structure/engine-alteration-definition/EngineAlterationDefinition";
-import { defaultEngineAlterationDefinitions } from "../structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
+import { defaultEngineAlterationDefinitions } from "../defaults/DefaultEngineAlterationDefinitions";
 import { EngineStructure } from "../structure/EngineStructure";
 import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
@@ -11,12 +11,12 @@ const generator = new EngineGenerator(
     "Manual test runner"
 );
 
-for (const currPattern of engineStructureTestData.getPatterns()) {
+for (const currPattern of defaultEngineStructure.getPatterns()) {
     console.log("\n=========================================");
     console.log(`Pattern: ${currPattern.getId()}`);
 
     const output = generator.generateFromPatternId(
-        engineStructureTestData,
+        defaultEngineStructure,
         currPattern.getId()
     );
 
@@ -117,7 +117,7 @@ const chainedPattern = new EnginePattern(
 
 const chainedStructure = new EngineStructure(
     "chainedAlterationTestStructure",
-    engineStructureTestData.getMorphemes(),
+    defaultEngineStructure.getMorphemes(),
     [chainedPattern],
     true,
     "Temporary structure for chained alteration testing."

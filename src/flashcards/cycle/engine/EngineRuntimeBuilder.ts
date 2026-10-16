@@ -1,6 +1,6 @@
-import { defaultEngineAlterationDefinitions } from "../../../engine/structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
+import { defaultEngineAlterationDefinitions } from "../../../engine/defaults/DefaultEngineAlterationDefinitions";
 import { EngineStructure } from "../../../engine/structure/EngineStructure";
-import { engineStructureTestData } from "../../../engine/test-data/EngineStructureTestData";
+import { defaultEngineStructure } from "../../../engine/defaults/DefaultEngineStructure";
 import type { EngineConfigPayload } from "../../../services/engineService";
 import type { EngineRuntime } from "./EngineCardGeneration";
 
@@ -8,7 +8,7 @@ import type { EngineRuntime } from "./EngineCardGeneration";
 the Engine page's own — no saved config means the shipped defaults, and an empty list in a saved
 config means that list's defaults — so a card generates exactly what the Engine page would. */
 export function buildEngineRuntime(saved: EngineConfigPayload | null): EngineRuntime {
-    const defaults = engineStructureTestData;
+    const defaults = defaultEngineStructure;
     const orDefault = <T,>(values: T[] | undefined, fallback: T[]): T[] => (values && values.length > 0 ? values : fallback);
     const structure = new EngineStructure(
         "flashcardEngineStructure",

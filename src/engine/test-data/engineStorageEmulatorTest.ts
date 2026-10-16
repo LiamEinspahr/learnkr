@@ -14,9 +14,9 @@ import {
     getFirestoreDocumentSize,
     getFirestoreValueSize,
 } from "../../services/firestoreDocumentSize";
-import { defaultEngineAlterationDefinitions } from "../structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
+import { defaultEngineAlterationDefinitions } from "../defaults/DefaultEngineAlterationDefinitions";
 import { EnginePattern } from "../structure/engine-pattern/EnginePattern";
-import { engineStructureTestData } from "./EngineStructureTestData";
+import { defaultEngineStructure } from "../defaults/DefaultEngineStructure";
 
 /* Integration test of engine config storage against the LOCAL Firestore + Auth emulators — never
 production (src/lib/firebase.ts connects to the emulators whenever it is not on the production
@@ -50,16 +50,16 @@ function patternsJson(config: EngineConfigPayload | null): string {
 function buildConfig(patterns: EnginePattern[]): EngineConfigPayload {
     return {
         patterns,
-        morphemes: engineStructureTestData.getMorphemes(),
+        morphemes: defaultEngineStructure.getMorphemes(),
         alterationDefinitions: [...defaultEngineAlterationDefinitions],
-        generationProfiles: engineStructureTestData.getGenerationProfiles(),
-        naturalnessTags: engineStructureTestData.getNaturalnessTags(),
-        variantGroups: { ...engineStructureTestData.getVariantGroups() },
-        variationControl: engineStructureTestData.getVariationControl(),
-        morphemeTemplates: engineStructureTestData.getMorphemeTemplates(),
-        patternTemplates: engineStructureTestData.getPatternTemplates(),
-        alterationTemplates: engineStructureTestData.getAlterationTemplates(),
-        constructionTemplates: engineStructureTestData.getConstructionTemplates(),
+        generationProfiles: defaultEngineStructure.getGenerationProfiles(),
+        naturalnessTags: defaultEngineStructure.getNaturalnessTags(),
+        variantGroups: { ...defaultEngineStructure.getVariantGroups() },
+        variationControl: defaultEngineStructure.getVariationControl(),
+        morphemeTemplates: defaultEngineStructure.getMorphemeTemplates(),
+        patternTemplates: defaultEngineStructure.getPatternTemplates(),
+        alterationTemplates: defaultEngineStructure.getAlterationTemplates(),
+        constructionTemplates: defaultEngineStructure.getConstructionTemplates(),
         configLists: { categories: ["Quantity"] },
     };
 }
@@ -121,7 +121,7 @@ const credential = await signInWithCredential(
 const userId = credential.user.uid;
 const mainRef = doc(db, "users", userId, "engineConfig", "current");
 const patternsRef = collection(db, "users", userId, "engineConfig", "current", "patterns");
-const basePatterns = engineStructureTestData.getPatterns();
+const basePatterns = defaultEngineStructure.getPatterns();
 
 printSection("Size boundary agrees with the server");
 

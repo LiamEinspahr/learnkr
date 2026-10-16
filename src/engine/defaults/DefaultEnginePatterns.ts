@@ -26,7 +26,7 @@ function firstPersonSubjectSlots(): EngineSlot[] {
     ];
 }
 
-export const enginePatternTestData: EnginePattern[] = [
+export const defaultEnginePatterns: EnginePattern[] = [
     new EnginePattern(
         "likeDrinkWithOptionalDegree",
         "Preference",

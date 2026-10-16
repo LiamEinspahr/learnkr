@@ -11,7 +11,7 @@ import {
 } from "../structure/engine-generation-profile/EngineGenerationProfileFilter";
 import { EngineSlot } from "../structure/engine-slot/EngineSlot";
 import { EngineVariationControl, type EngineHideMode } from "../structure/engine-variation-control/EngineVariationControl";
-import { engineStructureTestData } from "./EngineStructureTestData";
+import { defaultEngineStructure } from "../defaults/DefaultEngineStructure";
 
 const generator = new EngineGenerator(
     "featureTestGenerator",
@@ -19,7 +19,7 @@ const generator = new EngineGenerator(
 );
 
 const featureDemoMorphemes: EngineMorpheme[] = [
-    ...engineStructureTestData.getMorphemes(),
+    ...defaultEngineStructure.getMorphemes(),
     new EngineMorpheme({ id: "tea", korean: "차", english: "tea", category: "Drink", tags: ["drink", "cafe_related", "drink_counter"], isEnabled: true, naturalnessTags: ["common_spoken", "learner_friendly"], notes: "Feature demo cafe drink." }),
     new EngineMorpheme({ id: "juice", korean: "주스", english: "juice", category: "Drink", tags: ["drink", "cafe_related", "drink_counter"], isEnabled: true, naturalnessTags: ["common_spoken", "learner_friendly"], notes: "Feature demo cafe drink." }),
     new EngineMorpheme({ id: "latte", korean: "라떼", english: "latte", category: "Drink", tags: ["drink", "cafe_related", "drink_counter", "casual"], isEnabled: true, naturalnessTags: ["natural_casual"], notes: "Feature demo cafe drink." }),
@@ -35,7 +35,7 @@ const featureDemoMorphemes: EngineMorpheme[] = [
 ];
 
 const featureDemoPatterns: EnginePattern[] = [
-    ...engineStructureTestData.getPatterns(),
+    ...defaultEngineStructure.getPatterns(),
     new EnginePattern(
         "cafeDrinkRequestFeature",
         "Request",
@@ -105,13 +105,13 @@ const featureDemoStructure = new EngineStructure(
     featureDemoPatterns,
     true,
     "Richer structure for feature console demos.",
-    engineStructureTestData.getGenerationProfiles(),
-    engineStructureTestData.getNaturalnessTags(),
-    engineStructureTestData.getVariationControl(),
-    engineStructureTestData.getMorphemeTemplates(),
-    engineStructureTestData.getPatternTemplates(),
-    engineStructureTestData.getAlterationTemplates(),
-    engineStructureTestData.getConstructionTemplates()
+    defaultEngineStructure.getGenerationProfiles(),
+    defaultEngineStructure.getNaturalnessTags(),
+    defaultEngineStructure.getVariationControl(),
+    defaultEngineStructure.getMorphemeTemplates(),
+    defaultEngineStructure.getPatternTemplates(),
+    defaultEngineStructure.getAlterationTemplates(),
+    defaultEngineStructure.getConstructionTemplates()
 );
 
 function assert(condition: boolean, message: string): void {

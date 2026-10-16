@@ -1,6 +1,6 @@
 import { EngineVariationControl } from "../structure/engine-variation-control/EngineVariationControl";
 
-export const engineVariationControlTestData = new EngineVariationControl(
+export const defaultEngineVariationControl = new EngineVariationControl(
     "practiceVariationControl",
     "off",
     [],

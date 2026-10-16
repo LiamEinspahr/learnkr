@@ -1,5 +1,5 @@
-import type { EngineAlterationDefinition } from "./EngineAlterationDefinition";
-import { engineDefaultImportPayload } from "../../defaults/EngineDefaultImportPayload";
+import type { EngineAlterationDefinition } from "../structure/engine-alteration-definition/EngineAlterationDefinition";
+import { engineDefaultImportPayload } from "./EngineDefaultImportPayload";
 
 const baseDefaultEngineAlterationDefinitions: EngineAlterationDefinition[] = [
     {

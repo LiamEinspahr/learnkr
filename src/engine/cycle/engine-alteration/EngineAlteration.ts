@@ -5,7 +5,7 @@ import {
     getVariantGroupOrder,
     type EngineVariantSelection,
 } from "../../structure/engine-variant/EngineVariant";
-import { defaultEngineAlterationDefinitions } from "../../structure/engine-alteration-definition/DefaultEngineAlterationDefinitions";
+import { defaultEngineAlterationDefinitions } from "../../defaults/DefaultEngineAlterationDefinitions";
 import type {
     EngineAlterationCondition,
     EngineAlterationDefinition,

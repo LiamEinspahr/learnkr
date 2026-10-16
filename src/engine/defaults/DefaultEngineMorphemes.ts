@@ -1,7 +1,7 @@
 import { EngineMorpheme } from "../structure/engine-morpheme/EngineMorpheme";
-import { engineDefaultImportPayload } from "../defaults/EngineDefaultImportPayload";
+import { engineDefaultImportPayload } from "./EngineDefaultImportPayload";
 
-const baseEngineMorphemeTestData: EngineMorpheme[] = [
+const baseEngineMorphemes: EngineMorpheme[] = [
     new EngineMorpheme({ id: "coffee", korean: "커피", english: "coffee", category: "Drink", tags: ["drink", "cafe_related", "drink_counter"], isEnabled: true, notes: "Basic drink noun for preference and counter patterns." }),
     new EngineMorpheme({ id: "water", korean: "물", english: "water", category: "Drink", tags: ["drink", "basic", "drink_counter"], isEnabled: true, notes: "Basic drink noun with batchim." }),
     new EngineMorpheme({ id: "bread", korean: "빵", english: "bread", category: "Food", tags: ["food", "snack", "bakery"], isEnabled: true, notes: "Simple food noun." }),
@@ -30,8 +30,8 @@ const baseEngineMorphemeTestData: EngineMorpheme[] = [
     new EngineMorpheme({ id: "counter_generic", korean: "개", english: "item", category: "Counter", tags: ["generic_object_counter"], isEnabled: true, notes: "Fallback counter for generic objects." }),
 ];
 
-export const engineMorphemeTestData: EngineMorpheme[] = mergeMorphemes([
-    ...baseEngineMorphemeTestData,
+export const defaultEngineMorphemes: EngineMorpheme[] = mergeMorphemes([
+    ...baseEngineMorphemes,
     ...engineDefaultImportPayload.morphemes,
 ]);
 

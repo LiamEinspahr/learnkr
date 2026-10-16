@@ -82,8 +82,9 @@ src/
     structure/              # data model (nouns)
     cycle/                  # the pipeline (verbs)
     hangul/                 # pure Hangul syllable math
-    defaults/               # shipped Korean rule + lexicon payload
-    test-data/              # fixtures AND the executable test suites
+    defaults/               # everything shipped: the default structure (lexicon, patterns,
+                            #   profiles, templates) and the Korean alteration rules
+    test-data/              # executable test suites and their test-only fixtures
 
   flashcards/               # Anki-model flashcards + FSRS scheduling — see §10
     structure/              # notetype, note, card, review log, deck (nouns)
@@ -423,8 +424,8 @@ Once a migrated document is saved again, only the new keys are written.
 
 ### 4.9 Tests
 
-There is no test runner. `src/engine/test-data/` holds both fixtures and three executable
-suites, each bundled by Vite SSR and run by Node, throwing on failure:
+There is no test runner. `src/engine/test-data/` holds the executable suites and their
+test-only fixtures (the shipped defaults they generate from live in `src/engine/defaults/`), each bundled by Vite SSR and run by Node, throwing on failure:
 
 - `hangulTest.ts` — ~61 table-driven checks over the 아/어 table, batchim surgery, irregulars.
 - `resolvePatternTest.ts` — generates every fixture pattern, plus alteration-chaining smoke tests.
@@ -460,7 +461,7 @@ modal editors: `PatternEditorModal` (+ `SlotEditorCard`, `AlterationChainPicker`
 
 Notable page mechanics:
 
-- **State is a pile of `useState` lists**, seeded from `engineStructureTestData`, then replaced
+- **State is a pile of `useState` lists**, seeded from `defaultEngineStructure`, then replaced
   by the Firestore config on mount. An `EngineStructure` is rebuilt with `useMemo` from those
   lists on every change and handed to the generator.
 - **Debounced autosave**: a 600 ms `setTimeout` on every config dependency, guarded by a
