@@ -1,19 +1,25 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { auth } from "../../lib/firebase";
-import { ensureFlashcardDefaults, fetchFlashcardCollection } from "../../services/flashcardService";
+import { getFlashcardCollection } from "../../services/flashcardService";
 import { initialReviewPageState, reviewPageReducer } from "./reducer/ReviewPageReducer";
 import DeckList from "./ui/deck-list/DeckList";
 import ReviewSession from "./ui/review-session/ReviewSession";
+import ImportAnkiDialog from "./ui/anki-dialogs/ImportAnkiDialog";
+import ExportAnkiDialog from "./ui/anki-dialogs/ExportAnkiDialog";
 import styles from "./ReviewPage.module.css";
 
 /* /review lists decks with today's counts; /review/:deckId studies one deck (and its subdecks).
-The collection is loaded once for both, so going from the list into a deck and back costs no
-further reads — answers update the in-memory copy as they are saved. */
+The collection is the session copy shared with the vocabulary page, so moving between pages costs
+no reads; every save updates that copy, and an import's documents are already in it. */
 export default function ReviewPage() {
     const { deckId } = useParams<{ deckId?: string }>();
     const navigate = useNavigate();
     const [state, dispatch] = useReducer(reviewPageReducer, initialReviewPageState);
+    const [isImportOpen, setIsImportOpen] = useState(false);
+    const [isExportOpen, setIsExportOpen] = useState(false);
+    /* Bumped after an import so the collection is read again. */
+    const [reloadToken, setReloadToken] = useState(0);
 
     useEffect(() => {
         const user = auth.currentUser;
@@ -21,8 +27,7 @@ export default function ReviewPage() {
 
         let isActive = true;
 
-        fetchFlashcardCollection(user.uid)
-            .then((collection) => ensureFlashcardDefaults(user.uid, collection))
+        getFlashcardCollection(user.uid)
             .then((collection) => {
                 if (isActive) {
                     dispatch({ type: "SET_COLLECTION", payload: collection });
@@ -39,7 +44,7 @@ export default function ReviewPage() {
         return () => {
             isActive = false;
         };
-    }, []);
+    }, [reloadToken]);
 
     return (
         <main className={`page ${styles.page}`}>
@@ -55,6 +60,20 @@ export default function ReviewPage() {
 
                 {state.loading && <p className={styles.status}>Loading...</p>}
                 {state.error && <p className={styles.error}>{state.error}</p>}
+
+                {!state.loading && !state.error && !deckId && (
+                    <div className={styles.toolbar}>
+                        <button type="button" className={styles.toolbarButton} onClick={() => setIsImportOpen(true)}>Import Anki File</button>
+                        <button type="button" className={styles.toolbarButton} onClick={() => setIsExportOpen(true)}>Export to Anki</button>
+                    </div>
+                )}
+
+                <ImportAnkiDialog
+                    isOpen={isImportOpen}
+                    onClose={() => setIsImportOpen(false)}
+                    onImported={() => setReloadToken((token) => token + 1)}
+                />
+                <ExportAnkiDialog decks={state.decks} isOpen={isExportOpen} onClose={() => setIsExportOpen(false)} />
 
                 {!state.loading && !state.error && !deckId && (
                     <DeckList

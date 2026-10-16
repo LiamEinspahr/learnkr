@@ -1,0 +1,97 @@
+.body {
+  display: grid;
+  gap: 14px;
+}
+
+.help {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.select,
+.fileInput {
+  width: 100%;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  background: var(--hill);
+  color: var(--text);
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.progress {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--highlight);
+  font-weight: 700;
+}
+
+.summary {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.warning {
+  margin: 0;
+  color: var(--highlight);
+  font-size: 0.9rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: var(--primary);
+  color: white;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--amethyst-hover);
+}
+
+.secondaryButton {
+  background: var(--hill);
+  color: var(--text);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--mountain);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

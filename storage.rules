@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Flashcard media lives under users/{uid}/media/. Only the owner's verified Google account may
+// read, upload or delete it, mirroring firestore.rules. Anything else in the bucket is denied.
+//
+// Cards render in a sandboxed frame that cannot sign in, so the app hands each card download
+// URLs (which carry their own access token) rather than relying on these rules for display.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email == "lweinspahr@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    match /users/{userId}/media/{fileName} {
+      allow read, delete: if isOwner(userId);
+      // 100 MB per file is far above any card image or audio clip, and stops a mistaken
+      // upload of something huge.
+      allow create, update: if isOwner(userId) && request.resource.size < 100 * 1024 * 1024;
+    }
+  }
+}

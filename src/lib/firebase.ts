@@ -1,6 +1,14 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, GoogleAuthProvider } from "firebase/auth";
-import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
+import {
+  CACHE_SIZE_UNLIMITED,
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
+import { connectStorageEmulator, getStorage } from "firebase/storage";
 
 const firebaseConfig = {
 
@@ -30,7 +38,28 @@ const shouldUseFirebaseEmulators = !isProductionHostingBrowser;
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+/* In the browser, Firestore keeps a persistent copy of what it has read (IndexedDB), shared across
+tabs. The flashcard service reads from it first and asks the server only for what changed (see
+flashcardService), which is what keeps a study session to a handful of reads instead of the whole
+collection. Under Node (tests, scripts) there is no IndexedDB, so the default in-memory cache is
+used. */
+export const db = typeof window === "undefined" ? getFirestore(app) : initializeBrowserFirestore();
+
+/* A dev-server hot reload can run this module again after Firestore was initialised; the second
+initialisation throws, and the existing instance is the right one to reuse. */
+function initializeBrowserFirestore() {
+  try {
+    /* Unlimited: the incremental sync trusts the cache to hold every document it has seen, and
+    an evicted document would look deleted. The whole flashcard collection is a few MB. */
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ cacheSizeBytes: CACHE_SIZE_UNLIMITED, tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    return getFirestore(app);
+  }
+}
+/* Flashcard media (images and audio). Requires the Blaze plan; see docs in ARCHITECTURE.md §10. */
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
 if (shouldUseFirebaseEmulators) {
@@ -46,6 +75,12 @@ function connectLocalFirebaseEmulators() {
 
   try {
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  } catch (error) {
+    ignoreAlreadyConnectedError(error);
+  }
+
+  try {
+    connectStorageEmulator(storage, "127.0.0.1", 9199);
   } catch (error) {
     ignoreAlreadyConnectedError(error);
   }

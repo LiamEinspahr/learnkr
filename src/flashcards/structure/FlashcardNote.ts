@@ -20,6 +20,10 @@ export type FlashcardNote = {
     /* Field values keyed by field id (see FlashcardField). Engine notes may leave this empty;
     anything stored here is shown alongside the generated output, e.g. a study hint. */
     fields: Record<string, string>;
+    /* Anki's globally unique note id. Kept for notes imported from Anki, so importing the same deck
+    again updates notes instead of duplicating them, and an export carries the same identity back.
+    Notes created in LearnKR have none; export derives a stable one from the note id. */
+    guid?: string;
     id: string;
     modifiedAt: Date;
     notetypeId: string;

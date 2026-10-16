@@ -14,6 +14,7 @@ import {
     getTypeAnswerExpected,
     renderCard,
 } from "../../../../flashcards/cycle/template/TemplateRenderer";
+import { resolveMediaForDisplay } from "../../../../flashcards/anki/AnkiMediaReferences";
 import styles from "./ReviewCard.module.css";
 
 /* One showing of one card. Mounted fresh for every card (the session keys it by card id and
@@ -31,6 +32,8 @@ type ReviewCardProps = {
     intervalLabels: Record<FlashcardRating, string>;
     isSaving: boolean;
     kind: "new" | "learning" | "review";
+    /* Filename → Storage download URL for this card's media. */
+    mediaUrls: Map<string, string>;
     note: FlashcardNote;
     notetype: FlashcardNotetype;
     onAnswer: (rating: FlashcardRating, timeTakenMs: number) => void;
@@ -47,7 +50,17 @@ export default function ReviewCard(props: ReviewCardProps) {
     const [typeComparison, setTypeComparison] = useState<string | null>(null);
     const [shownAt] = useState(() => Date.now());
 
-    const rendered = useMemo(() => renderCard({ card, deckName, note, notetype }), [card, deckName, note, notetype]);
+    const { mediaUrls } = props;
+    const rendered = useMemo(() => {
+        const sides = renderCard({ card, deckName, note, notetype });
+
+        /* Fields keep bare filenames (the Anki form); only the displayed copy points at Storage. */
+        return {
+            ...sides,
+            answer: resolveMediaForDisplay(sides.answer, mediaUrls),
+            question: resolveMediaForDisplay(sides.question, mediaUrls),
+        };
+    }, [card, deckName, note, notetype, mediaUrls]);
 
     /* The frame document is built once per side. Rebuilding it whenever the storage shim reports a
     change would reload the card mid-answer, so the stores it starts from are captured when the side

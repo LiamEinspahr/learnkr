@@ -19,3 +19,24 @@
   color: var(--highlight);
   font-weight: 700;
 }
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.toolbarButton {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.toolbarButton:hover {
+  background: var(--mountain);
+}

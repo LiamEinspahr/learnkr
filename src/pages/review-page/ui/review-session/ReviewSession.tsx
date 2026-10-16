@@ -12,6 +12,8 @@ import { buildStudyQueue, getNextStudyCard } from "../../../../flashcards/cycle/
 import { createDefaultDeckConfig } from "../../../../flashcards/defaults/BuiltInFlashcardDefaults";
 import type { ReviewPageAction, ReviewPageState } from "../../reducer/ReviewPageState";
 import ReviewCard from "../review-card/ReviewCard";
+import { extractMediaReferences } from "../../../../flashcards/anki/AnkiMediaReferences";
+import { getMediaUrls } from "../../../../services/mediaService";
 import styles from "./ReviewSession.module.css";
 
 type ReviewSessionProps = {
@@ -55,6 +57,45 @@ export default function ReviewSession({ deckId, dispatch, onExit, state }: Revie
         [state.cards, state.deckConfigs, state.decks, now, deckId]
     );
     const next = getNextStudyCard(queue, now);
+    const currentCardKey = next.card ? `${next.card.id}:${next.card.reps}` : null;
+
+    /* Media for the card about to be shown, as Storage download URLs keyed by filename. The card is
+    held back until they are known, so it renders once with its pictures and audio rather than
+    reloading its frame when they arrive. URLs are cached by the media service, so a card seen
+    before costs nothing. */
+    const [media, setMedia] = useState<{ key: string; urls: Map<string, string> } | null>(null);
+
+    useEffect(() => {
+        const user = auth.currentUser;
+        const card = next.card;
+
+        if (!user || !card || currentCardKey === null) {
+            return;
+        }
+
+        const note = state.notesById.get(card.noteId);
+        const notetype = state.notetypesById.get(card.notetypeId);
+        const sources = [
+            ...Object.values(note?.fields ?? {}),
+            ...(notetype?.templates ?? []).flatMap((template) => [template.questionFormat, template.answerFormat]),
+        ];
+        const names = [...new Set(sources.flatMap((text) => extractMediaReferences(text)))];
+        let isActive = true;
+
+        getMediaUrls(user.uid, names)
+            .catch(() => new Map<string, string>())
+            .then((urls) => {
+                if (isActive) {
+                    setMedia({ key: currentCardKey, urls });
+                }
+            });
+
+        return () => {
+            isActive = false;
+        };
+        // The key captures the card identity and repetition; the note and notetype follow from it.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentCardKey]);
 
     function getDeckConfigFor(cardDeckId: string) {
         const cardDeck = state.decks.find((candidate) => candidate.id === cardDeckId);
@@ -186,8 +227,12 @@ export default function ReviewSession({ deckId, dispatch, onExit, state }: Revie
     return (
         <>
             {saveError && <p className={styles.error}>{saveError}</p>}
+            {media?.key !== currentCardKey ? (
+                <p className={styles.message}>Loading card…</p>
+            ) : (
             <ReviewCard
                 key={`${card.id}:${card.reps}`}
+                mediaUrls={media.urls}
                 canUndo={state.undoStack.length > 0}
                 card={card}
                 counts={queue.counts}
@@ -203,6 +248,7 @@ export default function ReviewSession({ deckId, dispatch, onExit, state }: Revie
                 onUndo={() => { handleUndo().catch(console.error); }}
                 stores={stores}
             />
+            )}
         </>
     );
 }

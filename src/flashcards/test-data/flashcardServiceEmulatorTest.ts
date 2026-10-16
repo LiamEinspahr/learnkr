@@ -5,6 +5,7 @@ import {
     deleteNotesAndCards,
     ensureFlashcardDefaults,
     fetchFlashcardCollection,
+    getFlashcardCollection,
     saveAnsweredCards,
     saveNotesAndCards,
 } from "../../services/flashcardService";
@@ -152,6 +153,26 @@ const afterDelete = await fetchFlashcardCollection(userId);
 check("note deleted", afterDelete.notes.some((candidate) => candidate.id === note.id), false);
 check("card deleted", afterDelete.cards.some((candidate) => candidate.id === getVocabularyCardId(note.id)), false);
 check("review history kept after delete", (await getDoc(doc(db, "users", userId, "flashcardReviewLog", answer.reviewLogEntry.id))).exists(), true);
+
+printSection("Session copy");
+
+const firstLoad = await getFlashcardCollection(userId);
+check("session load has the collection", firstLoad.notes.length, 599);
+check("second call returns the same copy without reading again", await getFlashcardCollection(userId), firstLoad);
+
+const sessionNote = buildVocabularyNote("session-note", { english: "session", extraNotes: "", korean: "세션", nuance: "" }, new Date(), new Date());
+await saveNotesAndCards(userId, [sessionNote], []);
+check("a write appears in the session copy at once", (await getFlashcardCollection(userId)).notes.some((candidate) => candidate.id === "session-note"), true);
+check("the session copy is a new object after a write", (await getFlashcardCollection(userId)) !== firstLoad, true);
+
+await deleteNotesAndCards(userId, ["session-note"], []);
+check("a delete leaves the session copy at once", (await getFlashcardCollection(userId)).notes.some((candidate) => candidate.id === "session-note"), false);
+
+const refreshed = await getFlashcardCollection(userId, { forceFullRefresh: true });
+check("a forced refresh re-reads from the server", refreshed !== (await fetchFlashcardCollection(userId)) && refreshed.notes.length, 599);
+
+const stamped = await getDoc(doc(db, "users", userId, "flashcardNotes", afterMigration.notes[1].id));
+check("every write carries a server sync stamp", stamped.data()?.syncStamp !== undefined, true);
 
 /* Leave the emulator as it was found, apart from the throwaway user's documents. */
 await deleteDoc(doc(db, "users", userId, "flashcardReviewLog", answer.reviewLogEntry.id));

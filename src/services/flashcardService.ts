@@ -2,6 +2,11 @@ import {
   collection,
   doc,
   getDocs,
+  getDocsFromCache,
+  query,
+  serverTimestamp,
+  Timestamp,
+  where,
   writeBatch,
 } from "firebase/firestore";
 import type { DocumentReference } from "firebase/firestore";
@@ -21,10 +26,18 @@ import { normalizeFirestoreDates } from "./firestoreUtils";
 /* Firestore access for flashcards. Collection names carry a "flashcard" prefix because
 users/{uid}/notes already belongs to grammar notes.
 
-Everything except the review log is loaded whole. This app has one user and a few thousand cards
-at most, which fits comfortably in memory, and having all of it client-side is what lets the
-review screen and browser filter and sort without a query per keystroke. The review log only
-grows, so it is read per card when something needs history. */
+Everything except the review log is held whole, client-side. This app has one user and a few
+thousand cards, which fits comfortably in memory, and having all of it locally is what lets the
+review screen and vocabulary table filter and sort without a query per keystroke. The review log
+only grows, so it is read only when exporting history.
+
+Keeping that cheap is the job of two layers (see getFlashcardCollection):
+- a session copy, loaded once per visit to the app and shared by every page; every write below
+  updates it, so pages can never disagree with what was saved;
+- an incremental sync: every write stamps the document with a server timestamp (syncStamp), the
+  browser keeps a persistent Firestore cache, and a new visit reads the cache and asks the server
+  only for documents stamped since the last sync. A visit costs a handful of reads instead of one
+  per note and card. */
 const COLLECTIONS = {
   cards: "flashcardCards",
   deckConfigs: "flashcardDeckConfigs",
@@ -60,6 +73,8 @@ async function fetchAll<T>(userId: string, name: string): Promise<T[]> {
   return snapshot.docs.map((docSnap) => normalizeFirestoreDates(docSnap.data() as T));
 }
 
+/* A full read of every flashcard document from the server. Prefer getFlashcardCollection, which
+uses this only when it has to. */
 export async function fetchFlashcardCollection(userId: string): Promise<FlashcardCollection> {
   const [cards, deckConfigs, decks, notes, notetypes] = await Promise.all([
     fetchAll<FlashcardCard>(userId, COLLECTIONS.cards),
@@ -85,7 +100,9 @@ async function commitWrites(writes: PendingWrite[]): Promise<void> {
 
     for (const write of writes.slice(start, start + MAXIMUM_WRITES_PER_BATCH)) {
       if (write.kind === "set") {
-        batch.set(write.ref, write.data);
+        /* The server's clock, not the device's, so incremental sync on another device compares
+        like with like. */
+        batch.set(write.ref, { ...write.data, syncStamp: serverTimestamp() });
       } else {
         batch.delete(write.ref);
       }
@@ -123,6 +140,8 @@ export async function ensureFlashcardDefaults(
     ...setWrites(userId, COLLECTIONS.deckConfigs, missingConfigs),
   ]);
 
+  updateSession(userId, { deckConfigs: missingConfigs, decks: missingDecks, notetypes: missingNotetypes });
+
   return {
     ...existing,
     deckConfigs: [...existing.deckConfigs, ...missingConfigs],
@@ -142,6 +161,8 @@ export async function saveNotesAndCards(
     ...setWrites(userId, COLLECTIONS.cards, cards),
     ...setWrites(userId, COLLECTIONS.reviewLog, reviewLogEntries),
   ]);
+
+  updateSession(userId, { cards, notes });
 }
 
 /* Review history is kept when notes are deleted, as Anki does: it is the training data for
@@ -155,6 +176,8 @@ export async function deleteNotesAndCards(
     ...noteIds.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, COLLECTIONS.notes, id) })),
     ...cardIds.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, COLLECTIONS.cards, id) })),
   ]);
+
+  updateSession(userId, {}, { cardIds, noteIds });
 }
 
 /* An answer moves the card and appends to its history in one batch, so a card can never be
@@ -167,6 +190,8 @@ export async function saveAnsweredCards(
     { kind: "set", ref: docRef(userId, COLLECTIONS.cards, card.id), data: card },
     { kind: "set", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntry.id), data: reviewLogEntry },
   ]));
+
+  updateSession(userId, { cards: answers.map((answer) => answer.card) });
 }
 
 /* An answer on the review screen: the card, its history entry and the decks whose daily counters
@@ -183,6 +208,8 @@ export async function saveReviewAnswer(
     { kind: "set", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntry.id), data: reviewLogEntry },
     ...setWrites(userId, COLLECTIONS.decks, updatedDecks),
   ]);
+
+  updateSession(userId, { cards: [card], decks: updatedDecks });
 }
 
 /* Undoing an answer is its exact inverse: the card and decks go back to how they were, and the
@@ -198,4 +225,217 @@ export async function undoReviewAnswer(
     { kind: "delete", ref: docRef(userId, COLLECTIONS.reviewLog, reviewLogEntryId) },
     ...setWrites(userId, COLLECTIONS.decks, previousDecks),
   ]);
+
+  updateSession(userId, { cards: [previousCard], decks: previousDecks });
+}
+
+/* Everything an Anki import produces, saved together. Ids are deterministic, so if a large import
+is interrupted between batches, running it again completes it rather than duplicating anything. */
+export async function saveFlashcardDocuments(
+  userId: string,
+  documents: {
+    cards: FlashcardCard[];
+    deckConfigs: FlashcardDeckConfig[];
+    decks: FlashcardDeck[];
+    notes: FlashcardNote[];
+    notetypes: FlashcardNotetype[];
+    reviewLogEntries: FlashcardReviewLogEntry[];
+  },
+  onProgress?: (written: number, total: number) => void
+): Promise<void> {
+  /* Structure first, so a partly written import never has cards pointing at a missing deck or
+  notetype. */
+  const writes: PendingWrite[] = [
+    ...setWrites(userId, COLLECTIONS.notetypes, documents.notetypes),
+    ...setWrites(userId, COLLECTIONS.deckConfigs, documents.deckConfigs),
+    ...setWrites(userId, COLLECTIONS.decks, documents.decks),
+    ...setWrites(userId, COLLECTIONS.notes, documents.notes),
+    ...setWrites(userId, COLLECTIONS.cards, documents.cards),
+    ...setWrites(userId, COLLECTIONS.reviewLog, documents.reviewLogEntries),
+  ];
+
+  for (let start = 0; start < writes.length; start += MAXIMUM_WRITES_PER_BATCH) {
+    await commitWrites(writes.slice(start, start + MAXIMUM_WRITES_PER_BATCH));
+    onProgress?.(Math.min(writes.length, start + MAXIMUM_WRITES_PER_BATCH), writes.length);
+  }
+
+  updateSession(userId, {
+    cards: documents.cards,
+    deckConfigs: documents.deckConfigs,
+    decks: documents.decks,
+    notes: documents.notes,
+    notetypes: documents.notetypes,
+  });
+}
+
+/* The whole review history, for exporting with scheduling. */
+export async function fetchReviewLog(userId: string): Promise<FlashcardReviewLogEntry[]> {
+  return fetchAll<FlashcardReviewLogEntry>(userId, COLLECTIONS.reviewLog);
+}
+
+/* ---------------- session copy + incremental sync ---------------- */
+
+const FULL_REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
+/* Changes are requested from a little before the last sync, so a write whose server timestamp
+landed while the previous sync was running is never missed. Re-reading a few documents twice is
+cheap; missing one is not. */
+const SYNC_OVERLAP_MS = 5 * 60 * 1000;
+const SYNCED_COLLECTIONS = [COLLECTIONS.cards, COLLECTIONS.deckConfigs, COLLECTIONS.decks, COLLECTIONS.notes, COLLECTIONS.notetypes] as const;
+
+type SyncState = { lastFullSyncMs: number; lastSyncMs: number };
+
+function syncStateKey(userId: string): string {
+  return `learnkr.flashcardSync.${userId}`;
+}
+
+function readSyncState(userId: string): SyncState | null {
+  try {
+    const raw = window.localStorage.getItem(syncStateKey(userId));
+
+    return raw ? (JSON.parse(raw) as SyncState) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSyncState(userId: string, state: SyncState): void {
+  try {
+    window.localStorage.setItem(syncStateKey(userId), JSON.stringify(state));
+  } catch {
+    /* Without stored sync state the next visit simply does a full read. */
+  }
+}
+
+type CollectionKey = keyof FlashcardCollection;
+
+const KEY_BY_COLLECTION: Record<(typeof SYNCED_COLLECTIONS)[number], CollectionKey> = {
+  [COLLECTIONS.cards]: "cards",
+  [COLLECTIONS.deckConfigs]: "deckConfigs",
+  [COLLECTIONS.decks]: "decks",
+  [COLLECTIONS.notes]: "notes",
+  [COLLECTIONS.notetypes]: "notetypes",
+};
+
+/* Cache first, then only what changed on the server since `sinceMs`. Throws if the persistent
+cache is unavailable, in which case the caller falls back to a full read. */
+async function fetchFlashcardCollectionIncrementally(userId: string, sinceMs: number): Promise<FlashcardCollection> {
+  const since = Timestamp.fromMillis(Math.max(0, sinceMs - SYNC_OVERLAP_MS));
+  const result = { cards: [], deckConfigs: [], decks: [], notes: [], notetypes: [] } as FlashcardCollection;
+
+  await Promise.all(SYNCED_COLLECTIONS.map(async (name) => {
+    const [cached, changed] = await Promise.all([
+      getDocsFromCache(collectionRef(userId, name)),
+      getDocs(query(collectionRef(userId, name), where("syncStamp", ">", since))),
+    ]);
+    const byId = new Map<string, unknown>();
+
+    for (const snapshot of [cached, changed]) {
+      for (const docSnap of snapshot.docs) {
+        byId.set(docSnap.id, normalizeFirestoreDates(docSnap.data()));
+      }
+    }
+
+    (result as Record<CollectionKey, unknown[]>)[KEY_BY_COLLECTION[name]] = [...byId.values()];
+  }));
+
+  return result;
+}
+
+let session: { collection: FlashcardCollection; userId: string } | null = null;
+let sessionLoad: { promise: Promise<FlashcardCollection>; userId: string } | null = null;
+
+/* The flashcard collection for this visit. The first call loads it — incrementally when this
+browser has synced before, fully when it never has, when the last full read is over a day old
+(that also clears out anything deleted on another device), or when forceFullRefresh is set (the
+pages' Refresh buttons). Later calls return the session copy without touching Firestore. */
+export async function getFlashcardCollection(
+  userId: string,
+  options: { forceFullRefresh?: boolean } = {}
+): Promise<FlashcardCollection> {
+  if (!options.forceFullRefresh) {
+    if (session?.userId === userId) {
+      return session.collection;
+    }
+
+    if (sessionLoad?.userId === userId) {
+      return sessionLoad.promise;
+    }
+  }
+
+  const promise = (async () => {
+    const startedMs = Date.now();
+    const state = readSyncState(userId);
+    const needsFullRead = options.forceFullRefresh || state === null || startedMs - state.lastFullSyncMs > FULL_REFRESH_INTERVAL_MS;
+    let loaded: FlashcardCollection;
+    let wasFull = needsFullRead;
+
+    if (needsFullRead) {
+      loaded = await fetchFlashcardCollection(userId);
+    } else {
+      try {
+        loaded = await fetchFlashcardCollectionIncrementally(userId, state!.lastSyncMs);
+      } catch (error) {
+        console.warn("Incremental flashcard sync unavailable; reading everything.", error);
+        loaded = await fetchFlashcardCollection(userId);
+        wasFull = true;
+      }
+    }
+
+    const withDefaults = await ensureFlashcardDefaults(userId, loaded);
+
+    writeSyncState(userId, {
+      lastFullSyncMs: wasFull ? startedMs : state!.lastFullSyncMs,
+      lastSyncMs: startedMs,
+    });
+    session = { collection: withDefaults, userId };
+
+    return withDefaults;
+  })();
+
+  sessionLoad = { promise, userId };
+
+  try {
+    return await promise;
+  } finally {
+    if (sessionLoad?.promise === promise) {
+      sessionLoad = null;
+    }
+  }
+}
+
+function upsertById<T extends { id: string }>(existing: T[], updates: T[]): T[] {
+  if (updates.length === 0) {
+    return existing;
+  }
+
+  const byId = new Map(existing.map((item) => [item.id, item]));
+
+  for (const item of updates) {
+    byId.set(item.id, item);
+  }
+
+  return [...byId.values()];
+}
+
+/* Applies a successful write to the session copy. New arrays every time, so React state holding
+the previous ones sees a change. */
+function updateSession(userId: string, changes: Partial<FlashcardCollection>, removed: { cardIds?: string[]; noteIds?: string[] } = {}): void {
+  if (session?.userId !== userId) {
+    return;
+  }
+
+  const removedCards = new Set(removed.cardIds ?? []);
+  const removedNotes = new Set(removed.noteIds ?? []);
+  const current = session.collection;
+
+  session = {
+    collection: {
+      cards: upsertById(current.cards, changes.cards ?? []).filter((card) => !removedCards.has(card.id)),
+      deckConfigs: upsertById(current.deckConfigs, changes.deckConfigs ?? []),
+      decks: upsertById(current.decks, changes.decks ?? []),
+      notes: upsertById(current.notes, changes.notes ?? []).filter((note) => !removedNotes.has(note.id)),
+      notetypes: upsertById(current.notetypes, changes.notetypes ?? []),
+    },
+    userId,
+  };
 }

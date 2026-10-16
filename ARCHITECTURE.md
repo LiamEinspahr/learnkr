@@ -581,8 +581,21 @@ FlashcardDeck → FlashcardDeckConfig   (Anki "deck options" preset)
 
 Firestore, under `users/{uid}/`: `flashcardNotetypes`, `flashcardNotes`, `flashcardCards`,
 `flashcardReviewLog`, `flashcardDecks`, `flashcardDeckConfigs`. The prefix exists because
-`users/{uid}/notes` already holds grammar notes. Everything except the review log is loaded whole
-(`fetchFlashcardCollection`); the log only grows, so it is read per card.
+`users/{uid}/notes` already holds grammar notes. Everything except the review log is held whole,
+client-side; the log only grows, so it is read only for exports.
+
+**Keeping reads low** (`getFlashcardCollection` in `flashcardService.ts`):
+- *Session copy* — loaded once per visit to the app and shared by the review and vocabulary pages.
+  Every service write updates it after the server accepts the write, so pages cannot disagree with
+  what was saved, and moving between pages costs no reads.
+- *Incremental sync* — every flashcard write stamps the document with `syncStamp`
+  (`serverTimestamp()`, the server's clock). The browser keeps a persistent, unlimited-size Firestore
+  cache (`lib/firebase.ts`). A new visit reads the cache, then queries each collection for
+  `syncStamp > lastSync − 5 min`, so it pays only for what changed. Sync state is in localStorage.
+- *Full re-read* — on first use in a browser, when the last full read is over 24 hours old, or on
+  a page's Refresh button. Deletions made on another device more than ~5 minutes before the last
+  sync are only noticed by a full re-read (recent ones are caught by the overlap window).
+- Writes still need a connection: a save waits for the server to accept it.
 
 - **Field ids, not positions.** Notes store `fields: Record<fieldId, string>`; templates still
   address fields by display name (`{{Korean}}`), as in Anki. Renaming or reordering a field
@@ -665,10 +678,42 @@ becomes a new card. The old collection is left in place as a backup.
   exist until step 5).
 - Deliberately out of scope: math rendering. Anki's MathJax/LaTeX markup is shown as plain text.
 
-### 10.6 Tests
+### 10.6 Anki import / export and media — `src/flashcards/anki/`, `services/ankiPackageService.ts`
+
+Review page → **Import Anki File** (.apkg or .colpkg from desktop Anki) and **Export to Anki** (.apkg).
+
+- **Format** (`flashcards/anki/`, no Firebase): `AnkiZip` (zip via the platform's
+  CompressionStream), `AnkiZstd` (fzstd to decode; export writes valid zstd frames of raw blocks, so
+  no encoder ships), `AnkiProtobuf` (protobufjs over `anki-protos.json`, the schema REA extracted
+  from the installed Anki 25.09.4), `AnkiSqlite` (SQLite WASM with Anki's `unicase` collation,
+  loaded on demand). `AnkiCollectionReader` reads schema 18 and legacy schema 11 into one shape.
+- **Import mapping** (`AnkiImportMapping`, pure): ids `anki-<id>` (Anki's Default deck → LearnKR
+  `default`); notes matched by Anki guid, so re-import updates fields when the Anki copy is newer and
+  never duplicates; existing notetypes, decks and presets are never overwritten; day-number due
+  dates become dates; SM-2 cards with no FSRS memory are seeded from their interval; every regular
+  deck comes over, filtered decks do not (their cards go home).
+- **Export mapping** (`AnkiExportMapping`, pure): Anki-origin ids and guids come back; LearnKR ids
+  hash to stable ids; presets never take Anki's id 1 (Anki keeps its own Default on import, which
+  would silently drop the exported one); names made unique; engine notetypes excluded.
+- **Media** lives in Cloud Storage at `users/{uid}/media/{filename}` (`services/mediaService.ts`,
+  `storage.rules`). Fields keep bare filenames, the Anki form; the review screen swaps them for
+  download URLs (which carry their own token) just before rendering, because the sandboxed card
+  frame cannot sign in. Same name + same bytes = no-op; same name + different bytes = stored as
+  `name-<sha1 prefix>.ext` and references rewritten. A failed media upload never fails an import.
+- **Verified against real Anki**: a .colpkg of a real collection (1,786 notes, 11,098 revlog, 266
+  media) imported by LearnKR, then exported and imported by Anki's own backend, gives identical
+  notes/cards/fields, FSRS memory, today's due counts in every deck, all referenced media, and a clean
+  integrity and media check. (Review entries for cards deleted long ago are not imported; Anki's
+  .apkg importer itself creates only decks that hold cards.) `scripts/ankiRoundTripCheck.ts`
+  reproduces the LearnKR half without Firebase.
+- Cloud Storage requires the Blaze plan; the bucket should be in us-central1, us-east1 or
+  us-west1 for the no-cost tier. `firebase deploy` now also deploys `storage.rules`, so the bucket
+  must exist before deploying.
+
+### 10.7 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki
 npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 

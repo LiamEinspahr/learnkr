@@ -3,8 +3,7 @@ import { auth } from "../../lib/firebase";
 import { fetchVocabularyWords } from "../../services/vocabularyService";
 import {
   deleteNotesAndCards,
-  ensureFlashcardDefaults,
-  fetchFlashcardCollection,
+  getFlashcardCollection,
   saveAnsweredCards,
   saveNotesAndCards,
 } from "../../services/flashcardService";
@@ -72,13 +71,10 @@ type LoadedVocabulary = {
 };
 
 /* Everything the table needs, fetched with no React state touched, so loading can be awaited by
-event handlers and chained from an effect alike. Creating missing built-ins (the vocabulary
-notetype, deck and default preset) happens here on first use. */
-async function fetchVocabularyData(userId: string): Promise<LoadedVocabulary> {
-  const collection = await ensureFlashcardDefaults(
-    userId,
-    await fetchFlashcardCollection(userId)
-  );
+event handlers and chained from an effect alike. The flashcard collection comes from the session
+copy (shared with the review screen); Refresh asks for a full re-read from the server. */
+async function fetchVocabularyData(userId: string, forceFullRefresh = false): Promise<LoadedVocabulary> {
+  const collection = await getFlashcardCollection(userId, { forceFullRefresh });
   const notetype =
     collection.notetypes.find((candidate) => candidate.id === VOCABULARY_NOTETYPE_ID) ?? null;
   const deck = collection.decks.find((candidate) => candidate.id === VOCABULARY_DECK_ID);
@@ -163,14 +159,14 @@ function VocabularyWorkspace() {
     });
   }
 
-  async function loadVocabulary() {
+  async function loadVocabulary(forceFullRefresh = false) {
     const user = auth.currentUser;
     if (!user) return;
 
     dispatch({ type: "SET_LOADING", payload: true });
 
     try {
-      applyLoadedVocabulary(await fetchVocabularyData(user.uid));
+      applyLoadedVocabulary(await fetchVocabularyData(user.uid, forceFullRefresh));
     } catch (error) {
       handleLoadError(error);
     }
@@ -425,7 +421,7 @@ function VocabularyWorkspace() {
     dispatch({ type: "SET_SEARCH", payload: "" });
     dispatch({ type: "CLEAR_ROW_SELECTION" });
 
-    loadVocabulary().catch((error) => {
+    loadVocabulary(true).catch((error) => {
       console.error("Failed to refresh vocabulary:", error);
     });
   }

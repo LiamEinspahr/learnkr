@@ -108,7 +108,9 @@ const BRIDGE = String.raw`
   function play(item, done) {
     if (!item) { if (done) done(); return; }
     if (item.kind === "sound") {
-      audio = new Audio(encodeURI(item.file).replace(/#/g, "%23"));
+      // Resolved media are full Storage URLs, already encoded; only bare names need encoding.
+      var source = /^(https?:|blob:|data:)/.test(item.file) ? item.file : encodeURI(item.file).replace(/#/g, "%23");
+      audio = new Audio(source);
       audio.onended = function () { if (done) done(); };
       audio.onerror = function () { if (done) done(); };
       audio.play().catch(function () { if (done) done(); });
