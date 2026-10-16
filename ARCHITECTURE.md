@@ -457,10 +457,27 @@ iteration loops rather than deterministically.
 
 ---
 
-## 5. The Engine page — `src/pages/engine-page/EnginePage.tsx`
+## 5. The Engine page — `src/pages/engine-page/`
 
-~3400 lines in one file, and the single largest thing in the repo. It is a full CRUD editor
-for the entire engine config plus a practice drill, split into two main tabs:
+A full CRUD editor for the entire engine config plus a practice drill. Laid out as:
+
+```
+EnginePage.tsx            # the page: practice + config tabs (EngineWorkspace)
+useEngineConfig.ts        # config state, Firestore load, debounced autosave, persistence status
+engineEditorTypes.ts      # tabs, modal state, each editor's form state
+engineEditorOptions.ts    # fixed option lists and labels
+engineEditorForms.ts      # pure helpers: engine object <-> form state, rule parts, pattern checks
+engineTransfer.ts         # Import/Export file format
+engineOutputLog.ts        # practice output log file
+ui/
+  pattern-editor/         # PatternEditorModal, SlotEditorCard, PatternTemplateChecks
+  morpheme-editor/  alteration-editor/ (+ RuleEditorCard)  generation-profile-editor/
+  config-vocabularies/    # the Config Lists tab blocks
+  editor-controls/        # Field, SelectField, TagPicker, ModalFooter, DangerButton, ...
+  output-details/  storage-usage/  engine-transfer-panel/
+```
+
+The components share `EnginePage.module.css`. It has two main tabs:
 
 **Practice tab** — pick a generation profile and either a specific pattern or "random",
 generate, and inspect. Backed by `EngineVariationControl`:
@@ -479,8 +496,9 @@ modal editors: `PatternEditorModal` (+ `SlotEditorCard`, `AlterationChainPicker`
 
 Notable page mechanics:
 
-- **State is a pile of `useState` lists**, seeded from `defaultEngineStructure`, then replaced
-  by the Firestore config on mount. An `EngineStructure` is rebuilt with `useMemo` from those
+- **State is a set of `useState` lists in `useEngineConfig`**, seeded from
+  `applyEngineConfigDefaults(null)`, then replaced by the Firestore config on mount, resolved by
+  the same function (`services/engineConfigDefaults.ts`, shared with the flashcard runtime). An `EngineStructure` is rebuilt with `useMemo` from those
   lists on every change and handed to the generator.
 - **Debounced autosave**: a 600 ms `setTimeout` on every config dependency, guarded by a
   `hasLoadedEngineConfig` ref so the initial load doesn't immediately write back. Status is
