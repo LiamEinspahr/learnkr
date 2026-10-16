@@ -31,12 +31,15 @@ type ReviewCardProps = {
     deckName: string;
     intervalLabels: Record<FlashcardRating, string>;
     isSaving: boolean;
+    /* True while a dialog (the note editor) is open over the card, so its keys are not shortcuts. */
+    isKeyboardPaused: boolean;
     kind: "new" | "learning" | "review";
     /* Filename → Storage download URL for this card's media. */
     mediaUrls: Map<string, string>;
     note: FlashcardNote;
     notetype: FlashcardNotetype;
     onAnswer: (rating: FlashcardRating, timeTakenMs: number) => void;
+    onEdit: () => void;
     onExit: () => void;
     onStoresChange: (stores: CardFrameStores) => void;
     onUndo: () => void;
@@ -120,6 +123,10 @@ export default function ReviewCard(props: ReviewCardProps) {
 
     useEffect(() => {
         handleKeyRef.current = (key: CardFrameKey) => {
+            if (props.isKeyboardPaused) {
+                return;
+            }
+
             if (key.ctrl && key.key.toLowerCase() === "z") {
                 props.onUndo();
                 return;
@@ -141,6 +148,8 @@ export default function ReviewCard(props: ReviewCardProps) {
                 replay();
             } else if (key.key === "z" || key.key === "u") {
                 props.onUndo();
+            } else if (key.key === "e" || key.key === "E") {
+                props.onEdit();
             } else if (key.key === "Escape") {
                 props.onExit();
             }
@@ -246,9 +255,14 @@ export default function ReviewCard(props: ReviewCardProps) {
                     )}
                 </div>
 
-                <button type="button" className={styles.secondaryButton} onClick={replay} title="Replay audio (R)">
-                    Replay
-                </button>
+                <div className={styles.sideButtons}>
+                    <button type="button" className={styles.secondaryButton} onClick={props.onEdit} title="Edit this note (E)">
+                        Edit
+                    </button>
+                    <button type="button" className={styles.secondaryButton} onClick={replay} title="Replay audio (R)">
+                        Replay
+                    </button>
+                </div>
             </div>
         </div>
     );

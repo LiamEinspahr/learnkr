@@ -37,6 +37,10 @@
   cursor: pointer;
 }
 
+.toolbarGap {
+  width: 0.75rem;
+}
+
 .toolbarButton:hover {
   background: var(--mountain);
 }

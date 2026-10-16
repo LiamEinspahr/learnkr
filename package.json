@@ -26,11 +26,12 @@
     "flashcards:test:generation": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/cardGenerationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/cardGenerationTest.js",
     "flashcards:test:engine": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/engineCardAvailabilityTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/engineCardAvailabilityTest.js",
     "flashcards:test:vocabulary": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/vocabularyMigrationTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/vocabularyMigrationTest.js",
-    "flashcards:test:all": "npm run flashcards:test:fsrs && npm run flashcards:test:scheduling && npm run flashcards:test:generation && npm run flashcards:test:engine && npm run flashcards:test:vocabulary && npm run flashcards:test:renderer && npm run flashcards:test:queue && npm run flashcards:test:anki",
+    "flashcards:test:all": "npm run flashcards:test:fsrs && npm run flashcards:test:scheduling && npm run flashcards:test:generation && npm run flashcards:test:engine && npm run flashcards:test:vocabulary && npm run flashcards:test:renderer && npm run flashcards:test:queue && npm run flashcards:test:anki && npm run flashcards:test:editing",
     "flashcards:test:emulator": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/flashcardServiceEmulatorTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/flashcardServiceEmulatorTest.js",
     "flashcards:test:renderer": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/templateRendererTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/templateRendererTest.js",
     "flashcards:test:queue": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/studyQueueTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/studyQueueTest.js",
-    "flashcards:test:anki": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/ankiFormatTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/ankiFormatTest.js"
+    "flashcards:test:anki": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/ankiFormatTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/ankiFormatTest.js",
+    "flashcards:test:editing": "vite build --config scripts/engine-test.vite.config.mjs --ssr src/flashcards/test-data/editingTest.ts --outDir .engine-test --emptyOutDir && node .engine-test/editingTest.js"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.53.4-build2",
@@ -42,6 +43,7 @@
     "@tiptap/extension-underline": "^3.22.4",
     "@tiptap/react": "^3.22.4",
     "@tiptap/starter-kit": "^3.22.4",
+    "dompurify": "^3.4.17",
     "firebase": "^12.17.1",
     "firebase-admin": "^13.8.0",
     "fzstd": "^0.1.1",

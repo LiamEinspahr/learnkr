@@ -268,6 +268,41 @@ export async function saveFlashcardDocuments(
   });
 }
 
+export type FlashcardChanges = {
+  cards?: FlashcardCard[];
+  decks?: FlashcardDeck[];
+  deletedCardIds?: string[];
+  deletedNoteIds?: string[];
+  deletedNotetypeIds?: string[];
+  notes?: FlashcardNote[];
+  notetypes?: FlashcardNotetype[];
+};
+
+/* Saves for the editing screens: a note with its new cards, a notetype with the cards a template
+change adds or removes, a browser action over many cards, a deleted notetype with everything made
+from it. Structure is written before what refers to it and deletions go last, so if a large change
+spans several batches and stops part-way, nothing is left pointing at a document that is gone. */
+export async function saveFlashcardChanges(userId: string, changes: FlashcardChanges): Promise<void> {
+  const remove = (name: string, ids: string[] = []) =>
+    ids.map((id): PendingWrite => ({ kind: "delete", ref: docRef(userId, name, id) }));
+
+  await commitWrites([
+    ...setWrites(userId, COLLECTIONS.notetypes, changes.notetypes ?? []),
+    ...setWrites(userId, COLLECTIONS.decks, changes.decks ?? []),
+    ...setWrites(userId, COLLECTIONS.notes, changes.notes ?? []),
+    ...setWrites(userId, COLLECTIONS.cards, changes.cards ?? []),
+    ...remove(COLLECTIONS.cards, changes.deletedCardIds),
+    ...remove(COLLECTIONS.notes, changes.deletedNoteIds),
+    ...remove(COLLECTIONS.notetypes, changes.deletedNotetypeIds),
+  ]);
+
+  updateSession(
+    userId,
+    { cards: changes.cards, decks: changes.decks, notes: changes.notes, notetypes: changes.notetypes },
+    { cardIds: changes.deletedCardIds, noteIds: changes.deletedNoteIds, notetypeIds: changes.deletedNotetypeIds }
+  );
+}
+
 /* The whole review history, for exporting with scheduling. */
 export async function fetchReviewLog(userId: string): Promise<FlashcardReviewLogEntry[]> {
   return fetchAll<FlashcardReviewLogEntry>(userId, COLLECTIONS.reviewLog);
@@ -419,13 +454,18 @@ function upsertById<T extends { id: string }>(existing: T[], updates: T[]): T[] 
 
 /* Applies a successful write to the session copy. New arrays every time, so React state holding
 the previous ones sees a change. */
-function updateSession(userId: string, changes: Partial<FlashcardCollection>, removed: { cardIds?: string[]; noteIds?: string[] } = {}): void {
+function updateSession(
+  userId: string,
+  changes: Partial<FlashcardCollection>,
+  removed: { cardIds?: string[]; noteIds?: string[]; notetypeIds?: string[] } = {}
+): void {
   if (session?.userId !== userId) {
     return;
   }
 
   const removedCards = new Set(removed.cardIds ?? []);
   const removedNotes = new Set(removed.noteIds ?? []);
+  const removedNotetypes = new Set(removed.notetypeIds ?? []);
   const current = session.collection;
 
   session = {
@@ -434,7 +474,7 @@ function updateSession(userId: string, changes: Partial<FlashcardCollection>, re
       deckConfigs: upsertById(current.deckConfigs, changes.deckConfigs ?? []),
       decks: upsertById(current.decks, changes.decks ?? []),
       notes: upsertById(current.notes, changes.notes ?? []).filter((note) => !removedNotes.has(note.id)),
-      notetypes: upsertById(current.notetypes, changes.notetypes ?? []),
+      notetypes: upsertById(current.notetypes, changes.notetypes ?? []).filter((notetype) => !removedNotetypes.has(notetype.id)),
     },
     userId,
   };

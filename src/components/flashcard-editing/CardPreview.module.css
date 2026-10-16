@@ -1,0 +1,18 @@
+.preview {
+  display: flex;
+  min-height: 260px;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #101010;
+}
+
+.preview > iframe {
+  flex: 1;
+  min-height: 260px;
+}
+
+.loading {
+  margin: auto;
+  color: var(--text-muted);
+}

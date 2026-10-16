@@ -1,0 +1,151 @@
+/* Shared by the note editor, the browser and the note type manager. */
+
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.label {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.input,
+.select,
+.textarea {
+  box-sizing: border-box;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--hill);
+  color: var(--text);
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.input,
+.textarea {
+  width: 100%;
+}
+
+.textarea {
+  min-height: 160px;
+  resize: vertical;
+  font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  tab-size: 4;
+}
+
+.button,
+.primaryButton,
+.dangerButton {
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--mountain);
+}
+
+.primaryButton {
+  border-color: transparent;
+  background: var(--primary);
+  color: white;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--amethyst-hover);
+}
+
+.dangerButton {
+  border-color: transparent;
+  background: var(--red);
+  color: white;
+}
+
+.dangerButton:hover:not(:disabled) {
+  background: var(--red-hover);
+}
+
+.button:disabled,
+.primaryButton:disabled,
+.dangerButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.smallButton {
+  composes: button;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--highlight);
+  font-weight: 600;
+}
+
+.warning {
+  margin: 0;
+  color: #f0b429;
+  font-size: 0.88rem;
+}
+
+.success {
+  margin: 0;
+  color: var(--okay);
+  font-size: 0.9rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--mountain);
+}
+
+.tab {
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 14px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.activeTab {
+  composes: tab;
+  border-bottom-color: var(--primary);
+  color: var(--text);
+}

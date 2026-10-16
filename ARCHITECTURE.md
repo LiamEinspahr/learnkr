@@ -672,10 +672,10 @@ becomes a new card. The old collection is left in place as a backup.
 - **Daily limits** are counters on each deck (`dailyCounts`, stamped with the study day so stale
   counts read as zero). An answer writes card + review log + affected decks in one batch
   (`saveReviewAnswer`); undo is the exact inverse (`undoReviewAnswer`) and deletes the log entry.
-- Shortcuts: Space/Enter show answer or Good, 1–4 rate, R replay, Z or Ctrl+Z undo, Esc back to decks.
-- Not yet: burying siblings, media files (no storage until Anki import brings Cloud Storage), and
-  the engine availability resolver is supported by the queue but not yet wired (no engine cards
-  exist until step 5).
+- Shortcuts: Space/Enter show answer or Good, 1–4 rate, R replay, E edit the note, Z or Ctrl+Z undo,
+  Esc back to decks.
+- Not yet: burying siblings, and the engine availability resolver is supported by the queue but not
+  yet wired (no engine cards exist until step 5).
 - Deliberately out of scope: math rendering. Anki's MathJax/LaTeX markup is shown as plain text.
 
 ### 10.6 Anki import / export and media — `src/flashcards/anki/`, `services/ankiPackageService.ts`
@@ -710,10 +710,42 @@ Review page → **Import Anki File** (.apkg or .colpkg from desktop Anki) and **
   us-west1 for the no-cost tier. `firebase deploy` now also deploys `storage.rules`, so the bucket
   must exist before deploying.
 
-### 10.7 Tests
+### 10.7 Editing — `/browse`, `/notetypes`, `cycle/editing/`, `components/flashcard-editing/`
+
+Review page → **Add**, **Browse**, **Note Types**; Browse → **Check Media**; review screen → **Edit** (E).
+
+- **Pure logic** (`flashcards/cycle/editing/`): `NotetypeEditing` (field/template operations on a
+  draft; a field rename rewrites `{{Old}}` in every form — sections, filters — inside templates;
+  `planNotetypeSave` turns before + draft into documents: a removed card type deletes its cards, a
+  new or changed one gives existing notes the cards they now qualify for, in the note's deck and
+  position; existing cards are never reset), `NoteEditing` (the note the editor saves, its new cards,
+  duplicate check on the first field, next cloze number), `NoteSearch` (a subset of Anki's search
+  syntax, documented at the top of the file, plus `media:` for Check Media), `MediaCheck` (missing
+  and unused files; `_`-prefixed files are never unused, as in Anki).
+- **Built-in notetypes** can be edited but not deleted, and the fields and card types they ship with
+  cannot be removed (the vocabulary table reads its notetype by field and template id). Additions
+  to them can be removed again.
+- **Removed fields**: template references stay (flagged in the template editor), and a note's value
+  for the field is dropped the next time that note is saved — not by rewriting every note at once.
+- **Field editor** (`FieldEditor`): contenteditable with bold/italic/underline/sub/superscript,
+  attach, paste and drag-and-drop of files, microphone recording (WebM/Ogg/MP4 by browser), cloze
+  (Ctrl+Shift+C, Alt for the same number), and an HTML view. Fields are stored with bare media
+  filenames; the editor shows Storage URLs and maps them back on every edit (`fieldMedia.ts`), and
+  the note editor maps once more on save as a safety net.
+- **Safety**: the editor is not sandboxed like the card frame, so field HTML is sanitized with
+  DOMPurify before display. A field that sanitizing would change (script, event handlers) opens as
+  HTML source only, so editing can never silently strip what a card relies on; untouched fields are
+  saved back byte-for-byte.
+- **Saving**: `saveFlashcardChanges` writes notetypes, decks, notes and cards, then deletions, and
+  updates the session copy. Pages re-read the session copy afterwards (no Firestore reads).
+- **Preview**: `CardPreview` renders through the review screen's own renderer and sandboxed frame.
+- Not yet: changing a note's type, Empty Cards, deck rename/delete and deck options, find and
+  replace, tag management beyond typing tags.
+
+### 10.8 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki
+npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing
 npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
 ```
 

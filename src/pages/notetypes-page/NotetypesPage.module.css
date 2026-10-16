@@ -1,0 +1,72 @@
+.card {
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+.listItem {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.listItem:hover {
+  background: var(--mountain);
+}
+
+.listItemActive {
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.listName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.listMeta {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.editor {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

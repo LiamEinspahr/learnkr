@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState } from "react";
+import ConfirmDialogProvider from "../../components/confirm-dialog/ConfirmDialogProvider";
 import { useNavigate, useParams } from "react-router-dom";
 import { auth } from "../../lib/firebase";
 import { getFlashcardCollection } from "../../services/flashcardService";
@@ -7,18 +8,31 @@ import DeckList from "./ui/deck-list/DeckList";
 import ReviewSession from "./ui/review-session/ReviewSession";
 import ImportAnkiDialog from "./ui/anki-dialogs/ImportAnkiDialog";
 import ExportAnkiDialog from "./ui/anki-dialogs/ExportAnkiDialog";
+import NoteEditorDialog from "../../components/flashcard-editing/NoteEditorDialog";
+import type { FlashcardCollection } from "../../services/flashcardService";
 import styles from "./ReviewPage.module.css";
 
 /* /review lists decks with today's counts; /review/:deckId studies one deck (and its subdecks).
 The collection is the session copy shared with the vocabulary page, so moving between pages costs
 no reads; every save updates that copy, and an import's documents are already in it. */
 export default function ReviewPage() {
+    return (
+        <ConfirmDialogProvider>
+            <ReviewPageContent />
+        </ConfirmDialogProvider>
+    );
+}
+
+function ReviewPageContent() {
     const { deckId } = useParams<{ deckId?: string }>();
     const navigate = useNavigate();
     const [state, dispatch] = useReducer(reviewPageReducer, initialReviewPageState);
     const [isImportOpen, setIsImportOpen] = useState(false);
     const [isExportOpen, setIsExportOpen] = useState(false);
-    /* Bumped after an import so the collection is read again. */
+    const [isAddOpen, setIsAddOpen] = useState(false);
+    /* The collection as last loaded, for the note editor (which needs notes as a list). */
+    const [collection, setCollection] = useState<FlashcardCollection | null>(null);
+    /* Bumped after an import or a note edit, so the page picks up the session copy again (no reads). */
     const [reloadToken, setReloadToken] = useState(0);
 
     useEffect(() => {
@@ -30,6 +44,7 @@ export default function ReviewPage() {
         getFlashcardCollection(user.uid)
             .then((collection) => {
                 if (isActive) {
+                    setCollection(collection);
                     dispatch({ type: "SET_COLLECTION", payload: collection });
                 }
             })
@@ -63,6 +78,10 @@ export default function ReviewPage() {
 
                 {!state.loading && !state.error && !deckId && (
                     <div className={styles.toolbar}>
+                        <button type="button" className={styles.toolbarButton} onClick={() => setIsAddOpen(true)}>Add</button>
+                        <button type="button" className={styles.toolbarButton} onClick={() => navigate("/browse")}>Browse</button>
+                        <button type="button" className={styles.toolbarButton} onClick={() => navigate("/notetypes")}>Note Types</button>
+                        <span className={styles.toolbarGap} />
                         <button type="button" className={styles.toolbarButton} onClick={() => setIsImportOpen(true)}>Import Anki File</button>
                         <button type="button" className={styles.toolbarButton} onClick={() => setIsExportOpen(true)}>Export to Anki</button>
                     </div>
@@ -74,6 +93,13 @@ export default function ReviewPage() {
                     onImported={() => setReloadToken((token) => token + 1)}
                 />
                 <ExportAnkiDialog decks={state.decks} isOpen={isExportOpen} onClose={() => setIsExportOpen(false)} />
+                <NoteEditorDialog
+                    collection={collection}
+                    isOpen={isAddOpen}
+                    note={null}
+                    onClose={() => setIsAddOpen(false)}
+                    onCollectionChanged={() => setReloadToken((token) => token + 1)}
+                />
 
                 {!state.loading && !state.error && !deckId && (
                     <DeckList
@@ -88,6 +114,7 @@ export default function ReviewPage() {
                     <ReviewSession
                         deckId={deckId}
                         dispatch={dispatch}
+                        onCollectionChanged={() => setReloadToken((token) => token + 1)}
                         onExit={() => navigate("/review")}
                         state={state}
                     />

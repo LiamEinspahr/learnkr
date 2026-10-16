@@ -14,11 +14,15 @@ import type { ReviewPageAction, ReviewPageState } from "../../reducer/ReviewPage
 import ReviewCard from "../review-card/ReviewCard";
 import { extractMediaReferences } from "../../../../flashcards/anki/AnkiMediaReferences";
 import { getMediaUrls } from "../../../../services/mediaService";
+import NoteEditorDialog from "../../../../components/flashcard-editing/NoteEditorDialog";
+import type { FlashcardCollection } from "../../../../services/flashcardService";
 import styles from "./ReviewSession.module.css";
 
 type ReviewSessionProps = {
     deckId: string;
     dispatch: Dispatch<ReviewPageAction>;
+    /* After the current note was edited, so the page reloads the session copy. */
+    onCollectionChanged: () => void;
     onExit: () => void;
     state: ReviewPageState;
 };
@@ -37,13 +41,24 @@ function loadLocalStore(): Record<string, string> {
 without the user having to do anything. */
 const CLOCK_TICK_MILLISECONDS = 15_000;
 
-export default function ReviewSession({ deckId, dispatch, onExit, state }: ReviewSessionProps) {
+export default function ReviewSession({ deckId, dispatch, onCollectionChanged, onExit, state }: ReviewSessionProps) {
     const [now, setNow] = useState(() => new Date());
     const [isSaving, setIsSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     /* sessionStorage for card templates lasts for this visit, as it would in Anki's reviewer;
     localStorage persists across visits. */
     const [stores, setStores] = useState<CardFrameStores>(() => ({ local: loadLocalStore(), session: {} }));
+    const [isEditing, setIsEditing] = useState(false);
+    const editorCollection = useMemo<FlashcardCollection>(
+        () => ({
+            cards: state.cards,
+            deckConfigs: state.deckConfigs,
+            decks: state.decks,
+            notes: [...state.notesById.values()],
+            notetypes: [...state.notetypesById.values()],
+        }),
+        [state.cards, state.deckConfigs, state.decks, state.notesById, state.notetypesById]
+    );
 
     useEffect(() => {
         const timer = window.setInterval(() => setNow(new Date()), CLOCK_TICK_MILLISECONDS);
@@ -57,7 +72,10 @@ export default function ReviewSession({ deckId, dispatch, onExit, state }: Revie
         [state.cards, state.deckConfigs, state.decks, now, deckId]
     );
     const next = getNextStudyCard(queue, now);
-    const currentCardKey = next.card ? `${next.card.id}:${next.card.reps}` : null;
+    /* The note's modification time is part of the key, so editing the current card's note (which can
+    add pictures) fetches its media again and redraws it. */
+    const currentNoteModifiedMs = next.card ? state.notesById.get(next.card.noteId)?.modifiedAt.getTime() ?? 0 : 0;
+    const currentCardKey = next.card ? `${next.card.id}:${next.card.reps}:${currentNoteModifiedMs}` : null;
 
     /* Media for the card about to be shown, as Storage download URLs keyed by filename. The card is
     held back until they are known, so it renders once with its pictures and audio rather than
@@ -231,7 +249,7 @@ export default function ReviewSession({ deckId, dispatch, onExit, state }: Revie
                 <p className={styles.message}>Loading card…</p>
             ) : (
             <ReviewCard
-                key={`${card.id}:${card.reps}`}
+                key={currentCardKey}
                 mediaUrls={media.urls}
                 canUndo={state.undoStack.length > 0}
                 card={card}
@@ -243,12 +261,21 @@ export default function ReviewSession({ deckId, dispatch, onExit, state }: Revie
                 note={note}
                 notetype={notetype}
                 onAnswer={(rating, timeTakenMs) => { handleAnswer(rating, timeTakenMs).catch(console.error); }}
+                isKeyboardPaused={isEditing}
+                onEdit={() => setIsEditing(true)}
                 onExit={onExit}
                 onStoresChange={handleStoresChange}
                 onUndo={() => { handleUndo().catch(console.error); }}
                 stores={stores}
             />
             )}
+            <NoteEditorDialog
+                collection={editorCollection}
+                isOpen={isEditing}
+                note={note}
+                onClose={() => setIsEditing(false)}
+                onCollectionChanged={onCollectionChanged}
+            />
         </>
     );
 }

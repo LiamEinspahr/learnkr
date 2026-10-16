@@ -163,3 +163,8 @@
     padding: 0.6rem 0.8rem;
   }
 }
+
+.sideButtons {
+  display: flex;
+  gap: 0.5rem;
+}

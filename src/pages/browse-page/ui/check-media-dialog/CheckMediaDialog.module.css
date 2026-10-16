@@ -1,0 +1,37 @@
+.dialog {
+  max-width: 680px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--hill);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}
