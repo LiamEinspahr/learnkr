@@ -35,11 +35,17 @@ type-only imports. Default exports were deliberately removed from the engine (co
 npm run dev            # Vite dev server
 npm run build          # tsc -b && vite build
 npm run lint           # eslint
-npm run engine:test:all # hangul + resolvePattern + feature-control suites
+npm test               # every engine and flashcard suite (no emulators needed)
+npm run test:emulator  # the suites that need the Firestore + Auth emulators; starts and stops them
+node scripts/runSuites.mjs hangul fsrs   # any suites or groups by name; --list shows them all
 ```
 
-The `engine:test*` scripts bundle a TS entry point via Vite SSR into `.engine-test/` and run
-it with plain Node. That is the only reason `scripts/engine-test.vite.config.mjs` exists.
+`scripts/runSuites.mjs` is the one list of suites, each with a name and a group (`engine`,
+`flashcards`, `emulator`, `batches`, `audits`). It bundles everything requested in one Vite SSR
+build into `.engine-test/`, runs each suite in its own Node process, and ends with a pass/fail
+summary; one failing suite does not stop the others. The older `engine:test:*` and
+`flashcards:test:*` npm scripts remain as one-line aliases to it.
+`scripts/engine-test.vite.config.mjs` exists only for that build.
 
 ### Local vs production Firebase
 
@@ -401,7 +407,7 @@ serialize/deserialize per type and a final `removeUndefinedValues` pass (Firesto
 - **A save is refused before anything is written** when two patterns share an id (they would
   collapse into one document) or when any document would exceed 1 MiB. Sizes are counted with
   Firestore's own storage rules (`firestoreDocumentSize.ts`), not JSON length; the Engine page
-  shows them and warns from 80%. `npm run engine:test:storage` (under `firebase emulators:exec`)
+  shows them and warns from 80%. `npm run test:emulator`
   checks that count against the emulator's own limit.
 - **A config written before the split** has its patterns in the main document's own list. It is
   read from there while the subcollection is empty, and its first save moves them out.
@@ -833,12 +839,12 @@ optional explanation, and every type has an optional card-wide **Explanation** f
 ### 10.9 Tests
 
 ```bash
-npm run flashcards:test:all        # fsrs, scheduling, generation, engine, vocabulary, renderer, queue, anki, editing, quiz, organizing, engine-cards
-npm run flashcards:test:emulator   # service layer + security rules vs LOCAL emulators
+npm run flashcards:test:all        # the flashcards group (see scripts/runSuites.mjs)
+npm run test:emulator              # service layer + security rules vs LOCAL emulators
 ```
 
-The emulator suite needs the Firestore and Auth emulators; the one-liner starts and stops them:
-`firebase emulators:exec --only firestore,auth "npm run flashcards:test:emulator"`. The emulator
+The emulator suites need the Firestore and Auth emulators; `npm run test:emulator` starts them,
+runs the `emulator` group, and stops them. The emulator
 enforces `firestore.rules`, so the suite signs in as the owner and also checks that other users'
 data and anything outside `users/` are refused.
 `src/lib/firebase.ts` connects to emulators whenever it is not on the production hostname, and

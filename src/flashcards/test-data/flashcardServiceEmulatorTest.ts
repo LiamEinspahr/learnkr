@@ -25,7 +25,7 @@ import {
 src/lib/firebase.ts connects to the emulators whenever it is not running on the production
 hostname, and under Node there is no hostname at all. Run it with:
 
-    firebase emulators:exec --only firestore,auth "npm run flashcards:test:emulator"
+    npm run test:emulator
 
 The emulator enforces firestore.rules, so the test signs in the way the app does (the Auth
 emulator accepts an unsigned Google credential) and also checks that another user's data is

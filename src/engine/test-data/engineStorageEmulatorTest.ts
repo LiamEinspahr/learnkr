@@ -22,7 +22,7 @@ import { defaultEngineStructure } from "../defaults/DefaultEngineStructure";
 production (src/lib/firebase.ts connects to the emulators whenever it is not on the production
 hostname, and under Node there is none). Run it with:
 
-    firebase emulators:exec --only firestore,auth "npm run engine:test:storage"
+    npm run test:emulator
 
 Covers the size rules the save guard relies on, the split of patterns into their own documents,
 loading and migrating a config written before the split, and the two refusals. */
