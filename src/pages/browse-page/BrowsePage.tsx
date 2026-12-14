@@ -15,6 +15,7 @@ import type { NoteTableSort } from "./ui/note-table/NoteTable";
 import CheckMediaDialog from "./ui/check-media-dialog/CheckMediaDialog";
 import ChangeNotetypeDialog from "./ui/change-notetype-dialog/ChangeNotetypeDialog";
 import styles from "./BrowsePage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 /* Anki's browser, by note: search, a table of matching notes, and the selected note's editor
 beside it. Several notes can be selected (Ctrl/Shift-click) to move, suspend or delete their cards
@@ -28,6 +29,7 @@ export default function BrowsePage() {
 }
 
 function BrowsePageContent() {
+    const pageTitle = usePageTitle("browse");
     const navigate = useNavigate();
     const confirm = useConfirm();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -147,7 +149,7 @@ function BrowsePageContent() {
         <main className={`page ${styles.page}`}>
             <div className={`card ${styles.card}`}>
                 <div className={styles.titleRow}>
-                    <h1 className={styles.title}>Browse</h1>
+                    <h1 className={styles.title}>{pageTitle}</h1>
                     <div className={editingStyles.row}>
                         <button type="button" className={editingStyles.primaryButton} onClick={() => setIsAddOpen(true)} disabled={!collection}>Add</button>
                         <button type="button" className={editingStyles.button} onClick={() => navigate("/notetypes")}>Note Types</button>

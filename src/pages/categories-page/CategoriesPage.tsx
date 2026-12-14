@@ -22,6 +22,7 @@ import ModifyCategoryModal from "./ui/modify-category-modal/ModifyCategoryModal"
 import ModifySubcategoryModal from "./ui/modify-subcategory-modal/ModifySubcategoryModal";
 import WordDetailModal from "./ui/word-detail-modal/WordDetailModal";
 import styles from "./CategoriesPage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 function categoryMatchesSearch(category: Category, search: string) {
   const normalizedSearch = search.trim().toLowerCase();
@@ -52,6 +53,7 @@ function categoryMatchesSearch(category: Category, search: string) {
 }
 
 export default function CategoriesPage() {
+  const pageTitle = usePageTitle("categories");
   const [state, dispatch] = useReducer(
     categoriesReducer,
     initialCategoriesState
@@ -317,7 +319,7 @@ export default function CategoriesPage() {
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.card}`}>
-        <h1 className={styles.title}>Categories</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
         <p className={`muted-text ${styles.description}`}>
           Browse vocabulary groups and their connected subcategories.
         </p>

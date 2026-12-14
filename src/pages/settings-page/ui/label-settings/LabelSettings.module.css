@@ -1,0 +1,138 @@
+.section {
+  display: grid;
+  gap: 18px;
+  scroll-margin-top: 90px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sectionTitle {
+  margin: 0;
+}
+
+.sectionNote {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.resetAllButton {
+  padding: 8px 14px;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--hill);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.resetAllButton:hover:not(:disabled) {
+  border-color: var(--red);
+  background: var(--mountain);
+}
+
+.resetAllButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.group {
+  display: grid;
+  gap: 8px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.groupDescription {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.table {
+  width: 100%;
+  max-width: 900px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--mountain);
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pageCell {
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.pageName {
+  font-weight: 600;
+}
+
+.pagePath {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.notInHeader {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--mountain);
+  border-radius: 6px;
+  background: var(--hill);
+  color: var(--text);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.changedInput {
+  border-color: var(--primary);
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 14px;
+}
+
+.categoryField {
+  display: grid;
+  gap: 4px;
+}
+
+.categoryDefault {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}

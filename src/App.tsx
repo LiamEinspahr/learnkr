@@ -16,6 +16,8 @@ import DailyNotesPage from "./pages/dailynotes-page/DailyNotesPage";
 import ReviewPage from "./pages/review-page/ReviewPage";
 import BrowsePage from "./pages/browse-page/BrowsePage";
 import NotetypesPage from "./pages/notetypes-page/NotetypesPage";
+import SettingsPage from "./pages/settings-page/SettingsPage";
+import { loadUiSettings } from "./settings/uiSettingsSync";
 
 
 export default function App() {
@@ -30,6 +32,17 @@ export default function App() {
 
     return unsubscribe;
   }, []);
+
+  // Theme colors and renamed labels follow the account, so they load once you are signed in.
+  const allowedUserId = user && user.email === ALLOWED_EMAIL ? user.uid : null;
+
+  useEffect(() => {
+    if (allowedUserId) {
+      loadUiSettings(allowedUserId).catch((error) =>
+        console.error("Failed to load settings:", error)
+      );
+    }
+  }, [allowedUserId]);
 
   if (authLoading) {
     return <p>Loading...</p>;
@@ -67,6 +80,7 @@ export default function App() {
         <Route path="/characters" element={<CharactersPage />} />
         <Route path="/engine" element={<EnginePage />} />
         <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
       </Routes>
     </div>
   );

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import Modal from "../../components/modal/Modal";
 import { characterAssetsBySymbol } from "./data/characterAssets";
 import styles from "./CharactersPage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 type CharacterGroup = "자음" | "쌍자음" | "모음";
 
@@ -392,6 +393,7 @@ function CharacterDetailModal({
 }
 
 export default function CharactersPage() {
+  const pageTitle = usePageTitle("characters");
   const [selectedCharacter, setSelectedCharacter] =
     useState<CharacterInfo | null>(null);
   const selectedCharacterWithAssets = selectedCharacter
@@ -404,7 +406,7 @@ export default function CharactersPage() {
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.headerCard}`}>
-        <h1 className={styles.title}>Characters</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
         <p className={styles.description}>
           Hangul consonants, double consonants, and vowels.
         </p>

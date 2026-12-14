@@ -1,0 +1,103 @@
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.8rem;
+}
+
+.panel,
+.raised,
+.button {
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.panel {
+  border: 1px solid var(--mountain);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.raised {
+  border: 1px solid var(--mountain);
+  background: var(--hill);
+  color: var(--text);
+}
+
+.button {
+  color: var(--text);
+  font-weight: 600;
+  cursor: default;
+  transition: background 0.15s ease;
+}
+
+.primary {
+  background: var(--primary);
+}
+
+.primary:hover {
+  background: var(--amethyst-hover);
+}
+
+.secondary {
+  background: var(--secondary);
+}
+
+.secondary:hover {
+  background: var(--indigo-hover);
+}
+
+.raspberry {
+  background: var(--raspberry);
+}
+
+.raspberry:hover {
+  background: var(--raspberry-hover);
+}
+
+.magenta {
+  background: var(--magenta);
+}
+
+.magenta:hover {
+  background: var(--magenta-hover);
+}
+
+.blue {
+  background: var(--blue);
+}
+
+.blue:hover {
+  background: var(--blue-hover);
+}
+
+.red {
+  background: var(--red);
+}
+
+.red:hover {
+  background: var(--red-hover);
+}
+
+.okay,
+.highlight {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.okay {
+  color: var(--okay);
+}
+
+.highlight {
+  color: var(--highlight);
+}

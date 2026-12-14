@@ -1,6 +1,6 @@
 .header {
   background-color: var(--surface);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--mountain);
 }
 
 .inner {

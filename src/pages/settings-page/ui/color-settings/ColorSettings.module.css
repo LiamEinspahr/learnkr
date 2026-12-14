@@ -1,0 +1,169 @@
+.section {
+  display: grid;
+  gap: 18px;
+  scroll-margin-top: 90px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sectionTitle {
+  margin: 0;
+}
+
+.sectionNote {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.resetAllButton,
+.resetButton {
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: var(--hill);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.resetAllButton {
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.resetAllButton:hover:not(:disabled),
+.resetButton:hover:not(:disabled) {
+  border-color: var(--red);
+  background: var(--mountain);
+}
+
+.resetAllButton:disabled,
+.resetButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.group {
+  display: grid;
+  gap: 8px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.groupDescription {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 84px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--mountain);
+  border-radius: 10px;
+  background: var(--hill);
+}
+
+.changedRow {
+  border-color: var(--primary);
+}
+
+.swatch {
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--mountain);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.swatch::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+.swatch::-webkit-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+.info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.variable {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.hexInput {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--mountain);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.hexInput:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.resetButton {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .rows {
+    grid-template-columns: 1fr;
+  }
+
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .hexInput {
+    grid-column: 2;
+  }
+}

@@ -3,8 +3,10 @@ import type { CounterNote } from "../../../types/notes/CounterNote";
 import type { Note } from "../../../types/notes/Note";
 import type { NoteType } from "../../../types/notes/NoteType";
 import type { SoundShapeNote } from "../../../types/notes/SoundShapeNote";
+import { getLabelOverride } from "../../../settings/uiSettingsState";
 
-const NOTE_TYPE_LABELS: Record<NoteType, string> = {
+// The shipped names. Settings can rename any of them; formatNoteType applies that.
+export const DEFAULT_NOTE_TYPE_LABELS: Record<NoteType, string> = {
   abbreviation: "Abbreviation",
   conjugation: "Conjugation",
   hanja: "Hanja",
@@ -37,8 +39,14 @@ export const NOTE_TYPES: NoteType[] = [
   "soundShape",
 ];
 
+export function noteTypeLabelKey(type: NoteType): string {
+  return `noteType.${type}`;
+}
+
+// Reads the current settings rather than subscribing to them: NotesPage subscribes (through
+// usePageTitle), so it and every note component under it re-render when a name changes.
 export function formatNoteType(type: NoteType): string {
-  return NOTE_TYPE_LABELS[type];
+  return getLabelOverride(noteTypeLabelKey(type)) ?? DEFAULT_NOTE_TYPE_LABELS[type];
 }
 
 // A new comparison starts with two blank words; you add more from there.

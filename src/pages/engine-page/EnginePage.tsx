@@ -23,6 +23,7 @@ import { MorphemeEditorModal } from "./ui/morpheme-editor/MorphemeEditorModal";
 import { AlterationEditorModal } from "./ui/alteration-editor/AlterationEditorModal";
 import { GenerationProfileEditorModal } from "./ui/generation-profile-editor/GenerationProfileEditorModal";
 import { useEngineConfig } from "./useEngineConfig";
+import { usePageTitle } from "../../settings/uiLabels";
 
 const generator = new EngineGenerator(
     "enginePageGenerator",
@@ -41,6 +42,7 @@ export default function EnginePage() {
 }
 
 function EngineWorkspace() {
+    const pageTitle = usePageTitle("engine");
     const [mainTab, setMainTab] = useState<MainTab>("practice");
     const [configTab, setConfigTab] = useState<ConfigTab>("patterns");
     const [selectedProfileId, setSelectedProfileId] = useState("");
@@ -471,7 +473,7 @@ function EngineWorkspace() {
         <main className={`page ${styles.page}`}>
             <section className={styles.headerBand}>
                 <div>
-                    <h1 className={styles.title}>Engine</h1>
+                    <h1 className={styles.title}>{pageTitle}</h1>
                     <p className={styles.description}>
                         Build sentence patterns, morpheme pools, and rule-driven Korean alterations.
                     </p>

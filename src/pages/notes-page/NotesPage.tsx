@@ -22,8 +22,10 @@ import NoteDetailModal from "./ui/note-detail-modal/NoteDetailModal";
 import AddNoteModal from "./ui/add-note-modal/AddNoteModal";
 import DeleteNoteModal from "./ui/delete-note-modal/DeleteNoteModal";
 import ModifyNoteModal from "./ui/modify-note-modal/ModifyNoteModal";
+import { usePageTitle } from "../../settings/uiLabels";
 
 export default function NotesPage() {
+  const pageTitle = usePageTitle("notes");
   const [state, dispatch] = useReducer(notesReducer, initialNotesState);
 
   useEffect(() => {
@@ -118,7 +120,7 @@ export default function NotesPage() {
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.card}`}>
-        <h1 className={styles.title}>Notes</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
         <p className={`muted-text ${styles.description}`}>
           Browse various notes about Korean.
         </p>

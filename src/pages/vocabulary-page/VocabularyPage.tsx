@@ -39,6 +39,7 @@ import AddVocabularyModal from "./ui/add-vocabulary-modal/AddVocabularyModal";
 import DeleteVocabularyModal from "./ui/delete-vocabulary-modal/DeleteVocabularyModal";
 import ModifyVocabularyModal from "./ui/modify-vocabulary-modal.tsx/ModifyVocabularyModal";
 import ColumnSettingsModal from "./ui/column-settings-modal/ColumnSettingsModal";
+import { usePageTitle } from "../../settings/uiLabels";
 
 /* The vocabulary table is a view over the notes of the built-in vocabulary notetype. Each word's
 review state is its flashcard's FSRS schedule, so "Mark Reviewed" is an answer (Good) and the
@@ -112,6 +113,7 @@ export default function VocabularyPage() {
 }
 
 function VocabularyWorkspace() {
+  const pageTitle = usePageTitle("vocabulary");
   const [state, dispatch] = useReducer(
     vocabularyReducer,
     initialVocabularyState
@@ -433,7 +435,7 @@ function VocabularyWorkspace() {
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.card}`}>
-        <h1 className={styles.title}>Vocabulary</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
         <p className={`muted-text ${styles.description}`}>
           Browse your Korean vocabulary list.
         </p>

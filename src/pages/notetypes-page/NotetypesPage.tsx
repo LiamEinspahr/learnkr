@@ -11,6 +11,7 @@ import type { FlashcardNotetype } from "../../flashcards/structure/FlashcardNote
 import NotetypeEditor from "./ui/notetype-editor/NotetypeEditor";
 import AddNotetypeDialog from "./ui/add-notetype-dialog/AddNotetypeDialog";
 import styles from "./NotetypesPage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 /* Anki's Manage Note Types: every notetype with how many notes use it, and the selected one's
 fields, card types and styling. Built-in notetypes can be edited but not deleted. */
@@ -23,6 +24,7 @@ export default function NotetypesPage() {
 }
 
 function NotetypesPageContent() {
+    const pageTitle = usePageTitle("notetypes");
     const navigate = useNavigate();
     const confirm = useConfirm();
     const { collection, error, refresh } = useFlashcardCollection();
@@ -105,7 +107,7 @@ function NotetypesPageContent() {
         <main className={`page ${styles.page}`}>
             <div className={`card ${styles.card}`}>
                 <div className={styles.titleRow}>
-                    <h1 className={styles.title}>Note Types</h1>
+                    <h1 className={styles.title}>{pageTitle}</h1>
                     <div className={editingStyles.row}>
                         <button type="button" className={editingStyles.button} onClick={() => navigate("/browse")}>Browse</button>
                     </div>

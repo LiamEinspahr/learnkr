@@ -1,37 +1,19 @@
 import { Link } from "react-router-dom";
+import { useNavItems } from "../../settings/uiLabels";
 import styles from "./PrimaryHeader.module.css";
 
+/* The links and their order come from APP_PAGES; their text can be renamed in Settings. */
 export default function PrimaryHeader() {
+  const navItems = useNavItems();
+
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link to="/" className={styles.primaryheader}>
-          Home
-        </Link>
-        <Link to="/review" className={styles.primaryheader}>
-          Review
-        </Link>
-        <Link to="/vocabulary" className={styles.primaryheader}>
-          Vocabulary
-        </Link>
-        <Link to="/notes" className={styles.primaryheader}>
-          Notes
-        </Link>
-        <Link to="/dailynotes" className={styles.primaryheader}>
-          Daily Notes
-        </Link>
-        <Link to="/categories" className={styles.primaryheader}>
-          Categories
-        </Link>
-        <Link to="/characters" className={styles.primaryheader}>
-          Characters
-        </Link>
-        <Link to="/engine" className={styles.primaryheader}>
-          Engine
-        </Link>
-        <Link to="/resources" className={styles.primaryheader}>
-          Resources
-        </Link>
+        {navItems.map((item) => (
+          <Link key={item.path} to={item.path} className={styles.primaryheader}>
+            {item.label}
+          </Link>
+        ))}
       </div>
     </header>
   );

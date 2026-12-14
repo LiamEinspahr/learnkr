@@ -8,6 +8,6 @@
   background: var(--surface);
   border-radius: 12px;
   padding: 20px;
-  border: 1px solid #333;
+  border: 1px solid var(--mountain);
 }
 

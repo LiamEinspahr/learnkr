@@ -16,8 +16,10 @@ import {
 import ResourceCategoryPanel from "./ui/resource-category-panel/ResourceCategoryPanel";
 import ResourceCategorySidebar from "./ui/resource-category-sidebar/ResourceCategorySidebar";
 import styles from "./ResourcesPage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 export default function ResourcesPage() {
+  const pageTitle = usePageTitle("resources");
   const [state, dispatch] = useReducer(
     resourcesReducer,
     initialResourcesState
@@ -92,7 +94,7 @@ export default function ResourcesPage() {
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.card}`}>
-        <h1 className={styles.title}>Resources</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
         <p className={`muted-text ${styles.description}`}>
           Save Korean learning websites into searchable categories.
         </p>

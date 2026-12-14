@@ -16,6 +16,7 @@ import {
   initialDailyNotesState,
 } from "./reducer/DailyNotesPageReducer";
 import styles from "./DailyNotesPage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 export type DailyNote = {
   id: number;
@@ -28,6 +29,7 @@ export type DailyNote = {
 };
 
 export default function DailyNotesPage() {
+  const pageTitle = usePageTitle("dailynotes");
   const [state, dispatch] = useReducer(
     dailyNotesReducer,
     initialDailyNotesState
@@ -112,7 +114,7 @@ export default function DailyNotesPage() {
   return (
     <main className={`page ${styles.page}`}>
       <div className={`card ${styles.card}`}>
-        <h1 className={styles.title}>Daily Notes</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
         <p className={`muted-text ${styles.description}`}>
           Write, style, search, and review your Korean study notes.
         </p>

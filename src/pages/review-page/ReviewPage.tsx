@@ -15,6 +15,7 @@ import { useEngineRuntime } from "../../components/flashcard-editing/useEngineRu
 import { buildEngineAvailabilityCheck } from "../../flashcards/cycle/engine/EngineCardGeneration";
 import type { FlashcardCollection } from "../../services/flashcardService";
 import styles from "./ReviewPage.module.css";
+import { usePageTitle } from "../../settings/uiLabels";
 
 /* /review lists decks with today's counts; /review/:deckId studies one deck (and its subdecks).
 The collection is the session copy shared with the vocabulary page, so moving between pages costs
@@ -28,6 +29,7 @@ export default function ReviewPage() {
 }
 
 function ReviewPageContent() {
+    const pageTitle = usePageTitle("review");
     const { deckId } = useParams<{ deckId?: string }>();
     const navigate = useNavigate();
     const [state, dispatch] = useReducer(reviewPageReducer, initialReviewPageState);
@@ -85,7 +87,7 @@ function ReviewPageContent() {
             <div className={`card ${styles.card}`}>
                 {!deckId && (
                     <>
-                        <h1 className={styles.title}>Review</h1>
+                        <h1 className={styles.title}>{pageTitle}</h1>
                         <p className={`muted-text ${styles.description}`}>
                             Pick a deck to study. Counts show what is waiting today, within each deck's daily limits.
                         </p>
