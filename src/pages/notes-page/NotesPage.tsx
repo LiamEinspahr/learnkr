@@ -9,6 +9,11 @@ import {
 import { initialNotesState, notesReducer } from "./reducer/NotesPageReducer";
 import type { Note } from "../../types/notes/Note";
 import type { NoteType } from "../../types/notes/NoteType";
+import {
+  NOTE_TYPES,
+  formatNoteType,
+  getNoteDisplayText,
+} from "./data/noteTypes";
 import styles from "./NotesPage.module.css";
 import SearchBar from "../../components/search-bar/SearchBar";
 import SecondaryHeader from "../../components/secondary-header/SecondaryHeader";
@@ -17,24 +22,6 @@ import NoteDetailModal from "./ui/note-detail-modal/NoteDetailModal";
 import AddNoteModal from "./ui/add-note-modal/AddNoteModal";
 import DeleteNoteModal from "./ui/delete-note-modal/DeleteNoteModal";
 import ModifyNoteModal from "./ui/modify-note-modal/ModifyNoteModal";
-
-function getNoteDisplayText(note: Note): string {
-  switch (note.type) {
-    case "abbreviation":
-    case "conjugation":
-    case "idiom":
-    case "vernacular":
-      return note.text ?? "";
-    case "hanja":
-      return note.character ?? "";
-    case "particle":
-      return note.particle ?? "";
-    case "syntax":
-      return note.structure ?? "";
-    default:
-      return "";
-  }
-}
 
 export default function NotesPage() {
   const [state, dispatch] = useReducer(notesReducer, initialNotesState);
@@ -126,16 +113,7 @@ export default function NotesPage() {
       ? state.notes.find((note) => note.id === state.selectedNoteIds[0]) ?? null
       : null;
 
-  const noteTypes: (NoteType | "all")[] = [
-    "all",
-    "abbreviation",
-    "conjugation",
-    "hanja",
-    "idiom",
-    "particle",
-    "vernacular",
-    "syntax",
-  ];
+  const noteTypes: (NoteType | "all")[] = ["all", ...NOTE_TYPES];
 
   return (
     <main className={`page ${styles.page}`}>
@@ -171,9 +149,7 @@ export default function NotesPage() {
                   })
                 }
               >
-                {type === "all"
-                  ? "All"
-                  : type.charAt(0).toUpperCase() + type.slice(1)}
+                {type === "all" ? "All" : formatNoteType(type)}
               </button>
             ))}
           </div>

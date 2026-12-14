@@ -1,5 +1,6 @@
 import Modal from "../../../../components/modal/Modal";
 import type { Note } from "../../../../types/notes/Note";
+import { formatNoteType, getNoteDisplayText } from "../../data/noteTypes";
 import styles from "./DeleteNoteModal.module.css";
 
 type DeleteNoteModalProps = {
@@ -8,28 +9,6 @@ type DeleteNoteModalProps = {
   onSubmit: () => void;
   notesToDelete: Note[];
 };
-
-function getNoteDisplayText(note: Note): string {
-  switch (note.type) {
-    case "abbreviation":
-    case "conjugation":
-    case "idiom":
-    case "vernacular":
-      return note.text;
-    case "hanja":
-      return note.character;
-    case "particle":
-      return note.particle;
-    case "syntax":
-      return note.structure;
-    default:
-      return "";
-  }
-}
-
-function formatNoteType(type: Note["type"]) {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
 
 export default function DeleteNoteModal({
   isOpen,

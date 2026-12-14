@@ -1,5 +1,10 @@
 import Modal from "../../../../components/modal/Modal";
 import type { Note } from "../../../../types/notes/Note";
+import {
+  NUMBER_SYSTEM_LABELS,
+  SOUND_SHAPE_KIND_LABELS,
+  formatNoteType,
+} from "../../data/noteTypes";
 import styles from "./NoteDetailModal.module.css";
 
 type NoteDetailModalProps = {
@@ -7,10 +12,6 @@ type NoteDetailModalProps = {
   onClose: () => void;
   note: Note | null;
 };
-
-function formatCategory(type: Note["type"]) {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
 
 function formatChipLabel(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -356,6 +357,180 @@ function NoteFields({ note }: { note: Note }) {
         </>
       );
 
+    case "sentenceFrame":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Sentence Frame</h3>
+              <p className={styles.primaryValue}>{note.frame}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.detailsGrid}>
+            <MediumHonorificRow
+              medium={note.medium}
+              honorificLevels={note.honorificLevels}
+            />
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Usages</h3>
+              {renderList(note.usages)}
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
+
+    case "confusable":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Words</h3>
+              <p className={styles.primaryValue}>{note.words.join(" vs ")}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.detailsGrid}>
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>How They Differ</h3>
+              {renderList(note.differences)}
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
+
+    case "honorificVocab":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Plain Form</h3>
+              <p className={styles.primaryValue}>{note.plain}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.detailsGrid}>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Honorific (높임)</h3>
+              <p className={styles.primaryValue}>{note.honorific || "None"}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Humble (겸양)</h3>
+              <p className={styles.primaryValue}>{note.humble || "None"}</p>
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Notes</h3>
+              {renderList(note.notes)}
+            </section>
+          </div>
+        </>
+      );
+
+    case "counter":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Counter</h3>
+              <p className={styles.primaryValue}>{note.counter}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>What It Counts</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.detailsGrid}>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Number System</h3>
+              <p className={styles.bodyText}>
+                {NUMBER_SYSTEM_LABELS[note.numberSystem]}
+              </p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Notes</h3>
+              {renderList(note.notes)}
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
+
+    case "soundShape":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Word</h3>
+              <p className={styles.primaryValue}>{note.text}</p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Meaning</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.detailsGrid}>
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Type</h3>
+              <p className={styles.bodyText}>
+                {SOUND_SHAPE_KIND_LABELS[note.kind]}
+              </p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Related Forms</h3>
+              {renderList(note.relatedForms)}
+            </section>
+
+            <section className={`${styles.panel} ${styles.fullWidth}`}>
+              <h3 className={styles.sectionTitle}>Examples</h3>
+              {renderList(note.examples)}
+            </section>
+          </div>
+        </>
+      );
+
     default:
       return null;
   }
@@ -386,7 +561,7 @@ export default function NoteDetailModal({
     >
       <div className={styles.content}>
         <div className={styles.metaRow}>
-          <span className={styles.category}>{formatCategory(note.type)}</span>
+          <span className={styles.category}>{formatNoteType(note.type)}</span>
           <span className={styles.modified}>
             Updated {note.lastModified.toLocaleDateString()}
           </span>

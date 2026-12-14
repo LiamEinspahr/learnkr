@@ -5,4 +5,9 @@ export type NoteType =
   | "idiom"
   | "particle"
   | "vernacular"
-  | "syntax";
+  | "syntax"
+  | "sentenceFrame"
+  | "confusable"
+  | "honorificVocab"
+  | "counter"
+  | "soundShape";

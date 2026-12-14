@@ -1,4 +1,5 @@
 import type { Note } from "../../../../types/notes/Note";
+import { formatNoteType, getNoteDisplayText } from "../../data/noteTypes";
 import styles from "./NoteCard.module.css";
 
 type NoteCardProps = {
@@ -7,28 +8,6 @@ type NoteCardProps = {
   onSelect: (note: Note) => void;
   onOpen: (note: Note) => void;
 };
-
-function getNoteDisplayText(note: Note): string {
-  switch (note.type) {
-    case "abbreviation":
-    case "conjugation":
-    case "idiom":
-    case "vernacular":
-      return note.text;
-    case "hanja":
-      return note.character;
-    case "particle":
-      return note.particle;
-    case "syntax":
-      return note.structure;
-    default:
-      return "";
-  }
-}
-
-function formatCategory(type: Note["type"]) {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
 
 export default function NoteCard({
   note,
@@ -56,7 +35,7 @@ export default function NoteCard({
         onClick={() => onOpen(note)}
       >
         <div className={styles.content}>
-          <span className={styles.category}>{formatCategory(note.type)}</span>
+          <span className={styles.category}>{formatNoteType(note.type)}</span>
           <h2 className={styles.text}>{displayText}</h2>
           <p className={styles.meaning}>{note.meaning}</p>
         </div>

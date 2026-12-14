@@ -2,6 +2,19 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Modal from "../../../../components/modal/Modal";
 import type { Note } from "../../../../types/notes/Note";
 import type { NoteType } from "../../../../types/notes/NoteType";
+import type { CounterNote } from "../../../../types/notes/CounterNote";
+import type { SoundShapeNote } from "../../../../types/notes/SoundShapeNote";
+import {
+  NOTE_TYPES,
+  NUMBER_SYSTEM_LABELS,
+  SOUND_SHAPE_KIND_LABELS,
+  formatNoteType,
+  getMeaningLabel,
+  getMeaningPlaceholder,
+  getPrimaryFieldLabel,
+  getPrimaryFieldPlaceholder,
+  usesRegisterFields,
+} from "../../data/noteTypes";
 import styles from "../add-note-modal/AddNoteModal.module.css";
 
 type ModifyNoteModalProps = {
@@ -27,19 +40,13 @@ type ModifyNoteFormState = {
   usage: string;
   englishEquivalent: string;
   region: string;
+  honorificForm: string;
+  humbleForm: string;
+  numberSystem: CounterNote["numberSystem"];
+  soundShapeKind: SoundShapeNote["kind"];
 };
 
 const honorificOptions = ["casual", "polite", "formal"];
-
-const noteTypeOptions: NoteType[] = [
-  "abbreviation",
-  "conjugation",
-  "hanja",
-  "idiom",
-  "particle",
-  "vernacular",
-  "syntax",
-];
 
 function splitLines(value: string) {
   return value
@@ -55,30 +62,15 @@ function splitTags(value: string) {
     .filter(Boolean);
 }
 
-function formatNoteType(type: NoteType) {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
-
-function getPrimaryFieldLabel(type: NoteType) {
-  switch (type) {
-    case "abbreviation":
-      return "Abbreviation";
-    case "conjugation":
-      return "Conjugation";
-    case "hanja":
-      return "Hanja Character";
-    case "idiom":
-      return "Idiom";
-    case "particle":
-      return "Particle";
-    case "vernacular":
-      return "Vernacular";
-    case "syntax":
-      return "Syntax / Structure";
-    default:
-      return "Text";
-  }
-}
+const EXTRA_FIELD_DEFAULTS: Pick<
+  ModifyNoteFormState,
+  "honorificForm" | "humbleForm" | "numberSystem" | "soundShapeKind"
+> = {
+  honorificForm: "",
+  humbleForm: "",
+  numberSystem: "native",
+  soundShapeKind: "sound",
+};
 
 function buildInitialState(note: Note): ModifyNoteFormState {
   switch (note.type) {
@@ -97,6 +89,7 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         usage: "",
         englishEquivalent: "",
         region: "",
+        ...EXTRA_FIELD_DEFAULTS,
       };
 
     case "conjugation":
@@ -114,6 +107,7 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         usage: note.usage,
         englishEquivalent: "",
         region: "",
+        ...EXTRA_FIELD_DEFAULTS,
       };
 
     case "hanja":
@@ -131,6 +125,7 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         usage: note.koreanReading,
         englishEquivalent: "",
         region: "",
+        ...EXTRA_FIELD_DEFAULTS,
       };
 
     case "idiom":
@@ -148,6 +143,7 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         usage: note.usage,
         englishEquivalent: note.englishEquivalent ?? "",
         region: "",
+        ...EXTRA_FIELD_DEFAULTS,
       };
 
     case "particle":
@@ -165,6 +161,7 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         usage: "",
         englishEquivalent: "",
         region: "",
+        ...EXTRA_FIELD_DEFAULTS,
       };
 
     case "vernacular":
@@ -182,6 +179,7 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         usage: "",
         englishEquivalent: "",
         region: note.region ?? "",
+        ...EXTRA_FIELD_DEFAULTS,
       };
 
     case "syntax":
@@ -195,6 +193,101 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         examplesText: note.examples.join("\n"),
         usagesText: note.usages.join("\n"),
         notesText: "",
+        expandedPartsText: "",
+        usage: "",
+        englishEquivalent: "",
+        region: "",
+        ...EXTRA_FIELD_DEFAULTS,
+      };
+
+    case "sentenceFrame":
+      return {
+        type: note.type,
+        primaryText: note.frame,
+        meaning: note.meaning,
+        medium: note.medium,
+        honorificLevels: note.honorificLevels,
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: note.examples.join("\n"),
+        usagesText: note.usages.join("\n"),
+        notesText: "",
+        expandedPartsText: "",
+        usage: "",
+        englishEquivalent: "",
+        region: "",
+        ...EXTRA_FIELD_DEFAULTS,
+      };
+
+    case "confusable":
+      return {
+        ...EXTRA_FIELD_DEFAULTS,
+        type: note.type,
+        primaryText: note.words.join(", "),
+        meaning: note.meaning,
+        medium: "both",
+        honorificLevels: [],
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: note.examples.join("\n"),
+        notesText: note.differences.join("\n"),
+        usagesText: "",
+        expandedPartsText: "",
+        usage: "",
+        englishEquivalent: "",
+        region: "",
+      };
+
+    case "honorificVocab":
+      return {
+        ...EXTRA_FIELD_DEFAULTS,
+        honorificForm: note.honorific,
+        humbleForm: note.humble,
+        type: note.type,
+        primaryText: note.plain,
+        meaning: note.meaning,
+        medium: "both",
+        honorificLevels: [],
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: note.examples.join("\n"),
+        notesText: note.notes.join("\n"),
+        usagesText: "",
+        expandedPartsText: "",
+        usage: "",
+        englishEquivalent: "",
+        region: "",
+      };
+
+    case "counter":
+      return {
+        ...EXTRA_FIELD_DEFAULTS,
+        numberSystem: note.numberSystem,
+        type: note.type,
+        primaryText: note.counter,
+        meaning: note.meaning,
+        medium: "both",
+        honorificLevels: [],
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: note.examples.join("\n"),
+        notesText: note.notes.join("\n"),
+        usagesText: "",
+        expandedPartsText: "",
+        usage: "",
+        englishEquivalent: "",
+        region: "",
+      };
+
+    case "soundShape":
+      return {
+        ...EXTRA_FIELD_DEFAULTS,
+        soundShapeKind: note.kind,
+        type: note.type,
+        primaryText: note.text,
+        meaning: note.meaning,
+        medium: "both",
+        honorificLevels: [],
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: note.examples.join("\n"),
+        notesText: note.relatedForms.join("\n"),
+        usagesText: "",
         expandedPartsText: "",
         usage: "",
         englishEquivalent: "",
@@ -363,6 +456,72 @@ export default function ModifyNoteModal({
           tags,
           lastModified: new Date(),
         };
+
+      case "sentenceFrame":
+        return {
+          id: noteToEdit.id,
+          type: "sentenceFrame",
+          frame: form.primaryText.trim(),
+          meaning: form.meaning.trim(),
+          medium: form.medium,
+          honorificLevels: form.honorificLevels,
+          usages,
+          examples,
+          tags,
+          lastModified: new Date(),
+        };
+
+      case "confusable":
+        return {
+          id: noteToEdit.id,
+          type: "confusable",
+          words: splitTags(form.primaryText),
+          meaning: form.meaning.trim(),
+          differences: notes,
+          examples,
+          tags,
+          lastModified: new Date(),
+        };
+
+      case "honorificVocab":
+        return {
+          id: noteToEdit.id,
+          type: "honorificVocab",
+          plain: form.primaryText.trim(),
+          honorific: form.honorificForm.trim(),
+          humble: form.humbleForm.trim(),
+          meaning: form.meaning.trim(),
+          examples,
+          notes,
+          tags,
+          lastModified: new Date(),
+        };
+
+      case "counter":
+        return {
+          id: noteToEdit.id,
+          type: "counter",
+          counter: form.primaryText.trim(),
+          meaning: form.meaning.trim(),
+          numberSystem: form.numberSystem,
+          examples,
+          notes,
+          tags,
+          lastModified: new Date(),
+        };
+
+      case "soundShape":
+        return {
+          id: noteToEdit.id,
+          type: "soundShape",
+          text: form.primaryText.trim(),
+          kind: form.soundShapeKind,
+          meaning: form.meaning.trim(),
+          examples,
+          relatedForms: notes,
+          tags,
+          lastModified: new Date(),
+        };
     }
   }
 
@@ -411,7 +570,7 @@ export default function ModifyNoteModal({
               value={form.type}
               onChange={handleChange}
             >
-              {noteTypeOptions.map((type) => (
+              {NOTE_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {formatNoteType(type)}
                 </option>
@@ -419,7 +578,7 @@ export default function ModifyNoteModal({
             </select>
           </div>
 
-          {form.type !== "hanja" && (
+          {usesRegisterFields(form.type) && (
             <div className={styles.field}>
               <label className={styles.label} htmlFor="medium">
                 Medium
@@ -437,6 +596,48 @@ export default function ModifyNoteModal({
               </select>
             </div>
           )}
+
+          {form.type === "counter" && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="numberSystem">
+                Number System
+              </label>
+              <select
+                id="numberSystem"
+                name="numberSystem"
+                className={styles.input}
+                value={form.numberSystem}
+                onChange={handleChange}
+              >
+                {Object.entries(NUMBER_SYSTEM_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {form.type === "soundShape" && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="soundShapeKind">
+                Type
+              </label>
+              <select
+                id="soundShapeKind"
+                name="soundShapeKind"
+                className={styles.input}
+                value={form.soundShapeKind}
+                onChange={handleChange}
+              >
+                {Object.entries(SOUND_SHAPE_KIND_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -449,13 +650,14 @@ export default function ModifyNoteModal({
             className={styles.input}
             value={form.primaryText}
             onChange={handleChange}
+            placeholder={getPrimaryFieldPlaceholder(form.type)}
             required
           />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="meaning">
-            Meaning
+            {getMeaningLabel(form.type)}
           </label>
           <input
             id="meaning"
@@ -463,11 +665,12 @@ export default function ModifyNoteModal({
             className={styles.input}
             value={form.meaning}
             onChange={handleChange}
+            placeholder={getMeaningPlaceholder(form.type)}
             required
           />
         </div>
 
-        {form.type !== "hanja" && (
+        {usesRegisterFields(form.type) && (
           <div className={styles.field}>
             <span className={styles.label}>Honorific Levels</span>
             <div className={styles.checkboxGroup}>
@@ -482,6 +685,54 @@ export default function ModifyNoteModal({
                 </label>
               ))}
             </div>
+          </div>
+        )}
+
+        {form.type === "honorificVocab" && (
+          <div className={styles.twoColumnRow}>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="honorificForm">
+                Honorific Form (높임)
+              </label>
+              <input
+                id="honorificForm"
+                name="honorificForm"
+                className={styles.input}
+                value={form.honorificForm}
+                onChange={handleChange}
+                placeholder="드시다"
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="humbleForm">
+                Humble Form (겸양)
+              </label>
+              <input
+                id="humbleForm"
+                name="humbleForm"
+                className={styles.input}
+                value={form.humbleForm}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+        )}
+
+        {form.type === "confusable" && (
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="notesText">
+              How They Differ (one per line)
+            </label>
+            <textarea
+              id="notesText"
+              name="notesText"
+              className={styles.textarea}
+              value={form.notesText}
+              onChange={handleChange}
+              rows={4}
+              placeholder={"다르다: not the same as something\n틀리다: incorrect, a mistake"}
+            />
           </div>
         )}
 
@@ -550,11 +801,7 @@ export default function ModifyNoteModal({
           </>
         )}
 
-        {(form.type === "conjugation" ||
-          form.type === "idiom" ||
-          form.type === "particle" ||
-          form.type === "vernacular" ||
-          form.type === "syntax") && (
+        {form.type !== "hanja" && form.type !== "abbreviation" && (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="examplesText">
               Examples (one per line)
@@ -570,7 +817,9 @@ export default function ModifyNoteModal({
           </div>
         )}
 
-        {(form.type === "particle" || form.type === "syntax") && (
+        {(form.type === "particle" ||
+          form.type === "syntax" ||
+          form.type === "sentenceFrame") && (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="usagesText">
               Usages (one per line)
@@ -674,6 +923,39 @@ export default function ModifyNoteModal({
               className={styles.input}
               value={form.region}
               onChange={handleChange}
+            />
+          </div>
+        )}
+
+        {(form.type === "honorificVocab" || form.type === "counter") && (
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="notesText">
+              Notes (one per line)
+            </label>
+            <textarea
+              id="notesText"
+              name="notesText"
+              className={styles.textarea}
+              value={form.notesText}
+              onChange={handleChange}
+              rows={3}
+            />
+          </div>
+        )}
+
+        {form.type === "soundShape" && (
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="notesText">
+              Related Forms (one per line)
+            </label>
+            <textarea
+              id="notesText"
+              name="notesText"
+              className={styles.textarea}
+              value={form.notesText}
+              onChange={handleChange}
+              rows={3}
+              placeholder={"번쩍번쩍 — a bigger, stronger flash\n반짝이다 — to twinkle"}
             />
           </div>
         )}
