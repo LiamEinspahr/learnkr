@@ -145,6 +145,38 @@
   background: var(--amethyst-hover);
 }
 
+.compareGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.compareColumn {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--mountain);
+  border-radius: 16px;
+  background: var(--hill);
+}
+
+.compareWord {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.compareField {
+  display: grid;
+  gap: 4px;
+}
+
+.preLine {
+  white-space: pre-line;
+}
+
 @media (max-width: 820px) {
   .heroRow,
   .detailsGrid {

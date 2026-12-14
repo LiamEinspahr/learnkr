@@ -1,3 +1,4 @@
+import type { CompareEntry } from "../../../types/notes/CompareNote";
 import type { CounterNote } from "../../../types/notes/CounterNote";
 import type { Note } from "../../../types/notes/Note";
 import type { NoteType } from "../../../types/notes/NoteType";
@@ -13,6 +14,7 @@ const NOTE_TYPE_LABELS: Record<NoteType, string> = {
   syntax: "Syntax",
   sentenceFrame: "Sentence Frame (문형)",
   confusable: "Confusables (헷갈리는 말)",
+  compare: "Compare & Contrast (비교)",
   honorificVocab: "Honorific Vocab (높임말)",
   counter: "Counter (단위 명사)",
   soundShape: "Sound & Shape (의성어·의태어)",
@@ -29,6 +31,7 @@ export const NOTE_TYPES: NoteType[] = [
   "syntax",
   "sentenceFrame",
   "confusable",
+  "compare",
   "honorificVocab",
   "counter",
   "soundShape",
@@ -36,6 +39,14 @@ export const NOTE_TYPES: NoteType[] = [
 
 export function formatNoteType(type: NoteType): string {
   return NOTE_TYPE_LABELS[type];
+}
+
+// A new comparison starts with two blank words; you add more from there.
+export function createEmptyCompareEntries(): CompareEntry[] {
+  return [
+    { word: "", meaning: "", nuance: "", example: "" },
+    { word: "", meaning: "", nuance: "", example: "" },
+  ];
 }
 
 export const NUMBER_SYSTEM_LABELS: Record<CounterNote["numberSystem"], string> = {
@@ -70,6 +81,8 @@ export function getNoteDisplayText(note: Note): string {
       return note.frame ?? "";
     case "confusable":
       return (note.words ?? []).join(" vs ");
+    case "compare":
+      return (note.entries ?? []).map((entry) => entry.word).join(" / ");
     case "honorificVocab":
       return [note.plain, note.honorific, note.humble]
         .filter(Boolean)
@@ -87,6 +100,7 @@ export function usesRegisterFields(type: NoteType): boolean {
   switch (type) {
     case "hanja":
     case "confusable":
+    case "compare":
     case "honorificVocab":
     case "counter":
     case "soundShape":
@@ -116,6 +130,8 @@ export function getPrimaryFieldLabel(type: NoteType): string {
       return "Sentence Frame";
     case "confusable":
       return "Words (comma separated)";
+    case "compare":
+      return "Words"; // entered per word in the comparison editor instead
     case "honorificVocab":
       return "Plain Form";
     case "counter":
@@ -130,7 +146,7 @@ export function getPrimaryFieldPlaceholder(type: NoteType): string | undefined {
     case "sentenceFrame":
       return "N이/가 V-(으)ㄹ 수 있다";
     case "confusable":
-      return "다르다, 틀리다";
+      return "안, 않";
     case "honorificVocab":
       return "먹다";
     case "counter":
@@ -143,13 +159,22 @@ export function getPrimaryFieldPlaceholder(type: NoteType): string | undefined {
 }
 
 export function getMeaningLabel(type: NoteType): string {
-  return type === "counter" ? "What It Counts" : "Meaning";
+  switch (type) {
+    case "counter":
+      return "What It Counts";
+    case "compare":
+      return "Shared Idea";
+    default:
+      return "Meaning";
+  }
 }
 
 export function getMeaningPlaceholder(type: NoteType): string | undefined {
   switch (type) {
     case "confusable":
-      return "different vs. wrong";
+      return "not (two ways to negate)";
+    case "compare":
+      return "to look";
     case "honorificVocab":
       return "to eat";
     case "counter":

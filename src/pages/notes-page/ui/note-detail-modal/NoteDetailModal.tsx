@@ -67,6 +67,19 @@ function renderHonorificLevels(levels: string[]) {
   );
 }
 
+function renderCompareField(title: string, value: string) {
+  if (!value) {
+    return null;
+  }
+
+  return (
+    <div className={styles.compareField}>
+      <h4 className={styles.sectionTitle}>{title}</h4>
+      <p className={styles.bodyText}>{value}</p>
+    </div>
+  );
+}
+
 function renderTags(tags?: string[]) {
   if (!tags || tags.length === 0) {
     return <p className={styles.emptyText}>No tags</p>;
@@ -528,6 +541,50 @@ function NoteFields({ note }: { note: Note }) {
               {renderList(note.examples)}
             </section>
           </div>
+        </>
+      );
+
+    case "compare":
+      return (
+        <>
+          <div className={styles.heroRow}>
+            <section className={styles.panelAccent}>
+              <h3 className={styles.sectionTitle}>Words</h3>
+              <p className={styles.primaryValue}>
+                {note.entries.map((entry) => entry.word).join(" / ")}
+              </p>
+            </section>
+
+            <section className={styles.panel}>
+              <h3 className={styles.sectionTitle}>Shared Idea</h3>
+              <p className={styles.bodyText}>{note.meaning}</p>
+            </section>
+          </div>
+
+          <div className={styles.compareGrid}>
+            {note.entries.map((entry, index) => (
+              <section
+                key={`${entry.word}-${index}`}
+                className={styles.compareColumn}
+              >
+                <p className={styles.compareWord}>{entry.word}</p>
+                {renderCompareField("Meaning", entry.meaning)}
+                {renderCompareField("Nuance", entry.nuance)}
+                {renderCompareField("Example", entry.example)}
+              </section>
+            ))}
+          </div>
+
+          <section className={styles.panel}>
+            <h3 className={styles.sectionTitle}>Key Difference</h3>
+            {note.keyDifference ? (
+              <p className={`${styles.bodyText} ${styles.preLine}`}>
+                {note.keyDifference}
+              </p>
+            ) : (
+              <p className={styles.emptyText}>None</p>
+            )}
+          </section>
         </>
       );
 

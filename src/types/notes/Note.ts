@@ -1,5 +1,6 @@
 import type { AbbreviationNote } from "./AbbreviationsNote";
 import type { ConfusableNote } from "./ConfusableNote";
+import type { CompareNote } from "./CompareNote";
 import type { ConjugationNote } from "./ConjugationNote";
 import type { CounterNote } from "./CounterNote";
 import type { HanjaNote } from "./HanjaNote";
@@ -23,4 +24,5 @@ export type Note =
   | ConfusableNote
   | HonorificVocabNote
   | CounterNote
-  | SoundShapeNote;
+  | SoundShapeNote
+  | CompareNote;

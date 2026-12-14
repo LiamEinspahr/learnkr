@@ -10,4 +10,5 @@ export type NoteType =
   | "confusable"
   | "honorificVocab"
   | "counter"
-  | "soundShape";
+  | "soundShape"
+  | "compare";

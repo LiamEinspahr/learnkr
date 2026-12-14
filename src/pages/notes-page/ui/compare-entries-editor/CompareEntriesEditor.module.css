@@ -1,0 +1,58 @@
+.entryList {
+  display: grid;
+  gap: 12px;
+}
+
+.entry {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--mountain);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.entryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entryNumber {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.miniField {
+  display: grid;
+  gap: 4px;
+}
+
+.miniLabel {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.removeButton {
+  border: none;
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  color: var(--raspberry);
+  background: var(--hill);
+}
+
+.addButton {
+  justify-self: start;
+}

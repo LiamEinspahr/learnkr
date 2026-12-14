@@ -2,12 +2,14 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Modal from "../../../../components/modal/Modal";
 import type { Note } from "../../../../types/notes/Note";
 import type { NoteType } from "../../../../types/notes/NoteType";
+import type { CompareEntry } from "../../../../types/notes/CompareNote";
 import type { CounterNote } from "../../../../types/notes/CounterNote";
 import type { SoundShapeNote } from "../../../../types/notes/SoundShapeNote";
 import {
   NOTE_TYPES,
   NUMBER_SYSTEM_LABELS,
   SOUND_SHAPE_KIND_LABELS,
+  createEmptyCompareEntries,
   formatNoteType,
   getMeaningLabel,
   getMeaningPlaceholder,
@@ -15,6 +17,7 @@ import {
   getPrimaryFieldPlaceholder,
   usesRegisterFields,
 } from "../../data/noteTypes";
+import CompareEntriesEditor from "../compare-entries-editor/CompareEntriesEditor";
 import styles from "../add-note-modal/AddNoteModal.module.css";
 
 type ModifyNoteModalProps = {
@@ -44,6 +47,8 @@ type ModifyNoteFormState = {
   humbleForm: string;
   numberSystem: CounterNote["numberSystem"];
   soundShapeKind: SoundShapeNote["kind"];
+  compareEntries: CompareEntry[];
+  keyDifference: string;
 };
 
 const honorificOptions = ["casual", "polite", "formal"];
@@ -64,12 +69,19 @@ function splitTags(value: string) {
 
 const EXTRA_FIELD_DEFAULTS: Pick<
   ModifyNoteFormState,
-  "honorificForm" | "humbleForm" | "numberSystem" | "soundShapeKind"
+  | "honorificForm"
+  | "humbleForm"
+  | "numberSystem"
+  | "soundShapeKind"
+  | "compareEntries"
+  | "keyDifference"
 > = {
   honorificForm: "",
   humbleForm: "",
   numberSystem: "native",
   soundShapeKind: "sound",
+  compareEntries: createEmptyCompareEntries(),
+  keyDifference: "",
 };
 
 function buildInitialState(note: Note): ModifyNoteFormState {
@@ -287,6 +299,26 @@ function buildInitialState(note: Note): ModifyNoteFormState {
         tagsText: (note.tags ?? []).join(", "),
         examplesText: note.examples.join("\n"),
         notesText: note.relatedForms.join("\n"),
+        usagesText: "",
+        expandedPartsText: "",
+        usage: "",
+        englishEquivalent: "",
+        region: "",
+      };
+
+    case "compare":
+      return {
+        ...EXTRA_FIELD_DEFAULTS,
+        compareEntries: note.entries.map((entry) => ({ ...entry })),
+        keyDifference: note.keyDifference,
+        type: note.type,
+        primaryText: "",
+        meaning: note.meaning,
+        medium: "both",
+        honorificLevels: [],
+        tagsText: (note.tags ?? []).join(", "),
+        examplesText: "",
+        notesText: "",
         usagesText: "",
         expandedPartsText: "",
         usage: "",
@@ -522,6 +554,24 @@ export default function ModifyNoteModal({
           tags,
           lastModified: new Date(),
         };
+
+      case "compare":
+        return {
+          id: noteToEdit.id,
+          type: "compare",
+          meaning: form.meaning.trim(),
+          entries: form.compareEntries
+            .map((entry) => ({
+              word: entry.word.trim(),
+              meaning: entry.meaning.trim(),
+              nuance: entry.nuance.trim(),
+              example: entry.example.trim(),
+            }))
+            .filter((entry) => entry.word !== ""),
+          keyDifference: form.keyDifference.trim(),
+          tags,
+          lastModified: new Date(),
+        };
     }
   }
 
@@ -640,20 +690,22 @@ export default function ModifyNoteModal({
           )}
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="primaryText">
-            {getPrimaryFieldLabel(form.type)}
-          </label>
-          <input
-            id="primaryText"
-            name="primaryText"
-            className={styles.input}
-            value={form.primaryText}
-            onChange={handleChange}
-            placeholder={getPrimaryFieldPlaceholder(form.type)}
-            required
-          />
-        </div>
+        {form.type !== "compare" && (
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="primaryText">
+              {getPrimaryFieldLabel(form.type)}
+            </label>
+            <input
+              id="primaryText"
+              name="primaryText"
+              className={styles.input}
+              value={form.primaryText}
+              onChange={handleChange}
+              placeholder={getPrimaryFieldPlaceholder(form.type)}
+              required
+            />
+          </div>
+        )}
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="meaning">
@@ -686,6 +738,32 @@ export default function ModifyNoteModal({
               ))}
             </div>
           </div>
+        )}
+
+        {form.type === "compare" && (
+          <>
+            <CompareEntriesEditor
+              entries={form.compareEntries}
+              onChange={(compareEntries) =>
+                setForm((prev) => (prev ? { ...prev, compareEntries } : prev))
+              }
+            />
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="keyDifference">
+                Key Difference
+              </label>
+              <textarea
+                id="keyDifference"
+                name="keyDifference"
+                className={styles.textarea}
+                value={form.keyDifference}
+                onChange={handleChange}
+                rows={3}
+                placeholder="보다 is neutral; 쳐다보다 is pointed; 바라보다 lingers"
+              />
+            </div>
+          </>
         )}
 
         {form.type === "honorificVocab" && (
@@ -731,7 +809,7 @@ export default function ModifyNoteModal({
               value={form.notesText}
               onChange={handleChange}
               rows={4}
-              placeholder={"다르다: not the same as something\n틀리다: incorrect, a mistake"}
+              placeholder={"안: goes before the verb (안 가요)\n않: part of -지 않다 (가지 않아요)"}
             />
           </div>
         )}
@@ -801,7 +879,9 @@ export default function ModifyNoteModal({
           </>
         )}
 
-        {form.type !== "hanja" && form.type !== "abbreviation" && (
+        {form.type !== "hanja" &&
+          form.type !== "abbreviation" &&
+          form.type !== "compare" && (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="examplesText">
               Examples (one per line)

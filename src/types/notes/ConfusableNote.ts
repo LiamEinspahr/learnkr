@@ -1,6 +1,7 @@
 import type { BaseNote } from "./BaseNote";
 
-// 헷갈리는 말: words that are easy to mix up, e.g. 다르다 vs 틀리다.
+// 헷갈리는 말: words that sound or look alike, e.g. 안 vs 않, 되 vs 돼.
+// Words that mean similar things go in CompareNote instead.
 export type ConfusableNote = BaseNote & {
   type: "confusable";
   words: string[];
